@@ -13,6 +13,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.sca4d.core.api.authentication.SessionInvalidationListener;
 import com.sca4d.core.api.concurrent.Version;
 import com.sca4d.core.api.error.exception.BusinessException;
 import com.sca4d.core.api.id.Id;
@@ -66,6 +67,8 @@ class RbacServiceTest {
 
     private RbacPermissionCache permissionCache;
 
+    private final SessionInvalidationListener sessionListener = mock(SessionInvalidationListener.class);
+
     private RbacService rbac;
 
     @BeforeEach
@@ -117,7 +120,8 @@ class RbacServiceTest {
                 new RbacSessionInvalidationRegistry(List.of(invalidation)),
                 new PermissionSelectionRegistry(operationCatalog),
                 permissionCache,
-                () -> Id.of(30L));
+                () -> Id.of(30L),
+                () -> List.of(sessionListener));
     }
 
     @Test
@@ -386,6 +390,7 @@ class RbacServiceTest {
                 .containsExactly("TEST:ITEMS:READ");
         verify(permissionCache).evict(Map.of(PLATFORM, List.of(PRINCIPAL_ID)));
         verify(invalidation).invalidate(PLATFORM, List.of(PRINCIPAL_ID));
+        verify(sessionListener).permissionsChanged(List.of(PRINCIPAL_ID));
     }
 
     @Test
@@ -432,6 +437,7 @@ class RbacServiceTest {
                 Set.of(SECOND_PRINCIPAL_ID));
         verify(permissionCache).evict(Map.of(PLATFORM, List.of(PRINCIPAL_ID)));
         verify(invalidation).invalidate(PLATFORM, List.of(PRINCIPAL_ID));
+        verify(sessionListener).permissionsChanged(List.of(PRINCIPAL_ID));
     }
 
     @Test

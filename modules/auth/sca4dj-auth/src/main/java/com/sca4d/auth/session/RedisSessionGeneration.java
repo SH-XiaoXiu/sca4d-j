@@ -1,6 +1,7 @@
 package com.sca4d.auth.session;
 
 import com.sca4d.auth.exception.AuthException;
+import com.sca4d.core.api.authentication.SessionId;
 import com.sca4d.core.api.authentication.SessionInvalidationListener;
 import com.sca4d.core.api.name.Key;
 import com.sca4d.core.api.name.code.TreeCode;
@@ -153,6 +154,28 @@ public class RedisSessionGeneration {
             }
         }
         LOG.info("Account Session 已批量标记失效 | accountCount={}", unique.size());
+    }
+
+    /**
+     * 通知已安装的监听器单个 Session 已终止；不改变失效代次，监听器失败只记录警告。
+     *
+     * @param sessionId 登录状态已经注销的 Session 标识
+     * @throws NullPointerException Session 标识为空时抛出
+     */
+    public void notifyTerminated(@NotNull SessionId sessionId) {
+        SessionId checked = Objects.requireNonNull(sessionId, "Session 标识不能为空");
+        for (SessionInvalidationListener listener : List.copyOf(
+                Objects.requireNonNull(listeners.get(), "Session 失效监听器不能为空"))) {
+            try {
+                listener.terminated(checked);
+            } catch (RuntimeException exception) {
+                LOG.warn(
+                        "Session 终止通知失败 | sessionId={} listener={}",
+                        checked.value(),
+                        listener.getClass().getName(),
+                        exception);
+            }
+        }
     }
 
     /**

@@ -211,7 +211,21 @@ public class RedisConnectionRegistry implements ConnectionRegistry {
     /** 删除当前 Session 的全部共享连接信息。 */
     @Override
     public void terminateBySession(@NotNull SessionId sessionId, @NotNull String reason) {
-        findBySession(sessionId).forEach(connection -> remove(connection.id()));
+        revoke(WebRealtimeTarget.session(sessionId));
+    }
+
+    /**
+     * 同步删除目标匹配的全部连接的共享索引；删除完成后，这些连接收不到任何后续发布。
+     * 本方法不关闭本机连接句柄，由调用方按返回值通知持有节点关闭，通知丢失时连接在下一次租约续期时自行关闭。
+     *
+     * @param target 要撤销的目标
+     * @return 删除前这些连接按持有节点的分组，没有匹配连接时为空
+     */
+    public @NotNull Map<@NotNull String, @NotNull List<@NotNull ConnectionId>> revoke(
+            @NotNull WebRealtimeTarget target) {
+        Map<String, List<ConnectionId>> byNode = resolve(target);
+        byNode.values().forEach(connections -> connections.forEach(this::unregister));
+        return byNode;
     }
 
     /** 延长连接元数据和当前全部目标成员的租约。 */

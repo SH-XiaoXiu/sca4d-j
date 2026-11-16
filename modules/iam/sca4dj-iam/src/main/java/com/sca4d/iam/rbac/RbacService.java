@@ -1,5 +1,6 @@
 package com.sca4d.iam.rbac;
 
+import com.sca4d.core.api.authentication.SessionInvalidationListener;
 import com.sca4d.core.api.error.exception.BusinessException;
 import com.sca4d.core.api.id.IdGenerator;
 import com.sca4d.core.api.permission.Operation;
@@ -24,6 +25,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.Supplier;
 
 /**
  * 校验并修改具体 {@link RbacScope} 中的角色、权限和 Principal 角色关系。
@@ -44,6 +46,8 @@ public class RbacService {
 
     private final @NotNull RbacPermissionCache permissionCache;
 
+    private final @NotNull Supplier<@NotNull List<@NotNull SessionInvalidationListener>> sessionListeners;
+
     /**
      * 创建通用 RBAC 服务。
      *
@@ -52,18 +56,21 @@ public class RbacService {
      * @param permissionSelections 按 RBAC 领域登记的权限选择规则
      * @param permissionCache      Principal 有效权限选择符缓存
      * @param idGenerator          角色标识生成器
+     * @param sessionListeners     权限变化提交后读取当前已安装的监听器的来源
      */
     public RbacService(
             @NotNull RbacRepositoryRegistry repositories,
             @NotNull RbacSessionInvalidationRegistry invalidations,
             @NotNull PermissionSelectionRegistry permissionSelections,
             @NotNull RbacPermissionCache permissionCache,
-            @NotNull IdGenerator idGenerator) {
+            @NotNull IdGenerator idGenerator,
+            @NotNull Supplier<@NotNull List<@NotNull SessionInvalidationListener>> sessionListeners) {
         this.repositories = Objects.requireNonNull(repositories, "RbacRepository 注册表不能为空");
         this.invalidations = Objects.requireNonNull(invalidations, "Session 失效实现注册表不能为空");
         this.permissionSelections = Objects.requireNonNull(permissionSelections, "权限选择规则注册表不能为空");
         this.permissionCache = Objects.requireNonNull(permissionCache, "RBAC 权限缓存不能为空");
         this.idGenerator = Objects.requireNonNull(idGenerator, "ID 生成器不能为空");
+        this.sessionListeners = Objects.requireNonNull(sessionListeners, "Session 失效监听器来源不能为空");
     }
 
     /**
@@ -643,8 +650,27 @@ public class RbacService {
         Runnable action = () -> {
             permissionCache.evict(Map.of(scope, checkedIds));
             invalidations.invalidate(scope, checkedIds);
+            notifyPermissionsChanged(checkedIds);
         };
         TransactionCallbacks.afterCommitOrNow(action);
+    }
+
+    /**
+     * 通知已安装的监听器这些 Principal 的权限已变化，例如撤销依据旧权限建立的实时连接。
+     * 权限变化已经提交，监听器失败只记录警告，不影响其他监听器和调用方。
+     */
+    private void notifyPermissionsChanged(@NotNull List<@NotNull Long> principalIds) {
+        for (SessionInvalidationListener listener : List.copyOf(sessionListeners.get())) {
+            try {
+                listener.permissionsChanged(principalIds);
+            } catch (RuntimeException exception) {
+                LOG.warn(
+                        "权限变化通知失败 | principalCount={} listener={}",
+                        principalIds.size(),
+                        listener.getClass().getName(),
+                        exception);
+            }
+        }
     }
 
     /**

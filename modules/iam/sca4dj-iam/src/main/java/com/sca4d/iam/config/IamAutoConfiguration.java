@@ -3,6 +3,7 @@ package com.sca4d.iam.config;
 import static com.sca4d.core.api.name.NameFormat.DOT;
 
 import com.sca4d.core.api.authentication.SessionControl;
+import com.sca4d.core.api.authentication.SessionInvalidationListener;
 import com.sca4d.core.api.authentication.principalsession.PrincipalCodec;
 import com.sca4d.core.api.concurrent.DistributedLock;
 import com.sca4d.core.api.concurrent.VersionConditions;
@@ -448,6 +449,7 @@ public class IamAutoConfiguration {
      * @param selections 按 RBAC 领域登记的权限校验和展开规则
      * @param permissionCache Principal 有效权限选择符缓存
      * @param idGenerator 角色标识生成器
+     * @param sessionListeners 权限变化提交后通知的监听器，由认证模块或应用安装
      * @return 通用 RBAC 服务
      */
     @Bean
@@ -457,8 +459,15 @@ public class IamAutoConfiguration {
             @NotNull RbacSessionInvalidationRegistry invalidations,
             @NotNull PermissionSelectionRegistry selections,
             @NotNull RbacPermissionCache permissionCache,
-            @NotNull IdGenerator idGenerator) {
-        return new RbacService(repositories, invalidations, selections, permissionCache, idGenerator);
+            @NotNull IdGenerator idGenerator,
+            @NotNull ObjectProvider<SessionInvalidationListener> sessionListeners) {
+        return new RbacService(
+                repositories,
+                invalidations,
+                selections,
+                permissionCache,
+                idGenerator,
+                () -> sessionListeners.orderedStream().toList());
     }
 
     /**

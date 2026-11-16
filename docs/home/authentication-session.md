@@ -69,7 +69,7 @@ Auth 为每个 Account 保存非负失效代次，并在 Token-Session 中保存
 
 `terminateAccount(...)` 终止指定 Account 的全部权威 Session，`terminateOtherSessions(...)` 保留指定的当前 Session 并终止同一 Account 的其他权威 Session，`invalidateAccount(...)` 保留登录并要求已有 Session 在下次在线读取时刷新身份。事务中调用这些控制方法时，失效和终止动作在事务提交后执行；事务回滚不改变在线 Session。批量权限或 Principal 变化使用 `invalidateAccounts(...)`，Auth 通过一次 Redis pipeline 增加全部目标 Account 的失效代次。
 
-Session 变化后，Auth 调用 [SessionInvalidationListener](/javadoc/core/sca4dj-core-api/com/sca4d/core/api/authentication/SessionInvalidationListener.html)。Web Realtime 可以通知浏览器刷新；Sca4d Server 的 IoT 组合可以终止绑定该 Session 的协议连接。监听器不能反向修改 Auth 的内部状态。
+Session 变化后，Auth 调用 [SessionInvalidationListener](/javadoc/core/sca4dj-core-api/com/sca4d/core/api/authentication/SessionInvalidationListener.html)，覆盖失效代次增加、单个 Session 注销和 RBAC 权限变化。Web Realtime 据此撤销相关浏览器连接；Sca4d Server 的 IoT 组合可以终止绑定该 Session 的协议连接。监听器不能反向修改 Auth 的内部状态。
 
 ## Session JSON
 

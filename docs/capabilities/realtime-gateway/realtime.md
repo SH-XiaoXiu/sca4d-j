@@ -36,6 +36,21 @@ Redis 保存 Account、Subject、Principal、Resource、Topic、Session、Connec
 
 连接租约默认每 30 秒续期、90 秒失效。断开、写出失败、缓冲溢出或租约到期会删除共享索引。相同消息匹配同一连接的多个目标时只投递一次。
 
+## 撤销连接
+
+订阅只在建连或 `SUBSCRIBE` 时授权一次，之后的每次推送只查共享索引。授权依据变化后，应撤销依据旧授权建立的连接：
+
+| 变化 | 触发 | 撤销目标 |
+|---|---|---|
+| Account 的 Session 全部失效 | Auth 调用 `SessionInvalidationListener.invalidated` | Account |
+| 单个 Session 注销 | Auth 调用 `SessionInvalidationListener.terminated` | Session |
+| Principal 的 RBAC 权限变化提交 | IAM 调用 `SessionInvalidationListener.permissionsChanged` | Principal |
+| 应用自己判断的授权变化 | 应用调用 `WebRealtimePublisher.revoke` | 应用选择的目标 |
+
+撤销先同步删除共享索引，方法返回后这些连接收不到后续发布；再向持有连接的节点发送 `AUTHENTICATION/SESSION/CHANGED` 并关闭连接，浏览器收到后重新读取 Session 并重新建连，建连时订阅会被重新授权。关闭通知只走节点路由，允许丢失，丢失时连接在下一次租约续期时发现索引已删除并自行关闭，期间不会再收到推送。
+
+撤销删除的是匹配连接的全部索引，包括与这次变化无关的订阅，代价是浏览器重连一次。共享索引删除失败时只记录错误，已经提交的认证和权限变化不会回滚，这些连接在 Redis 恢复后仍可能收到推送，直到租约到期。推送带业务数据的应用应保证授权变化时调用上表中的撤销入口。
+
 ## SSE
 
 具体应用通过 [WebRealtimeSseConnector](/javadoc/modules/web-realtime/sca4dj-web-realtime/com/sca4d/web/realtime/sse/WebRealtimeSseConnector.html) 显式注册 HTTP 路由。示例应用使用 `GET /events` 和 Bearer Session Token 建立连接。默认每 25 秒发送心跳，连接最长 30 分钟，每个连接最多等待 64 条消息。慢连接队列溢出时直接断开并清理索引。

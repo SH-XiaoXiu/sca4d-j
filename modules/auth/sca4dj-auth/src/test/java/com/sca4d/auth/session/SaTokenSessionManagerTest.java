@@ -318,7 +318,7 @@ class SaTokenSessionManagerTest {
         Session session = SessionTestFixture.session(
                 SessionTestFixture.NOW.plusSeconds(3600));
         when(tokenIndex.find(session.id())).thenReturn(Optional.of("token-value"));
-        when(stpLogic.getLoginDeviceByToken("token-value")).thenReturn("enterprise-workspace");
+        when(stpLogic.getLoginDeviceTypeByToken("token-value")).thenReturn("enterprise-workspace");
 
         assertThat(sessions.device(session.id())).contains("enterprise-workspace");
     }
@@ -337,6 +337,7 @@ class SaTokenSessionManagerTest {
 
         verify(stpLogic).logoutByTokenValue("token-value");
         verify(tokenIndex).delete(session.id());
+        verify(generations).notifyTerminated(session.id());
     }
 
     @Test

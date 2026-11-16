@@ -332,6 +332,50 @@ class WebRealtimeInfrastructureIntegrationTest {
     }
 
     @Test
+    @DisplayName("权限变化、Session 终止和显式撤销同步删除索引，并通知两个节点关闭连接")
+    void revokeDeletesIndexesImmediatelyAndClosesConnectionsOnBothNodes() throws InterruptedException {
+        Session session = session();
+        WebRealtimeTarget topic = WebRealtimeTarget.topic("invoice:42");
+        DefaultWebRealtimePublisher publisher = new DefaultWebRealtimePublisher(
+                mock(MessageBus.class),
+                firstRegistry,
+                firstNode,
+                PROPERTIES,
+                clock);
+
+        for (Runnable revocation : List.<Runnable>of(
+                () -> publisher.permissionsChanged(List.of(31L)),
+                () -> publisher.terminated(session.id()),
+                () -> publisher.invalidated(session.account().accountId()),
+                () -> publisher.revoke(topic))) {
+            TestConnection first = new TestConnection("revoked-1");
+            TestConnection second = new TestConnection("revoked-2");
+            firstLocal.add(first);
+            secondLocal.add(second);
+            firstRegistry.register(first.id(), firstNode.nodeId(), session, Set.of(topic));
+            secondRegistry.register(second.id(), secondNode.nodeId(), session, Set.of(topic));
+
+            revocation.run();
+
+            // 索引在方法返回时已经删除，后续发布查不到这些连接，连接也无法续约。
+            assertThat(firstRegistry.resolve(WebRealtimeTarget.account(session.account().accountId()))).isEmpty();
+            assertThat(firstRegistry.resolve(WebRealtimeTarget.principal(31L))).isEmpty();
+            assertThat(firstRegistry.resolve(topic)).isEmpty();
+            assertThat(firstRegistry.renew(first.id())).isFalse();
+            assertThat(secondRegistry.renew(second.id())).isFalse();
+            // 关闭通知经节点路由送达两个节点，写出后关闭连接。
+            for (TestConnection connection : List.of(first, second)) {
+                BrowserWrite closing = connection.received();
+                assertThat(closing).isNotNull();
+                assertThat(closing.closeAfter()).isTrue();
+                assertThat(closing.envelope().getEventCode()).isEqualTo("AUTHENTICATION/SESSION/CHANGED");
+            }
+            firstLocal.remove(first.id());
+            secondLocal.remove(second.id());
+        }
+    }
+
+    @Test
     @DisplayName("Routes Account Topic And Subject Targets Across Two Nodes")
     void routesAccountTopicAndSubjectTargetsAcrossTwoNodes() throws InterruptedException {
         Session session = session();
@@ -362,7 +406,12 @@ class WebRealtimeInfrastructureIntegrationTest {
                             1));
             return new DispatchReceipt(Id.of(1L), DispatchReceipt.Status.BROKER_ACCEPTED);
         };
-        WebRealtimePublisher publisher = new DefaultWebRealtimePublisher(messages, PROPERTIES, clock);
+        WebRealtimePublisher publisher = new DefaultWebRealtimePublisher(
+                messages,
+                firstRegistry,
+                firstNode,
+                PROPERTIES,
+                clock);
         ObjectNode payload = OBJECT_MAPPER.createObjectNode().put("invoiceId", 42);
         Event<ObjectNode> event = new Event<>(
                 new EventType<>("INVOICE/CHANGED", 1, ObjectNode.class),

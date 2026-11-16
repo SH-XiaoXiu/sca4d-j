@@ -71,7 +71,7 @@ public class WorkspaceSubscriptionPolicy implements WebRealtimeSubscriptionPolic
 
 ## 授权的时效
 
-订阅只在建连或 `SUBSCRIBE` 时授权一次，之后的每次推送只查共享索引。权限变化或 Session 终止后，已登记的订阅不会再经过这个策略，需要撤销对应连接。
+订阅只在建连或 `SUBSCRIBE` 时授权一次，之后的每次推送只查共享索引。权限变化或 Session 终止后，已登记的订阅不会再经过这个策略，由 Web Realtime 撤销对应连接，浏览器重连时重新授权，见 [撤销连接](/capabilities/realtime-gateway/realtime#撤销连接)。RBAC 之外由应用自己判断的授权变化，应用调用 `WebRealtimePublisher.revoke`。
 
 ## 扩展方式
 

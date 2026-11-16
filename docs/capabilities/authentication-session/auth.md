@@ -129,7 +129,7 @@ SESSION 模式在线读取时，若发现失效代次或目录指纹变化，系
 
 批量权限或 Principal 变化时，使用 `invalidateAccounts(...)`。Auth 通过一次 Redis pipeline，增加全部目标 Account 的失效代次。
 
-Session 变化后，Auth 调用 [SessionInvalidationListener](/javadoc/core/sca4dj-core-api/com/sca4d/core/api/authentication/SessionInvalidationListener.html)。Web Realtime 可以通知浏览器刷新。示例 App 的 IoT 组合可以终止绑定到变化的 Session 的协议连接。监听器不能反向修改 Auth 的内部状态。
+Session 变化后，Auth 调用 [SessionInvalidationListener](/javadoc/core/sca4dj-core-api/com/sca4d/core/api/authentication/SessionInvalidationListener.html)：Account 的失效代次增加时调用 `invalidated`，单个 Session 注销时调用 `terminated`，RBAC 在权限变化提交后调用 `permissionsChanged`。Web Realtime 据此撤销相关浏览器连接。示例 App 的 IoT 组合可以终止绑定到变化的 Session 的协议连接。监听器不能反向修改 Auth 的内部状态；单个监听器失败只记录警告，不影响其他监听器和已经提交的变化。
 
 ## Session JSON
 

@@ -19,4 +19,15 @@ public interface WebRealtimePublisher {
             @NotNull WebRealtimeTarget target,
             @NotNull Event<?> event,
             @NotNull DispatchPolicy policy);
+
+    /**
+     * 撤销目标匹配的全部连接：同步删除共享索引，使这些连接立即收不到后续消息，再通知所在节点关闭连接。
+     * 存在活跃事务时在提交后执行，否则立即执行。
+     *
+     * <p>用于 RBAC 之外由应用自己判断的授权发生变化后，例如成员关系被移除。浏览器的连接被关闭后重新建连，
+     * 重新建连时订阅会被重新授权。关闭通知允许丢失，丢失时连接在下一次租约续期时发现索引已删除并自行关闭。
+     *
+     * @param target 要撤销的目标；Account、Subject、Principal、Session、Resource、Topic 均可
+     */
+    void revoke(@NotNull WebRealtimeTarget target);
 }

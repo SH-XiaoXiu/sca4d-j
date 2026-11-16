@@ -134,13 +134,15 @@ public class WebRealtimeAutoConfiguration {
         return new WebRealtimeMessageCodec(objectMapper);
     }
 
-    /** @return 把应用实时事件转换为 MessageBus 消息的公共入口 */
+    /** @return 把应用实时事件转换为 MessageBus 消息，并在 Session 或权限变化时撤销连接的公共入口 */
     @Bean
     DefaultWebRealtimePublisher webRealtimePublisher(
             @NotNull MessageBus messages,
+            @NotNull RedisConnectionRegistry registry,
+            @NotNull NodeRouter nodeRouter,
             @NotNull WebRealtimeProperties properties,
             @NotNull Clock clock) {
-        return new DefaultWebRealtimePublisher(messages, properties, clock);
+        return new DefaultWebRealtimePublisher(messages, registry, nodeRouter, properties, clock);
     }
 
     /** @return Redis 目标解析和节点定向写出的 MessageHandler */

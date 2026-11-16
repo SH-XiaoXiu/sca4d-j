@@ -127,7 +127,7 @@ public class SaTokenSessionManager {
         // 先由 Sa-Token 创建 Token-Session，再写入编码后的 Core Session 和代次。
         SaLoginParameter parameter = SaLoginParameter.create().setTimeout(checkedTtl.toSeconds());
         if (device != null && !device.isBlank()) {
-            parameter.setDevice(device.strip());
+            parameter.setDeviceType(device.strip());
         }
         stpLogic.login(accountId, parameter);
         try {
@@ -245,7 +245,7 @@ public class SaTokenSessionManager {
     @CheckReturnValue
     public @NotNull Optional<String> device(@NotNull SessionId sessionId) {
         return tokenIndex.find(Objects.requireNonNull(sessionId, "Session 标识不能为空"))
-                .map(stpLogic::getLoginDeviceByToken)
+                .map(stpLogic::getLoginDeviceTypeByToken)
                 .filter(device -> !device.isBlank());
     }
 
@@ -369,6 +369,9 @@ public class SaTokenSessionManager {
         stpLogic.logoutByTokenValue(tokenValue.get());
         tokenIndex.delete(sessionId);
         LOG.info("Session 已注销 | sessionId={} reason={}", sessionId.value(), reason.code());
+
+        // 登录状态已经注销，再让派生状态（例如浏览器实时连接）失效。
+        generations.notifyTerminated(sessionId);
     }
 
 }

@@ -9,6 +9,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import com.sca4d.core.api.authentication.SessionId;
 import com.sca4d.core.api.authentication.SessionInvalidationListener;
 import com.sca4d.core.api.isolation.AppName;
 import com.sca4d.core.api.name.Key;
@@ -79,6 +80,25 @@ class RedisSessionGenerationTest {
 
         verify(failing).invalidated(accountId);
         verify(succeeding).invalidated(accountId);
+    }
+
+    @Test
+    @DisplayName("终止通知逐个调用监听器，单个监听器失败不影响其他监听器")
+    void notifiesEveryListenerWhenASessionIsTerminated() {
+        @SuppressWarnings("unchecked") // Mockito 的 Class 参数不能表达 RedisTemplate 泛型。
+        RedisTemplate<Key, String> redis = mock(RedisTemplate.class);
+        SessionInvalidationListener failing = mock(SessionInvalidationListener.class);
+        SessionInvalidationListener succeeding = mock(SessionInvalidationListener.class);
+        SessionId sessionId = new SessionId("session-1");
+        doThrow(new IllegalStateException("notification failed")).when(failing).terminated(sessionId);
+        RedisSessionGeneration generations = new RedisSessionGeneration(
+                redis,
+                () -> List.of(failing, succeeding));
+
+        generations.notifyTerminated(sessionId);
+
+        verify(failing).terminated(sessionId);
+        verify(succeeding).terminated(sessionId);
     }
 
     @Test
