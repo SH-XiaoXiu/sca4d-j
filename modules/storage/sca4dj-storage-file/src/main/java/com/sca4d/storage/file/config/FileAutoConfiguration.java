@@ -21,11 +21,18 @@ import com.sca4d.storage.file.lifecycle.FileCleanupJob;
 import com.sca4d.storage.file.lifecycle.FileCleanupService;
 import com.sca4d.storage.file.persistence.FileRepository;
 import com.sca4d.storage.file.persistence.mapper.FileMapper;
+import com.sca4d.storage.file.scene.FileScenePermissionPolicy;
+import com.sca4d.storage.file.scene.FileSceneRegistry;
+import com.sca4d.storage.file.scene.FileSceneRule;
+import com.sca4d.storage.file.scene.FileSceneService;
 import com.sca4d.storage.file.transfer.StorageRegistry;
 import com.sca4d.storage.file.transfer.TransferTokenService;
 import org.jetbrains.annotations.NotNull;
 import org.mybatis.spring.annotation.MapperScan;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -107,6 +114,47 @@ public class FileAutoConfiguration {
             @NotNull FileProperties properties,
             @NotNull Clock storageClock) {
         return new TransferTokenService(keyring, properties.getTransferBaseUrl(), storageClock);
+    }
+
+    /**
+     * 创建场景规则注册表。应用没有提供 {@link FileSceneRule} 时注册表为空。
+     *
+     * @param rules 应用提供的全部场景规则
+     * @return 已核对场景编码互不重复的注册表
+     */
+    @Bean
+    @ConditionalOnMissingBean
+    FileSceneRegistry fileSceneRegistry(@NotNull ObjectProvider<FileSceneRule> rules) {
+        return new FileSceneRegistry(rules.orderedStream().toList());
+    }
+
+    /**
+     * 创建按场景规则申请上传、确认完成和换取读取地址的服务。
+     *
+     * @param files 文件服务
+     * @param registry 场景规则注册表
+     * @return 场景文件服务
+     */
+    @Bean
+    @ConditionalOnMissingBean
+    FileSceneService fileSceneService(@NotNull FileService files, @NotNull FileSceneRegistry registry) {
+        return new FileSceneService(files, registry);
+    }
+
+    /**
+     * 创建按场景规则判断文件读取和写入权限的策略，只在应用提供了场景规则时安装。
+     *
+     * @param files 文件服务
+     * @param registry 场景规则注册表
+     * @return 场景文件权限策略
+     */
+    @Bean
+    @ConditionalOnBean(FileSceneRule.class)
+    @ConditionalOnMissingBean
+    FileScenePermissionPolicy fileScenePermissionPolicy(
+            @NotNull FileService files,
+            @NotNull FileSceneRegistry registry) {
+        return new FileScenePermissionPolicy(files, registry);
     }
 
     @Bean
