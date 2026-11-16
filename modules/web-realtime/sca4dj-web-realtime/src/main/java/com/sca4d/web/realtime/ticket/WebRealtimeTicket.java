@@ -1,5 +1,6 @@
 package com.sca4d.web.realtime.ticket;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 
@@ -20,12 +21,14 @@ public class WebRealtimeTicket {
     }
 
     /** @return 只允许消费一次的随机票据 */
+    @JsonProperty("value")
     @Contract(pure = true)
     public @NotNull String value() {
         return value;
     }
 
     /** @return 票据失效时间 */
+    @JsonProperty("expiresAt")
     @Contract(pure = true)
     public @NotNull Instant expiresAt() {
         return expiresAt;
