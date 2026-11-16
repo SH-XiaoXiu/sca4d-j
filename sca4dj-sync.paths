@@ -1,0 +1,21 @@
+# 公共模块分发给具体应用的路径，相对公共模块仓库根目录，每行一个。
+# 示例应用、示例管理端、LICENSE、根 README 和组合文件（根 Gradle 文件、版本目录、
+# Compose、环境示例）不在此列。具体应用用 .sca4dj-sync 的 exclude 去掉不需要的路径。
+core
+modules
+gateway
+tools
+gradle/wrapper
+gradlew
+gradlew.bat
+docs/AGENTS.md
+docs/home
+docs/capabilities
+docs/tutorials
+docs/standards
+docs/requirements
+docs/ai-collaboration
+docs/reference/build-plugins.md
+docs/reference/http/common.md
+docs/reference/http/sca4d-server.md
+docs/reference/runtime/sca4d-server.md

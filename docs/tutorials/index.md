@@ -9,6 +9,7 @@
 - [第一次运行](/tutorials/local-start)：在本机按顺序启动依赖服务、Gateway、Server 和管理端，并用初始管理员登录。
 - [组装应用](/tutorials/assemble-application)：以 `apps/<应用名>-server` 为起点，选择模块并配置依赖。
 - [构建、部署与排障](/tutorials/build-deploy-troubleshoot)：构建、启动、发布检查、部署集中日志和失败定位。
+- [同步公共模块](/tutorials/scaffold-sync)：具体应用按项目阶段接收 Sca4d-J 的新提交，并提取应用中的通用实现。
 
 ## 业务接口与管理端页面
 

@@ -184,6 +184,10 @@ const tutorialsSidebar: DefaultTheme.SidebarItem[] = [
   {
     "text": "构建、部署与排障",
     "link": "/tutorials/build-deploy-troubleshoot"
+  },
+  {
+    "text": "同步公共模块",
+    "link": "/tutorials/scaffold-sync"
   }
 ]
 
