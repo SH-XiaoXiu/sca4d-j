@@ -6,12 +6,12 @@ import com.sca4d.core.api.error.ErrorCodeRange;
 import org.jetbrains.annotations.NotNull;
 
 /** 定义系统字典管理可以直接反馈给管理端的业务错误。 */
-@ErrorCodeRange(start = 3100, end = 3199)
+@ErrorCodeRange(start = 4000, end = 4009)
 public enum SystemDictionaryErrorCode implements ErrorCode {
     /** 动态字典键已经被代码字典或数据库字典占用。 */
-    DICTIONARY_KEY_EXISTS("3100", "error.system-dictionary.dictionary-key-exists"),
+    DICTIONARY_KEY_EXISTS("4000", "error.system-dictionary.dictionary-key-exists"),
     /** 字典内的选项值已经被代码项或数据库项占用。 */
-    OPTION_VALUE_EXISTS("3101", "error.system-dictionary.option-value-exists");
+    OPTION_VALUE_EXISTS("4001", "error.system-dictionary.option-value-exists");
 
     private final @NotNull String code;
 

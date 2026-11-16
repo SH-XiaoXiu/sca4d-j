@@ -75,17 +75,17 @@ SSE 请求发生 4xx 业务失败时，只返回状态码，不返回 ApiRespons
 
 ## 示例
 
-以下示例为文档模块定义错误码枚举，并在 Service 中抛出。号段 `2400` 至 `2499` 仅用于示意，实际号段不得与已有枚举重叠。
+以下示例为文档模块定义错误码枚举，并在 Service 中抛出。号段 `4100` 至 `4199` 仅用于示意，实际号段不得与已有枚举重叠。
 
 ```java
 import com.sca4d.core.api.error.ErrorCategory;
 import com.sca4d.core.api.error.ErrorCode;
 import com.sca4d.core.api.error.ErrorCodeRange;
 
-@ErrorCodeRange(start = 2400, end = 2499)
+@ErrorCodeRange(start = 4100, end = 4199)
 public enum DocumentErrorCode implements ErrorCode {
-    DOCUMENT_NOT_FOUND("2400", ErrorCategory.NOT_FOUND, "error.document.not-found"),
-    DOCUMENT_LOCKED("2401", ErrorCategory.CONFLICT, "error.document.locked");
+    DOCUMENT_NOT_FOUND("4100", ErrorCategory.NOT_FOUND, "error.document.not-found"),
+    DOCUMENT_LOCKED("4101", ErrorCategory.CONFLICT, "error.document.locked");
 
     private final String code;
     private final ErrorCategory category;
@@ -127,17 +127,38 @@ if (document.locked()) {
 
 第二处抛出携带一个消息参数 `document.lockedBy()`。`messageKey` 对应的文案在应用的消息资源中按语言配置，参数由 TextLocalizer 填入。
 
-两处抛出的 HTTP 状态分别为 `404` 和 `409`，响应体 `code` 为 `"2400"` 和 `"2401"`。
+两处抛出的 HTTP 状态分别为 `404` 和 `409`，响应体 `code` 为 `"4100"` 和 `"4101"`。
 
-## 当前编号和检查情况
+## 错误码登记和启动检查
+
+每个模块和应用把自己的错误码枚举登记在 classpath 资源 `META-INF/sca4dj/error-codes` 中，每行写一个枚举的完整类名，空行和以 `#` 开头的行被忽略：
+
+```text
+com.example.document.DocumentErrorCode
+```
+
+`ErrorCodeCatalogAutoConfiguration` 在启动时读取 classpath 上全部同名资源，创建 `ErrorCodeCatalog`。登记的类不存在或不是枚举、枚举缺少 `@ErrorCodeRange`、编码不是整数文本、编码超出号段、编码重复，以及不同枚举的号段重叠，都会使应用启动失败。应用需要自行创建目录时，声明自己的 `ErrorCodeCatalog` Bean 即可覆盖默认目录。
+
+新增错误码枚举时必须同时登记，否则它不参与检查。Sca4d-J 各模块已经登记自己的枚举。具体应用选择号段时避开这些号段：
 
 - CoreErrorCode：`1000` 至 `1099`；
 - HttpErrorCode：`1100` 至 `1199`；
+- HmacErrorCode：`1200` 至 `1299`；
+- SmsCodeErrorCode：`1300` 至 `1399`；
 - IamErrorCode：`2000` 至 `2099`；
 - AuthErrorCode：`2100` 至 `2199`；
+- PasswordErrorCode：`2200` 至 `2299`；
+- TotpErrorCode：`2300` 至 `2399`；
+- EmailCodeErrorCode：`2400` 至 `2499`；
+- FileErrorCode：`2500` 至 `2599`；
+- FederatedErrorCode：`2600` 至 `2699`；
 - RbacErrorCode：`2700` 至 `2709`；
-- PasswordErrorCode：`2200` 至 `2299`。
+- PasskeyErrorCode：`2710` 至 `2719`；
+- SharedSecretErrorCode：`2800` 至 `2899`；
+- IotErrorCode：`2900` 至 `2999`；
+- EmailNotificationErrorCode：`3000` 至 `3099`；
+- NotificationErrorCode：`3100` 至 `3199`；
+- SmsNotificationErrorCode：`3200` 至 `3299`；
+- X509ErrorCode：`3300` 至 `3399`。
 
-以上列出的号段互不重叠。ErrorCodeCatalog 能拒绝不同枚举之间的号段重叠，但现行 Spring 装配没有创建该目录，因此运行时不会在启动时检查号段冲突。
-
-ErrorCodeCatalog 当前由 CoreUtilitiesTest 验证。当前没有自动扫描模块错误码的实现。要让号段规则成为启动保证，应用必须显式收集所有错误码枚举，并创建目录。
+示例应用的 SystemDictionaryErrorCode 使用 `4000` 至 `4009`。

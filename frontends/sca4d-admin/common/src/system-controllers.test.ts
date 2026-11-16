@@ -138,7 +138,7 @@ describe('system controllers', () => {
       {
         body: {
           callId: 'call-1',
-          code: '3100',
+          code: '4000',
           message: 'The dictionary key already exists',
         },
         headers: {},

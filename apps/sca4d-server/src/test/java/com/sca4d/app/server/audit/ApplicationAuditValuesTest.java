@@ -144,7 +144,7 @@ class ApplicationAuditValuesTest {
 
         assertThat(details.getValues())
                 .containsEntry("dictionaryKey", "iam.identity-status")
-                .containsEntry("errorCode", "3100")
+                .containsEntry("errorCode", "4000")
                 .containsEntry("errorMessageKey", "error.system-dictionary.dictionary-key-exists");
     }
 
