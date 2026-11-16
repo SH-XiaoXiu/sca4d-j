@@ -84,8 +84,9 @@ public class WebRealtimeAutoConfiguration {
     /** @return 当前 JVM 的不可迁移连接句柄注册表 */
     @Bean(destroyMethod = "close")
     LocalConnectionRegistry localWebRealtimeConnections(
-            @NotNull RedisConnectionRegistry shared) {
-        return new LocalConnectionRegistry(shared);
+            @NotNull RedisConnectionRegistry shared,
+            @NotNull Clock clock) {
+        return new LocalConnectionRegistry(shared, clock);
     }
 
     /** @return RabbitMQ 节点消息编解码器 */

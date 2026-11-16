@@ -216,7 +216,7 @@ class StompRuntimeIntegrationTest {
 
         @Bean
         LocalConnectionRegistry local(RedisConnectionRegistry shared) {
-            return new LocalConnectionRegistry(shared);
+            return new LocalConnectionRegistry(shared, Clock.systemUTC());
         }
 
         @Bean

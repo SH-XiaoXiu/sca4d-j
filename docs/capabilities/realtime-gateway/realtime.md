@@ -34,7 +34,7 @@ Redis 保存 Account、Subject、Principal、Resource、Topic、Session、Connec
 
 连接建立后，自动登记当前 Account、Subject、Session 中的 Principal 和当前 Connection。Resource 与 Topic 订阅必须由具体应用实现 [WebRealtimeSubscriptionPolicy](/capabilities/realtime-gateway/subscription-policy)。STOMP 的每个 `SUBSCRIBE` 使用独立的 Call 授权后才能登记，SSE 在建立连接时使用当前 HTTP 请求的 Call 授权。
 
-连接租约默认每 30 秒续期、90 秒失效。断开、写出失败、缓冲溢出或租约到期会删除共享索引。相同消息匹配同一连接的多个目标时只投递一次。
+连接租约默认每 30 秒续期、90 秒失效。断开、写出失败、缓冲溢出或租约到期会删除共享索引。每轮续期还会关闭建连时 Session 已经过期的连接，Session 自然过期没有事件通知，最长在一个续期周期后关闭。续期本身抛出异常（例如 Redis 短暂不可用）时保留连接，下一轮重试；共享索引已经删除时续期失败并关闭连接。单个连接的投递或心跳失败只关闭该连接，不影响同批其他连接。相同消息匹配同一连接的多个目标时只投递一次。
 
 ## 撤销连接
 

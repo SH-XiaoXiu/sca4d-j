@@ -3,6 +3,7 @@ package com.sca4d.web.realtime.sse;
 import com.sca4d.core.api.authentication.Session;
 import com.sca4d.core.api.call.Call;
 import com.sca4d.core.api.connection.ConnectionId;
+import com.sca4d.core.api.connection.ConnectionProtocol;
 import com.sca4d.core.api.error.CoreErrorCode;
 import com.sca4d.core.api.error.exception.BusinessException;
 import com.sca4d.core.api.webrealtime.WebRealtimeTarget;
@@ -22,6 +23,7 @@ import org.springframework.http.MediaType;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.io.IOException;
+import java.time.Instant;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
@@ -43,6 +45,8 @@ public class SseConnections implements WebRealtimeSseConnector {
     private static final Logger LOG = LoggerFactory.getLogger(SseConnections.class);
 
     private static final Object HEARTBEAT = new Object();
+
+    private static final ConnectionProtocol PROTOCOL = new ConnectionProtocol("web-realtime/sse");
 
     private final @NotNull LocalConnectionRegistry local;
 
@@ -109,7 +113,7 @@ public class SseConnections implements WebRealtimeSseConnector {
         Session checkedSession = Objects.requireNonNull(session, "Session 不能为空");
         ConnectionId connectionId = new ConnectionId(UUID.randomUUID().toString());
         SseEmitter emitter = new SseEmitter(properties.getSseConnectionTimeout().toMillis());
-        SseConnection connection = new SseConnection(connectionId, emitter);
+        SseConnection connection = new SseConnection(connectionId, emitter, checkedSession.expiresAt());
         local.add(connection);
         try {
             shared.register(connectionId, nodeTransport.nodeId(), checkedSession, targets);
@@ -142,9 +146,18 @@ public class SseConnections implements WebRealtimeSseConnector {
         writers.shutdownNow();
     }
 
-    /** 给全部 SSE 连接加入心跳；队列已满时连接会关闭。 */
+    /** 给全部 SSE 连接加入心跳；队列已满时连接会关闭。单个连接失败不能中断后续心跳，也不能让定时任务停止。 */
     private void sendHeartbeats() {
-        connections.forEach(SseConnection::heartbeat);
+        for (SseConnection connection : connections) {
+            try {
+                connection.heartbeat();
+            } catch (RuntimeException exception) {
+                LOG.warn(
+                        "SSE 心跳写入失败 | connectionId={} errorType={}",
+                        connection.id(),
+                        exception.getClass().getSimpleName());
+            }
+        }
     }
 
     /** 保存一个 SseEmitter 和固定容量写出队列。 */
@@ -159,12 +172,30 @@ public class SseConnections implements WebRealtimeSseConnector {
 
         private final AtomicBoolean closed = new AtomicBoolean();
 
+        private final @NotNull Instant sessionExpiresAt;
+
         private volatile Future<?> writer;
 
         /** 创建尚未开始写出的本机 SSE 连接。 */
-        private SseConnection(@NotNull ConnectionId id, @NotNull SseEmitter emitter) {
+        private SseConnection(
+                @NotNull ConnectionId id,
+                @NotNull SseEmitter emitter,
+                @NotNull Instant sessionExpiresAt) {
             this.id = id;
             this.emitter = emitter;
+            this.sessionExpiresAt = sessionExpiresAt;
+        }
+
+        /** @return SSE 协议编码 */
+        @Override
+        public @NotNull ConnectionProtocol protocol() {
+            return PROTOCOL;
+        }
+
+        /** @return 建连时 Session 的过期时间 */
+        @Override
+        public @NotNull Instant sessionExpiresAt() {
+            return sessionExpiresAt;
         }
 
         /** @return 当前 SSE 连接标识 */

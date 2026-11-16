@@ -2,6 +2,7 @@ package com.sca4d.web.realtime.stomp;
 
 import com.sca4d.core.api.authentication.Session;
 import com.sca4d.core.api.connection.ConnectionId;
+import com.sca4d.core.api.connection.ConnectionProtocol;
 import com.sca4d.web.realtime.connection.BrowserWrite;
 import com.sca4d.web.realtime.connection.LocalConnection;
 import com.sca4d.web.realtime.connection.LocalConnectionRegistry;
@@ -19,6 +20,7 @@ import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.web.socket.messaging.SessionConnectedEvent;
 import org.springframework.web.socket.messaging.SessionDisconnectEvent;
 
+import java.time.Instant;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
@@ -33,6 +35,8 @@ public class StompConnections {
     static final String CLOSE_AFTER_HEADER = StompConnections.class.getName() + ".closeAfter";
 
     private static final Logger LOG = LoggerFactory.getLogger(StompConnections.class);
+
+    private static final ConnectionProtocol PROTOCOL = new ConnectionProtocol("web-realtime/stomp");
 
     private final @NotNull LocalConnectionRegistry local;
 
@@ -81,7 +85,7 @@ public class StompConnections {
             return;
         }
         ConnectionId connectionId = new ConnectionId(UUID.randomUUID().toString());
-        StompConnection connection = new StompConnection(connectionId, simpSessionId);
+        StompConnection connection = new StompConnection(connectionId, simpSessionId, session.expiresAt());
         if (connections.putIfAbsent(simpSessionId, connection) != null) {
             sockets.close(simpSessionId);
             return;
@@ -140,14 +144,30 @@ public class StompConnections {
 
         private final @NotNull ConnectionId id;
 
+        private final @NotNull Instant sessionExpiresAt;
+
         private final @NotNull String simpSessionId;
 
         /** 创建已被 Spring 确认的 STOMP 连接。 */
         private StompConnection(
                 @NotNull ConnectionId id,
-                @NotNull String simpSessionId) {
+                @NotNull String simpSessionId,
+                @NotNull Instant sessionExpiresAt) {
             this.id = id;
             this.simpSessionId = simpSessionId;
+            this.sessionExpiresAt = sessionExpiresAt;
+        }
+
+        /** @return STOMP 协议编码 */
+        @Override
+        public @NotNull ConnectionProtocol protocol() {
+            return PROTOCOL;
+        }
+
+        /** @return 握手时 Session 的过期时间 */
+        @Override
+        public @NotNull Instant sessionExpiresAt() {
+            return sessionExpiresAt;
         }
 
         /** @return 部署范围内唯一的 Web Realtime ConnectionId */

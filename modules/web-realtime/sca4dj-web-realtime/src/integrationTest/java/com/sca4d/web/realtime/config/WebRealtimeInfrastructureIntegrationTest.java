@@ -17,6 +17,7 @@ import com.sca4d.core.api.authentication.SessionId;
 import com.sca4d.core.api.authentication.SessionLifecycle;
 import com.sca4d.core.api.call.Call;
 import com.sca4d.core.api.connection.ConnectionId;
+import com.sca4d.core.api.connection.ConnectionProtocol;
 import com.sca4d.core.api.event.Event;
 import com.sca4d.core.api.event.EventType;
 import com.sca4d.core.api.id.Id;
@@ -224,8 +225,8 @@ class WebRealtimeInfrastructureIntegrationTest {
         WebRealtimeInfrastructureNames names = new WebRealtimeInfrastructureNames();
         firstRegistry = new RedisConnectionRegistry(redis, names, PROPERTIES, clock, redisBatches());
         secondRegistry = new RedisConnectionRegistry(redis, names, PROPERTIES, clock, redisBatches());
-        firstLocal = new LocalConnectionRegistry(firstRegistry);
-        secondLocal = new LocalConnectionRegistry(secondRegistry);
+        firstLocal = new LocalConnectionRegistry(firstRegistry, clock);
+        secondLocal = new LocalConnectionRegistry(secondRegistry, clock);
         NodeMessageCodec codec = new NodeMessageCodec(OBJECT_MAPPER);
         firstNode = new RabbitNodeRouter(
                 names,
@@ -795,6 +796,16 @@ class WebRealtimeInfrastructureIntegrationTest {
         @Override
         public @NotNull ConnectionId id() {
             return id;
+        }
+
+        @Override
+        public @NotNull ConnectionProtocol protocol() {
+            return new ConnectionProtocol("web-realtime/test");
+        }
+
+        @Override
+        public @NotNull Instant sessionExpiresAt() {
+            return Instant.MAX;
         }
 
         @Override
