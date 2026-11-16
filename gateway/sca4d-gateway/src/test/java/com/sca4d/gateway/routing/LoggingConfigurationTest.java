@@ -31,8 +31,8 @@ class LoggingConfigurationTest {
                 .contains("path: ${SCA4DJ_LOG_PATH:${SCA4DJ_LOG_ROOT:logs}/${spring.application.name}/")
                 .contains("exclude: sessionId");
         assertThat(resource("application-local.yml"))
-                .contains("optional:file:.env/application.env[.properties]")
-                .contains("optional:file:.env/logging.env[.properties]")
+                .contains("optional:file:${SCA4DJ_ENV_DIR:.env}/application.env[.properties]")
+                .contains("optional:file:${SCA4DJ_ENV_DIR:.env}/logging.env[.properties]")
                 .contains("optional:file:../../.env/application.env[.properties]")
                 .contains("optional:file:../../.env/logging.env[.properties]");
     }
