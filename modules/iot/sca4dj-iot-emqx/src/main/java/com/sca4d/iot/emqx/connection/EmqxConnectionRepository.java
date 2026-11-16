@@ -354,7 +354,10 @@ public class EmqxConnectionRepository {
     /** 从 classpath 加载返回 Long 的 EMQX 连接 Redis 脚本。 */
     private static @NotNull DefaultRedisScript<Long> script(@NotNull String fileName) {
         DefaultRedisScript<Long> script = new DefaultRedisScript<>();
-        script.setLocation(new ClassPathResource("redis/iot/emqx-connection/" + fileName));
+        script.setLocation(
+                new ClassPathResource(
+                        "redis/iot/emqx-connection/" + fileName,
+                        EmqxConnectionRepository.class.getClassLoader()));
         script.setResultType(Long.class);
         return script;
     }
@@ -362,7 +365,10 @@ public class EmqxConnectionRepository {
     /** 从 classpath 加载返回连接代次字符串的 Client 断线脚本。 */
     private static @NotNull DefaultRedisScript<String> disconnectClientScript() {
         DefaultRedisScript<String> script = new DefaultRedisScript<>();
-        script.setLocation(new ClassPathResource("redis/iot/emqx-connection/disconnect-client.lua"));
+        script.setLocation(
+                new ClassPathResource(
+                        "redis/iot/emqx-connection/disconnect-client.lua",
+                        EmqxConnectionRepository.class.getClassLoader()));
         script.setResultType(String.class);
         return script;
     }

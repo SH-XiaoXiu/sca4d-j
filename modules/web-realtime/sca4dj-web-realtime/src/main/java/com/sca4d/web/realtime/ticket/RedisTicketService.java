@@ -102,7 +102,10 @@ public class RedisTicketService implements WebRealtimeTicketService {
     /** 从 classpath 加载一次性票据原子消费脚本。 */
     private static @NotNull DefaultRedisScript<String> consumeScript() {
         DefaultRedisScript<String> script = new DefaultRedisScript<>();
-        script.setLocation(new ClassPathResource("redis/web-realtime/ticket-consume.lua"));
+        script.setLocation(
+                new ClassPathResource(
+                        "redis/web-realtime/ticket-consume.lua",
+                        RedisTicketService.class.getClassLoader()));
         script.setResultType(String.class);
         return script;
     }

@@ -146,7 +146,10 @@ public class RedisTotpEnrollmentStore {
 
     private static DefaultRedisScript<Long> consumeScript() {
         DefaultRedisScript<Long> script = new DefaultRedisScript<>();
-        script.setLocation(new ClassPathResource("redis/authentication/totp-enrollment/consume.lua"));
+        script.setLocation(
+                new ClassPathResource(
+                        "redis/authentication/totp-enrollment/consume.lua",
+                        RedisTotpEnrollmentStore.class.getClassLoader()));
         script.setResultType(Long.class);
         return script;
     }

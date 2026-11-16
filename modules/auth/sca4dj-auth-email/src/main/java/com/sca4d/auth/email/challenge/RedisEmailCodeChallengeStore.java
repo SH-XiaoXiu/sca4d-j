@@ -174,7 +174,10 @@ public class RedisEmailCodeChallengeStore {
     /** 加载按版本、状态和到期时间原子消费或累计错误次数的 Lua。 */
     private static @NotNull DefaultRedisScript<Long> verifyScript() {
         DefaultRedisScript<Long> script = new DefaultRedisScript<>();
-        script.setLocation(new ClassPathResource("redis/authentication/email-code/verify.lua"));
+        script.setLocation(
+                new ClassPathResource(
+                        "redis/authentication/email-code/verify.lua",
+                        RedisEmailCodeChallengeStore.class.getClassLoader()));
         script.setResultType(Long.class);
         return script;
     }

@@ -362,7 +362,10 @@ public class RedisConnectionRegistry implements ConnectionRegistry {
     /** 从 classpath 加载一个返回 Long 的 Redis 原子脚本。 */
     private static @NotNull DefaultRedisScript<Long> script(@NotNull String fileName) {
         DefaultRedisScript<Long> script = new DefaultRedisScript<>();
-        script.setLocation(new ClassPathResource("redis/web-realtime/" + fileName));
+        script.setLocation(
+                new ClassPathResource(
+                        "redis/web-realtime/" + fileName,
+                        RedisConnectionRegistry.class.getClassLoader()));
         script.setResultType(Long.class);
         return script;
     }

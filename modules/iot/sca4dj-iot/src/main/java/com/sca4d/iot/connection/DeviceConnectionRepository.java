@@ -58,7 +58,10 @@ public class DeviceConnectionRepository implements DeviceConnectionReceiver, Dev
 
     static {
         DefaultRedisScript<List<Object>> script = new DefaultRedisScript<>();
-        script.setLocation(new ClassPathResource("redis/iot/connection/find-by-device.lua"));
+        script.setLocation(
+                new ClassPathResource(
+                        "redis/iot/connection/find-by-device.lua",
+                        DeviceConnectionRepository.class.getClassLoader()));
         @SuppressWarnings("unchecked")
         Class<List<Object>> resultType = (Class<List<Object>>) (Class<?>) List.class;
         script.setResultType(resultType);
@@ -403,7 +406,10 @@ public class DeviceConnectionRepository implements DeviceConnectionReceiver, Dev
     /** 从 classpath 加载返回 Long 的连接状态 Redis 脚本。 */
     private static @NotNull DefaultRedisScript<Long> script(@NotNull String fileName) {
         DefaultRedisScript<Long> script = new DefaultRedisScript<>();
-        script.setLocation(new ClassPathResource("redis/iot/connection/" + fileName));
+        script.setLocation(
+                new ClassPathResource(
+                        "redis/iot/connection/" + fileName,
+                        DeviceConnectionRepository.class.getClassLoader()));
         script.setResultType(Long.class);
         return script;
     }

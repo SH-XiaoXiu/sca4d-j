@@ -248,7 +248,7 @@ public class RedisIdempotencyStore implements IdempotencyStore {
     /** 创建从 classpath 读取的 Redis Lua 脚本定义。 */
     private static <T> DefaultRedisScript<T> script(String path, Class<T> resultType) {
         DefaultRedisScript<T> script = new DefaultRedisScript<>();
-        script.setLocation(new ClassPathResource(path));
+        script.setLocation(new ClassPathResource(path, RedisIdempotencyStore.class.getClassLoader()));
         script.setResultType(resultType);
         return script;
     }

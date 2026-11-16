@@ -326,7 +326,8 @@ public class RedisReportedStateStore implements ReportedStateStore {
     /** 从 classpath 加载原子更新 latest reported 的 Lua 脚本。 */
     private static @NotNull DefaultRedisScript<String> updateScript() {
         DefaultRedisScript<String> script = new DefaultRedisScript<>();
-        script.setLocation(new ClassPathResource("redis/iot/reported/update.lua"));
+        script.setLocation(
+                new ClassPathResource("redis/iot/reported/update.lua", RedisReportedStateStore.class.getClassLoader()));
         script.setResultType(String.class);
         return script;
     }

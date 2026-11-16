@@ -304,7 +304,8 @@ public class RedisRbacPermissionCache implements RbacPermissionCache {
      */
     private static @NotNull DefaultRedisScript<Long> script(@NotNull String fileName) {
         DefaultRedisScript<Long> script = new DefaultRedisScript<>();
-        script.setLocation(new ClassPathResource("redis/iam/rbac/" + fileName));
+        script.setLocation(
+                new ClassPathResource("redis/iam/rbac/" + fileName, RedisRbacPermissionCache.class.getClassLoader()));
         script.setResultType(Long.class);
         return script;
     }

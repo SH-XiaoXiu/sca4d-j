@@ -143,7 +143,10 @@ public class RedisSmsCodeChallengeStore {
     /** 加载按版本、状态和到期时间原子消费或累计错误次数的 Lua。 */
     private static DefaultRedisScript<Long> verifyScript() {
         DefaultRedisScript<Long> script = new DefaultRedisScript<>();
-        script.setLocation(new ClassPathResource("redis/authentication/sms-code/verify.lua"));
+        script.setLocation(
+                new ClassPathResource(
+                        "redis/authentication/sms-code/verify.lua",
+                        RedisSmsCodeChallengeStore.class.getClassLoader()));
         script.setResultType(Long.class);
         return script;
     }
