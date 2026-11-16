@@ -10,10 +10,11 @@
 - [DeviceConnectionAdmission](/javadoc/modules/iot/sca4dj-iot-api/com/sca4d/iot/api/connection/DeviceConnectionAdmission.html)、DeviceConnectionReceiver 与 DeviceConnectionTerminator 分别处理连接准入、当前连接事实和协议断连。
 - DeviceUplinkReceiver 接收协议适配器转换后的 reported、事件与业务 ACK。
 - DeviceTransport 由协议适配器实现，通用消息 Consumer 通过它发送标准下行。
-- [ReportedStateStore](/javadoc/modules/iot/sca4dj-iot-api/com/sca4d/iot/api/state/ReportedStateStore.html) 保存 latest reported，可以由 PostgreSQL、Redis 或具体应用的其他实现提供。
+- [ReportedStateStore](/javadoc/modules/iot/sca4dj-iot-api/com/sca4d/iot/api/state/ReportedStateStore.html) 保存 latest reported，可以由 PostgreSQL、Redis 或具体应用的其他实现提供。配置键 `sca4dj.iot.reported.store` 选择内置实现，默认 `POSTGRESQL`，可选 `REDIS`；两者对变化事件的保证不同，见下文“平台事件”。
 - [DeviceHistoryStore](/javadoc/modules/iot/sca4dj-iot-api/com/sca4d/iot/api/history/DeviceHistoryStore.html) 读取遥测、事件、ACK 和设备定时执行历史。IoT 基础模块只依赖接口定义，不拥有历史数据库。
 - [DeviceRuntimeQueryService](/capabilities/iot/device-runtime-query)、[DeviceHistoryQueryService](/capabilities/iot/device-history-query)、[DeviceScheduleService](/capabilities/iot/device-scheduling) 和 [DeviceScheduleQueryService](/javadoc/modules/iot/sca4dj-iot-api/com/sca4d/iot/api/schedule/DeviceScheduleQueryService.html) 分别管理当前状态、历史查询和设备定时。
-- [DeviceChangePublisher](/javadoc/modules/iot/sca4dj-iot-api/com/sca4d/iot/api/change/DeviceChangePublisher.html) 接收事务提交后的数据区域失效通知。具体应用可以把它转换成浏览器 Realtime 事件。
+- [DeviceChangePublisher](/javadoc/modules/iot/sca4dj-iot-api/com/sca4d/iot/api/change/DeviceChangePublisher.html) 接收事务提交后的数据区域失效通知，只携带 Device 标识和变化区域，允许丢失。具体应用可以把它转换成浏览器 Realtime 事件。需要根据设备事件写入业务状态的实现，应消费下面的平台事件，不应在这个接口里回读历史推断：下行命令是否完成用 `IOT/DOWNLINK/FINISHED`，上报属性值是否变化用 `IOT/REPORTED/CHANGED`；“当前上报是否满足某个条件”由应用按自己的周期重新求值，上报本身不提供可靠投递，设备会重复上报，丢失一次等价于这次上报没有到达。实现不能再调用 `DeviceChangeNotifier.changed`，通知器不防止重入。
+- 平台事件是 IoT 状态机落库后通过 `MessageBus` 发布的强类型事件，应用用 `EventHandler` 消费，见下文“平台事件”。
 
 `sca4dj-iot` 公开 ProductService、ThingModelService、DeviceService、DesiredStateService 和 DeviceCommandService 等 Java Service，供具体应用组合业务流程。自动配置不创建 HTTP 路由。
 
@@ -51,6 +52,29 @@ IoT 使用通用 [MessageBus](/javadoc/core/sca4dj-core-api/com/sca4d/core/api/m
 - Telemetry 在 reported 主事务提交后使用 `DispatchPolicy.afterCommit()`。它不写 Outbox。Broker 发布失败可能丢失这一批历史样本，但不会回滚 latest reported。
 - 物模型事件按 ThingEvent 的 delivery 声明发布。`RELIABLE` 在主事务写通用 `messaging_outbox`，其他事件在提交后直接发布。
 - 下行发送、ACK 超时、断连、每个首次接受的 ACK 阶段和设备定时执行结果必须可靠发布，统一使用 `messaging_outbox`。
+
+## 平台事件
+
+IoT 状态机把已经落库的设备状态变化发布成固定结构的 Event，事件类型定义在 `IotMessageTypes`，载荷在 `sca4dj-iot-api` 的 `com.sca4d.iot.api.event` 包。它们和物模型事件分开：物模型事件的字段由 Product 的物模型在运行时定义，只能用 `Map` 承载；平台事件的结构固定在 Java 类型里。
+
+| 事件类型 | 载荷 | 发布时机 | 投递 |
+|---|---|---|---|
+| `IOT/REPORTED/CHANGED` | `DeviceReportedChanged` | reported 字段组被接受，且至少一个非遥测属性的值变化。载荷包含变化属性的旧值、新值、字段组版本，以及写入后该字段组的完整非遥测属性值 `values` | Outbox |
+| `IOT/DOWNLINK/FINISHED` | `DeviceDownlinkFinished` | 下行消息进入终态：成功、失败、过期、取消或被更新的 desired 取代。载荷包含失败码和尝试次数 | Outbox |
+| `IOT/DOWNLINK/ACKNOWLEDGED` | `DeviceDownlinkAcknowledged` | 下行消息首次接受一个 ACK 阶段 | Outbox |
+| `IOT/SCHEDULE/EXECUTED` | `DeviceScheduleExecuted` | 定时规则在计划时间产生执行结果 | Outbox |
+| `IOT/CONNECTION/CHANGED` | `DeviceConnectionChanged` | Device 当前连接上线、被断开事件删除或被连接对账移除 | 立即发布 |
+
+规则：
+
+- 以 PostgreSQL 保存 latest reported 时（默认），事件与产生它的状态变化在同一事务内登记到 Outbox，要么一起提交，要么一起回滚。消费者失败只重试消费者自己，不影响设备状态，例如 ACK 已经写入的终态。
+- 选择 `sca4dj.iot.reported.store=REDIS` 时，latest reported 不在数据库事务内：Redis 写入成功后，如果事务回滚，Redis 里的值已经变化，Outbox 里的事件随事务一起回滚。设备重发同一报文时，顺序值相同的命中重复，平台生成顺序值的则属性值已经相同，两种情况都不会再产生变化，事件不会补发，即变化事件至多一次。需要用 `IOT/REPORTED/CHANGED` 或 reported 变化推进业务状态的应用必须使用默认的 PostgreSQL 实现。
+- Outbox 至少投递一次，不保证顺序。消费者必须幂等，状态型消费者应按事件自带的单调值做条件写入：reported 变化用 `version`，下行用 `finishedAt`，旧事件晚到时不能覆盖新状态。
+- 属性是否属于遥测由物模型的 `ThingProperty.telemetry()` 声明。遥测属性仍写入 latest reported，但不会进入 `IOT/REPORTED/CHANGED`，包括 `changes` 和 `values`，它们通过 Telemetry 样本发布。
+- `values` 是写入后该字段组的完整非遥测属性值，与 `version` 对应。消费者需要整组属性（例如把几个属性合起来才有意义）时直接使用它，不要在处理事件时回读 latest reported 快照：快照可能已经被后面的写入更新，连续两次变化会被当成同一份内容。
+- reported 变化只在值变化时发布。需要确认“已经读到某个值”的流程，应在命令进入终态后读取当前 reported 快照并检查 `observedAt`，不能只等变化事件。
+- `previousVersion` 为空表示平台第一次收到该字段组，变化里的旧值全部缺失。这是否算一次“进入”由消费者按业务判断。
+- 连接记录保存在 Redis 中，没有数据库事务，因此立即发布，失败只记录警告；连接对账会重新登记仍然存在的连接。Redis 记录因 TTL 自然过期时不会发布下线事件。
 
 启用 `sca4dj-iot-timescale` 后，消息 Consumer 直接把 Telemetry 写入 `iot_telemetry_sample`，并把物模型事件、ACK 和设备定时执行结果写入 `iot_event`。TimescaleDB 不参与 IoT 主事务，也没有高频 Outbox、通信日志、ACK 历史或定时执行专表。
 
@@ -135,10 +159,10 @@ IoT 领域 RetryPolicy 保留设备消息和失败码判断。默认命令与 de
 具体应用通过以下 Spring Bean 扩展 IoT 基础模块：
 
 - **DeviceConnectionAdmission**：实现连接准入，把协议输入转换为认证输入并组合 Device、Account、Auth 和 Session。应用必须提供该 Bean。
-- **ReportedStateStore**：替换 latest reported 的存储。自动配置在未提供时使用 PostgreSQL 默认实现。
+- **ReportedStateStore**：替换 latest reported 的存储。自动配置在未提供时使用 PostgreSQL 默认实现。`update` 被接受时返回的 `ReportedStateWriteResult` 必须同时包含值变化和写入后该字段组的完整属性值，平台据此发布 `IOT/REPORTED/CHANGED`。
 - **DeviceOnlinePolicy**：替换在线判定。自动配置在未提供时使用 `ConnectionPresentDeviceOnlinePolicy`。
 - **DeviceUplinkReceiver**：替换上行接收逻辑。自动配置在未提供时使用默认 Receiver。
-- **DeviceDispatchAdmission**：控制每次发送尝试的准入。未提供时直接允许发送。
+- **DeviceDispatchAdmission**：控制每次发送尝试的准入，`admit` 占用共享传输资源，`released` 在下行离开发送状态的同一事务内释放并返回需要唤醒的消息。未提供时直接允许发送。
 - **DeviceHistoryStore**：提供遥测、事件、ACK 与设备定时执行历史。未提供时，历史查询返回依赖不可用错误。
 - **DeviceProtocol**：每个协议实现登记为 Bean。DeviceProtocolCatalog 接收全部协议 Bean，并按 code 查找。
 

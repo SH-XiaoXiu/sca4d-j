@@ -50,6 +50,8 @@ public class DeviceDispatchHandler implements MessageHandler<DeviceDispatchMessa
 
     private final @NotNull DistributedLock distributedLock;
 
+    private final @NotNull DownlinkCompletion completion;
+
     private final @NotNull MessageCodec<DeviceDispatchMessage> codec;
 
     private final @NotNull TransactionTemplate transactions;
@@ -61,6 +63,7 @@ public class DeviceDispatchHandler implements MessageHandler<DeviceDispatchMessa
             @NotNull DeviceDeliveryScheduler messages,
             @NotNull Clock clock,
             @NotNull DeviceChangeNotifier changes,
+            @NotNull DownlinkCompletion completion,
             @NotNull DistributedLock distributedLock,
             @NotNull TransactionTemplate transactions,
             @NotNull MessageCodec<DeviceDispatchMessage> codec,
@@ -70,6 +73,7 @@ public class DeviceDispatchHandler implements MessageHandler<DeviceDispatchMessa
         this.messages = Objects.requireNonNull(messages, "下行消息发布器不能为空");
         this.clock = Objects.requireNonNull(clock, "下行 Consumer 时钟不能为空");
         this.changes = Objects.requireNonNull(changes, "Device 变化通知器不能为空");
+        this.completion = Objects.requireNonNull(completion, "下行完成服务不能为空");
         this.distributedLock = Objects.requireNonNull(distributedLock, "下行分布式锁不能为空");
         this.codec = Objects.requireNonNull(codec, "下行消息 Codec 不能为空");
         this.transactions = Objects.requireNonNull(transactions, "下行事务模板不能为空");
@@ -137,14 +141,14 @@ public class DeviceDispatchHandler implements MessageHandler<DeviceDispatchMessa
         }
         Instant now = clock.instant();
         if (current.expiresAt().filter(expiry -> !expiry.isAfter(now)).isPresent()) {
-            downlinks.complete(current.messageId(), DeviceDownlinkStatus.EXPIRED, null, now);
+            completion.complete(current, DeviceDownlinkStatus.EXPIRED, null, now);
             changes.changed(current.deviceId(), DeviceChangeArea.DOWNLINK, now);
             return null;
         }
         DeviceDispatchDecision decision = admission.admit(current, dispatch.attempt(), now);
         if (decision.failure().isPresent()) {
-            downlinks.complete(
-                    current.messageId(),
+            completion.complete(
+                    current,
                     DeviceDownlinkStatus.FAILED,
                     decision.failure().orElseThrow().code(),
                     now);
@@ -194,6 +198,8 @@ public class DeviceDispatchHandler implements MessageHandler<DeviceDispatchMessa
                     publishedAt)) {
                 return;
             }
+            completion.publishFinished(sending, DeviceDownlinkStatus.SUCCEEDED, null, publishedAt);
+            completion.released(sending.messageId(), publishedAt);
         }
         changes.changed(sending.deviceId(), DeviceChangeArea.DOWNLINK, publishedAt);
         LOG.debug(
@@ -214,6 +220,7 @@ public class DeviceDispatchHandler implements MessageHandler<DeviceDispatchMessa
                 return;
             }
             messages.publishDispatch(message.messageId(), Math.incrementExact(message.attemptCount()), retryAt);
+            completion.released(message.messageId(), now);
             LOG.warn(
                     "Device 下行等待重试 | messageId={} failure={} attempt={} retryAt={}",
                     message.messageId(),
@@ -221,8 +228,8 @@ public class DeviceDispatchHandler implements MessageHandler<DeviceDispatchMessa
                     message.attemptCount(),
                     retryAt);
         } else {
-            downlinks.complete(
-                    message.messageId(),
+            completion.complete(
+                    message,
                     DeviceDownlinkStatus.FAILED,
                     decision.stopFailure().orElse(failure).code(),
                     now);

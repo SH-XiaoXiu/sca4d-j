@@ -196,7 +196,7 @@ class DefaultDeviceScheduleServiceTest {
                 argThat(
                         message -> {
                             Event<?> event = (Event<?>) message;
-                            return IotMessageTypes.DEVICE_EVENT_OCCURRED.equals(event.type())
+                            return IotMessageTypes.SCHEDULE_EXECUTED.equals(event.type())
                                     && "schedule-execution:10:2026-08-05T10:00:00Z".equals(event.businessKey());
                         }),
                 argThat(policy -> policy.mode() == DispatchPolicy.Mode.OUTBOX));

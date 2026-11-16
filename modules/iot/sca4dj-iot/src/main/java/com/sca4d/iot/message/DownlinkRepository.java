@@ -219,13 +219,22 @@ public class DownlinkRepository {
         return desired.deleteBinding(deviceId, bindingGeneration);
     }
 
-    /** 将指定属性尚未结束的 desired 消息改为给定状态。 */
-    public void finishPreviousDesiredMessages(
+    /**
+     * 将指定属性尚未结束的 desired 消息改为给定状态。
+     *
+     * @return 被结束的消息在修改之前的状态；没有未结束消息时为空列表
+     */
+    public @NotNull List<DeviceDownlink> finishPreviousDesiredMessages(
             long deviceId,
             long bindingGeneration,
             @NotNull String propertyCode,
             @NotNull DeviceDownlinkStatus status,
             @NotNull Instant now) {
+        List<DeviceDownlink> active = messages
+                .selectActiveDesiredMessages(deviceId, bindingGeneration, propertyCode, ACTIVE_STATUSES)
+                .stream()
+                .map(this::toMessage)
+                .toList();
         int changed = messages.updateProgress(
                 null,
                 deviceId,
@@ -240,6 +249,7 @@ public class DownlinkRepository {
                 Patch.set(Objects.requireNonNull(now, "下行时间不能为空")),
                 Patch.ignore());
         AffectedRowCounts.requireAtLeast(changed, 0, "完成旧 desired 下行消息");
+        return active;
     }
 
     /** 保存一条标准下行消息。 */
@@ -560,7 +570,8 @@ public class DownlinkRepository {
                 row.status(),
                 row.attemptCount(),
                 row.expiresAt(),
-                row.createdAt());
+                row.createdAt(),
+                row.failureCode());
     }
 
     /** 把回执查询结果转换成公开业务回执。 */

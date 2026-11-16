@@ -14,7 +14,7 @@ MyBatis 会话对象和 TimescaleMapper 使用 [IotTimescale](/capabilities/iot/
 
 `iot_telemetry_sample` 按 `observed_at` 建立 hypertable，使用 `(observed_at, message_id, sample_index)` 主键处理消息重复投递。`iot_event` 按 `occurred_at` 建立 hypertable，使用 `(occurred_at, message_id)` 主键。`iot_event` 的来源事件唯一索引包含分区时间，因为 TimescaleDB 的 hypertable 唯一索引必须包含全部分区列。
 
-TelemetryConsumer 消费事务提交后的消息，并直接批量写入 `iot_telemetry_sample`。EventConsumer 消费物模型事件、ACK 阶段和设备定时执行事件，并写入 `iot_event`。模块没有 IoT 专用 Outbox、ACK 表、定时执行表或通信日志表。
+TelemetryConsumer 消费事务提交后的消息，并直接批量写入 `iot_telemetry_sample`。EventConsumer 消费物模型事件，ACK 和定时执行事件各有一个 Consumer，分别消费 `IOT/DOWNLINK/ACKNOWLEDGED` 和 `IOT/SCHEDULE/EXECUTED`。它们都写入 `iot_event`，ACK 和定时执行事件仍使用 `$downlink.ack`、`$schedule.execution` 作为 `event_code`，表结构、索引和历史查询不变。模块没有 IoT 专用 Outbox、ACK 表、定时执行表或通信日志表。
 
 ACK 事件的 `message_id` 是通用 Messaging 分配的事件消息标识。关联的下行消息标识保存在 `data_json.messageId` 中。按下行查询回执时使用 `data_json.messageId`。`iot_event` 上对应的部分索引只包含 `$downlink.ack` 事件，并按接收时间、发生时间和事件消息标识排序。
 

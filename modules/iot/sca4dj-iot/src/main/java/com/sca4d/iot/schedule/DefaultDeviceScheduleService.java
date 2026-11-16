@@ -14,7 +14,7 @@ import com.sca4d.core.api.query.PageRequest;
 import com.sca4d.iot.IotErrorCode;
 import com.sca4d.iot.api.Device;
 import com.sca4d.iot.api.change.DeviceChangeArea;
-import com.sca4d.iot.api.history.DeviceEventMessage;
+import com.sca4d.iot.api.event.DeviceScheduleExecuted;
 import com.sca4d.iot.api.history.DeviceHistoryStore;
 import com.sca4d.iot.api.message.DeviceDownlink;
 import com.sca4d.iot.api.message.IotMessageTypes;
@@ -46,7 +46,6 @@ import java.time.DateTimeException;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZonedDateTime;
-import java.util.LinkedHashMap;
 import java.util.Objects;
 
 /** 管理 PostgreSQL 权威设备定时规则，并把每次执行发布成统一 IoT 事件。 */
@@ -372,32 +371,21 @@ public class DefaultDeviceScheduleService implements DeviceScheduleService, Devi
                 failureCode)) {
             throw new BusinessException(IotErrorCode.STATE_CONFLICT);
         }
-        LinkedHashMap<String, Object> data = new LinkedHashMap<>();
-        data.put("scheduleId", schedule.scheduleId());
-        data.put("plannedAt", plannedAt.toString());
-        data.put("triggeredAt", triggeredAt.toString());
-        data.put("status", executionStatus.name());
-        if (messageId != null) {
-            data.put("messageId", messageId);
-        }
-        if (failureCode != null) {
-            data.put("failureCode", failureCode);
-        }
         String sourceEventId = schedule.scheduleId() + ":" + plannedAt;
         Device device = devices.find(schedule.deviceId())
                 .orElseThrow(() -> new BusinessException(IotErrorCode.DEVICE_NOT_FOUND));
-        DeviceEventMessage payload = new DeviceEventMessage(
+        DeviceScheduleExecuted payload = new DeviceScheduleExecuted(
                 schedule.deviceId(),
                 device.bindingGeneration(),
-                "$schedule.execution",
-                sourceEventId,
-                data,
+                schedule.scheduleId(),
                 plannedAt,
-                true,
-                triggeredAt);
+                triggeredAt,
+                executionStatus,
+                messageId,
+                failureCode);
         Id eventMessageId = messages.dispatch(
                 new Event<>(
-                        IotMessageTypes.DEVICE_EVENT_OCCURRED,
+                        IotMessageTypes.SCHEDULE_EXECUTED,
                         "schedule-execution:" + sourceEventId,
                         plannedAt,
                         payload),

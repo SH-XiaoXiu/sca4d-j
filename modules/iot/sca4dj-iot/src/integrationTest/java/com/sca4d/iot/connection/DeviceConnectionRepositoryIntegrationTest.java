@@ -2,10 +2,19 @@ package com.sca4d.iot.connection;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.reset;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.springframework.data.redis.serializer.StringRedisSerializer.UTF_8;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sca4d.core.api.event.Event;
 import com.sca4d.core.api.isolation.AppName;
+import com.sca4d.core.api.messaging.DispatchPolicy;
+import com.sca4d.core.api.messaging.MessageBus;
 import com.sca4d.core.api.name.Key;
 import com.sca4d.core.api.name.code.TreeCode;
 import com.sca4d.core.spring.redis.KeyRedisSerializer;
@@ -16,9 +25,12 @@ import com.sca4d.iot.api.DeviceAccessMethod;
 import com.sca4d.iot.api.connection.DeviceConnection;
 import com.sca4d.iot.api.connection.DeviceConnectionId;
 import com.sca4d.iot.api.connection.DeviceConnectionProtocol;
+import com.sca4d.iot.api.event.DeviceConnectionChanged;
 import com.sca4d.iot.api.state.ReportedMergeMode;
 import com.sca4d.iot.api.state.ReportedStateUpdate;
+import com.sca4d.iot.api.state.ReportedStateWriteResult;
 import com.sca4d.iot.change.DeviceChangeNotifier;
+import com.sca4d.iot.exception.IotException;
 import com.sca4d.iot.model.ThingDataJsonCodec;
 import com.sca4d.iot.state.RedisReportedStateStore;
 import com.sca4d.iot.state.ReportedStateKeyMigration;
@@ -27,6 +39,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.data.redis.connection.RedisStandaloneConfiguration;
 import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
 import org.springframework.data.redis.core.RedisCallback;
@@ -53,6 +66,8 @@ import java.util.stream.LongStream;
 class DeviceConnectionRepositoryIntegrationTest {
 
     private static final Instant NOW = Instant.parse("2026-08-27T02:00:00Z");
+
+    private static final MessageBus messages = mock(MessageBus.class);
 
     @Test
     @DisplayName("reported批量读取分批且只返回指定绑定，单设备与批量结果一致")
@@ -90,6 +105,56 @@ class DeviceConnectionRepositoryIntegrationTest {
         assertThat(store.find(71, 1).getFirst().values()).isEqualTo(result.get(71L).values());
         assertThat(store.find(bindings, "missing")).isEmpty();
         assertThat(store.find(Map.of(), "status")).isEmpty();
+    }
+
+    @Test
+    @DisplayName("reported 写入返回属性的旧值和新值，重复与较旧的报文没有变化")
+    void reportsPreviousValuesOfChangedProperties() {
+        RedisReportedStateStore store = new RedisReportedStateStore(
+                redis,
+                new ThingDataJsonCodec(new ObjectMapper()),
+                new RedisBatches(new RedisPipelineProperties()));
+        var first = new ReportedStateUpdate(
+                "status",
+                ReportedMergeMode.SNAPSHOT,
+                Set.of("power", "mode"),
+                Map.of("power", 1, "mode", "AUTO"),
+                "test",
+                "1",
+                NOW);
+        var second = new ReportedStateUpdate(
+                "status",
+                ReportedMergeMode.SNAPSHOT,
+                Set.of("power", "mode"),
+                Map.of("power", 2),
+                "test",
+                "2",
+                NOW.plusSeconds(1));
+
+        var created = store.update(72, 1, first, first.values(), "test", "1", NOW);
+        var changed = store.update(72, 1, second, second.values(), "test", "2", NOW.plusSeconds(1));
+        var duplicate = store.update(72, 1, second, second.values(), "test", "2", NOW.plusSeconds(2));
+        var older = store.update(72, 1, first, first.values(), "test", "1", NOW.plusSeconds(3));
+
+        assertThat(created.previousVersion()).isZero();
+        assertThat(created.changes()).containsOnlyKeys("power", "mode");
+        assertThat(created.changes().get("power").previous()).isNull();
+        assertThat(changed.previousVersion()).isEqualTo(created.version());
+        assertThat(changed.changes()).containsOnlyKeys("power", "mode");
+        assertThat(changed.changes().get("power").previous()).isEqualTo(1);
+        assertThat(changed.changes().get("power").current()).isEqualTo(2);
+        // 快照覆盖移除的属性：旧值保留，新值缺失。
+        assertThat(changed.changes().get("mode").previous()).isEqualTo("AUTO");
+        assertThat(changed.changes().get("mode").current()).isNull();
+        // 写入后的完整值与 version 对应：快照覆盖移除的属性不再出现。
+        assertThat(created.values()).isEqualTo(Map.of("power", 1, "mode", "AUTO"));
+        assertThat(changed.values()).isEqualTo(Map.of("power", 2));
+        assertThat(duplicate.outcome()).isEqualTo(ReportedStateWriteResult.Outcome.DUPLICATE);
+        assertThat(duplicate.changes()).isEmpty();
+        assertThat(duplicate.values()).isEmpty();
+        assertThat(older.outcome()).isEqualTo(ReportedStateWriteResult.Outcome.OLDER);
+        assertThat(older.changes()).isEmpty();
+        assertThat(older.values()).isEmpty();
     }
 
     @Test
@@ -203,13 +268,41 @@ class DeviceConnectionRepositoryIntegrationTest {
     }
 
     @Test
+    @DisplayName("连接上线、主动断开和对账移除分别发布连接变化事件")
+    @SuppressWarnings("unchecked")
+    void publishesConnectionChangedFacts() {
+        DeviceConnectionRepository repository = repository(Clock.fixed(NOW, ZoneOffset.UTC));
+        DeviceConnection connection = device71Connection("fact-a", NOW);
+        reset(messages);
+
+        repository.connected(connection);
+        repository.connected(connection);
+        assertThat(repository.disconnected(DeviceConnectionProtocol.MQTT, connection.id())).isTrue();
+        repository.connected(device71Connection("fact-b", NOW.minusSeconds(5)));
+        repository.reconciled(DeviceConnectionProtocol.MQTT, List.of(), NOW);
+
+        ArgumentCaptor<Event<DeviceConnectionChanged>> events = ArgumentCaptor.forClass(Event.class);
+        verify(messages, times(4)).dispatch(
+                events.capture(),
+                argThat(policy -> policy.mode() == DispatchPolicy.Mode.IMMEDIATE));
+        assertThat(events.getAllValues())
+                .extracting(event -> event.payload().state(), event -> event.payload().reason())
+                .containsExactly(
+                        tuple(DeviceConnectionChanged.State.ONLINE, null),
+                        tuple(DeviceConnectionChanged.State.OFFLINE, null),
+                        tuple(DeviceConnectionChanged.State.ONLINE, null),
+                        tuple(DeviceConnectionChanged.State.OFFLINE, "RECONCILED"));
+        assertThat(events.getValue().payload().deviceId()).isEqualTo(71L);
+    }
+
+    @Test
     @DisplayName("损坏的连接主记录明确失败")
     void rejectsCorruptedConnectionFields() {
         redis.opsForZSet().add(deviceKey(71L), "corrupt", NOW.plusSeconds(60).toEpochMilli());
         redis.opsForHash().put(corruptConnectionKey(), "deviceId", "71");
 
         assertThatThrownBy(() -> repository(Clock.fixed(NOW, ZoneOffset.UTC)).connections(71L))
-                .isInstanceOf(IllegalStateException.class)
+                .isInstanceOf(IotException.class)
                 .hasMessageContaining("protocol");
     }
 
@@ -220,7 +313,8 @@ class DeviceConnectionRepositoryIntegrationTest {
                 clock,
                 Duration.ofMinutes(1),
                 new DeviceChangeNotifier(() -> List.of()),
-                new RedisBatches(new RedisPipelineProperties()));
+                new RedisBatches(new RedisPipelineProperties()),
+                messages);
     }
 
     /** 创建 Device 71 不使用 Session 的 MQTT 连接信息。 */

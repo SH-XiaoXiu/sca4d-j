@@ -13,6 +13,7 @@ import com.sca4d.core.api.id.Id;
 import com.sca4d.core.api.id.IdGenerator;
 import com.sca4d.core.api.messaging.IncomingMessage;
 import com.sca4d.core.api.messaging.JacksonMessageCodec;
+import com.sca4d.core.api.messaging.MessageBus;
 import com.sca4d.core.api.name.Name;
 import com.sca4d.core.api.name.code.TreeCode;
 import com.sca4d.core.spring.persistence.batch.SqlBatchProperties;
@@ -130,6 +131,11 @@ class DeviceCommandCancellationIntegrationTest {
                 mock(IdGenerator.class),
                 Clock.fixed(NOW, ZoneOffset.UTC),
                 changes,
+                new DownlinkCompletion(
+                        repository,
+                        mock(MessageBus.class),
+                        mock(DeviceDeliveryScheduler.class),
+                        () -> (message, attempt, now) -> DeviceDispatchDecision.allow()),
                 publisher);
         mapper.insertDownlinkMessage(
                 11L,
@@ -210,6 +216,11 @@ class DeviceCommandCancellationIntegrationTest {
                 publisher,
                 Clock.fixed(NOW, ZoneOffset.UTC),
                 changes,
+                new DownlinkCompletion(
+                        repository,
+                        mock(MessageBus.class),
+                        mock(DeviceDeliveryScheduler.class),
+                        () -> (message, attempt, now) -> DeviceDispatchDecision.allow()),
                 lock,
                 transactions,
                 new JacksonMessageCodec<>(

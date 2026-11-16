@@ -12,6 +12,7 @@ import com.sca4d.core.api.concurrent.LockKey;
 import com.sca4d.core.api.messaging.MessageBus;
 import com.sca4d.iot.api.message.AcknowledgementPolicy;
 import com.sca4d.iot.api.message.DeviceAcknowledgement;
+import com.sca4d.iot.api.message.DeviceDispatchDecision;
 import com.sca4d.iot.api.message.DeviceDownlink;
 import com.sca4d.iot.api.message.DeviceDownlinkKind;
 import com.sca4d.iot.api.message.DeviceDownlinkStatus;
@@ -72,6 +73,11 @@ class DeviceAcknowledgementServiceTest {
                 downlinks,
                 Clock.fixed(NOW, ZoneOffset.UTC),
                 mock(DeviceChangeNotifier.class),
+                new DownlinkCompletion(
+                        downlinks,
+                        mock(MessageBus.class),
+                        mock(DeviceDeliveryScheduler.class),
+                        () -> (message, attempt, now) -> DeviceDispatchDecision.allow()),
                 mock(DeviceDeliveryScheduler.class),
                 mock(MessageBus.class),
                 distributedLock,

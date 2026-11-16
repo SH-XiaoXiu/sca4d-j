@@ -81,6 +81,14 @@ public interface DeviceDownlinkMapper {
     List<EncodedDownlinkMessage> selectDownlinkMessages(
             @Param("messageIds") @NotNull List<@NotNull Long> messageIds);
 
+    /** 读取指定 desired 属性当前处于给定状态的下行消息，用于结束它们之前登记终态事件。 */
+    @NotNull
+    List<EncodedDownlinkMessage> selectActiveDesiredMessages(
+            @Param("deviceId") long deviceId,
+            @Param("bindingGeneration") long bindingGeneration,
+            @Param("targetCode") @NotNull String targetCode,
+            @Param("statuses") @NotNull Set<DeviceDownlinkStatus> statuses);
+
     /** 按消息或 desired 属性范围和当前进展条件执行字段 Patch。 */
     int updateProgress(
             @Param("messageId") @Nullable Long messageId,

@@ -15,6 +15,7 @@ import com.sca4d.iot.api.state.ReportedMergeMode;
 import com.sca4d.iot.api.state.ReportedStateStore;
 import com.sca4d.iot.api.state.ReportedStateUpdate;
 import com.sca4d.iot.api.state.ReportedStateWriteResult;
+import com.sca4d.iot.api.state.ReportedValueChange;
 import com.sca4d.iot.model.ThingDataJsonCodec;
 import com.sca4d.iot.persistence.EncodedReportedGroup;
 import com.sca4d.iot.persistence.EncodedReportedGroupSnapshot;
@@ -30,6 +31,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
 
 /** 使用 PostgreSQL version 条件写入维护每个 Device 字段组的 latest reported 投影。 */
 public class PostgresqlReportedStateStore implements ReportedStateStore {
@@ -120,7 +123,13 @@ public class PostgresqlReportedStateStore implements ReportedStateStore {
                     latest,
                     receivedAt,
                     current.map(ReportedGroupState::version).orElse(null))) {
-                return new ReportedStateWriteResult(ReportedStateWriteResult.Outcome.ACCEPTED, version);
+                Map<String, Object> before = current.map(ReportedGroupState::values).orElse(Map.of());
+                return new ReportedStateWriteResult(
+                        ReportedStateWriteResult.Outcome.ACCEPTED,
+                        version,
+                        current.map(ReportedGroupState::version).orElse(0L),
+                        changes(before, latest),
+                        latest);
             }
             if (!WRITE_RETRY.evaluate(RetryContext.failed(attempt, false)).retrying()) {
                 AffectedRowCounts.requireSingle(
@@ -238,5 +247,25 @@ public class PostgresqlReportedStateStore implements ReportedStateStore {
                 row.version(),
                 row.observedAt(),
                 row.receivedAt());
+    }
+
+    /** 比较写入前后的属性值，用 JSON 编码判等，避免同一个值在不同数值类型下被判为变化。 */
+    private @NotNull Map<String, ReportedValueChange> changes(
+            @NotNull Map<String, Object> before,
+            @NotNull Map<String, Object> after) {
+        LinkedHashMap<String, ReportedValueChange> changes = new LinkedHashMap<>();
+        Set<String> codes = new TreeSet<>(before.keySet());
+        codes.addAll(after.keySet());
+        for (String code : codes) {
+            Object previous = before.get(code);
+            Object current = after.get(code);
+            boolean same = previous != null
+                    && current != null
+                    && json.encodeValue(previous).equals(json.encodeValue(current));
+            if (!same) {
+                changes.put(code, new ReportedValueChange(previous, current));
+            }
+        }
+        return changes;
     }
 }

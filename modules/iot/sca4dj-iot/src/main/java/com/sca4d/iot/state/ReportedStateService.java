@@ -13,6 +13,7 @@ import com.sca4d.iot.IotErrorCode;
 import com.sca4d.iot.api.Device;
 import com.sca4d.iot.api.ProductDefinition;
 import com.sca4d.iot.api.change.DeviceChangeArea;
+import com.sca4d.iot.api.event.DeviceReportedChanged;
 import com.sca4d.iot.api.history.DeviceEventMessage;
 import com.sca4d.iot.api.message.DeviceAcknowledgement;
 import com.sca4d.iot.api.message.IotMessageTypes;
@@ -25,6 +26,7 @@ import com.sca4d.iot.api.model.ThingProperty;
 import com.sca4d.iot.api.state.ReportedStateStore;
 import com.sca4d.iot.api.state.ReportedStateUpdate;
 import com.sca4d.iot.api.state.ReportedStateWriteResult;
+import com.sca4d.iot.api.state.ReportedValueChange;
 import com.sca4d.iot.api.state.ThingEventOccurrence;
 import com.sca4d.iot.api.telemetry.TelemetryBatch;
 import com.sca4d.iot.api.telemetry.TelemetrySample;
@@ -48,6 +50,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 /** 校验 Device 上报，更新 latest reported，收敛 ACK，并发布 Telemetry 和事件消息。 */
 public class ReportedStateService {
@@ -174,6 +177,11 @@ public class ReportedStateService {
             publishTelemetry(checkedDevice, model, normalized, input.observedAt(), receivedAt);
         }
 
+        // 把非遥测属性的值变化作为可靠事件发布，遥测属性只走 Telemetry 样本。
+        if (write.outcome() == ReportedStateWriteResult.Outcome.ACCEPTED) {
+            publishReportedChanged(checkedDevice, model, input, write, receivedAt);
+        }
+
         // 校验并发布同一报文携带的离散事件，最后按实际变化区域登记一次 Device 变化通知。
         boolean eventsChanged = publishEvents(checkedDevice, model, checkedEvents, receivedAt);
         EnumSet<DeviceChangeArea> changedAreas = EnumSet.noneOf(DeviceChangeArea.class);
@@ -289,6 +297,74 @@ public class ReportedStateService {
                 device.id(),
                 samples.size(),
                 telemetryMessageId);
+    }
+
+    /**
+     * 在当前事务内通过 Outbox 登记 reported 变化事件；变化的属性全部是遥测时不发布。
+     *
+     * <p>业务键使用字段组版本，同一 Device、绑定代数和字段组内不会重复。
+     */
+    private void publishReportedChanged(
+            Device device,
+            ThingModel model,
+            ReportedStateUpdate input,
+            ReportedStateWriteResult write,
+            Instant receivedAt) {
+        Map<String, ReportedValueChange> changes = write.changes()
+                .entrySet()
+                .stream()
+                .filter(entry -> {
+                    ThingProperty property = model.properties().get(entry.getKey());
+                    return property != null && !property.telemetry();
+                })
+                .collect(
+                        Collectors.toMap(
+                                Map.Entry::getKey,
+                                Map.Entry::getValue,
+                                (left, right) -> left,
+                                LinkedHashMap::new));
+        if (changes.isEmpty()) {
+            return;
+        }
+        // 完整值与变化使用同一个遥测过滤，遥测属性只通过 Telemetry 样本发布。
+        Map<String, Object> values = write.values()
+                .entrySet()
+                .stream()
+                .filter(entry -> {
+                    ThingProperty property = model.properties().get(entry.getKey());
+                    return property != null && !property.telemetry();
+                })
+                .collect(
+                        Collectors.toMap(
+                                Map.Entry::getKey,
+                                Map.Entry::getValue,
+                                (left, right) -> left,
+                                LinkedHashMap::new));
+        DeviceReportedChanged payload = new DeviceReportedChanged(
+                device.id(),
+                device.bindingGeneration(),
+                input.groupCode(),
+                write.version(),
+                write.previousVersion() == 0 ? null : write.previousVersion(),
+                changes,
+                values,
+                input.observedAt(),
+                receivedAt);
+        Id changedMessageId = messages.dispatch(
+                new Event<>(
+                        IotMessageTypes.REPORTED_CHANGED,
+                        "reported-changed:" + device.id() + ':' + device.bindingGeneration() + ':'
+                                + input.groupCode() + ':' + write.version(),
+                        receivedAt,
+                        payload),
+                DispatchPolicy.outbox()).messageId();
+        LOG.trace(
+                "reported 变化事件已登记 | deviceId={} group={} version={} changedCount={} messageId={}",
+                device.id(),
+                input.groupCode(),
+                write.version(),
+                changes.size(),
+                changedMessageId);
     }
 
     /** 校验离散事件，并按物模型声明选择提交后或 Outbox 可靠发布。 */

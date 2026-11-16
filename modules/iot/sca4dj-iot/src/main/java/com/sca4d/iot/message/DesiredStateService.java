@@ -64,6 +64,8 @@ public class DesiredStateService {
 
     private final @NotNull DeviceDeliveryScheduler messagePublisher;
 
+    private final @NotNull DownlinkCompletion completion;
+
     private final @NotNull IdGenerator ids;
 
     private final @NotNull ProductDefinitionCatalog products;
@@ -82,6 +84,7 @@ public class DesiredStateService {
             @NotNull IdGenerator ids,
             @NotNull Clock clock,
             @NotNull DeviceChangeNotifier changes,
+            @NotNull DownlinkCompletion completion,
             @NotNull ThingDataJsonCodec json,
             @NotNull DeviceDeliveryScheduler messagePublisher,
             int maxProperties) {
@@ -93,6 +96,7 @@ public class DesiredStateService {
         this.ids = Objects.requireNonNull(ids, "ID 生成器不能为空");
         this.clock = Objects.requireNonNull(clock, "desired 时钟不能为空");
         this.changes = Objects.requireNonNull(changes, "Device 变化通知器不能为空");
+        this.completion = Objects.requireNonNull(completion, "下行完成服务不能为空");
         this.json = Objects.requireNonNull(json, "Thing data JSON 编解码器不能为空");
         this.messagePublisher = Objects.requireNonNull(messagePublisher, "下行消息发布器不能为空");
         if (maxProperties < 1) {
@@ -200,12 +204,14 @@ public class DesiredStateService {
             for (Map.Entry<String, Object> changeEntry : changedSet.entrySet()) {
                 String code = changeEntry.getKey();
                 ThingProperty property = Objects.requireNonNull(properties.get(code), "desired 属性定义不存在: " + code);
-                downlinks.finishPreviousDesiredMessages(
+                for (DeviceDownlink previous : downlinks.finishPreviousDesiredMessages(
                         device.id(),
                         device.bindingGeneration(),
                         code,
                         DeviceDownlinkStatus.SUPERSEDED,
-                        changedAt);
+                        changedAt)) {
+                    completion.publishFinished(previous, DeviceDownlinkStatus.SUPERSEDED, null, changedAt);
+                }
                 downlinks.saveDesiredProperty(
                         device.id(),
                         device.bindingGeneration(),
@@ -234,12 +240,14 @@ public class DesiredStateService {
                 messages.add(message);
             }
             for (String code : changedClear) {
-                downlinks.finishPreviousDesiredMessages(
+                for (DeviceDownlink previous : downlinks.finishPreviousDesiredMessages(
                         device.id(),
                         device.bindingGeneration(),
                         code,
                         DeviceDownlinkStatus.CANCELLED,
-                        changedAt);
+                        changedAt)) {
+                    completion.publishFinished(previous, DeviceDownlinkStatus.CANCELLED, null, changedAt);
+                }
                 downlinks.deleteDesiredProperty(device.id(), device.bindingGeneration(), code);
             }
             result = new DesiredStateResult(desiredSequence, messages);

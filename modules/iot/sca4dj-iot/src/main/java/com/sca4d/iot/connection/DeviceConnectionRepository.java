@@ -3,6 +3,9 @@ package com.sca4d.iot.connection;
 import static com.sca4d.core.api.name.NameFormat.COLON;
 
 import com.sca4d.core.api.authentication.SessionId;
+import com.sca4d.core.api.event.Event;
+import com.sca4d.core.api.messaging.DispatchPolicy;
+import com.sca4d.core.api.messaging.MessageBus;
 import com.sca4d.core.api.name.Key;
 import com.sca4d.core.api.name.code.TreeCode;
 import com.sca4d.core.spring.redis.KeyRedisSerializer;
@@ -14,11 +17,15 @@ import com.sca4d.iot.api.connection.DeviceConnectionId;
 import com.sca4d.iot.api.connection.DeviceConnectionProtocol;
 import com.sca4d.iot.api.connection.DeviceConnectionQueryService;
 import com.sca4d.iot.api.connection.DeviceConnectionReceiver;
+import com.sca4d.iot.api.event.DeviceConnectionChanged;
+import com.sca4d.iot.api.message.IotMessageTypes;
 import com.sca4d.iot.change.DeviceChangeNotifier;
 import com.sca4d.iot.exception.IotException;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.redis.core.RedisOperations;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -58,6 +65,8 @@ public class DeviceConnectionRepository implements DeviceConnectionReceiver, Dev
         FIND_BY_DEVICE = script;
     }
 
+    private static final Logger LOG = LoggerFactory.getLogger(DeviceConnectionRepository.class);
+
     private final @NotNull Clock clock;
 
     private final @NotNull Duration ttl;
@@ -72,6 +81,8 @@ public class DeviceConnectionRepository implements DeviceConnectionReceiver, Dev
 
     private final @NotNull DeviceChangeNotifier changes;
 
+    private final @NotNull MessageBus messages;
+
     private final @NotNull RedisBatches redisBatches;
 
     /**
@@ -82,13 +93,16 @@ public class DeviceConnectionRepository implements DeviceConnectionReceiver, Dev
      * @param ttl 未续期连接信息的保留时间
      * @param changes Device 运行区域变化通知器
      * @param redisBatches Redis pipeline 批处理器
+     * @param messages 发布连接变化事件的消息总线
      */
     public DeviceConnectionRepository(
             @NotNull RedisTemplate<Key, String> redis,
             @NotNull Clock clock,
             @NotNull Duration ttl,
             @NotNull DeviceChangeNotifier changes,
-            @NotNull RedisBatches redisBatches) {
+            @NotNull RedisBatches redisBatches,
+            @NotNull MessageBus messages) {
+        this.messages = Objects.requireNonNull(messages, "MessageBus 不能为空");
         this.redis = Objects.requireNonNull(redis, "Connection Redis 不能为空");
         this.clock = Objects.requireNonNull(clock, "Connection 时钟不能为空");
         this.ttl = Objects.requireNonNull(ttl, "Connection TTL 不能为空");
@@ -122,7 +136,9 @@ public class DeviceConnectionRepository implements DeviceConnectionReceiver, Dev
                         checked.id().value()),
                 "连接 Redis Lua 脚本没有返回设备标识");
         if (changedDeviceId > 0) {
-            changes.changed(changedDeviceId, DeviceChangeArea.CONNECTION, clock.instant());
+            Instant now = clock.instant();
+            changes.changed(changedDeviceId, DeviceChangeArea.CONNECTION, now);
+            publishChanged(changedDeviceId, checked.id(), DeviceConnectionChanged.State.ONLINE, null, now);
         }
     }
 
@@ -131,6 +147,14 @@ public class DeviceConnectionRepository implements DeviceConnectionReceiver, Dev
     public boolean disconnected(
             @NotNull DeviceConnectionProtocol protocol,
             @NotNull DeviceConnectionId connectionId) {
+        return disconnected(protocol, connectionId, null);
+    }
+
+    /** 删除当前连接并在确实删除时发布下线事件；`reason` 说明下线来源，未知时为空。 */
+    private boolean disconnected(
+            @NotNull DeviceConnectionProtocol protocol,
+            @NotNull DeviceConnectionId connectionId,
+            @Nullable String reason) {
         DeviceConnectionProtocol checkedProtocol = Objects.requireNonNull(protocol, "DeviceConnectionProtocol 不能为空");
         DeviceConnectionId checkedId = Objects.requireNonNull(connectionId, "DeviceConnectionId 不能为空");
         long changedDeviceId = Objects.requireNonNull(
@@ -142,10 +166,40 @@ public class DeviceConnectionRepository implements DeviceConnectionReceiver, Dev
                         checkedId.value()),
                 "断开 Redis Lua 脚本没有返回设备标识");
         if (changedDeviceId > 0) {
-            changes.changed(changedDeviceId, DeviceChangeArea.CONNECTION, clock.instant());
+            Instant now = clock.instant();
+            changes.changed(changedDeviceId, DeviceChangeArea.CONNECTION, now);
+            publishChanged(changedDeviceId, checkedId, DeviceConnectionChanged.State.OFFLINE, reason, now);
             return true;
         }
         return false;
+    }
+
+    /**
+     * 发布连接变化事件。连接记录保存在 Redis 中，没有数据库事务可以绑定，因此立即发布；
+     * 发布失败只记录警告，连接对账会再次登记仍然存在的连接。
+     */
+    private void publishChanged(
+            long deviceId,
+            @NotNull DeviceConnectionId connectionId,
+            @NotNull DeviceConnectionChanged.State state,
+            @Nullable String reason,
+            @NotNull Instant now) {
+        try {
+            messages.dispatch(
+                    new Event<>(
+                            IotMessageTypes.CONNECTION_CHANGED,
+                            null,
+                            now,
+                            new DeviceConnectionChanged(deviceId, connectionId, state, reason, now)),
+                    DispatchPolicy.immediate());
+        } catch (RuntimeException exception) {
+            LOG.warn(
+                    "Device 连接变化事件发布失败 | deviceId={} connectionId={} state={}",
+                    deviceId,
+                    connectionId.value(),
+                    state,
+                    exception);
+        }
     }
 
     /** 对账只删除读取接入实现快照之前已经登记且快照中不存在的连接。 */
@@ -167,7 +221,7 @@ public class DeviceConnectionRepository implements DeviceConnectionReceiver, Dev
         }
         for (DeviceConnection projected : find(protocolKey(checkedProtocol))) {
             if (!projected.connectedAt().isAfter(cutoff) && !retained.contains(projected.id())) {
-                disconnected(checkedProtocol, projected.id());
+                disconnected(checkedProtocol, projected.id(), "RECONCILED");
             }
         }
     }
