@@ -5,6 +5,7 @@
 ## 文件行为
 
 - [文件上传、使用与清理](/capabilities/file-storage/file-lifecycle)
+- [上传场景规则](/capabilities/file-storage/file-scenes)
 - [文件存储实现](/capabilities/file-storage/storage-backends)
 - [文件开发规则](/capabilities/file-storage/development)
 

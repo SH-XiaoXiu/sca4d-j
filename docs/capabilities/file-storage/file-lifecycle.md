@@ -61,9 +61,9 @@ stateDiagram-v2
 - 替换或删除引用时何时释放旧文件；
 - 无权读取时是否隐藏为「文件不存在」。
 
-应用通过 `PermissionPolicy` 判断文件权限。`FileUse.scene` 是应用定义的业务场景编码。源码中未定义按 scene 注册场景规则的机制。规则写法见[文件开发规则](/capabilities/file-storage/development)。
+`FileUse.scene` 是应用定义的业务场景编码。应用提供 `FileSceneRule` 时，申请和读取按场景规则判断，见[上传场景规则](/capabilities/file-storage/file-scenes)；不使用场景规则时，应用通过自己的 `PermissionPolicy` 判断文件权限，写法见[文件开发规则](/capabilities/file-storage/development)。
 
-批量申请读取地址时，只要有一个文件记录不存在，整个请求都返回文件不存在（`FileErrorCode.NOT_FOUND`），不指出具体失败项。任一文件的状态不是 `READY` 或 `IN_USE` 时，整个请求返回状态冲突（`FileErrorCode.STATE_CONFLICT`）。读取权限由应用的 `PermissionPolicy` 判断。
+批量申请读取地址时，只要有一个文件记录不存在，整个请求都返回文件不存在（`FileErrorCode.NOT_FOUND`），不指出具体失败项。任一文件的状态不是 `READY` 或 `IN_USE` 时，整个请求返回状态冲突（`FileErrorCode.STATE_CONFLICT`）。读取权限由场景规则或应用的 `PermissionPolicy` 判断。
 
 存储 backend 不可用时，仍返回存储不可用，不伪装成文件不存在。
 

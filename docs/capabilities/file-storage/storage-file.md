@@ -1,6 +1,6 @@
 # Storage File 模块
 
-`modules/storage/sca4dj-storage-file` 管理文件记录从等待上传到删除完成的生命周期。它把文件元数据和状态保存在 PostgreSQL，并按每条记录的 backend ID 调用 FileStorage 。它不保存字节，不判断业务权限，也不定义 HTTP 路由。
+`modules/storage/sca4dj-storage-file` 管理文件记录从等待上传到删除完成的生命周期。它把文件元数据和状态保存在 PostgreSQL，并按每条记录的 backend ID 调用 FileStorage 。它不保存字节，不定义 HTTP 路由，业务权限由应用的场景规则或 `PermissionPolicy` 判断。
 
 上传申请、完成确认、业务绑定、释放和清理顺序见[文件上传、使用与清理](/capabilities/file-storage/file-lifecycle)。本地目录和 MinIO 怎样保存字节见[文件存储实现](/capabilities/file-storage/storage-backends)。
 
@@ -110,6 +110,6 @@ interface WorkspaceAccessChecker {
 应用通过以下两种方式扩展文件模块：
 
 1. 注册 FileStorage Bean 。模块在启动时收集全部 FileStorage，并按 `backendId()` 建立索引。实现方式见[文件存储实现](/capabilities/file-storage/storage-backends)。
-2. 应用通过 `PermissionPolicy` 实现文件权限判断，并按 `FileUse.scene` 区分业务场景。源码中未定义按 scene 注册场景规则的机制，权限检查由应用负责。规则写法见[文件开发规则](/capabilities/file-storage/development)。
+2. 应用为每个上传场景提供 `FileSceneRule`，由 `FileSceneService` 和 `FileScenePermissionPolicy` 按场景判断申请和读取，见[上传场景规则](/capabilities/file-storage/file-scenes)；不使用场景规则时，应用通过 `PermissionPolicy` 判断文件权限并按 `FileUse.scene` 区分业务场景，写法见[文件开发规则](/capabilities/file-storage/development)。
 
 清理计划由模块自动配置提供，应用不需要注册清理任务。

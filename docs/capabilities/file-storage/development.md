@@ -14,7 +14,7 @@
 
 ## 权限策略
 
-应用通过 `PermissionPolicy` 判断文件权限。`FileUse.scene` 是应用定义的业务场景编码。源码中未定义按 scene 注册场景规则的机制，应用需要在自己的权限策略中按 scene 区分规则。
+应用有多种上传用途时，为每个场景提供一个 `FileSceneRule`，由模块按 `FileUse.scene` 找到规则并判断申请和读取，见[上传场景规则](/capabilities/file-storage/file-scenes)。只有一两种用途、不使用场景规则时，应用通过自己的 `PermissionPolicy` 判断文件权限，并按 `FileUse.scene` 区分规则。
 
 权限判断应核对以下内容：目标 Resource 类型、当前 Principal 、上传者，以及 `READ` 、 `WRITE` 动作。文件基础代码不依赖具体业务类型。
 

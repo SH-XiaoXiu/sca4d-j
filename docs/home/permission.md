@@ -174,9 +174,9 @@ PlatformRoleController 的角色读取接口声明 Operation `platform:roles:rea
 
 #### 完成头像文件上传
 
-文件上传完成接口收到文件 ID 后，FileResourceResolver 建立 `file + fileId` Resource。PermissionCallInterceptor 再建立目标 Resource 与 Action `write` 组成的 Permission，并交给 PlatformFilePermissionPolicy。
+文件上传完成接口收到文件 ID 后，FileResourceResolver 建立 `file + fileId` Resource。PermissionCallInterceptor 再建立目标 Resource 与 Action `write` 组成的 Permission，并交给 FileScenePermissionPolicy。
 
-PlatformFilePermissionPolicy 读取 StoredFile，确认它属于头像场景，并取得 FileUse 中的目标 PlatformUserProfile Resource。创建文件的 Principal 必须是当前 Principal，同时当前 Principal 必须是资料本人，或者拥有账号管理接口 Operation。两个条件都满足后，业务方法才确认文件已经上传完成。
+FileScenePermissionPolicy 读取 StoredFile，按它的场景找到 `ProfileAvatarFileScene`，写入只要求创建文件的 Principal 就是当前 Principal。当前 Principal 能否为目标用户资料上传头像，在申请上传时已经由申请接口的 Permission 判断。条件满足后，业务方法才确认文件已经上传完成。
 
 这个接口同时使用 `@AuditTarget` 把方法参数中的文件 ID 解析为同一个 `file + fileId` Resource。AuditCallInterceptor 在方法得到成功、拒绝或失败结果后，以当前 Subject、Account 和 Principal 作为执行者，以文件 Resource 作为目标写入审计记录。
 
