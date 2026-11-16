@@ -18,6 +18,19 @@ spring:
           httpclient:
             connect-timeout: ${SCA4DJ_GATEWAY_CONNECT_TIMEOUT_MILLIS:3000}
             response-timeout: ${SCA4DJ_GATEWAY_RESPONSE_TIMEOUT:PT30S}
+          globalcors:
+            cors-configurations:
+              '[/**]':
+                # 前端与 Gateway 不同源时，浏览器的预检请求由 Gateway 直接应答；同源或经开发代理访问时不受影响。
+                allowed-origins: ${SCA4DJ_FRONTEND_ORIGIN:http://localhost:5666}
+                allowed-methods: [GET, POST, PUT, PATCH, DELETE, OPTIONS]
+                # 默认值列出 Session 令牌、条件写入、幂等和客户端版本这些前端会发送的请求头。
+                # 通过 sca4dj.http.headers.* 改过请求头名称，或前端增加了自定义请求头时，覆盖该变量。
+                allowed-headers: ${SCA4DJ_GATEWAY_CORS_ALLOWED_HEADERS:Authorization,Content-Type,If-Match,If-None-Match,Last-Event-ID,Idempotency-Key,X-Call-Id,X-Client-Name,X-Client-Release-Version,X-Client-Release-Id,X-Client-Build,X-Client-Api-Contract,X-Client-State-Refresh}
+                # ETag、Location 和 Retry-After 不在浏览器跨域默认可读的响应头列表里。前端靠 ETag 做条件写入，
+                # 靠 Location 定位新建资源；不放行时请求本身成功，JavaScript 却读不到这些头。
+                # Server 自己返回的版本响应头由 Server 在响应里声明可读，这里不重复列出。
+                exposed-headers: ${SCA4DJ_GATEWAY_CORS_EXPOSED_HEADERS:ETag,Location,Retry-After}
           routes:
             - id: sca4d-events-websocket
               order: -300

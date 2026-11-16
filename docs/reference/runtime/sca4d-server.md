@@ -558,6 +558,9 @@ API、SSE、WebSocket 和回调通过 `spring.cloud.gateway.server.webflux.route
 | `SCA4DJ_GATEWAY_HEALTH_TIMEOUT` | `PT3S` | 单次 readiness 请求超时 |
 | `SCA4DJ_GATEWAY_CONNECT_TIMEOUT_MILLIS` | `3000` | 转发连接超时，单位毫秒 |
 | `SCA4DJ_GATEWAY_RESPONSE_TIMEOUT` | `PT30S` | 普通 HTTP 转发响应超时 |
+| `SCA4DJ_FRONTEND_ORIGIN` | `http://localhost:5666` | 允许跨域访问 Gateway 的前端 Origin，多个 Origin 用逗号分隔 |
+| `SCA4DJ_GATEWAY_CORS_ALLOWED_HEADERS` | Session 令牌、条件写入、幂等和客户端版本请求头 | 预检请求允许的请求头，逗号分隔 |
+| `SCA4DJ_GATEWAY_CORS_EXPOSED_HEADERS` | `ETag,Location,Retry-After` | 允许浏览器 JavaScript 读取的响应头，逗号分隔 |
 | `SCA4DJ_GATEWAY_LOGGING_ENABLED` | `false` | 是否注册 Loki 日志写入路由 |
 | `SCA4DJ_GATEWAY_LOKI_ORIGIN` | 无 | Gateway 可以访问的 Loki HTTP(S) Origin |
 | `SCA4DJ_GATEWAY_LOGGING_PUSH_PATH` | `/internal/logging/push` | Alloy 调用的 Gateway 路径 |

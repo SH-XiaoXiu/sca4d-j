@@ -61,6 +61,9 @@
 | `SCA4DJ_GATEWAY_HEALTH_CONCURRENCY` | `8` | 同一轮 readiness 检查的最大并发请求数，必须为正整数 |
 | `SCA4DJ_GATEWAY_CONNECT_TIMEOUT_MILLIS` | `3000` | 转发连接超时，单位毫秒 |
 | `SCA4DJ_GATEWAY_RESPONSE_TIMEOUT` | `PT30S` | 普通 HTTP 转发响应超时 |
+| `SCA4DJ_FRONTEND_ORIGIN` | `http://localhost:5666` | 允许跨域访问 Gateway 的前端 Origin，多个 Origin 用逗号分隔 |
+| `SCA4DJ_GATEWAY_CORS_ALLOWED_HEADERS` | Session 令牌、条件写入、幂等和客户端版本请求头 | 预检请求允许的请求头，逗号分隔 |
+| `SCA4DJ_GATEWAY_CORS_EXPOSED_HEADERS` | `ETag,Location,Retry-After` | 允许浏览器 JavaScript 读取的响应头，逗号分隔 |
 | `SCA4DJ_LOG_MAX_FILE_SIZE` | `100MB` | 单个 ECS JSON 日志文件的大小上限 |
 | `SCA4DJ_LOG_MAX_HISTORY` | `30` | 日志归档保留天数 |
 | `SCA4DJ_LOG_TOTAL_SIZE_CAP` | `10GB` | 日志归档总容量上限 |
@@ -74,6 +77,8 @@ Gateway 和 Server 的 `sca4dj.gateway.protocol.*` 必须一致。准确键、�
 Spring Cloud Discovery 和 LoadBalancer 实例缓存保持关闭。Gateway 每次选择实例时直接读取 GatewayInstanceRegistry 的租约和 readiness 状态，不从服务发现或 ServiceInstanceListSupplier 缓存读取实例。
 
 默认不信任 Forwarded Header。Gateway 位于 Nginx 或其他反向代理之后时，配置 `SCA4DJ_GATEWAY_TRUSTED_PROXIES`，使 Reactor Netty 只采用受信代理写入的客户端地址。不要使用匹配任意地址的正则表达式。
+
+前端与 Gateway 不同源时，浏览器先向 Gateway 发送预检请求，由 Gateway 的全局 CORS 配置直接应答，不转发给 Server。允许的 Origin 取自 `SCA4DJ_FRONTEND_ORIGIN`，允许的请求头是显式列表，不使用通配。通过 `sca4dj.http.headers.*` 修改了请求头名称，或前端增加了自定义请求头时，覆盖 `SCA4DJ_GATEWAY_CORS_ALLOWED_HEADERS`，否则预检请求返回 403。`SCA4DJ_GATEWAY_CORS_EXPOSED_HEADERS` 控制浏览器 JavaScript 能读取哪些响应头；`ETag` 用于条件写入，`Location` 用于定位新建资源，不放行时请求本身成功，页面却读不到它们。Server 返回的版本响应头由 Server 在响应中自行声明可读。前端通过开发代理或同源部署访问 Gateway 时不触发 CORS。
 
 ## Header 和失败结果
 
