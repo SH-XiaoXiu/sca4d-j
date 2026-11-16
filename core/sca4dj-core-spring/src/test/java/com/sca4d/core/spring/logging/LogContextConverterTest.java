@@ -1,4 +1,4 @@
-package com.sca4d.app.server.logging;
+package com.sca4d.core.spring.logging;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
@@ -40,6 +40,26 @@ class LogContextConverterTest {
                 .isEqualTo("Call[call-42] Actor[anonymous]");
         assertThat(converter.convert(event(Map.of())))
                 .isEqualTo("Call[-] Actor[system]");
+    }
+
+    @Test
+    @DisplayName("Appends Client And Server Versions When Present")
+    void appendsClientAndServerVersionsWhenPresent() {
+        assertThat(
+                converter.convert(
+                        event(
+                                Map.of(
+                                        "callId",
+                                        "call-42",
+                                        "clientName",
+                                        "admin",
+                                        "clientVersion",
+                                        "1.2.0",
+                                        "clientBuild",
+                                        "b7",
+                                        "serverBuild",
+                                        "s9"))))
+                .isEqualTo("Call[call-42] Actor[anonymous] Client[admin@1.2.0 build=b7] Server[s9]");
     }
 
     private static ILoggingEvent event(Map<String, String> context) {

@@ -194,6 +194,17 @@ HTTP 、 STOMP 和请求内消息复用现有 MDC 中的 callId 、 parentCallId
 
 后台任务没有请求 traceId 时，不伪造请求关系。使用 scheduleId 、 executionId 、 taskId 、 messageId 、 batchId 和节点名等真实标识关联日志。异步线程不得隐式继承可能已经失效的请求 MDC 。
 
+## 控制台日志的来源和上下文
+
+`LogSourceConverter` 和 `LogContextConverter` 在 `logback-spring.xml` 中注册为 `%source` 和 `%context`，应用的控制台格式使用它们：
+
+```xml
+<conversionRule conversionWord="source" class="com.sca4d.core.spring.logging.LogSourceConverter"/>
+<conversionRule conversionWord="context" class="com.sca4d.core.spring.logging.LogContextConverter"/>
+```
+
+`%source` 把 logger 名转换为模块和类名。`%context` 只读取 MDC，输出 `Call[callId] Actor[Subject#1 / Account#2 / Principal#3]`：MDC 没有 callId 时显示 `-`，没有身份时请求显示 `Actor[anonymous]`，后台任务显示 `Actor[system]`。请求经过版本拦截器时，还会追加 `Client[名称@发布版本 build=构建号]` 和 `Server[构建号]`。
+
 ## 敏感数据
 
 禁止记录：

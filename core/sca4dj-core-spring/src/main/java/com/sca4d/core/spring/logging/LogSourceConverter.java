@@ -1,4 +1,4 @@
-package com.sca4d.app.server.logging;
+package com.sca4d.core.spring.logging;
 
 import ch.qos.logback.classic.pattern.ClassicConverter;
 import ch.qos.logback.classic.spi.ILoggingEvent;
