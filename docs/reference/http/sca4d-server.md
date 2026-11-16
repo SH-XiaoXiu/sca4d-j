@@ -283,6 +283,7 @@ Provider 和绑定创建后默认停用。绑定可以在 Provider 停用时启�
 | 方法与路由 | 认证与授权 | 成功结果 |
 |---|---|---|
 | `GET /events` | 强制 Session Token | 200；`text/event-stream` |
+| `GET /events?subscriptions={code:id}` | 强制 Session Token、被订阅资源的读取权限 | 200；`text/event-stream`；任一订阅未授权时不建立连接 |
 | `POST /events/ws/tickets` | 强制 Session Token | 200；一次性 WebSocket 票据 |
 
 Platform、系统管理和 IoT 管理路由都要求当前 Session 能选择唯一 Platform Principal。没有 Session 返回 401，缺少权限返回 403。审计查询见[操作日志](#操作日志)；系统管理请求的字段类型和必填约束可通过[运行时 OpenAPI](#openapi-可用环境与排除项)查询。
@@ -789,7 +790,7 @@ data:{}
 
 事件不携带新的 Session 或 permission。JWT 模式客户端收到后先调用 `POST /sessions/current/tokens`，再使用新 access Token 读取 `GET /sessions/current`；并发事件合并为一次 refresh。Web Realtime 不保存离线事件，断线重连后也不会补发；普通 HTTP 资源始终是权威结果。
 
-订阅 `/topic/iot.device.<deviceId>` 需要 `iot:devices:read`。Device 数据提交后发布 `iot.device.changed`，payload 只包含 `deviceId`、`areas` 和 `occurredAt`；`areas` 可以是 `DEVICE`、`CONNECTION`、`REPORTED`、`DESIRED`、`DOWNLINK`、`EVENT` 或 `SCHEDULE`。其中 `DEVICE` 表示 Device 基础资料、绑定、接入方式或 App Device Profile 状态发生变化，不表示某一种通用 Profile 类型。客户端合并短时间内的失效区域后重新读取对应 HTTP 数据，不能把 Realtime payload 当作 reported、desired、Telemetry 或下行权威状态。
+`GET /events?subscriptions=IOT/DEVICE:<deviceId>` 在同一条 SSE 连接上加订阅 Device 的变化，参数可以重复或用逗号分隔；WebSocket 使用 `/topic/IOT/DEVICE:<deviceId>` 作为 STOMP destination。两种方式都需要 `iot:devices:read`，授权由同一个订阅策略完成，订阅格式、数量上限和失败结果见[订阅授权](/capabilities/realtime-gateway/subscription-policy)。 Device 数据提交后发布 `iot.device.changed`，payload 只包含 `deviceId`、`areas` 和 `occurredAt`；`areas` 可以是 `DEVICE`、`CONNECTION`、`REPORTED`、`DESIRED`、`DOWNLINK`、`EVENT` 或 `SCHEDULE`。其中 `DEVICE` 表示 Device 基础资料、绑定、接入方式或 App Device Profile 状态发生变化，不表示某一种通用 Profile 类型。客户端合并短时间内的失效区域后重新读取对应 HTTP 数据，不能把 Realtime payload 当作 reported、desired、Telemetry 或下行权威状态。
 
 `POST /events/ws/tickets` 只接受在线 Session Token，普通 JSON 外层遵守统一 `ApiResponse` 返回格式，响应 `data` 包含：
 

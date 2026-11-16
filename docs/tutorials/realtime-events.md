@@ -13,7 +13,7 @@ Member A 修改了 Document，同一 Workspace 中另一位 Member B 的页面�
 
 - 为应用开放 SSE 路由，并让浏览器带 Session Token 连接；
 - 在事务提交后向 Workspace 内的 Member 推送「Document 已变化」；
-- 为 STOMP 动态订阅接入 `WebRealtimeSubscriptionPolicy`。
+- 为动态订阅接入 `WebRealtimeSubscriptionPolicy`。
 
 ## 实现步骤
 
@@ -127,7 +127,7 @@ Web Realtime 使用不可靠的策略，因为页面可以通过 HTTP 恢复状�
 ### 步骤 4：授权动态订阅
 
 上例使用 Topic 目标。
-Topic 和 Resource 目标需要浏览器通过 STOMP 订阅，订阅前必须有应用的 `WebRealtimeSubscriptionPolicy` 授权。
+Topic 和 Resource 目标需要浏览器在 SSE 连接参数或 STOMP `SUBSCRIBE` 中提交订阅，订阅前必须有应用的 `WebRealtimeSubscriptionPolicy` 授权。
 Account、Subject、Principal、Session 和 Connection 目标由 `connect` 自动订阅。
 
 ```java
@@ -135,7 +135,7 @@ Account、Subject、Principal、Session 和 Connection 目标由 `connect` 自�
 @Component
 public class WorkspaceTopicSubscriptionPolicy implements WebRealtimeSubscriptionPolicy {
 
-    private static final String PREFIX = "/topic/workspaces/";
+    private static final TreeCode CODE = TreeCode.ofSlash("DOC/WORKSPACE");
 
     private final WorkspaceAccess access;
 
@@ -144,13 +144,13 @@ public class WorkspaceTopicSubscriptionPolicy implements WebRealtimeSubscription
     }
 
     @Override
-    public boolean supports(String destination) {
-        return destination.startsWith(PREFIX);
+    public TreeCode code() {
+        return CODE;
     }
 
     @Override
-    public WebRealtimeTarget authorize(Call call, String destination) {
-        long workspaceId = Long.parseLong(destination.substring(PREFIX.length()));
+    public WebRealtimeTarget authorize(Call call, String id) {
+        long workspaceId = Long.parseLong(id);
         // 检查 call 中已选择的 Principal 是否是该 Workspace 的 Member，不是则抛出异常。
         access.requireMember(call, workspaceId);
         return WebRealtimeTarget.topic("workspace-" + workspaceId);
@@ -158,15 +158,21 @@ public class WorkspaceTopicSubscriptionPolicy implements WebRealtimeSubscription
 }
 ```
 
-`call` 是当前帧专用的 `Call`，已经认证 Session，并选择了 `principal-id` 对应的业务 Principal。
+`call` 是当前请求或当前帧专用的 `Call`，已经认证 Session，并选择了业务 Principal。
 `WorkspaceAccess` 由具体应用定义。
 
-浏览器订阅时发送：
+浏览器订阅时，SSE 在连接地址中提交订阅：
+
+```text
+GET /events?subscriptions=DOC/WORKSPACE:42
+```
+
+STOMP 发送：
 
 ```text
 SUBSCRIBE
 id:sub-1
-destination:/topic/workspaces/42
+destination:/topic/DOC/WORKSPACE:42
 principal-id:1001
 
 ^@
@@ -213,7 +219,7 @@ Web Realtime 的扩展点是 Spring Bean。
 
 | 要接入的内容 | 应用实现 | 声明方式 | 框架发现与校验 |
 |---|---|---|---|
-| 动态订阅授权 | `WebRealtimeSubscriptionPolicy` | Spring Bean | 以 `List<WebRealtimeSubscriptionPolicy>` 注入。订阅时按 `supports(destination)` 筛选，必须恰好一个策略负责 |
+| 动态订阅授权 | `WebRealtimeSubscriptionPolicy` | Spring Bean | 以 `List<WebRealtimeSubscriptionPolicy>` 注入。订阅时按 `code()` 精确选择，同一编码只能有一个策略 |
 | 浏览器上行消息 | Spring `@MessageMapping` 方法 | `@Controller` Bean | 由 Spring Messaging 解析，浏览器发往 `/app/**` |
 | SSE 与票据路由 | 调用 `WebRealtimeSseConnector`、`WebRealtimeTicketService` | `@RestController` Bean | 模块只提供接口实现，不注册 Controller |
 | 发布 | 注入 `WebRealtimePublisher` | 无需实现 | 内部通过 `MessageBus.dispatch` 发布 |

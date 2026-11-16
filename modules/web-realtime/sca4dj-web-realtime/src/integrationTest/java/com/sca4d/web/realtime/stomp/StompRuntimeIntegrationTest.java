@@ -22,6 +22,7 @@ import com.sca4d.core.api.identity.Subject;
 import com.sca4d.core.api.identity.SubjectType;
 import com.sca4d.core.api.name.code.TreeCode;
 import com.sca4d.core.spring.call.CallHolder;
+import com.sca4d.web.realtime.WebRealtimeSubscriptions;
 import com.sca4d.web.realtime.config.WebRealtimeProperties;
 import com.sca4d.web.realtime.connection.BrowserEnvelope;
 import com.sca4d.web.realtime.connection.BrowserWrite;
@@ -234,7 +235,7 @@ class StompRuntimeIntegrationTest {
             return new StompInboundInterceptor(
                     new StompRateLimits((key, limit) -> RateLimitDecision.allow()),
                     shared,
-                    List.of(),
+                    new WebRealtimeSubscriptions(List.of()),
                     Clock.fixed(NOW, ZoneOffset.UTC));
         }
 

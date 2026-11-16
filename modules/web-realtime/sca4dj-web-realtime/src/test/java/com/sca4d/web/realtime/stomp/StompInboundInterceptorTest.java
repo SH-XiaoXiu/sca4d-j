@@ -25,6 +25,8 @@ import com.sca4d.core.api.name.code.TreeCode;
 import com.sca4d.core.api.setting.ConfiguredConstants;
 import com.sca4d.core.api.webrealtime.WebRealtimeTarget;
 import com.sca4d.core.spring.call.CallHolder;
+import com.sca4d.web.realtime.WebRealtimeSubscriptionPolicy;
+import com.sca4d.web.realtime.WebRealtimeSubscriptions;
 import com.sca4d.web.realtime.connection.RedisConnectionRegistry;
 import com.sca4d.web.realtime.ticket.TicketHandshakeInterceptor;
 import org.junit.jupiter.api.AfterEach;
@@ -128,8 +130,8 @@ class StompInboundInterceptorTest {
         WebRealtimeSubscriptionPolicy policy = mock(WebRealtimeSubscriptionPolicy.class);
         WebRealtimeTarget target = WebRealtimeTarget.topic("invoice:42");
         AtomicReference<Call> authorized = new AtomicReference<>();
-        when(policy.supports("/topic/invoices/42")).thenReturn(true);
-        when(policy.authorize(any(Call.class), eq("/topic/invoices/42")))
+        when(policy.code()).thenReturn(TreeCode.ofSlash("BILLING/INVOICE"));
+        when(policy.authorize(any(Call.class), eq("42")))
                 .thenAnswer(invocation -> {
                     Call call = invocation.getArgument(0);
                     authorized.set(call);
@@ -145,7 +147,7 @@ class StompInboundInterceptorTest {
                 List.of(policy));
 
         Message<?> result = interceptor.preSend(
-                command(session, connectionId, StompCommand.SUBSCRIBE, "/topic/invoices/42", "invoice-42"),
+                command(session, connectionId, StompCommand.SUBSCRIBE, "/topic/BILLING/INVOICE:42", "invoice-42"),
                 mock(MessageChannel.class));
 
         assertThat(result).isNotNull();
@@ -156,7 +158,7 @@ class StompInboundInterceptorTest {
         assertThat(CallHolder.current()).isSameAs(authorized.get());
         interceptor.afterMessageHandled(result, channel, handler, null);
         assertThat(CallHolder.currentOrNull()).isNull();
-        verify(policy).authorize(any(Call.class), eq("/topic/invoices/42"));
+        verify(policy).authorize(any(Call.class), eq("42"));
         verify(shared).subscribe(connectionId, "invoice-42", target);
     }
 
@@ -243,7 +245,7 @@ class StompInboundInterceptorTest {
         return new StompInboundInterceptor(
                 new StompRateLimits(limiter),
                 shared,
-                policies,
+                new WebRealtimeSubscriptions(policies),
                 LOCK);
     }
 

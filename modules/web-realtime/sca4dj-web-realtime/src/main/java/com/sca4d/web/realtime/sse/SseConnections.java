@@ -1,7 +1,13 @@
 package com.sca4d.web.realtime.sse;
 
 import com.sca4d.core.api.authentication.Session;
+import com.sca4d.core.api.call.Call;
 import com.sca4d.core.api.connection.ConnectionId;
+import com.sca4d.core.api.error.CoreErrorCode;
+import com.sca4d.core.api.error.exception.BusinessException;
+import com.sca4d.core.api.webrealtime.WebRealtimeTarget;
+import com.sca4d.core.spring.call.CallHolder;
+import com.sca4d.web.realtime.WebRealtimeSubscriptions;
 import com.sca4d.web.realtime.config.WebRealtimeProperties;
 import com.sca4d.web.realtime.connection.BrowserWrite;
 import com.sca4d.web.realtime.connection.LocalConnection;
@@ -16,6 +22,8 @@ import org.springframework.http.MediaType;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.io.IOException;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
@@ -44,6 +52,8 @@ public class SseConnections implements WebRealtimeSseConnector {
 
     private final @NotNull NodeRouter nodeTransport;
 
+    private final @NotNull WebRealtimeSubscriptions subscriptions;
+
     private final ExecutorService writers = Executors.newVirtualThreadPerTaskExecutor();
 
     private final ScheduledExecutorService heartbeats = Executors.newSingleThreadScheduledExecutor();
@@ -55,10 +65,12 @@ public class SseConnections implements WebRealtimeSseConnector {
             @NotNull RedisConnectionRegistry shared,
             @NotNull LocalConnectionRegistry local,
             @NotNull NodeRouter nodeTransport,
+            @NotNull WebRealtimeSubscriptions subscriptions,
             @NotNull WebRealtimeProperties properties) {
         this.shared = Objects.requireNonNull(shared, "Web Realtime 共享索引不能为空");
         this.local = Objects.requireNonNull(local, "本机连接注册表不能为空");
         this.nodeTransport = Objects.requireNonNull(nodeTransport, "RabbitMQ 节点传输不能为空");
+        this.subscriptions = Objects.requireNonNull(subscriptions, "订阅策略不能为空");
         this.properties = Objects.requireNonNull(properties, "Web Realtime 配置不能为空");
         heartbeats.scheduleAtFixedRate(
                 this::sendHeartbeats,
@@ -70,14 +82,37 @@ public class SseConnections implements WebRealtimeSseConnector {
     /** 建立连接，先登记本机句柄，再原子写入 Redis 自动身份目标。 */
     @Override
     public @NotNull SseEmitter connect(@NotNull Session session) {
-        // 先创建本机有界写出句柄，再原子登记 Redis 自动身份目标。
+        return register(session, Set.of());
+    }
+
+    @Override
+    public @NotNull SseEmitter connect(
+            @NotNull Session session,
+            @NotNull List<@NotNull String> subscriptions) {
+        if (subscriptions.size() > properties.getSseMaxSubscriptions()) {
+            throw new BusinessException(CoreErrorCode.VALIDATION_FAILED);
+        }
+
+        // 在当前请求的 Call 中逐项授权；任一项失败都在登记之前抛出，不会留下部分订阅。
+        Call call = CallHolder.current();
+        Set<WebRealtimeTarget> targets = new LinkedHashSet<>();
+        for (String subscription : subscriptions) {
+            targets.add(this.subscriptions.authorize(call, subscription));
+        }
+        return register(session, targets);
+    }
+
+    /** 创建本机写出句柄，并原子登记身份目标和已授权的 Resource、Topic 目标。 */
+    private @NotNull SseEmitter register(
+            @NotNull Session session,
+            @NotNull Set<WebRealtimeTarget> targets) {
         Session checkedSession = Objects.requireNonNull(session, "Session 不能为空");
         ConnectionId connectionId = new ConnectionId(UUID.randomUUID().toString());
         SseEmitter emitter = new SseEmitter(properties.getSseConnectionTimeout().toMillis());
         SseConnection connection = new SseConnection(connectionId, emitter);
         local.add(connection);
         try {
-            shared.register(connectionId, nodeTransport.nodeId(), checkedSession);
+            shared.register(connectionId, nodeTransport.nodeId(), checkedSession, targets);
         } catch (RuntimeException exception) {
             connection.close();
             throw exception;

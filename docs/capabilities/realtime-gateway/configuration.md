@@ -6,13 +6,14 @@ WebRealtimeProperties 绑定配置前缀 `sca4dj.web-realtime`。Spring Boot 使
 
 | 属性 | 默认值 |
 |---|---:|
-| `nodeTransport` | `LOCAL` |
+| `node.transport` | `LOCAL` |
 | `leaseRenewInterval` | `PT30S` |
 | `leaseDuration` | `PT90S` |
 | `routingBatchSize` | `500` |
 | `nodeMessageTtl` | `PT30S` |
 | `heartbeatInterval` | `PT25S` |
 | `sseConnectionTimeout` | `PT30M` |
+| `sseMaxSubscriptions` | `64` |
 | `connectionQueueCapacity` | `64` |
 | `ticketTtl` | `PT10S` |
 | `stompConnectTimeout` | `PT10S` |
@@ -27,9 +28,9 @@ WebRealtimeProperties 绑定配置前缀 `sca4dj.web-realtime`。Spring Boot 使
 | `stomp.connectionQueueCapacity` | `64` |
 | `stomp.connectionQueueMaxBytes` | `1048576` |
 
-`nodeTransport` 接受 `LOCAL` 或 `RABBIT`。`LOCAL` 只投递当前 JVM 的连接，不能用于多个应用实例。`RABBIT` 直接投递本机连接，并通过 RabbitMQ 临时节点队列投递其他实例的连接。
+`node.transport`（配置键 `sca4dj.web-realtime.node.transport`）接受 `LOCAL` 或 `RABBIT`。`LOCAL` 只投递当前 JVM 的连接，不能用于多个应用实例。`RABBIT` 直接投递本机连接，并通过 RabbitMQ 临时节点队列投递其他实例的连接。
 
-时长和数量必须为正数，Origin 列表不能为空且不能包含空白项。`leaseDuration`、`heartbeatInterval`、`sseConnectionTimeout` 和 `ticketTtl` 以毫秒计算，不能短于 1 毫秒或超过 Java `long` 的毫秒表示范围。`nodeMessageTtl`、`stompConnectTimeout`、`stomp.sendTimeLimit` 和 `stomp.relay.startupConnectTimeout` 最终传给 Spring、RabbitMQ 或 Socket 的 int 类型毫秒参数，必须在 1 至 2147483647 毫秒之间。
+`sseMaxSubscriptions` 限制一个 SSE 连接提交的订阅数，超过时连接请求被拒绝。时长和数量必须为正数，Origin 列表不能为空且不能包含空白项。`leaseDuration`、`heartbeatInterval`、`sseConnectionTimeout` 和 `ticketTtl` 以毫秒计算，不能短于 1 毫秒或超过 Java `long` 的毫秒表示范围。`nodeMessageTtl`、`stompConnectTimeout`、`stomp.sendTimeLimit` 和 `stomp.relay.startupConnectTimeout` 最终传给 Spring、RabbitMQ 或 Socket 的 int 类型毫秒参数，必须在 1 至 2147483647 毫秒之间。
 
 `NODE_ROUTED` 使用 Spring simple broker。`BROKER_RELAY` 使用 `stomp.relay.host`、`port`、`clientLogin`、`clientPasscode`、`systemLogin`、`systemPasscode`、`virtualHost` 和 `startupConnectTimeout` 连接 RabbitMQ STOMP plugin。`stomp.relay.port` 必须在 1 到 65535 之间。relay 未配置时默认连接 `localhost` 的 `61613` 端口，`virtualHost` 为 `/`，`startupConnectTimeout` 为 `PT3S`。生产环境必须配置完整的实际 Origin。relay 凭据不能写入版本库。
 
@@ -48,7 +49,8 @@ STOMP 入站、出站分别维护工作线程和容量预算。同一方向内�
 ```yaml
 sca4dj:
   web-realtime:
-    node-transport: RABBIT
+    node:
+      transport: RABBIT
     allowed-origins:
       - https://workspace.example.com
     heartbeat-interval: PT25S

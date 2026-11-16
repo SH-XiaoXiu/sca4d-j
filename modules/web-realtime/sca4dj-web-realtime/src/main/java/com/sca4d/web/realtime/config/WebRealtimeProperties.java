@@ -27,6 +27,8 @@ public class WebRealtimeProperties {
 
     private Duration sseConnectionTimeout = Duration.ofMinutes(30);
 
+    private int sseMaxSubscriptions = 64;
+
     private int connectionQueueCapacity = 64;
 
     private Duration ticketTtl = Duration.ofSeconds(10);
@@ -62,17 +64,7 @@ public class WebRealtimeProperties {
         leaseDuration = positiveMillis(value, "连接租约有效时间");
     }
 
-    /** @return 单实例本地投递或 RabbitMQ 跨节点投递 */
-    public NodeRouterMode getNodeTransport() {
-        return node.transport;
-    }
-
-    /** @param value `LOCAL` 或 `RABBIT` */
-    public void setNodeTransport(NodeRouterMode value) {
-        node.setTransport(value);
-    }
-
-    /** @return 节点投递资源配置 */
+    /** @return 节点投递配置，配置键为 `sca4dj.web-realtime.node.transport` */
     public Node getNode() {
         return node;
     }
@@ -115,6 +107,16 @@ public class WebRealtimeProperties {
     /** @param value 正数 SSE 连接最长时间 */
     public void setSseConnectionTimeout(Duration value) {
         sseConnectionTimeout = positiveMillis(value, "SSE 连接超时");
+    }
+
+    /** @return 一个 SSE 连接最多可以提交的订阅数 */
+    public int getSseMaxSubscriptions() {
+        return sseMaxSubscriptions;
+    }
+
+    /** @param value 正数 SSE 订阅数上限 */
+    public void setSseMaxSubscriptions(int value) {
+        sseMaxSubscriptions = positive(value, "SSE 订阅数上限");
     }
 
     /** @return 每个连接的待写出消息容量 */

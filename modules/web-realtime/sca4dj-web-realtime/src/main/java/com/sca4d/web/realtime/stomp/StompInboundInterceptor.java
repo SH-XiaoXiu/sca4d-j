@@ -8,6 +8,7 @@ import com.sca4d.core.api.data.DataValues;
 import com.sca4d.core.api.identity.Principal;
 import com.sca4d.core.api.webrealtime.WebRealtimeTarget;
 import com.sca4d.core.spring.call.CallHolder;
+import com.sca4d.web.realtime.WebRealtimeSubscriptions;
 import com.sca4d.web.realtime.connection.RedisConnectionRegistry;
 import com.sca4d.web.realtime.ticket.TicketHandshakeInterceptor;
 import org.jetbrains.annotations.ApiStatus;
@@ -41,29 +42,29 @@ public class StompInboundInterceptor implements ExecutorChannelInterceptor {
 
     private final @NotNull Clock clock;
 
-    private final @NotNull List<@NotNull WebRealtimeSubscriptionPolicy> subscriptionPolicies;
-
     private final @NotNull StompRateLimits rateLimits;
+
+    private final @NotNull WebRealtimeSubscriptions subscriptions;
 
     /** 创建 Spring STOMP 入站检查器。 */
     public StompInboundInterceptor(
             @NotNull StompRateLimits rateLimits,
             @NotNull RedisConnectionRegistry shared,
-            @NotNull List<@NotNull WebRealtimeSubscriptionPolicy> subscriptionPolicies,
+            @NotNull WebRealtimeSubscriptions subscriptions,
             @NotNull Clock clock) {
-        this(rateLimits, shared, subscriptionPolicies, clock, null);
+        this(rateLimits, shared, subscriptions, clock, null);
     }
 
     /** 创建绑定统一生命周期执行器的 Spring STOMP 入站检查器。 */
     public StompInboundInterceptor(
             @NotNull StompRateLimits rateLimits,
             @NotNull RedisConnectionRegistry shared,
-            @NotNull List<@NotNull WebRealtimeSubscriptionPolicy> subscriptionPolicies,
+            @NotNull WebRealtimeSubscriptions subscriptions,
             @NotNull Clock clock,
             @Nullable CallInvoker invoker) {
         this.rateLimits = Objects.requireNonNull(rateLimits, "Web Realtime 限流策略不能为空");
         this.shared = Objects.requireNonNull(shared, "Web Realtime 共享索引不能为空");
-        this.subscriptionPolicies = List.copyOf(subscriptionPolicies);
+        this.subscriptions = Objects.requireNonNull(subscriptions, "订阅策略不能为空");
         this.clock = Objects.requireNonNull(clock, "Web Realtime 时钟不能为空");
         this.invoker = invoker;
     }
@@ -172,16 +173,13 @@ public class StompInboundInterceptor implements ExecutorChannelInterceptor {
             return;
         }
         String subscriptionId = requiredText(accessor.getSubscriptionId(), "STOMP subscription id");
-        List<WebRealtimeSubscriptionPolicy> matched = subscriptionPolicies.stream()
-                .filter(policy -> policy.supports(destination))
-                .toList();
-        if (matched.size() != 1) {
-            throw new IllegalStateException("STOMP destination 必须由唯一订阅策略负责");
+        String topicPrefix = WebRealtimeProtocol.TOPIC_DESTINATION_PREFIX + "/";
+        if (!destination.startsWith(topicPrefix)) {
+            throw new IllegalArgumentException("STOMP 订阅 destination 必须以 " + topicPrefix + " 开头");
         }
         try {
             CallHolder.set(call);
-            WebRealtimeTarget target = matched.getFirst()
-                    .authorize(call, destination);
+            WebRealtimeTarget target = subscriptions.authorize(call, destination.substring(topicPrefix.length()));
             if (!shared.subscribe(connectionId, subscriptionId, target)) {
                 throw new IllegalStateException("Web Realtime 连接共享状态已经失效");
             }

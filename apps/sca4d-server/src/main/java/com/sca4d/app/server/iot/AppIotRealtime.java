@@ -6,6 +6,7 @@ import com.sca4d.core.api.error.exception.BusinessException;
 import com.sca4d.core.api.event.Event;
 import com.sca4d.core.api.event.EventType;
 import com.sca4d.core.api.messaging.DispatchPolicy;
+import com.sca4d.core.api.name.code.TreeCode;
 import com.sca4d.core.api.permission.Action;
 import com.sca4d.core.api.permission.Operation;
 import com.sca4d.core.api.permission.Permission;
@@ -14,21 +15,20 @@ import com.sca4d.core.api.webrealtime.WebRealtimePublisher;
 import com.sca4d.core.api.webrealtime.WebRealtimeTarget;
 import com.sca4d.iot.api.change.DeviceChange;
 import com.sca4d.iot.api.change.DeviceChangePublisher;
-import com.sca4d.web.realtime.stomp.WebRealtimeProtocol;
-import com.sca4d.web.realtime.stomp.WebRealtimeSubscriptionPolicy;
+import com.sca4d.web.realtime.WebRealtimeSubscriptionPolicy;
 import org.jetbrains.annotations.CheckReturnValue;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.stereotype.Component;
 
 import java.util.Objects;
 
-/** 把 IoT 模块失效通知发布到 App Web Realtime，并授权 Device Topic 订阅。 */
+/** 把 IoT 模块失效通知发布到 App Web Realtime，并授权 {@code IOT/DEVICE} 订阅。 */
 @Component
 public class AppIotRealtime implements DeviceChangePublisher, WebRealtimeSubscriptionPolicy {
 
     private static final String TOPIC_PREFIX = "iot.device.";
 
-    private static final String DESTINATION_PREFIX = WebRealtimeProtocol.TOPIC_DESTINATION_PREFIX + "/" + TOPIC_PREFIX;
+    private static final TreeCode DEVICE_SUBSCRIPTION = TreeCode.ofSlash("IOT/DEVICE");
 
     private static final EventType<IotDeviceInvalidation> DEVICE_CHANGED = new EventType<>(
             "IOT/DEVICE/CHANGED",
@@ -65,27 +65,25 @@ public class AppIotRealtime implements DeviceChangePublisher, WebRealtimeSubscri
                 DispatchPolicy.immediate());
     }
 
-    /** 只处理 {@code /topic/iot.device.<deviceId>} 格式的 STOMP destination。 */
+    /** @return 设备订阅编码 {@code IOT/DEVICE}，浏览器写成 {@code IOT/DEVICE:<deviceId>} */
     @Override
-    public boolean supports(@NotNull String destination) {
-        return Objects.requireNonNull(destination, "STOMP destination 不能为空")
-                .startsWith(DESTINATION_PREFIX);
+    public @NotNull TreeCode code() {
+        return DEVICE_SUBSCRIPTION;
     }
 
-    /** 检查 `iot:devices:read` 后登记不包含 Spring broker 前缀的共享 Topic。 */
+    /** 检查 `iot:devices:read` 后返回 Device 对应的共享 Topic 目标；标识必须是规范正整数。 */
     @Override
     @CheckReturnValue
     public @NotNull WebRealtimeTarget authorize(
             @NotNull Call call,
-            @NotNull String destination) {
+            @NotNull String id) {
         if (!permissions.assess(
                 Objects.requireNonNull(call, "Realtime 调用不能为空"),
                 DEVICES_READ)
                 .isAllowed()) {
             throw new BusinessException(CoreErrorCode.PERMISSION_DENIED);
         }
-        String value = Objects.requireNonNull(destination, "STOMP destination 不能为空")
-                .substring(DESTINATION_PREFIX.length());
+        String value = Objects.requireNonNull(id, "Device 订阅标识不能为空");
         try {
             long deviceId = Long.parseLong(value);
             if (deviceId <= 0 || !value.equals(Long.toString(deviceId))) {
@@ -93,7 +91,7 @@ public class AppIotRealtime implements DeviceChangePublisher, WebRealtimeSubscri
             }
             return WebRealtimeTarget.topic(topic(deviceId));
         } catch (NumberFormatException exception) {
-            throw new IllegalArgumentException("IoT Realtime destination 不合法", exception);
+            throw new IllegalArgumentException("IoT Realtime 订阅标识不合法", exception);
         }
     }
 

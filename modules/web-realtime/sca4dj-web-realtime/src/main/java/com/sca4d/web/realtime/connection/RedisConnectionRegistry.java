@@ -76,6 +76,15 @@ public class RedisConnectionRegistry implements ConnectionRegistry {
             @NotNull ConnectionId connectionId,
             @NotNull String nodeId,
             @NotNull Session session) {
+        register(connectionId, nodeId, session, Set.of());
+    }
+
+    /** 原子登记身份目标和已由调用方授权的 Resource、Topic 目标，共用连接租约。 */
+    public void register(
+            @NotNull ConnectionId connectionId,
+            @NotNull String nodeId,
+            @NotNull Session session,
+            @NotNull Set<WebRealtimeTarget> authorizedTargets) {
         // 从权威 Session 生成连接自动拥有的全部身份目标。
         Session checkedSession = Objects.requireNonNull(session, "Session 不能为空");
         Set<WebRealtimeTarget> targets = new LinkedHashSet<>();
@@ -88,6 +97,12 @@ public class RedisConnectionRegistry implements ConnectionRegistry {
                 .forEach(targets::add);
         targets.add(WebRealtimeTarget.session(checkedSession.id()));
         targets.add(WebRealtimeTarget.connection(connectionId));
+        for (WebRealtimeTarget target : Set.copyOf(authorizedTargets)) {
+            if (target.type() != WebRealtimeTarget.Type.RESOURCE && target.type() != WebRealtimeTarget.Type.TOPIC) {
+                throw new IllegalArgumentException("额外订阅只接受 Resource 或 Topic 目标");
+            }
+            targets.add(target);
+        }
 
         // 使用同一 Redis Cluster 槽位中的 Lua 原子写入连接、反向目标和目标成员租约。
         List<Key> keys = new ArrayList<>();

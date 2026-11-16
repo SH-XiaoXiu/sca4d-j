@@ -1,6 +1,6 @@
 # Web Realtime 模块
 
-`modules/web-realtime/sca4dj-web-realtime` 在一个 Gradle 模块内实现 SSE 与原生 WebSocket/STOMP。模块使用 Redis 保存共享连接索引和一次性票据，使用 [RateLimiter](/javadoc/core/sca4dj-core-api/com/sca4d/core/api/concurrent/RateLimiter.html) 执行跨节点限流，并在应用节点内维护连接和有界写出缓冲。本节点连接始终直接投递。配置键 `sca4dj.web-realtime.node-transport`（类型为 `NodeRouterMode`）可以只允许单实例本地投递，或使用 RabbitMQ 临时节点队列投递其他应用实例的连接。
+`modules/web-realtime/sca4dj-web-realtime` 在一个 Gradle 模块内实现 SSE 与原生 WebSocket/STOMP。模块使用 Redis 保存共享连接索引和一次性票据，使用 [RateLimiter](/javadoc/core/sca4dj-core-api/com/sca4d/core/api/concurrent/RateLimiter.html) 执行跨节点限流，并在应用节点内维护连接和有界写出缓冲。本节点连接始终直接投递。配置键 `sca4dj.web-realtime.node.transport`（类型为 `NodeRouterMode`）可以只允许单实例本地投递，或使用 RabbitMQ 临时节点队列投递其他应用实例的连接。
 
 模块不注册 HTTP Controller。具体应用调用 WebRealtimeSseConnector 建立自己的 SSE 路由，并通过 WebRealtimeTicketService 签发 Upgrade 票据。模块使用 Spring `@EnableWebSocketMessageBroker` 固定注册 `/events/ws` 原生 STOMP 入口，不启用 SockJS。模块不注册具体业务 destination。具体应用使用 Spring `@MessageMapping("/invoices")` 之类的方法，处理浏览器发往 `/app/invoices` 的消息。
 
@@ -114,7 +114,7 @@ dependencies {
 |---|---|
 | 调用 `WebRealtimeSseConnector.connect(session)` 的 HTTP 路由 | 返回 SSE 响应 |
 | 调用 `WebRealtimeTicketService.issue(session, endpointPath)` 的认证路由 | 签发 WebSocket 票据 |
-| 实现 `WebRealtimeSubscriptionPolicy` 的 Bean | 每个订阅 destination 的授权和目标解析 |
+| 实现 `WebRealtimeSubscriptionPolicy` 的 Bean | 每种订阅编码的授权和目标解析 |
 | `@MessageMapping` 方法 | 处理 `/app/**` 发送的业务消息 |
 
 具体代码示例见 [实时通信规则](/capabilities/realtime-gateway/development) 与 [WebRealtimeSubscriptionPolicy](/capabilities/realtime-gateway/subscription-policy)。
@@ -126,8 +126,8 @@ dependencies {
 ## 扩展点
 
 - `WebRealtimeTicketService` 由具体应用的认证 HTTP 路由调用，签发绑定 Session 与 WebSocket 路径的短期一次性票据。
-- `WebRealtimeSseConnector` 使用已认证 Session 建立 SSE 连接。
-- `WebRealtimeSubscriptionPolicy` 授权 Resource 或 Topic 动态订阅。
+- `WebRealtimeSseConnector` 使用已认证 Session 建立 SSE 连接，并按订阅编码授权额外订阅。
+- `WebRealtimeSubscriptionPolicy` 授权 Resource 或 Topic 订阅，SSE 与 STOMP 共用。
 - WebSocket Upgrade 固定进入 `/events/ws`。浏览器先从具体应用的 HTTP 路由取得票据。握手阶段完成 Origin、票据和 Session 检查。STOMP 帧由 Spring 处理。
 - 具体应用使用 Spring `@MessageMapping` 声明去掉 `/app` 前缀后的处理路径。浏览器仍向 `/app/**` 发送，并用 `principal-id` 选择本次业务调用代表的 Principal。每个 `SEND` 的 Call 由模块入站拦截器创建、绑定和清理。
 
@@ -136,7 +136,7 @@ dependencies {
 具体应用通过三种方式接入：
 
 1. 调用 `WebRealtimeSseConnector` 和 `WebRealtimeTicketService`，在应用自己的 HTTP 路由中暴露 SSE 与票据接口。
-2. 实现 `WebRealtimeSubscriptionPolicy` 并注册为 Bean。模块注入全部策略 Bean，并按 `supports(destination)` 选择策略。
+2. 实现 `WebRealtimeSubscriptionPolicy` 并注册为 Bean。模块注入全部策略 Bean，并按 `code()` 精确选择策略，同一编码只能有一个策略。
 3. 编写 `@MessageMapping` 方法处理 `/app/**` 消息。
 
 每个 `SUBSCRIBE` 和 `SEND` 都使用独立 Call，并且已经绑定该帧选择的 Principal。Spring 负责解析帧并按 Session 发送 user destination。模块负责连接状态、限流、业务身份选择和订阅授权。具体业务规则由应用的订阅策略或 `@MessageMapping` 方法执行。

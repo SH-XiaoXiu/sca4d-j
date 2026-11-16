@@ -28,17 +28,19 @@ flowchart TB
 
 Redis 保存 Account、Subject、Principal、Resource、Topic、Session、Connection 与节点之间的共享索引。应用节点只保存本机连接和有界写出队列。发布时先解析目标连接，本节点连接直接投递。`LOCAL` 模式只支持单个应用实例。`RABBIT` 模式把其他节点的连接分批发送到独占、自动删除且带短 TTL 的 RabbitMQ 队列。
 
-这些 RabbitMQ 队列不持久化消息，Web Realtime 也不使用 Outbox。浏览器通知允许丢失，与 RabbitMQ 持久业务消息的投递保证无关。节点传输模式由配置键 `sca4dj.web-realtime.node-transport` 决定，取值类型为 `NodeRouterMode`，可选 `LOCAL` 或 `RABBIT`。
+这些 RabbitMQ 队列不持久化消息，Web Realtime 也不使用 Outbox。浏览器通知允许丢失，与 RabbitMQ 持久业务消息的投递保证无关。节点传输模式由配置键 `sca4dj.web-realtime.node.transport` 决定，取值类型为 `NodeRouterMode`，可选 `LOCAL` 或 `RABBIT`。
 
 ## 自动目标与动态订阅
 
-连接建立后，自动登记当前 Account、Subject、Session 中的 Principal 和当前 Connection。Resource 与 Topic 必须由具体应用实现 [WebRealtimeSubscriptionPolicy](/capabilities/realtime-gateway/subscription-policy)。每个 `SUBSCRIBE` 使用独立的 Call 完成授权后才能登记。
+连接建立后，自动登记当前 Account、Subject、Session 中的 Principal 和当前 Connection。Resource 与 Topic 订阅必须由具体应用实现 [WebRealtimeSubscriptionPolicy](/capabilities/realtime-gateway/subscription-policy)。STOMP 的每个 `SUBSCRIBE` 使用独立的 Call 授权后才能登记，SSE 在建立连接时使用当前 HTTP 请求的 Call 授权。
 
 连接租约默认每 30 秒续期、90 秒失效。断开、写出失败、缓冲溢出或租约到期会删除共享索引。相同消息匹配同一连接的多个目标时只投递一次。
 
 ## SSE
 
 具体应用通过 [WebRealtimeSseConnector](/javadoc/modules/web-realtime/sca4dj-web-realtime/com/sca4d/web/realtime/sse/WebRealtimeSseConnector.html) 显式注册 HTTP 路由。示例应用使用 `GET /events` 和 Bearer Session Token 建立连接。默认每 25 秒发送心跳，连接最长 30 分钟，每个连接最多等待 64 条消息。慢连接队列溢出时直接断开并清理索引。
+
+额外订阅 Resource 或 Topic 时，应用调用 `connect(session, subscriptions)`，`subscriptions` 是浏览器提交的 `<code>:<id>` 文本。模块在当前 HTTP 请求的 Call 中，把每个订阅交给编码对应的订阅策略授权；数量超过 `sseMaxSubscriptions` 或任一订阅授权失败时，不创建连接。授权通过后，模块在创建本机连接前复制目标集合，再把身份目标和额外目标原子登记到 Redis。订阅集合在连接期间固定，变化后应关闭旧连接并重新授权建连；租约续期和关闭清理同时覆盖全部目标。
 
 ## WebSocket 票据和 STOMP
 
@@ -122,4 +124,4 @@ public class WorkspaceRealtimeController {
 `Session` 参数由应用的认证链提供。示例没有处理认证失败，认证失败的结果由应用的 HTTP 认证规则决定。`/events` 与 `/events/tickets` 的路径由应用声明。`/events` 与 Gateway 的 SSE 路由保持一致时，才能通过 Gateway 访问。
 ## 扩展方式
 
-具体应用通过 Spring Bean 接入 Web Realtime。HTTP 路由调用 `WebRealtimeSseConnector.connect(session)` 建立 SSE 连接。认证路由调用 `WebRealtimeTicketService.issue(session, endpointPath)` 签发票据。订阅授权通过实现 `WebRealtimeSubscriptionPolicy` 完成。模块注入全部策略 Bean，并使用 `supports(destination)` 选择负责该 destination 的策略。
+具体应用通过 Spring Bean 接入 Web Realtime。HTTP 路由调用 `WebRealtimeSseConnector.connect(session)` 建立 SSE 连接。认证路由调用 `WebRealtimeTicketService.issue(session, endpointPath)` 签发票据。订阅授权通过实现 `WebRealtimeSubscriptionPolicy` 完成。模块注入全部策略 Bean，并按 `code()` 精确选择负责该订阅编码的策略。
