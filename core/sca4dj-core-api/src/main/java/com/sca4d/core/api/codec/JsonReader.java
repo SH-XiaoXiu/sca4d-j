@@ -293,6 +293,35 @@ public final class JsonReader {
     }
 
     /**
+     * 用编解码器读取当前位置的嵌套对象，失败路径从整个 JSON 根开始。
+     *
+     * <p>编解码器自己的失败路径从它收到的节点起算，例如 {@code type.maxLength}。本方法把当前位置接在前面，
+     * 得到 {@code fields[2].type.maxLength}。编解码器抛出的其他异常不改变。
+     *
+     * @param codec 嵌套对象使用的编解码器
+     * @param <T> 嵌套对象的类型
+     * @return 编解码器还原出的值
+     * @throws DataAssertionException 当前位置缺失，或编解码器读取失败时抛出；失败路径为完整路径
+     */
+    public <T> @NotNull T decode(@NotNull JsonCodec<T> codec) {
+        Objects.requireNonNull(codec, "编解码器不能为空");
+        try {
+            return codec.decode(node());
+        } catch (DataAssertionException exception) {
+            String inner = exception.field();
+            String full;
+            if (inner == null || inner.startsWith(ROOT_PATH)) {
+                full = path;
+            } else if (inner.startsWith("[")) {
+                full = path + inner;
+            } else {
+                full = ROOT_PATH.equals(path) ? inner : path + "." + inner;
+            }
+            throw new DataAssertionException(full, exception.getMessage(), exception.safeSample(), exception);
+        }
+    }
+
+    /**
      * 取得当前位置的 JSON 节点副本。
      *
      * <p>仅供仍以 {@code JsonNode} 为输入的嵌套 Codec 使用，调用后的读取不再受本读取器的严格规则和
@@ -349,7 +378,13 @@ public final class JsonReader {
         return node;
     }
 
-    private List<JsonReader> elements() {
+    /**
+     * 读取当前位置的数组，每个元素对应一个读取器，用于根节点本身就是数组的 JSON。
+     *
+     * @return 按原顺序排列、不可修改的元素读取器，元素路径形如 {@code $[0]}
+     * @throws DataAssertionException 当前位置缺失或不是数组时抛出
+     */
+    public @NotNull List<JsonReader> elements() {
         if (node == null || !node.isArray()) {
             throw new DataAssertionException(path, "必须是 JSON 数组", null);
         }

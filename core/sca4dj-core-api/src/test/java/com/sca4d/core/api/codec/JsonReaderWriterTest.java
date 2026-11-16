@@ -310,4 +310,32 @@ class JsonReaderWriterTest {
                 IllegalStateException.class,
                 () -> JsonWriter.object().put(NAME, "a").put("name", JsonWriter.object()));
     }
+
+    @Test
+    @DisplayName("嵌套编解码器的失败路径接在当前位置之后，根节点是数组时可以直接遍历元素")
+    void nestedDecodePrefixesFailurePath() {
+        JsonCodec<String> codec = new JsonCodec<>() {
+            @Override
+            public JsonNode encode(String value) {
+                return JsonWriter.object().put(NAME, value).node();
+            }
+
+            @Override
+            public String decode(JsonNode wire) {
+                return JsonReader.of(wire).object("type").required(NAME);
+            }
+        };
+        JsonReader root = JsonReader.parse("[{\"type\":{}},{\"type\":{\"name\":\"ok\"}}]");
+        List<JsonReader> items = root.elements();
+
+        DataAssertionException failure = assertThrows(DataAssertionException.class, () -> items.get(0).decode(codec));
+        assertEquals("$[0].type.name", failure.field());
+        assertEquals("ok", items.get(1).decode(codec));
+
+        JsonReader object = JsonReader.parse("{\"fields\":[{\"type\":{}}]}");
+        DataAssertionException nested = assertThrows(
+                DataAssertionException.class,
+                () -> object.array("fields").get(0).decode(codec));
+        assertEquals("fields[0].type.name", nested.field());
+    }
 }
