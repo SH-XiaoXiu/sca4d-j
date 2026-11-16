@@ -219,7 +219,7 @@ class DeviceConnectionRepositoryIntegrationTest {
                 redis,
                 clock,
                 Duration.ofMinutes(1),
-                new DeviceChangeNotifier(List.of()),
+                new DeviceChangeNotifier(() -> List.of()),
                 new RedisBatches(new RedisPipelineProperties()));
     }
 

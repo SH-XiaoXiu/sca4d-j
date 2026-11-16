@@ -78,7 +78,7 @@ class DeviceCommandCancellationIntegrationTest {
 
     private final DeviceDeliveryScheduler publisher = mock(DeviceDeliveryScheduler.class);
 
-    private final DeviceChangeNotifier changes = new DeviceChangeNotifier(List.of());
+    private final DeviceChangeNotifier changes = new DeviceChangeNotifier(() -> List.of());
 
     /** 从模块真实 schema 创建隔离数据库。 */
     @BeforeAll

@@ -126,7 +126,8 @@ public class IotAutoConfiguration {
     /** @return 事务提交后调用 App 可选发布器的 Device 失效通知入口 */
     @Bean
     DeviceChangeNotifier deviceChangeNotifier(ObjectProvider<DeviceChangePublisher> publishers) {
-        return new DeviceChangeNotifier(publishers.orderedStream().toList());
+        // 发布器延迟到发布时解析，避免构造期实例化依赖 Iot 连接服务的业务发布器形成循环依赖。
+        return new DeviceChangeNotifier(() -> publishers.orderedStream().toList());
     }
 
     /** @return Product 持久化入口 */
