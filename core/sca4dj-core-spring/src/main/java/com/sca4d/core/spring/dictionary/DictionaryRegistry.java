@@ -64,14 +64,7 @@ public class DictionaryRegistry {
                     throw new IllegalArgumentException("同一 Dictionary 枚举返回了不同扩展规则: " + enumType.getName());
                 }
                 String normalized = item.value().toUpperCase(Locale.ROOT);
-                DictionaryOption option = new DictionaryOption(
-                        item.value(),
-                        item.labelKey(),
-                        null,
-                        null,
-                        true,
-                        true,
-                        (index + 1) * 10);
+                DictionaryOption option = DictionaryOption.code(item.value(), item.labelKey(), true, (index + 1) * 10);
                 if (enumOptions.putIfAbsent(normalized, option) != null) {
                     throw new IllegalArgumentException("Dictionary 枚举值重复: " + enumType.getName() + "." + item.value());
                 }

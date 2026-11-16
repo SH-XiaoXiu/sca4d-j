@@ -1,6 +1,7 @@
 package com.sca4d.core.spring.dictionary;
 
 import com.sca4d.core.api.dictionary.Dictionaries;
+import com.sca4d.core.api.id.IdGenerator;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
@@ -49,8 +50,8 @@ public class DictionaryAutoConfiguration {
 
     /** @return 动态字典和扩展项的 Repository */
     @Bean
-    DictionaryRepository dictionaryRepository(DictionaryMapper mapper) {
-        return new DictionaryRepository(mapper);
+    DictionaryRepository dictionaryRepository(DictionaryMapper mapper, IdGenerator ids) {
+        return new DictionaryRepository(mapper, ids);
     }
 
     /** @return 聚合 Java 枚举与数据库选项的字典查询入口；应用已声明 `Dictionaries` Bean 时不注册本实现 */

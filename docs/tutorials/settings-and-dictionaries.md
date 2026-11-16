@@ -69,7 +69,65 @@ Set<String> keys = dictionaries.keys();
 List<DictionaryOption> options = dictionaries.options("workspace.document-status");
 ```
 
-`DictionaryOption` 提供 `value()`、`label()`、`labelText()`、`enabled()`、`sortOrder()` 和 `codeDefined()`。结果先按 `sortOrder` 排序，再按值排序。禁用项仍保留在读取结果中，调用方不能把它用于新的业务输入。
+`DictionaryOption` 提供 `value()`、`label()`、`labelText()`、`enabled()`、`sortOrder()` 和 `codeDefined()`，以及可空的 `id()`、`parentId()`、`level()`、`featured()`。代码选项没有 `id` 和 `parentId`。结果先按 `sortOrder` 排序，再按值排序。禁用项仍保留在读取结果中，调用方不能把它用于新的业务输入。
+
+校验提交值时不要整表读取，使用 `Dictionaries.contains`：
+
+```java
+boolean valid = dictionaries.contains("workspace.document-status", submittedValue);
+```
+
+`contains` 不区分大小写，只在选项存在且处于启用状态时返回 `true`。选项很多时，用 `option`、`children`、`search` 和 `path` 按需查询，签名和行为见 [Dictionaries](/javadoc/core/sca4dj-core-api/com/sca4d/core/api/dictionary/Dictionaries.html)。
+
+### 1.1 定义层级字典
+
+层级字典是动态字典，不需要 Java 枚举。以「工作区所在区域」为例，字典键为 `workspace.region`，分三层。具体应用的 Service 通过 `DictionaryRepository` 写入，示例应用的管理接口只维护平铺选项，层级字典的管理接口由具体应用自己的 Controller 暴露。
+
+1. 创建字典，`maxLevel` 为 3；`maxLevel` 为 1 表示平铺字典：
+
+```java
+repository.createDictionary(
+        "workspace.region",
+        "Region",
+        LocalizedFields.of(Map.of(Locale.SIMPLIFIED_CHINESE, Map.of("label", "区域"))),
+        3,
+        true,
+        100);
+```
+
+2. 创建根选项，返回选项 `id`，值与已有选项忽略大小写重复时返回空：
+
+```java
+long region = repository
+        .createOption("workspace.region", "R1", "Region 1", noTranslations, null, true, true, 10)
+        .orElseThrow();
+```
+
+3. 创建子选项，`parentId` 取父选项的 `id`。层级按父选项自动计算，超过 `maxLevel`、父选项不存在或属于其他字典时抛出 `IllegalArgumentException`：
+
+```java
+repository.createOption("workspace.region", "R101", "City 101", noTranslations, region, false, true, 10);
+```
+
+选项的值是稳定编码，业务数据保存 `value`，不保存 `id`。值创建后不能修改；修改、移动和删除选项时用 `id` 定位：
+
+```java
+repository.updateOption("workspace.region", DictionaryOption.database(
+        "R101", "City 101", noTranslations, id, region, 2, true, false, 10), version);
+repository.moveOption("workspace.region", id, newParentId, version);
+repository.deleteOption("workspace.region", id, version);
+```
+
+`moveOption` 同时重算该选项全部后代的 `level` 与 `path`，选项不能移到自己的后代之下。`deleteOption` 在选项仍有子选项时返回 `HAS_CHILDREN`，不删除。
+
+读取某一层，或在全部层级中搜索：
+
+```java
+List<DictionaryOption> cities = dictionaries.children("workspace.region", region, true, 0, 50);
+List<DictionaryOption> found = dictionaries.search("workspace.region", "city", true, 20);
+```
+
+`enabledOnly` 为 `true` 时只返回启用的选项，分页在过滤之后计算。代码字典的 `max_level` 恒为 1，选项不能作为父节点，也没有 `id`。
 
 ### 2. 定义系统设置
 
@@ -250,6 +308,8 @@ request.getHeader(GatewayConstants.SECRET_HEADER);
 5. `DELETE` 恢复默认值，预期 `value` 回到 `50`。
 6. 添加成员接口在成员数量达到 `limit` 时被拒绝。
 7. 如果枚举允许数据库选项，调用 `GET /system/dictionaries`，预期响应包含键 `workspace.document-status` 及两个代码选项。
+8. 按 1.1 创建 `workspace.region` 及根选项、子选项后，`GET /system/dictionaries/workspace.region/options?parentId=<根选项 id>` 只返回该根选项的直接子选项，`hasChildren` 对根选项为 `true`。
+9. 删除有子选项的根选项，预期 409；把根选项移到自己的子选项之下，预期被拒绝，层级不变。
 
 ## 失败结果与限制
 
@@ -267,7 +327,9 @@ request.getHeader(GatewayConstants.SECRET_HEADER);
 - `Dictionary` 只能由枚举实现。同一枚举的常量返回不同的 `dictionaryKey()`、重复键，或枚举定义不合法时，`DictionaryRegistry` 抛出异常，应用启动失败。
 - 调用 `Setting.defaultValue()` 时没有默认值，抛出 `IllegalStateException`。
 - 数据库和设置文件中的 `encryption_context_version` 必须对应目录中已登记的版本，未登记的版本直接报错，不尝试旧键名或旧加密上下文。
-- 字典写入前检查代码键、选项扩展规则和乐观锁版本。写入失败时不产生部分更新。
+- 字典写入前检查代码键、选项扩展规则、层级约束和乐观锁版本。写入失败时不产生部分更新。
+- 选项层数超过所属字典的 `maxLevel`、父选项不在同一字典、或把选项移到自己的后代之下时，请求被拒绝，不写入。有子选项的选项删除返回 409。
+- 代码字典不能作父节点，`max_level` 恒为 1。
 - `has_value=false` 的行是恢复默认值后的 tombstone（删除标记）。它保留递增的行版本，避免旧客户端用过期 ETag 覆盖新状态。owner 已删除时，负责该 owner 生命周期的 Service 使用 `erase` 物理清理对应设置。
 - 短信模板、邮件模板等可以独立创建、删除、审计、授权或排序的业务对象，应拥有自己的 Repository 和表，不能改写为 Setting 键值。数据库地址、连接凭据、模块启用条件和启动装配参数仍是运行配置。
 

@@ -30,9 +30,9 @@ class AppInitialMigrationIntegrationTest {
                 .locations("classpath:db/migration")
                 .load();
 
-        assertThat(flyway.migrate().migrationsExecuted).isEqualTo(6);
-        assertThat(flyway.info().applied()).hasSize(6);
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("6");
+        assertThat(flyway.migrate().migrationsExecuted).isEqualTo(7);
+        assertThat(flyway.info().applied()).hasSize(7);
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("7");
         assertThat(flyway.migrate().migrationsExecuted).isZero();
         flyway.validate();
 
@@ -59,7 +59,7 @@ class AppInitialMigrationIntegrationTest {
                         "SELECT column_name FROM information_schema.columns "
                                 + "WHERE table_schema = 'public' AND table_name = 'sys_dictionary_option'",
                         String.class))
-                .contains("i18n");
+                .contains("i18n", "parent_id", "path", "featured");
         assertThat(
                 jdbc.queryForList(
                         "SELECT column_name FROM information_schema.columns "

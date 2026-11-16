@@ -43,8 +43,11 @@ COMMENT ON COLUMN sys_setting.created_at IS '设置创建时间';
 COMMENT ON COLUMN sys_setting.updated_at IS '设置最近更新时间，由数据库触发器维护';
 
 CREATE TABLE sys_dictionary (
-    dictionary_key VARCHAR(160) PRIMARY KEY,
+    id BIGINT PRIMARY KEY,
+    dictionary_key VARCHAR(160) NOT NULL,
     label VARCHAR(160) NOT NULL,
+    i18n JSONB NOT NULL DEFAULT '{}'::jsonb,
+    max_level SMALLINT NOT NULL DEFAULT 1,
     enabled BOOLEAN NOT NULL DEFAULT TRUE,
     sort_order INTEGER NOT NULL DEFAULT 0,
     version BIGINT NOT NULL DEFAULT 0,
@@ -52,38 +55,63 @@ CREATE TABLE sys_dictionary (
     updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE UNIQUE INDEX uk_sys_dictionary_key
+    ON sys_dictionary (dictionary_key);
+
 CREATE TABLE sys_dictionary_option (
+    id BIGINT PRIMARY KEY,
     dictionary_key VARCHAR(160) NOT NULL,
     option_value VARCHAR(160) NOT NULL,
     label VARCHAR(160) NOT NULL,
     i18n JSONB NOT NULL DEFAULT '{}'::jsonb,
+    parent_id BIGINT,
+    level SMALLINT NOT NULL DEFAULT 1,
+    path VARCHAR(1024) NOT NULL,
+    featured BOOLEAN NOT NULL DEFAULT FALSE,
     enabled BOOLEAN NOT NULL DEFAULT TRUE,
     sort_order INTEGER NOT NULL DEFAULT 0,
     version BIGINT NOT NULL DEFAULT 0,
     created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (dictionary_key, option_value)
+    updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 CREATE INDEX idx_sys_dictionary_option_order
     ON sys_dictionary_option (dictionary_key, sort_order, option_value);
 
+CREATE INDEX idx_sys_dictionary_option_parent
+    ON sys_dictionary_option (dictionary_key, parent_id, sort_order, option_value);
+
+CREATE INDEX idx_sys_dictionary_option_path
+    ON sys_dictionary_option (path varchar_pattern_ops);
+
+CREATE INDEX idx_sys_dictionary_option_featured
+    ON sys_dictionary_option (dictionary_key, sort_order, option_value)
+    WHERE featured;
+
 CREATE UNIQUE INDEX uk_sys_dictionary_option_value_ci
     ON sys_dictionary_option (dictionary_key, UPPER(option_value));
 
 COMMENT ON TABLE sys_dictionary IS '只保存数据库创建的动态字典，不保存 Java Dictionary 枚举';
-COMMENT ON COLUMN sys_dictionary.dictionary_key IS '动态字典的全局稳定键';
-COMMENT ON COLUMN sys_dictionary.label IS '动态字典的默认展示名称';
+COMMENT ON COLUMN sys_dictionary.id IS '动态字典的内部主键，由应用生成；对外仍使用 dictionary_key 定位';
+COMMENT ON COLUMN sys_dictionary.dictionary_key IS '动态字典的全局稳定键，由唯一索引 uk_sys_dictionary_key 保证不重复';
+COMMENT ON COLUMN sys_dictionary.label IS '动态字典的默认展示名称，目标 Locale 没有翻译时使用';
+COMMENT ON COLUMN sys_dictionary.i18n IS '按 BCP 47 Locale 和 label 字段保存的字典多语言名称';
+COMMENT ON COLUMN sys_dictionary.max_level IS '选项允许的最大层级数，1 表示平铺；由应用在写入选项时校验，不建 CHECK';
 COMMENT ON COLUMN sys_dictionary.enabled IS '动态字典是否允许查询和维护选项';
 COMMENT ON COLUMN sys_dictionary.sort_order IS '动态字典列表的升序排列值';
 COMMENT ON COLUMN sys_dictionary.version IS '动态字典更新使用的乐观并发版本';
 COMMENT ON COLUMN sys_dictionary.created_at IS '动态字典创建时间';
 COMMENT ON COLUMN sys_dictionary.updated_at IS '动态字典最近更新时间，由数据库触发器维护';
 COMMENT ON TABLE sys_dictionary_option IS '保存动态字典选项和可扩展代码字典的数据库选项';
+COMMENT ON COLUMN sys_dictionary_option.id IS '选项的内部主键，由应用生成；管理和层级使用 id，业务数据引用 option_value';
 COMMENT ON COLUMN sys_dictionary_option.dictionary_key IS '动态字典键或允许扩展的 Java Dictionary 键；不使用外键是因为代码字典不写入 sys_dictionary';
-COMMENT ON COLUMN sys_dictionary_option.option_value IS '字典内唯一且供代码和接口使用的选项值';
+COMMENT ON COLUMN sys_dictionary_option.option_value IS '字典内忽略大小写唯一、创建后不再修改且供代码和接口使用的选项值';
 COMMENT ON COLUMN sys_dictionary_option.label IS '选项缺少目标 Locale 翻译时使用的默认展示名称';
 COMMENT ON COLUMN sys_dictionary_option.i18n IS '按 BCP 47 Locale 和 label 字段保存的多语言展示名称';
+COMMENT ON COLUMN sys_dictionary_option.parent_id IS '父选项的 id，根选项为空；引用本表 id，不使用外键，由应用在事务内保证父选项存在且属于同一字典';
+COMMENT ON COLUMN sys_dictionary_option.level IS '选项所在层级，根选项为 1，不得超过所属动态字典的 max_level';
+COMMENT ON COLUMN sys_dictionary_option.path IS '从根到本选项的 id 串，含自身，形如 /12/45/；根选项为 /<id>/，用前缀匹配查询整棵子树';
+COMMENT ON COLUMN sys_dictionary_option.featured IS '是否置顶展示；置顶项的前置排序由调用方决定';
 COMMENT ON COLUMN sys_dictionary_option.enabled IS '选项是否允许用于新的业务数据';
 COMMENT ON COLUMN sys_dictionary_option.sort_order IS '同一字典内的升序排列值';
 COMMENT ON COLUMN sys_dictionary_option.version IS '选项更新使用的乐观并发版本';

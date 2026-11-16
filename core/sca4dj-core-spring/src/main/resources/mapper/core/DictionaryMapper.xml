@@ -2,23 +2,103 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.sca4d.core.spring.dictionary.DictionaryMapper">
 
+    <sql id="optionColumns">
+        id, option_value AS value, label, i18n, parent_id, level, path, featured, enabled, sort_order, version
+    </sql>
+
     <select id="selectDictionaries" resultType="com.sca4d.core.spring.dictionary.DynamicDictionary">
-        SELECT dictionary_key AS key, label, enabled, sort_order, version
+        SELECT id, dictionary_key AS key, label, i18n, max_level, enabled, sort_order, version
         FROM sys_dictionary
         <if test="key != null">WHERE dictionary_key = #{key}</if>
         ORDER BY sort_order, dictionary_key
     </select>
 
+    <select id="lockMaxLevel" resultType="java.lang.Integer">
+        SELECT max_level
+        FROM sys_dictionary
+        WHERE dictionary_key = #{key}
+        <if test="exclusive">FOR UPDATE</if>
+        <if test="!exclusive">FOR SHARE</if>
+    </select>
+
     <select id="selectOptions" resultType="com.sca4d.core.spring.dictionary.DatabaseDictionaryOption">
-        SELECT option_value AS value, label, i18n, enabled, sort_order, version
+        SELECT <include refid="optionColumns"/>
         FROM sys_dictionary_option
         WHERE dictionary_key = #{key}
         ORDER BY sort_order, option_value
     </select>
 
+    <select id="selectOptionById" resultType="com.sca4d.core.spring.dictionary.DatabaseDictionaryOption">
+        SELECT <include refid="optionColumns"/>
+        FROM sys_dictionary_option
+        WHERE dictionary_key = #{key} AND id = #{id}
+    </select>
+
+    <select id="selectOptionByValue" resultType="com.sca4d.core.spring.dictionary.DatabaseDictionaryOption">
+        SELECT <include refid="optionColumns"/>
+        FROM sys_dictionary_option
+        WHERE dictionary_key = #{key} AND UPPER(option_value) = UPPER(#{value})
+    </select>
+
+    <select id="selectChildren" resultType="com.sca4d.core.spring.dictionary.DatabaseDictionaryOption">
+        SELECT <include refid="optionColumns"/>
+        FROM sys_dictionary_option
+        WHERE dictionary_key = #{key}
+        <if test="parentId == null">AND parent_id IS NULL</if>
+        <if test="parentId != null">AND parent_id = #{parentId}</if>
+        <if test="enabledOnly">AND enabled</if>
+        ORDER BY sort_order, option_value
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="searchOptions" resultType="com.sca4d.core.spring.dictionary.DatabaseDictionaryOption">
+        SELECT <include refid="optionColumns"/>
+        FROM sys_dictionary_option
+        WHERE dictionary_key = #{key}
+          AND (UPPER(option_value) LIKE UPPER(#{prefix}) ESCAPE '\'
+               OR label ILIKE #{contains} ESCAPE '\'
+               OR EXISTS (SELECT 1
+                          FROM jsonb_each(i18n) AS locale_fields
+                          WHERE locale_fields.value ->> 'label' ILIKE #{contains} ESCAPE '\'))
+        <if test="enabledOnly">AND enabled</if>
+        ORDER BY enabled DESC, sort_order, option_value
+        LIMIT #{limit}
+    </select>
+
+    <select id="existsEnabledOption" resultType="boolean">
+        SELECT EXISTS (
+            SELECT 1
+            FROM sys_dictionary_option
+            WHERE dictionary_key = #{key} AND UPPER(option_value) = UPPER(#{value}) AND enabled
+        )
+    </select>
+
+    <select id="selectPath" resultType="com.sca4d.core.spring.dictionary.DatabaseDictionaryOption">
+        SELECT o.id, o.option_value AS value, o.label, o.i18n, o.parent_id, o.level, o.path, o.featured,
+               o.enabled, o.sort_order, o.version
+        FROM sys_dictionary_option t
+        JOIN sys_dictionary_option o
+          ON o.dictionary_key = t.dictionary_key
+         AND o.id = ANY (string_to_array(trim(BOTH '/' FROM t.path), '/')::bigint[])
+        WHERE t.dictionary_key = #{key} AND UPPER(t.option_value) = UPPER(#{value})
+        ORDER BY o.level
+    </select>
+
+    <select id="countChildren" resultType="int">
+        SELECT count(*)
+        FROM sys_dictionary_option
+        WHERE dictionary_key = #{key} AND parent_id = #{id}
+    </select>
+
+    <select id="selectDeepestLevel" resultType="java.lang.Integer">
+        SELECT max(level)
+        FROM sys_dictionary_option
+        WHERE dictionary_key = #{key} AND path LIKE #{pathPrefix} || '%'
+    </select>
+
     <insert id="insertDictionary">
-        INSERT INTO sys_dictionary (dictionary_key, label, enabled, sort_order)
-        VALUES (#{key}, #{label}, #{enabled}, #{sortOrder})
+        INSERT INTO sys_dictionary (id, dictionary_key, label, i18n, max_level, enabled, sort_order)
+        VALUES (#{id}, #{key}, #{label}, #{i18n,jdbcType=OTHER}, #{maxLevel}, #{enabled}, #{sortOrder})
         ON CONFLICT DO NOTHING
     </insert>
 
@@ -26,6 +106,8 @@
         UPDATE sys_dictionary
         <set>
             <if test="label.set">label = #{label.value},</if>
+            <if test="i18n.set">i18n = #{i18n.value,jdbcType=OTHER},</if>
+            <if test="maxLevel.set">max_level = #{maxLevel.value},</if>
             <if test="enabled.set">enabled = #{enabled.value},</if>
             <if test="sortOrder.set">sort_order = #{sortOrder.value},</if>
             version = version + 1
@@ -44,8 +126,11 @@
     </delete>
 
     <insert id="insertOption">
-        INSERT INTO sys_dictionary_option (dictionary_key, option_value, label, i18n, enabled, sort_order)
-        VALUES (#{key}, #{value}, #{label}, #{i18n,jdbcType=OTHER}, #{enabled}, #{sortOrder})
+        INSERT INTO sys_dictionary_option (
+            id, dictionary_key, option_value, label, i18n, parent_id, level, path, featured, enabled, sort_order)
+        VALUES (
+            #{id}, #{key}, #{value}, #{label}, #{i18n,jdbcType=OTHER}, #{parentId,jdbcType=BIGINT}, #{level}, #{path},
+            #{featured}, #{enabled}, #{sortOrder})
         ON CONFLICT DO NOTHING
     </insert>
 
@@ -54,15 +139,29 @@
         <set>
             <if test="label.set">label = #{label.value},</if>
             <if test="i18n.set">i18n = #{i18n.value,jdbcType=OTHER},</if>
+            <if test="featured.set">featured = #{featured.value},</if>
             <if test="enabled.set">enabled = #{enabled.value},</if>
             <if test="sortOrder.set">sort_order = #{sortOrder.value},</if>
             version = version + 1
         </set>
-        WHERE dictionary_key = #{key} AND option_value = #{value} AND version = #{version}
+        WHERE dictionary_key = #{key} AND id = #{id} AND version = #{version}
+    </update>
+
+    <update id="updateOptionParent">
+        UPDATE sys_dictionary_option
+        SET parent_id = #{parentId,jdbcType=BIGINT}, version = version + 1
+        WHERE dictionary_key = #{key} AND id = #{id} AND version = #{version}
+    </update>
+
+    <update id="updateSubtreePath">
+        UPDATE sys_dictionary_option
+        SET path = #{newPrefix} || substr(path, char_length(#{oldPrefix}) + 1),
+            level = level + #{levelDelta}
+        WHERE dictionary_key = #{key} AND path LIKE #{oldPrefix} || '%'
     </update>
 
     <delete id="deleteOption">
         DELETE FROM sys_dictionary_option
-        WHERE dictionary_key = #{key} AND option_value = #{value} AND version = #{version}
+        WHERE dictionary_key = #{key} AND id = #{id} AND version = #{version}
     </delete>
 </mapper>

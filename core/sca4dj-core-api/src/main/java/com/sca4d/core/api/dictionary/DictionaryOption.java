@@ -27,6 +27,10 @@ public class DictionaryOption {
 
     private final LocalizedFields i18n;
 
+    private final Long id;
+
+    private final Long parentId;
+
     private final String label;
 
     private final String labelKey;
@@ -37,27 +41,93 @@ public class DictionaryOption {
 
     private final boolean enabled;
 
+    private final boolean featured;
+
+    private final int level;
+
     private final int sortOrder;
 
     /**
-     * 创建字典选项。
+     * 创建由 Java 枚举声明的代码选项。代码选项没有主键和父选项，层级恒为 1，不能置顶。
      *
      * @param value 提交给业务接口的值
-     * @param labelKey 代码选项的国际化消息键；数据库选项为空
-     * @param label 数据库维护的展示文本；代码选项为空
-     * @param i18n 数据库选项按 Locale 保存的 label；代码选项为空，可以不包含任何 Locale
-     * @param codeDefined 是否由 Java 枚举声明
+     * @param labelKey 国际化消息键
      * @param enabled 是否允许用于新的业务输入
      * @param sortOrder 同一字典内的展示顺序
+     * @return 代码选项
+     * @throws IllegalArgumentException value 或 labelKey 为空白时抛出
      */
-    public DictionaryOption(
+    public static @NotNull DictionaryOption code(
+            @NotNull String value,
+            @NotNull String labelKey,
+            boolean enabled,
+            int sortOrder) {
+        return new DictionaryOption(
+                value,
+                TextUtils.requireText(labelKey, "字典标签消息键"),
+                null,
+                null,
+                true,
+                enabled,
+                sortOrder,
+                null,
+                null,
+                1,
+                false);
+    }
+
+    /**
+     * 创建数据库维护的选项。
+     *
+     * @param value 提交给业务接口的值
+     * @param label 默认展示文本
+     * @param i18n 按 Locale 保存的 label，可以不包含任何 Locale
+     * @param id 主键，必须为正数
+     * @param parentId 父选项的主键；根选项为空，不能与 id 相同
+     * @param level 所在层级，根选项必须为 1，子选项必须大于 1
+     * @param enabled 是否允许用于新的业务输入
+     * @param featured 是否置顶展示
+     * @param sortOrder 同一字典内的展示顺序
+     * @return 数据库选项
+     * @throws IllegalArgumentException label、i18n 或 id 不合法，i18n 含未声明字段，
+     *         parentId 与 id 相同，或 level 与是否有父选项不匹配时抛出
+     */
+    public static @NotNull DictionaryOption database(
+            @NotNull String value,
+            @NotNull String label,
+            @NotNull LocalizedFields i18n,
+            long id,
+            @Nullable Long parentId,
+            int level,
+            boolean enabled,
+            boolean featured,
+            int sortOrder) {
+        return new DictionaryOption(
+                value,
+                null,
+                label,
+                i18n,
+                false,
+                enabled,
+                sortOrder,
+                id,
+                parentId,
+                level,
+                featured);
+    }
+
+    private DictionaryOption(
             @NotNull String value,
             @Nullable String labelKey,
             @Nullable String label,
             @Nullable LocalizedFields i18n,
             boolean codeDefined,
             boolean enabled,
-            int sortOrder) {
+            int sortOrder,
+            @Nullable Long id,
+            @Nullable Long parentId,
+            int level,
+            boolean featured) {
         this.value = TextUtils.requireText(value, "字典值");
         this.labelKey = optionalText(labelKey, "字典标签消息键");
         this.label = optionalText(label, "字典标签");
@@ -65,12 +135,23 @@ public class DictionaryOption {
         this.codeDefined = codeDefined;
         this.enabled = enabled;
         this.sortOrder = sortOrder;
-        boolean invalidCodeOption = codeDefined
-                && (this.labelKey == null || this.label != null || this.i18n != null);
-        boolean invalidDatabaseOption = !codeDefined
-                && (this.labelKey != null || this.label == null || this.i18n == null);
-        if (invalidCodeOption || invalidDatabaseOption) {
-            throw new IllegalArgumentException("代码字典项必须使用 labelKey，数据库字典项必须使用 label 和 i18n");
+        this.id = id;
+        this.parentId = parentId;
+        this.level = level;
+        this.featured = featured;
+        if (!codeDefined) {
+            if (this.label == null || this.i18n == null) {
+                throw new IllegalArgumentException("数据库字典项必须使用 label 和 i18n");
+            }
+            if (id == null || id <= 0) {
+                throw new IllegalArgumentException("数据库字典项必须有正数 id");
+            }
+            if (parentId != null && (parentId <= 0 || parentId.equals(id))) {
+                throw new IllegalArgumentException("数据库字典项的 parentId 必须是其他选项的正数 id");
+            }
+            if (parentId == null ? level != 1 : level < 2) {
+                throw new IllegalArgumentException("根字典项层级必须为 1，子字典项层级必须大于 1");
+            }
         }
     }
 
@@ -129,6 +210,30 @@ public class DictionaryOption {
     @Contract(pure = true)
     public int sortOrder() {
         return sortOrder;
+    }
+
+    /** @return 数据库选项的主键；代码选项返回空 */
+    @Contract(pure = true)
+    public @Nullable Long id() {
+        return id;
+    }
+
+    /** @return 父选项的主键；根选项和代码选项返回空 */
+    @Contract(pure = true)
+    public @Nullable Long parentId() {
+        return parentId;
+    }
+
+    /** @return 所在层级，根选项和代码选项为 1 */
+    @Contract(pure = true)
+    public int level() {
+        return level;
+    }
+
+    /** @return 置顶展示时返回 {@code true}；代码选项恒为 {@code false} */
+    @Contract(pure = true)
+    public boolean featured() {
+        return featured;
     }
 
     /** 校验可空展示文本并清除首尾空白。 */

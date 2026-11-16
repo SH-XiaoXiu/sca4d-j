@@ -46,7 +46,7 @@ flowchart TB
 
 DatabaseDictionaries 在读取时，将代码项与 `sys_dictionary_option` 中允许的数据库扩展项合并。动态字典和动态字典的选项，分别保存在 `sys_dictionary` 与 `sys_dictionary_option`。
 
-字典管理服务在写入前检查代码键、选项扩展规则和乐观锁版本。失败时不产生部分更新。
+字典管理服务在写入前检查代码键、选项扩展规则、层级约束和乐观锁版本。失败时不产生部分更新。
 
 应用在构造 Setting 时注入 SettingReader 和 SettingWriter，再把定义注册为 Spring Bean。SettingCatalog 拒绝重复编码。管理接口按定义类型限制访问范围。
 
@@ -66,9 +66,65 @@ Dictionary 的 `dictionaryKey()` 必须由同一枚举的所有常量一致返�
 
 动态字典不需要 Java 枚举，但必须先存在且处于启用状态的 `sys_dictionary` 行，才能读取或写入选项。
 
-代码选项使用国际化消息键。数据库选项的 `label` 保存所有目标 Locale 都没有翻译时使用的必填回退文本。`i18n` 按 BCP 47 Locale 保存可选的 `label` 翻译。
+代码选项使用国际化消息键。数据库选项的 `label` 保存所有目标 Locale 都没有翻译时使用的必填回退文本。`i18n` 按 BCP 47 Locale 保存可选的 `label` 翻译。动态字典自身的 `label` 与 `i18n` 的含义相同：`label` 是缺省名称，`i18n` 保存各 Locale 的名称。
 
 查询结果先按 `sortOrder` 排序，再按值排序。禁用项仍保留在读取结果中，调用方不能把它用于新的业务输入。
+
+### 主键与稳定值
+
+`sys_dictionary` 与 `sys_dictionary_option` 都以 `id` 为主键，`id` 由 `IdGenerator` 生成，HTTP 响应中是十进制字符串。`dictionary_key` 和 `(dictionary_key, UPPER(option_value))` 是唯一索引。
+
+两个标识分工不同：
+
+- `option_value` 是稳定编码，创建后不可修改。表单定义、已保存的业务数据和范围名单只保存这个值，不保存 `id`。
+- `id` 用于管理接口定位选项和建立层级。字典本身仍按 `dictionary_key` 定位，因为键由人工选定、稳定且唯一。
+
+代码字典的选项不写入数据库，没有 `id`。
+
+### 层级
+
+动态字典用 `sys_dictionary.max_level` 声明最大层数，默认 1，即平铺字典。选项用以下列表达层级：
+
+| 列 | 含义 |
+| --- | --- |
+| `parent_id` | 父选项的 `id`，根选项为空 |
+| `level` | 所在层数，根选项为 1 |
+| `path` | 从根到本选项的 `id` 串，含自身，形如 `/12/45/`，根选项为 `/<id>/`；用前缀匹配取整棵子树 |
+
+写入规则由字典管理服务在同一事务内检查，数据库不建外键：
+
+- `level` 不能超过所属字典的 `max_level`。
+- 父子选项必须在同一字典内，父选项必须存在。
+- 修改 `parent_id` 即移动选项。服务端同时重算该选项及全部后代的 `level` 与 `path`。选项不能移到自己或自己的后代之下，移动后任一后代超过 `max_level` 时整个操作失败。
+- 有子选项的选项不能删除，需要先删除或移走子选项。
+- 代码字典的 `max_level` 恒为 1，其选项不能作为父节点。
+
+`level`、`path` 只由服务端维护，请求不能直接提交。
+
+### 置顶
+
+选项的 `featured` 标记常用项，默认 `false`。`featured` 只影响展示：客户端可以把置顶项放在列表前部，读取结果的排序规则不变，不会因置顶而改变 `sortOrder`。
+
+### 读取、校验与搜索
+
+`Dictionaries` 在 `keys()` 和 `options(key)` 之外提供按需查询，调用方不必整表读取：
+
+| 方法 | 结果 |
+| --- | --- |
+| `contains(key, value)` | 字典中是否存在值为 `value` 的启用选项，值不区分大小写。停用的选项返回 `false`，字典不存在抛出 `IllegalArgumentException`。数据库字典执行一次带索引的单条查询 |
+| `option(key, value)` | 按值返回单个选项（包含停用的选项），不存在时为空 |
+| `children(key, parentId, enabledOnly, offset, limit)` | 分页返回某个父选项的直接子选项，`parentId` 为空时返回根层，按 `sortOrder`、值排序，不把置顶项提前。`enabledOnly` 为 `true` 时只返回启用的选项，分页在过滤之后计算；为 `false` 时包含停用的选项。代码字典和平铺字典没有层级：`parentId` 为空时分页返回全部选项，不为空时返回空列表 |
+| `search(key, query, enabledOnly, limit)` | 在全部层级中搜索：选项值按前缀匹配，默认名称和各语言名称按包含匹配，均不区分大小写。启用的选项排在停用的选项前；`enabledOnly` 为 `true` 时只返回启用的选项。代码选项只按值匹配 |
+| `path(key, value)` | 返回从根选项到该选项、包含该选项自身的各级选项，用于显示完整路径；字典中没有该值时返回空列表 |
+
+`options(key)` 的行为不变，层级字典返回全部层级的选项，只适合选项总数很小的字典；选项可能很多时使用 `children` 和 `search`。`DictionaryOption` 增加可空的 `id`、`parentId`，以及 `level` 与 `featured`；代码选项的 `id` 与 `parentId` 为空，`level` 恒为 1，`featured` 恒为 `false`。选项只能通过 `DictionaryOption.code(...)` 和 `DictionaryOption.database(...)` 创建。
+
+这些查询不使用缓存，每次读取数据库。
+
+### 升级已有数据库
+
+`sys_dictionary` 和 `sys_dictionary_option` 的主键从字典键、选项值改为应用生成的 `id`，并增加 `i18n`、`max_level`、`parent_id`、`level`、`path` 和 `featured`。已有数据库用向前迁移升级：先增加可空的 `id`，按键排序后用从 1 起的序号回填，再替换主键并建立索引；已有选项都是根选项，`path` 为 `/<id>/`。应用生成的新标识是雪花编号，不会与回填的序号冲突。完整脚本见示例应用的 `V7__dictionary_hierarchy.sql`，已经发布的迁移文件不得改写。
+
 
 字典不保存业务对象、业务流程、语言包或每个选项的复杂生命周期。这些数据仍由相应模块的表和 Service 负责。
 
@@ -129,7 +185,7 @@ SettingValue 的 `codecVersion()` 返回内容版本，`origins()` 返回实际�
 
 ## 应用与管理端
 
-具体应用的 SystemSettingController 在 `system:settings:*` Operation 下开放 SystemSetting 管理路由。字典选项查询继续为业务表单提供服务。
+具体应用的 SystemSettingController 在 `system:settings:*` Operation 下开放 SystemSetting 管理路由。字典选项查询继续为业务表单提供服务，选项很多或有层级时，调用方通过 `parentId`、`q`、`limit`、`offset` 分页、取子级或搜索，不必一次读取全部选项。
 
 示例应用的 `PreferenceController` 只读取 SettingCatalog 中已注册的 PreferenceSetting，并把当前 Session Account 固定为 owner。客户端不能切换 owner，也不能访问 LogicSetting。
 
