@@ -1,6 +1,7 @@
 com.sca4d.core.spring.call
 com.sca4d.core.spring.config
 com.sca4d.core.spring.dictionary
+com.sca4d.core.spring.error
 com.sca4d.core.spring.exception
 com.sca4d.core.spring.gateway
 com.sca4d.core.spring.i18n

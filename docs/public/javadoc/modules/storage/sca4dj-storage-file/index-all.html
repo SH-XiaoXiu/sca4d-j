@@ -49,15 +49,23 @@ loadScripts(document, 'script');</script>
 <div class="header">
 <h1>Index</h1>
 </div>
-<a href="#I:A">A</a>&nbsp;<a href="#I:B">B</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:D">D</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:F">F</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:K">K</a>&nbsp;<a href="#I:L">L</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:T">T</a>&nbsp;<a href="#I:U">U</a>&nbsp;<a href="#I:V">V</a>&nbsp;<a href="#I:W">W</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a>
+<a href="#I:A">A</a>&nbsp;<a href="#I:B">B</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:D">D</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:F">F</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:K">K</a>&nbsp;<a href="#I:L">L</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:Q">Q</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:T">T</a>&nbsp;<a href="#I:U">U</a>&nbsp;<a href="#I:V">V</a>&nbsp;<a href="#I:W">W</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a>
 <h2 class="title" id="I:A">A</h2>
 <dl class="index">
+<dt><a href="com/sca4d/storage/file/scene/FileSceneService.html#access(com.sca4d.core.api.call.Call,long)" class="member-name-link">access(Call, long)</a> - Method in class com.sca4d.storage.file.scene.<a href="com/sca4d/storage/file/scene/FileSceneService.html" title="class in com.sca4d.storage.file.scene">FileSceneService</a></dt>
+<dd>
+<div class="block">按文件的上传场景交给对应规则判断，通过后换取读取地址。</div>
+</dd>
 <dt><a href="com/sca4d/storage/file/config/FileSettings.html#ACCESS_TTL" class="member-name-link">ACCESS_TTL</a> - Variable in class com.sca4d.storage.file.config.<a href="com/sca4d/storage/file/config/FileSettings.html" title="class in com.sca4d.storage.file.config">FileSettings</a></dt>
 <dd>
 <div class="block">文件读取地址有效期。</div>
 </dd>
 <dt><a href="com/sca4d/storage/file/transfer/TransferTokenService.html#accessUrl(long,java.time.Instant)" class="member-name-link">accessUrl(long, Instant)</a> - Method in class com.sca4d.storage.file.transfer.<a href="com/sca4d/storage/file/transfer/TransferTokenService.html" title="class in com.sca4d.storage.file.transfer">TransferTokenService</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/storage/file/scene/FileSceneRule.html#appliesTo(com.sca4d.core.api.call.Call)" class="member-name-link">appliesTo(Call)</a> - Method in interface com.sca4d.storage.file.scene.<a href="com/sca4d/storage/file/scene/FileSceneRule.html" title="interface in com.sca4d.storage.file.scene">FileSceneRule</a></dt>
+<dd>
+<div class="block">判断当前调用的身份是否可能申请这个场景，用于列出当前身份可用的场景。只按身份判断，不检查具体目标。</div>
+</dd>
 </dl>
 <h2 class="title" id="I:B">B</h2>
 <dl class="index">
@@ -66,6 +74,8 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sca4d/storage/file/persistence/FileRecord.html#backendId()" class="member-name-link">backendId()</a> - Method in class com.sca4d.storage.file.persistence.<a href="com/sca4d/storage/file/persistence/FileRecord.html" title="class in com.sca4d.storage.file.persistence">FileRecord</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/storage/file/lifecycle/DefaultFileService.html#bind(long,com.sca4d.core.api.storage.FileUse)" class="member-name-link">bind(long, FileUse)</a> - Method in class com.sca4d.storage.file.lifecycle.<a href="com/sca4d/storage/file/lifecycle/DefaultFileService.html" title="class in com.sca4d.storage.file.lifecycle">DefaultFileService</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/storage/file/scene/VideoSpec.html#bitrateKbps()" class="member-name-link">bitrateKbps()</a> - Method in class com.sca4d.storage.file.scene.<a href="com/sca4d/storage/file/scene/VideoSpec.html" title="class in com.sca4d.storage.file.scene">VideoSpec</a></dt>
 <dd>&nbsp;</dd>
 </dl>
 <h2 class="title" id="I:C">C</h2>
@@ -94,6 +104,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">查询 storage_file，并按字段条件加锁或更新记录。</div>
 </dd>
+<dt><a href="com/sca4d/storage/file/scene/package-summary.html">com.sca4d.storage.file.scene</a> - package com.sca4d.storage.file.scene</dt>
+<dd>
+<div class="block">按上传场景声明谁能申请上传、允许的文件类型和大小、谁能读取，并据此申请上传、确认完成和换取读取地址。</div>
+</dd>
 <dt><a href="com/sca4d/storage/file/transfer/package-summary.html">com.sca4d.storage.file.transfer</a> - package com.sca4d.storage.file.transfer</dt>
 <dd>
 <div class="block">选择文件存储实现，并签发和校验文件传输令牌。</div>
@@ -106,9 +120,15 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">在同一文件锁内核验临时对象并完成转正，但对象存储调用不占用数据库事务。</div>
 </dd>
+<dt><a href="com/sca4d/storage/file/scene/FileSceneService.html#completeUpload(com.sca4d.core.api.call.Call,long)" class="member-name-link">completeUpload(Call, long)</a> - Method in class com.sca4d.storage.file.scene.<a href="com/sca4d/storage/file/scene/FileSceneService.html" title="class in com.sca4d.storage.file.scene">FileSceneService</a></dt>
+<dd>
+<div class="block">确认当前调用的 Principal 申请的文件已经上传完成。确认与场景无关，文件服务只要求确认者就是申请者。</div>
+</dd>
 <dt><a href="com/sca4d/storage/file/persistence/FileRecord.html#containerName()" class="member-name-link">containerName()</a> - Method in class com.sca4d.storage.file.persistence.<a href="com/sca4d/storage/file/persistence/FileRecord.html" title="class in com.sca4d.storage.file.persistence">FileRecord</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/storage/file/persistence/FileRecord.html#contentType()" class="member-name-link">contentType()</a> - Method in class com.sca4d.storage.file.persistence.<a href="com/sca4d/storage/file/persistence/FileRecord.html" title="class in com.sca4d.storage.file.persistence">FileRecord</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/storage/file/scene/FileSceneRule.html#contentTypes()" class="member-name-link">contentTypes()</a> - Method in interface com.sca4d.storage.file.scene.<a href="com/sca4d/storage/file/scene/FileSceneRule.html" title="interface in com.sca4d.storage.file.scene">FileSceneRule</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/storage/file/lifecycle/DefaultFileService.html#createAccessUrls(java.util.Collection)" class="member-name-link">createAccessUrls(Collection&lt;Long&gt;)</a> - Method in class com.sca4d.storage.file.lifecycle.<a href="com/sca4d/storage/file/lifecycle/DefaultFileService.html" title="class in com.sca4d.storage.file.lifecycle">DefaultFileService</a></dt>
 <dd>&nbsp;</dd>
@@ -116,11 +136,19 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">保存一条等待上传的文件记录。</div>
 </dd>
+<dt><a href="com/sca4d/storage/file/scene/FileSceneService.html#createUpload(com.sca4d.core.api.call.Call,java.lang.String,java.lang.String,java.lang.String,java.lang.String,long)" class="member-name-link">createUpload(Call, String, String, String, String, long)</a> - Method in class com.sca4d.storage.file.scene.<a href="com/sca4d/storage/file/scene/FileSceneService.html" title="class in com.sca4d.storage.file.scene">FileSceneService</a></dt>
+<dd>
+<div class="block">为当前调用的 Principal 申请某个场景的上传。</div>
+</dd>
 <dt><a href="com/sca4d/storage/file/lifecycle/DefaultFileService.html#createUpload(com.sca4d.core.api.identity.Principal,com.sca4d.core.api.storage.FileUploadIntent)" class="member-name-link">createUpload(Principal, FileUploadIntent)</a> - Method in class com.sca4d.storage.file.lifecycle.<a href="com/sca4d/storage/file/lifecycle/DefaultFileService.html" title="class in com.sca4d.storage.file.lifecycle">DefaultFileService</a></dt>
 <dd>&nbsp;</dd>
 </dl>
 <h2 class="title" id="I:D">D</h2>
 <dl class="index">
+<dt><a href="com/sca4d/storage/file/scene/FileScenePermissionPolicy.html#decide(com.sca4d.core.api.call.Call,com.sca4d.core.api.permission.Permission)" class="member-name-link">decide(Call, Permission)</a> - Method in class com.sca4d.storage.file.scene.<a href="com/sca4d/storage/file/scene/FileScenePermissionPolicy.html" title="class in com.sca4d.storage.file.scene">FileScenePermissionPolicy</a></dt>
+<dd>
+<div class="block">按文件的场景判断权限。</div>
+</dd>
 <dt><a href="com/sca4d/storage/file/persistence/FileRecord.html#declaredContentType()" class="member-name-link">declaredContentType()</a> - Method in class com.sca4d.storage.file.persistence.<a href="com/sca4d/storage/file/persistence/FileRecord.html" title="class in com.sca4d.storage.file.persistence">FileRecord</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/storage/file/persistence/FileRecord.html#declaredSizeBytes()" class="member-name-link">declaredSizeBytes()</a> - Method in class com.sca4d.storage.file.persistence.<a href="com/sca4d/storage/file/persistence/FileRecord.html" title="class in com.sca4d.storage.file.persistence">FileRecord</a></dt>
@@ -201,6 +229,35 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">创建使用指定 Mapper 读写文件记录的 FileRepository。</div>
 </dd>
+<dt><a href="com/sca4d/storage/file/scene/FileScenePermissionPolicy.html" class="type-name-link" title="class in com.sca4d.storage.file.scene">FileScenePermissionPolicy</a> - Class in <a href="com/sca4d/storage/file/scene/package-summary.html">com.sca4d.storage.file.scene</a></dt>
+<dd>
+<div class="block">按文件记录里的用途场景判断文件资源的读取和写入权限。</div>
+</dd>
+<dt><a href="com/sca4d/storage/file/scene/FileScenePermissionPolicy.html#%3Cinit%3E(com.sca4d.core.api.storage.FileService,com.sca4d.storage.file.scene.FileSceneRegistry)" class="member-name-link">FileScenePermissionPolicy(FileService, FileSceneRegistry)</a> - Constructor for class com.sca4d.storage.file.scene.<a href="com/sca4d/storage/file/scene/FileScenePermissionPolicy.html" title="class in com.sca4d.storage.file.scene">FileScenePermissionPolicy</a></dt>
+<dd>
+<div class="block">创建场景文件权限策略。</div>
+</dd>
+<dt><a href="com/sca4d/storage/file/scene/FileSceneRegistry.html" class="type-name-link" title="class in com.sca4d.storage.file.scene">FileSceneRegistry</a> - Class in <a href="com/sca4d/storage/file/scene/package-summary.html">com.sca4d.storage.file.scene</a></dt>
+<dd>
+<div class="block">汇总应用提供的全部 <a href="com/sca4d/storage/file/scene/FileSceneRule.html" title="interface in com.sca4d.storage.file.scene"><code>FileSceneRule</code></a>，是按场景编码查规则的唯一位置。
+ 启动时要求场景编码互不相同，重复时应用启动失败；应用没有提供任何规则时注册表为空。</div>
+</dd>
+<dt><a href="com/sca4d/storage/file/scene/FileSceneRegistry.html#%3Cinit%3E(java.util.List)" class="member-name-link">FileSceneRegistry(List&lt;FileSceneRule&gt;)</a> - Constructor for class com.sca4d.storage.file.scene.<a href="com/sca4d/storage/file/scene/FileSceneRegistry.html" title="class in com.sca4d.storage.file.scene">FileSceneRegistry</a></dt>
+<dd>
+<div class="block">收集并核对全部场景规则。</div>
+</dd>
+<dt><a href="com/sca4d/storage/file/scene/FileSceneRule.html" class="type-name-link" title="interface in com.sca4d.storage.file.scene">FileSceneRule</a> - Interface in <a href="com/sca4d/storage/file/scene/package-summary.html">com.sca4d.storage.file.scene</a></dt>
+<dd>
+<div class="block">一个应用对某个上传场景的全部规则：谁能申请、文件指向哪个业务对象、允许的类型和大小、谁能读取。</div>
+</dd>
+<dt><a href="com/sca4d/storage/file/scene/FileSceneService.html" class="type-name-link" title="class in com.sca4d.storage.file.scene">FileSceneService</a> - Class in <a href="com/sca4d/storage/file/scene/package-summary.html">com.sca4d.storage.file.scene</a></dt>
+<dd>
+<div class="block">按场景规则申请文件上传、确认上传完成和换取读取地址。</div>
+</dd>
+<dt><a href="com/sca4d/storage/file/scene/FileSceneService.html#%3Cinit%3E(com.sca4d.core.api.storage.FileService,com.sca4d.storage.file.scene.FileSceneRegistry)" class="member-name-link">FileSceneService(FileService, FileSceneRegistry)</a> - Constructor for class com.sca4d.storage.file.scene.<a href="com/sca4d/storage/file/scene/FileSceneService.html" title="class in com.sca4d.storage.file.scene">FileSceneService</a></dt>
+<dd>
+<div class="block">创建场景文件服务。</div>
+</dd>
 <dt><a href="com/sca4d/storage/file/config/FileSettings.html" class="type-name-link" title="class in com.sca4d.storage.file.config">FileSettings</a> - Class in <a href="com/sca4d/storage/file/config/package-summary.html">com.sca4d.storage.file.config</a></dt>
 <dd>
 <div class="block">声明客户可以管理的文件传输有效期、待绑定保留期和大小上限。</div>
@@ -250,11 +307,26 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">App 文件传输路由的公开根地址。</div>
 </dd>
+<dt><a href="com/sca4d/storage/file/scene/FileSceneRule.html#grant(com.sca4d.core.api.call.Call,java.lang.String)" class="member-name-link">grant(Call, String)</a> - Method in interface com.sca4d.storage.file.scene.<a href="com/sca4d/storage/file/scene/FileSceneRule.html" title="interface in com.sca4d.storage.file.scene">FileSceneRule</a></dt>
+<dd>
+<div class="block">签发上传许可：确认当前调用能为目标上传这个场景的文件，并给出文件的用途（场景加目标资源）。
+ 许可由应用在这里签发，文件模块只按返回的用途保存文件记录；绑定文件时的用途必须与这里返回的一致。</div>
+</dd>
 </dl>
 <h2 class="title" id="I:I">I</h2>
 <dl class="index">
 <dt><a href="com/sca4d/storage/file/persistence/FileRecord.html#id()" class="member-name-link">id()</a> - Method in class com.sca4d.storage.file.persistence.<a href="com/sca4d/storage/file/persistence/FileRecord.html" title="class in com.sca4d.storage.file.persistence">FileRecord</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/storage/file/scene/FileSceneRule.html#image()" class="member-name-link">image()</a> - Method in interface com.sca4d.storage.file.scene.<a href="com/sca4d/storage/file/scene/FileSceneRule.html" title="interface in com.sca4d.storage.file.scene">FileSceneRule</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/storage/file/scene/ImageSpec.html" class="type-name-link" title="class in com.sca4d.storage.file.scene">ImageSpec</a> - Class in <a href="com/sca4d/storage/file/scene/package-summary.html">com.sca4d.storage.file.scene</a></dt>
+<dd>
+<div class="block">客户端压缩图片的目标规格：长边和重新编码质量。服务端不核对这两项，只靠客户端处理保证。</div>
+</dd>
+<dt><a href="com/sca4d/storage/file/scene/ImageSpec.html#%3Cinit%3E(int,int)" class="member-name-link">ImageSpec(int, int)</a> - Constructor for class com.sca4d.storage.file.scene.<a href="com/sca4d/storage/file/scene/ImageSpec.html" title="class in com.sca4d.storage.file.scene">ImageSpec</a></dt>
+<dd>
+<div class="block">创建图片目标规格。</div>
+</dd>
 <dt><a href="com/sca4d/storage/file/lifecycle/FileCleanupJob.html#inputType()" class="member-name-link">inputType()</a> - Method in class com.sca4d.storage.file.lifecycle.<a href="com/sca4d/storage/file/lifecycle/FileCleanupJob.html" title="class in com.sca4d.storage.file.lifecycle">FileCleanupJob</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/storage/file/persistence/mapper/FileMapper.html#insert(com.sca4d.storage.file.persistence.FileRecord)" class="member-name-link">insert(FileRecord)</a> - Method in interface com.sca4d.storage.file.persistence.mapper.<a href="com/sca4d/storage/file/persistence/mapper/FileMapper.html" title="interface in com.sca4d.storage.file.persistence.mapper">FileMapper</a></dt>
@@ -278,9 +350,21 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">记录临时对象已在上传签名到期后删除。</div>
 </dd>
+<dt><a href="com/sca4d/storage/file/scene/FileSceneRule.html#maxBytes()" class="member-name-link">maxBytes()</a> - Method in interface com.sca4d.storage.file.scene.<a href="com/sca4d/storage/file/scene/FileSceneRule.html" title="interface in com.sca4d.storage.file.scene">FileSceneRule</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/storage/file/scene/VideoSpec.html#maxDurationSeconds()" class="member-name-link">maxDurationSeconds()</a> - Method in class com.sca4d.storage.file.scene.<a href="com/sca4d/storage/file/scene/VideoSpec.html" title="class in com.sca4d.storage.file.scene">VideoSpec</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/storage/file/config/FileSettings.html#MAXIMUM_SIZE_BYTES" class="member-name-link">MAXIMUM_SIZE_BYTES</a> - Variable in class com.sca4d.storage.file.config.<a href="com/sca4d/storage/file/config/FileSettings.html" title="class in com.sca4d.storage.file.config">FileSettings</a></dt>
 <dd>
 <div class="block">所有文件场景共同遵守的最大申请字节数。</div>
+</dd>
+<dt><a href="com/sca4d/storage/file/scene/ImageSpec.html#maxLongEdge()" class="member-name-link">maxLongEdge()</a> - Method in class com.sca4d.storage.file.scene.<a href="com/sca4d/storage/file/scene/ImageSpec.html" title="class in com.sca4d.storage.file.scene">ImageSpec</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/storage/file/scene/VideoSpec.html#maxLongEdge()" class="member-name-link">maxLongEdge()</a> - Method in class com.sca4d.storage.file.scene.<a href="com/sca4d/storage/file/scene/VideoSpec.html" title="class in com.sca4d.storage.file.scene">VideoSpec</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/storage/file/scene/FileSceneRule.html#mayRead(com.sca4d.core.api.call.Call,com.sca4d.core.api.storage.StoredFile)" class="member-name-link">mayRead(Call, StoredFile)</a> - Method in interface com.sca4d.storage.file.scene.<a href="com/sca4d/storage/file/scene/FileSceneRule.html" title="interface in com.sca4d.storage.file.scene">FileSceneRule</a></dt>
+<dd>
+<div class="block">判断当前调用能否读取这个场景下的文件。拒绝时调用方统一按「文件不存在」处理，不暴露文件是否存在。</div>
 </dd>
 </dl>
 <h2 class="title" id="I:O">O</h2>
@@ -292,6 +376,11 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sca4d/storage/file/lifecycle/DefaultFileService.html#openForServer(long)" class="member-name-link">openForServer(long)</a> - Method in class com.sca4d.storage.file.lifecycle.<a href="com/sca4d/storage/file/lifecycle/DefaultFileService.html" title="class in com.sca4d.storage.file.lifecycle">DefaultFileService</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/storage/file/lifecycle/FileCleanupJob.html#outputType()" class="member-name-link">outputType()</a> - Method in class com.sca4d.storage.file.lifecycle.<a href="com/sca4d/storage/file/lifecycle/FileCleanupJob.html" title="class in com.sca4d.storage.file.lifecycle">FileCleanupJob</a></dt>
+<dd>&nbsp;</dd>
+</dl>
+<h2 class="title" id="I:Q">Q</h2>
+<dl class="index">
+<dt><a href="com/sca4d/storage/file/scene/ImageSpec.html#quality()" class="member-name-link">quality()</a> - Method in class com.sca4d.storage.file.scene.<a href="com/sca4d/storage/file/scene/ImageSpec.html" title="class in com.sca4d.storage.file.scene">ImageSpec</a></dt>
 <dd>&nbsp;</dd>
 </dl>
 <h2 class="title" id="I:R">R</h2>
@@ -312,6 +401,16 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/sca4d/storage/file/lifecycle/FileCleanupJob.html#retryRule()" class="member-name-link">retryRule()</a> - Method in class com.sca4d.storage.file.lifecycle.<a href="com/sca4d/storage/file/lifecycle/FileCleanupJob.html" title="class in com.sca4d.storage.file.lifecycle">FileCleanupJob</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/storage/file/scene/FileSceneRegistry.html#rule(java.lang.String)" class="member-name-link">rule(String)</a> - Method in class com.sca4d.storage.file.scene.<a href="com/sca4d/storage/file/scene/FileSceneRegistry.html" title="class in com.sca4d.storage.file.scene">FileSceneRegistry</a></dt>
+<dd>
+<div class="block">取场景的规则。</div>
+</dd>
+<dt><a href="com/sca4d/storage/file/scene/FileSceneRegistry.html#ruleOf(java.lang.String)" class="member-name-link">ruleOf(String)</a> - Method in class com.sca4d.storage.file.scene.<a href="com/sca4d/storage/file/scene/FileSceneRegistry.html" title="class in com.sca4d.storage.file.scene">FileSceneRegistry</a></dt>
+<dd>
+<div class="block">按文件记录里保存的用途场景取规则。</div>
+</dd>
+<dt><a href="com/sca4d/storage/file/scene/FileSceneRegistry.html#rules()" class="member-name-link">rules()</a> - Method in class com.sca4d.storage.file.scene.<a href="com/sca4d/storage/file/scene/FileSceneRegistry.html" title="class in com.sca4d.storage.file.scene">FileSceneRegistry</a></dt>
+<dd>&nbsp;</dd>
 </dl>
 <h2 class="title" id="I:S">S</h2>
 <dl class="index">
@@ -329,6 +428,12 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/sca4d/storage/file/persistence/FileRecord.html#scene()" class="member-name-link">scene()</a> - Method in class com.sca4d.storage.file.persistence.<a href="com/sca4d/storage/file/persistence/FileRecord.html" title="class in com.sca4d.storage.file.persistence">FileRecord</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/storage/file/scene/FileSceneRule.html#scene()" class="member-name-link">scene()</a> - Method in interface com.sca4d.storage.file.scene.<a href="com/sca4d/storage/file/scene/FileSceneRule.html" title="interface in com.sca4d.storage.file.scene">FileSceneRule</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/storage/file/scene/FileSceneService.html#scenes(com.sca4d.core.api.call.Call)" class="member-name-link">scenes(Call)</a> - Method in class com.sca4d.storage.file.scene.<a href="com/sca4d/storage/file/scene/FileSceneService.html" title="class in com.sca4d.storage.file.scene">FileSceneService</a></dt>
+<dd>
+<div class="block">列出当前调用可以申请的场景规则。</div>
+</dd>
 <dt><a href="com/sca4d/storage/file/persistence/mapper/FileMapper.html#selectByIds(java.util.Collection)" class="member-name-link">selectByIds(Collection&lt;Long&gt;)</a> - Method in interface com.sca4d.storage.file.persistence.mapper.<a href="com/sca4d/storage/file/persistence/mapper/FileMapper.html" title="interface in com.sca4d.storage.file.persistence.mapper">FileMapper</a></dt>
 <dd>
 <div class="block">按主键集合读取文件字段。</div>
@@ -376,6 +481,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sca4d/storage/file/transfer/StorageRegistry.html#%3Cinit%3E(java.util.List,java.lang.String)" class="member-name-link">StorageRegistry(List&lt;FileStorage&gt;, String)</a> - Constructor for class com.sca4d.storage.file.transfer.<a href="com/sca4d/storage/file/transfer/StorageRegistry.html" title="class in com.sca4d.storage.file.transfer">StorageRegistry</a></dt>
 <dd>
 <div class="block">校验实现标识、可用性和默认实现，并建立历史文件使用的实现索引。</div>
+</dd>
+<dt><a href="com/sca4d/storage/file/scene/FileScenePermissionPolicy.html#supports(com.sca4d.core.api.resource.Resource)" class="member-name-link">supports(Resource)</a> - Method in class com.sca4d.storage.file.scene.<a href="com/sca4d/storage/file/scene/FileScenePermissionPolicy.html" title="class in com.sca4d.storage.file.scene">FileScenePermissionPolicy</a></dt>
+<dd>
+<div class="block">判断本策略是否负责该资源。</div>
 </dd>
 </dl>
 <h2 class="title" id="I:T">T</h2>
@@ -442,6 +551,16 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">校验传输动作、到期时间和密文内容，并返回令牌中的文件标识。</div>
 </dd>
+<dt><a href="com/sca4d/storage/file/scene/FileSceneRule.html#video()" class="member-name-link">video()</a> - Method in interface com.sca4d.storage.file.scene.<a href="com/sca4d/storage/file/scene/FileSceneRule.html" title="interface in com.sca4d.storage.file.scene">FileSceneRule</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/storage/file/scene/VideoSpec.html" class="type-name-link" title="class in com.sca4d.storage.file.scene">VideoSpec</a> - Class in <a href="com/sca4d/storage/file/scene/package-summary.html">com.sca4d.storage.file.scene</a></dt>
+<dd>
+<div class="block">客户端转码视频的目标规格：长边、码率和时长上限。服务端不探测这三项，只靠客户端处理保证。</div>
+</dd>
+<dt><a href="com/sca4d/storage/file/scene/VideoSpec.html#%3Cinit%3E(int,int,int)" class="member-name-link">VideoSpec(int, int, int)</a> - Constructor for class com.sca4d.storage.file.scene.<a href="com/sca4d/storage/file/scene/VideoSpec.html" title="class in com.sca4d.storage.file.scene">VideoSpec</a></dt>
+<dd>
+<div class="block">创建视频目标规格。</div>
+</dd>
 </dl>
 <h2 class="title" id="I:W">W</h2>
 <dl class="index">
@@ -450,7 +569,7 @@ loadScripts(document, 'script');</script>
 <div class="block">返回只替换文件状态的新记录；绑定或请求删除时清除 READY 保留期限。</div>
 </dd>
 </dl>
-<a href="#I:A">A</a>&nbsp;<a href="#I:B">B</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:D">D</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:F">F</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:K">K</a>&nbsp;<a href="#I:L">L</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:T">T</a>&nbsp;<a href="#I:U">U</a>&nbsp;<a href="#I:V">V</a>&nbsp;<a href="#I:W">W</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a></main>
+<a href="#I:A">A</a>&nbsp;<a href="#I:B">B</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:D">D</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:F">F</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:K">K</a>&nbsp;<a href="#I:L">L</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:Q">Q</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:T">T</a>&nbsp;<a href="#I:U">U</a>&nbsp;<a href="#I:V">V</a>&nbsp;<a href="#I:W">W</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a></main>
 </div>
 </div>
 </body>

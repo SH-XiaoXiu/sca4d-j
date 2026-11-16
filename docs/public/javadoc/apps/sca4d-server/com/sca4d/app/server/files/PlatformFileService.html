@@ -92,7 +92,7 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="annotations">@Service
 </span><span class="modifiers">public class </span><span class="element-name type-name-label">PlatformFileService</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">执行示例 App 的头像文件申请、完成和读取流程。</div>
+<div class="block">执行示例 App 头像文件的上传完成和读取地址签发；申请上传由场景文件服务按头像场景规则完成。</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -133,15 +133,6 @@ loadScripts(document, 'script');</script>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">为一组已经通过 App 权限检查的头像文件生成短期地址。</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull com.sca4d.core.api.storage.FileUpload</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#createAvatarUpload(long,com.sca4d.iam.base.PlatformPrincipal,java.lang.String,java.lang.String,long)" class="member-name-link">createAvatarUpload</a><wbr>(long&nbsp;targetPrincipalId,
- @NotNull com.sca4d.iam.base.PlatformPrincipal&nbsp;uploader,
- @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;filename,
- @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;contentType,
- long&nbsp;sizeBytes)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">为目标 Platform 用户资料创建头像上传申请。</div>
-</div>
 </div>
 </div>
 </div>
@@ -179,32 +170,6 @@ loadScripts(document, 'script');</script>
 <section class="method-details" id="method-detail">
 <h2>Method Details</h2>
 <ul class="member-list">
-<li>
-<section class="detail" id="createAvatarUpload(long,com.sca4d.iam.base.PlatformPrincipal,java.lang.String,java.lang.String,long)">
-<h3>createAvatarUpload</h3>
-<div class="member-signature"><span class="annotations">@CheckReturnValue
-@NotNull
-</span><span class="modifiers">public</span>&nbsp;<span class="return-type">@NotNull com.sca4d.core.api.storage.FileUpload</span>&nbsp;<span class="element-name">createAvatarUpload</span><wbr><span class="parameters">(long&nbsp;targetPrincipalId,
- @NotNull
- @NotNull com.sca4d.iam.base.PlatformPrincipal&nbsp;uploader,
- @NotNull
- @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;filename,
- @NotNull
- @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;contentType,
- long&nbsp;sizeBytes)</span></div>
-<div class="block">为目标 Platform 用户资料创建头像上传申请。</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>targetPrincipalId</code> - 头像所属的 Platform Principal 标识</dd>
-<dd><code>uploader</code> - 执行上传的当前 Platform Principal</dd>
-<dd><code>filename</code> - 原始文件名</dd>
-<dd><code>contentType</code> - 已校验的媒体类型</dd>
-<dd><code>sizeBytes</code> - 精确正数字节数</dd>
-<dt>Returns:</dt>
-<dd>客户端必须原样执行的上传请求</dd>
-</dl>
-</section>
-</li>
 <li>
 <section class="detail" id="completeUpload(long,com.sca4d.iam.base.PlatformPrincipal)">
 <h3>completeUpload</h3>

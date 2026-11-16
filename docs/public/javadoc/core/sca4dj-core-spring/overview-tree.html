@@ -54,6 +54,7 @@ loadScripts(document, 'script');</script>
 <li><a href="com/sca4d/core/spring/call/package-tree.html">com.sca4d.core.spring.call</a>, </li>
 <li><a href="com/sca4d/core/spring/config/package-tree.html">com.sca4d.core.spring.config</a>, </li>
 <li><a href="com/sca4d/core/spring/dictionary/package-tree.html">com.sca4d.core.spring.dictionary</a>, </li>
+<li><a href="com/sca4d/core/spring/error/package-tree.html">com.sca4d.core.spring.error</a>, </li>
 <li><a href="com/sca4d/core/spring/exception/package-tree.html">com.sca4d.core.spring.exception</a>, </li>
 <li><a href="com/sca4d/core/spring/gateway/package-tree.html">com.sca4d.core.spring.gateway</a>, </li>
 <li><a href="com/sca4d/core/spring/i18n/package-tree.html">com.sca4d.core.spring.i18n</a>, </li>
@@ -128,6 +129,24 @@ loadScripts(document, 'script');</script>
 </li>
 </ul>
 </li>
+<li class="circle">ch.qos.logback.core.pattern.Converter&lt;E&gt;
+<ul>
+<li class="circle">ch.qos.logback.core.pattern.FormattingConverter&lt;E&gt;
+<ul>
+<li class="circle">ch.qos.logback.core.pattern.DynamicConverter&lt;E&gt; (implements ch.qos.logback.core.spi.ContextAware, ch.qos.logback.core.spi.LifeCycle)
+<ul>
+<li class="circle">ch.qos.logback.classic.pattern.ClassicConverter
+<ul>
+<li class="circle">com.sca4d.core.spring.logging.<a href="com/sca4d/core/spring/logging/LogContextConverter.html" class="type-name-link" title="class in com.sca4d.core.spring.logging">LogContextConverter</a></li>
+<li class="circle">com.sca4d.core.spring.logging.<a href="com/sca4d/core/spring/logging/LogSourceConverter.html" class="type-name-link" title="class in com.sca4d.core.spring.logging">LogSourceConverter</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
 <li class="circle">com.sca4d.core.spring.config.<a href="com/sca4d/core/spring/config/CoreJacksonAutoConfiguration.html" class="type-name-link" title="class in com.sca4d.core.spring.config">CoreJacksonAutoConfiguration</a></li>
 <li class="circle">com.sca4d.core.spring.persistence.mybatis.<a href="com/sca4d/core/spring/persistence/mybatis/CoreMyBatisAutoConfiguration.html" class="type-name-link" title="class in com.sca4d.core.spring.persistence.mybatis">CoreMyBatisAutoConfiguration</a></li>
 <li class="circle">com.sca4d.core.spring.openapi.<a href="com/sca4d/core/spring/openapi/CoreOpenApiConfiguration.html" class="type-name-link" title="class in com.sca4d.core.spring.openapi">CoreOpenApiConfiguration</a></li>
@@ -150,6 +169,8 @@ loadScripts(document, 'script');</script>
 <li class="circle">com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/EnvironmentPrefixProperties.html" class="type-name-link" title="class in com.sca4d.core.spring.setting">EnvironmentPrefixProperties</a></li>
 <li class="circle">com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/EnvironmentVariableResolver.html" class="type-name-link" title="class in com.sca4d.core.spring.setting">EnvironmentVariableResolver</a></li>
 <li class="circle">com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/EnvSettingReader.html" class="type-name-link" title="class in com.sca4d.core.spring.setting">EnvSettingReader</a> (implements com.sca4d.core.api.setting.access.SettingReader&lt;W&gt;)</li>
+<li class="circle">com.sca4d.core.spring.error.<a href="com/sca4d/core/spring/error/ErrorCodeCatalogAutoConfiguration.html" class="type-name-link" title="class in com.sca4d.core.spring.error">ErrorCodeCatalogAutoConfiguration</a></li>
+<li class="circle">com.sca4d.core.spring.error.<a href="com/sca4d/core/spring/error/ErrorCodeRegistrations.html" class="type-name-link" title="class in com.sca4d.core.spring.error">ErrorCodeRegistrations</a></li>
 <li class="circle">com.sca4d.core.spring.web.<a href="com/sca4d/core/spring/web/FieldViolation.html" class="type-name-link" title="class in com.sca4d.core.spring.web">FieldViolation</a></li>
 <li class="circle">com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/FileSettingReader.html" class="type-name-link" title="class in com.sca4d.core.spring.setting">FileSettingReader</a> (implements com.sca4d.core.api.setting.access.SettingReader&lt;W&gt;)</li>
 <li class="circle">com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/FileSettingStore.html" class="type-name-link" title="class in com.sca4d.core.spring.setting">FileSettingStore</a> (implements com.sca4d.core.api.setting.access.SettingReader&lt;W&gt;, com.sca4d.core.api.setting.access.SettingWriter&lt;W&gt;)</li>
@@ -361,6 +382,7 @@ loadScripts(document, 'script');</script>
 <li class="circle">java.lang.<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Enum.html" class="type-name-link external-link" title="class or interface in java.lang">Enum</a>&lt;E&gt; (implements java.lang.<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Comparable.html" title="class or interface in java.lang" class="external-link">Comparable</a>&lt;T&gt;, java.lang.constant.<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/constant/Constable.html" title="class or interface in java.lang.constant" class="external-link">Constable</a>, java.io.<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/Serializable.html" title="class or interface in java.io" class="external-link">Serializable</a>)
 <ul>
 <li class="circle">com.sca4d.core.spring.validation.<a href="com/sca4d/core/spring/validation/BizIdMode.html" class="type-name-link" title="enum class in com.sca4d.core.spring.validation">BizIdMode</a></li>
+<li class="circle">com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryOptionDeletion.html" class="type-name-link" title="enum class in com.sca4d.core.spring.dictionary">DictionaryOptionDeletion</a></li>
 <li class="circle">com.sca4d.core.spring.web.<a href="com/sca4d/core/spring/web/HttpErrorCode.html" class="type-name-link" title="enum class in com.sca4d.core.spring.web">HttpErrorCode</a> (implements com.sca4d.core.api.error.ErrorCode)</li>
 </ul>
 </li>

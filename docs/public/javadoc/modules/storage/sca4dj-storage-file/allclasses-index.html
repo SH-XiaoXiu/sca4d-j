@@ -91,17 +91,42 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">读取并修改 storage_file 中的上传状态、对象位置、绑定状态和删除租约。</div>
 </div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/storage/file/scene/FileScenePermissionPolicy.html" title="class in com.sca4d.storage.file.scene">FileScenePermissionPolicy</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">按文件记录里的用途场景判断文件资源的读取和写入权限。</div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/storage/file/scene/FileSceneRegistry.html" title="class in com.sca4d.storage.file.scene">FileSceneRegistry</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">汇总应用提供的全部 <a href="com/sca4d/storage/file/scene/FileSceneRule.html" title="interface in com.sca4d.storage.file.scene"><code>FileSceneRule</code></a>，是按场景编码查规则的唯一位置。
+ 启动时要求场景编码互不相同，重复时应用启动失败；应用没有提供任何规则时注册表为空。</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/sca4d/storage/file/scene/FileSceneRule.html" title="interface in com.sca4d.storage.file.scene">FileSceneRule</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
+<div class="block">一个应用对某个上传场景的全部规则：谁能申请、文件指向哪个业务对象、允许的类型和大小、谁能读取。</div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/storage/file/scene/FileSceneService.html" title="class in com.sca4d.storage.file.scene">FileSceneService</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">按场景规则申请文件上传、确认上传完成和换取读取地址。</div>
+</div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/storage/file/config/FileSettings.html" title="class in com.sca4d.storage.file.config">FileSettings</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">声明客户可以管理的文件传输有效期、待绑定保留期和大小上限。</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/storage/file/transfer/StorageRegistry.html" title="class in com.sca4d.storage.file.transfer">StorageRegistry</a></div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/storage/file/scene/ImageSpec.html" title="class in com.sca4d.storage.file.scene">ImageSpec</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">客户端压缩图片的目标规格：长边和重新编码质量。服务端不核对这两项，只靠客户端处理保证。</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/storage/file/transfer/StorageRegistry.html" title="class in com.sca4d.storage.file.transfer">StorageRegistry</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">按文件记录中的 backendId 查找存储实现，并拒绝两个实现使用相同标识。</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/storage/file/transfer/TransferTokenService.html" title="class in com.sca4d.storage.file.transfer">TransferTokenService</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/storage/file/transfer/TransferTokenService.html" title="class in com.sca4d.storage.file.transfer">TransferTokenService</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">使用 SecretKeyring 加密本地 PUT 和 GET 的动作、文件标识及到期时间。</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/storage/file/scene/VideoSpec.html" title="class in com.sca4d.storage.file.scene">VideoSpec</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">客户端转码视频的目标规格：长边、码率和时长上限。服务端不探测这三项，只靠客户端处理保证。</div>
 </div>
 </div>
 </div>

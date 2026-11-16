@@ -104,14 +104,39 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Field</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color"><code>static final @NotNull com.sca4d.core.api.event.EventType<wbr>&lt;<a href="../history/DeviceEventMessage.html" title="class in com.sca4d.iot.api.history">DeviceEventMessage</a>&gt;</code></div>
-<div class="col-second even-row-color"><code><a href="#DEVICE_EVENT_OCCURRED" class="member-name-link">DEVICE_EVENT_OCCURRED</a></code></div>
+<div class="col-first even-row-color"><code>static final @NotNull com.sca4d.core.api.event.EventType<wbr>&lt;<a href="../event/DeviceConnectionChanged.html" title="class in com.sca4d.iot.api.event">DeviceConnectionChanged</a>&gt;</code></div>
+<div class="col-second even-row-color"><code><a href="#CONNECTION_CHANGED" class="member-name-link">CONNECTION_CHANGED</a></code></div>
 <div class="col-last even-row-color">
+<div class="block">Device 的当前连接上线或下线。</div>
+</div>
+<div class="col-first odd-row-color"><code>static final @NotNull com.sca4d.core.api.event.EventType<wbr>&lt;<a href="../history/DeviceEventMessage.html" title="class in com.sca4d.iot.api.history">DeviceEventMessage</a>&gt;</code></div>
+<div class="col-second odd-row-color"><code><a href="#DEVICE_EVENT_OCCURRED" class="member-name-link">DEVICE_EVENT_OCCURRED</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">物模型或 IoT 状态机产生的离散 Device 事件。</div>
 </div>
-<div class="col-first odd-row-color"><code>static final @NotNull com.sca4d.core.api.event.EventType<wbr>&lt;<a href="../telemetry/TelemetryBatch.html" title="class in com.sca4d.iot.api.telemetry">TelemetryBatch</a>&gt;</code></div>
-<div class="col-second odd-row-color"><code><a href="#TELEMETRY_REPORTED" class="member-name-link">TELEMETRY_REPORTED</a></code></div>
+<div class="col-first even-row-color"><code>static final @NotNull com.sca4d.core.api.event.EventType<wbr>&lt;<a href="../event/DeviceDownlinkAcknowledged.html" title="class in com.sca4d.iot.api.event">DeviceDownlinkAcknowledged</a>&gt;</code></div>
+<div class="col-second even-row-color"><code><a href="#DOWNLINK_ACKNOWLEDGED" class="member-name-link">DOWNLINK_ACKNOWLEDGED</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">一条标准下行消息首次接受了一次 ACK 阶段。</div>
+</div>
+<div class="col-first odd-row-color"><code>static final @NotNull com.sca4d.core.api.event.EventType<wbr>&lt;<a href="../event/DeviceDownlinkFinished.html" title="class in com.sca4d.iot.api.event">DeviceDownlinkFinished</a>&gt;</code></div>
+<div class="col-second odd-row-color"><code><a href="#DOWNLINK_FINISHED" class="member-name-link">DOWNLINK_FINISHED</a></code></div>
 <div class="col-last odd-row-color">
+<div class="block">一条标准下行消息进入终态：成功、失败、过期、被取代或被取消。</div>
+</div>
+<div class="col-first even-row-color"><code>static final @NotNull com.sca4d.core.api.event.EventType<wbr>&lt;<a href="../event/DeviceReportedChanged.html" title="class in com.sca4d.iot.api.event">DeviceReportedChanged</a>&gt;</code></div>
+<div class="col-second even-row-color"><code><a href="#REPORTED_CHANGED" class="member-name-link">REPORTED_CHANGED</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">reported 字段组被接受且至少一个非遥测属性的值发生变化。</div>
+</div>
+<div class="col-first odd-row-color"><code>static final @NotNull com.sca4d.core.api.event.EventType<wbr>&lt;<a href="../event/DeviceScheduleExecuted.html" title="class in com.sca4d.iot.api.event">DeviceScheduleExecuted</a>&gt;</code></div>
+<div class="col-second odd-row-color"><code><a href="#SCHEDULE_EXECUTED" class="member-name-link">SCHEDULE_EXECUTED</a></code></div>
+<div class="col-last odd-row-color">
+<div class="block">一条定时规则在计划时间产生了执行结果。</div>
+</div>
+<div class="col-first even-row-color"><code>static final @NotNull com.sca4d.core.api.event.EventType<wbr>&lt;<a href="../telemetry/TelemetryBatch.html" title="class in com.sca4d.iot.api.telemetry">TelemetryBatch</a>&gt;</code></div>
+<div class="col-second even-row-color"><code><a href="#TELEMETRY_REPORTED" class="member-name-link">TELEMETRY_REPORTED</a></code></div>
+<div class="col-last even-row-color">
 <div class="block">reported 中标记为 Telemetry 的属性样本批次。</div>
 </div>
 </div>
@@ -149,6 +174,46 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="annotations">@NotNull
 </span><span class="modifiers">public static final</span>&nbsp;<span class="return-type">@NotNull com.sca4d.core.api.event.EventType&lt;<a href="../history/DeviceEventMessage.html" title="class in com.sca4d.iot.api.history">DeviceEventMessage</a>&gt;</span>&nbsp;<span class="element-name">DEVICE_EVENT_OCCURRED</span></div>
 <div class="block">物模型或 IoT 状态机产生的离散 Device 事件。</div>
+</section>
+</li>
+<li>
+<section class="detail" id="DOWNLINK_ACKNOWLEDGED">
+<h3>DOWNLINK_ACKNOWLEDGED</h3>
+<div class="member-signature"><span class="annotations">@NotNull
+</span><span class="modifiers">public static final</span>&nbsp;<span class="return-type">@NotNull com.sca4d.core.api.event.EventType&lt;<a href="../event/DeviceDownlinkAcknowledged.html" title="class in com.sca4d.iot.api.event">DeviceDownlinkAcknowledged</a>&gt;</span>&nbsp;<span class="element-name">DOWNLINK_ACKNOWLEDGED</span></div>
+<div class="block">一条标准下行消息首次接受了一次 ACK 阶段。</div>
+</section>
+</li>
+<li>
+<section class="detail" id="SCHEDULE_EXECUTED">
+<h3>SCHEDULE_EXECUTED</h3>
+<div class="member-signature"><span class="annotations">@NotNull
+</span><span class="modifiers">public static final</span>&nbsp;<span class="return-type">@NotNull com.sca4d.core.api.event.EventType&lt;<a href="../event/DeviceScheduleExecuted.html" title="class in com.sca4d.iot.api.event">DeviceScheduleExecuted</a>&gt;</span>&nbsp;<span class="element-name">SCHEDULE_EXECUTED</span></div>
+<div class="block">一条定时规则在计划时间产生了执行结果。</div>
+</section>
+</li>
+<li>
+<section class="detail" id="DOWNLINK_FINISHED">
+<h3>DOWNLINK_FINISHED</h3>
+<div class="member-signature"><span class="annotations">@NotNull
+</span><span class="modifiers">public static final</span>&nbsp;<span class="return-type">@NotNull com.sca4d.core.api.event.EventType&lt;<a href="../event/DeviceDownlinkFinished.html" title="class in com.sca4d.iot.api.event">DeviceDownlinkFinished</a>&gt;</span>&nbsp;<span class="element-name">DOWNLINK_FINISHED</span></div>
+<div class="block">一条标准下行消息进入终态：成功、失败、过期、被取代或被取消。</div>
+</section>
+</li>
+<li>
+<section class="detail" id="REPORTED_CHANGED">
+<h3>REPORTED_CHANGED</h3>
+<div class="member-signature"><span class="annotations">@NotNull
+</span><span class="modifiers">public static final</span>&nbsp;<span class="return-type">@NotNull com.sca4d.core.api.event.EventType&lt;<a href="../event/DeviceReportedChanged.html" title="class in com.sca4d.iot.api.event">DeviceReportedChanged</a>&gt;</span>&nbsp;<span class="element-name">REPORTED_CHANGED</span></div>
+<div class="block">reported 字段组被接受且至少一个非遥测属性的值发生变化。</div>
+</section>
+</li>
+<li>
+<section class="detail" id="CONNECTION_CHANGED">
+<h3>CONNECTION_CHANGED</h3>
+<div class="member-signature"><span class="annotations">@NotNull
+</span><span class="modifiers">public static final</span>&nbsp;<span class="return-type">@NotNull com.sca4d.core.api.event.EventType&lt;<a href="../event/DeviceConnectionChanged.html" title="class in com.sca4d.iot.api.event">DeviceConnectionChanged</a>&gt;</span>&nbsp;<span class="element-name">CONNECTION_CHANGED</span></div>
+<div class="block">Device 的当前连接上线或下线。</div>
 </section>
 </li>
 </ul>

@@ -5,16 +5,16 @@
 <title>WebRealtimeSubscriptionPolicy (sca4dj-web-realtime 0.0.1-alpha API)</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-<meta name="description" content="declaration: package: com.sca4d.web.realtime.stomp, interface: WebRealtimeSubscriptionPolicy">
+<meta name="description" content="declaration: package: com.sca4d.web.realtime, interface: WebRealtimeSubscriptionPolicy">
 <meta name="generator" content="javadoc/ClassWriterImpl">
-<link rel="stylesheet" type="text/css" href="../../../../../stylesheet.css" title="Style">
-<link rel="stylesheet" type="text/css" href="../../../../../script-dir/jquery-ui.min.css" title="Style">
-<script type="text/javascript" src="../../../../../script.js"></script>
-<script type="text/javascript" src="../../../../../script-dir/jquery-3.7.1.min.js"></script>
-<script type="text/javascript" src="../../../../../script-dir/jquery-ui.min.js"></script>
+<link rel="stylesheet" type="text/css" href="../../../../stylesheet.css" title="Style">
+<link rel="stylesheet" type="text/css" href="../../../../script-dir/jquery-ui.min.css" title="Style">
+<script type="text/javascript" src="../../../../script.js"></script>
+<script type="text/javascript" src="../../../../script-dir/jquery-3.7.1.min.js"></script>
+<script type="text/javascript" src="../../../../script-dir/jquery-ui.min.js"></script>
 </head>
 <body class="class-declaration-page">
-<script type="text/javascript">var pathtoroot = "../../../../../";
+<script type="text/javascript">var pathtoroot = "../../../../";
 loadScripts(document, 'script');</script>
 <noscript>
 <div>JavaScript is disabled on your browser.</div>
@@ -26,12 +26,12 @@ loadScripts(document, 'script');</script>
 <div class="top-nav" id="navbar-top"><button id="navbar-toggle-button" aria-controls="navbar-top" aria-expanded="false" aria-label="Toggle navigation links"><span class="nav-bar-toggle-icon">&nbsp;</span><span class="nav-bar-toggle-icon">&nbsp;</span><span class="nav-bar-toggle-icon">&nbsp;</span></button>
 <div class="skip-nav"><a href="#skip-navbar-top" title="Skip navigation links">Skip navigation links</a></div>
 <ul id="navbar-top-firstrow" class="nav-list" title="Navigation">
-<li><a href="../../../../../index.html">Overview</a></li>
+<li><a href="../../../../index.html">Overview</a></li>
 <li><a href="package-summary.html">Package</a></li>
 <li class="nav-bar-cell1-rev">Class</li>
 <li><a href="package-tree.html">Tree</a></li>
-<li><a href="../../../../../index-all.html">Index</a></li>
-<li><a href="../../../../../help-doc.html#class">Help</a></li>
+<li><a href="../../../../index-all.html">Index</a></li>
+<li><a href="../../../../help-doc.html#class">Help</a></li>
 </ul>
 <ul class="sub-nav-list-small">
 <li>
@@ -69,7 +69,7 @@ loadScripts(document, 'script');</script>
 <li><a href="#method-detail">Method</a></li>
 </ul>
 </div>
-<div class="nav-list-search"><a href="../../../../../search.html">SEARCH</a>
+<div class="nav-list-search"><a href="../../../../search.html">SEARCH</a>
 <input type="text" id="search-input" disabled placeholder="Search">
 <input type="reset" id="reset-button" disabled value="reset">
 </div>
@@ -81,13 +81,16 @@ loadScripts(document, 'script');</script>
 <main role="main">
 <!-- ======== START OF CLASS DATA ======== -->
 <div class="header">
-<div class="sub-title"><span class="package-label-in-type">Package</span>&nbsp;<a href="package-summary.html">com.sca4d.web.realtime.stomp</a></div>
+<div class="sub-title"><span class="package-label-in-type">Package</span>&nbsp;<a href="package-summary.html">com.sca4d.web.realtime</a></div>
 <h1 title="Interface WebRealtimeSubscriptionPolicy" class="title">Interface WebRealtimeSubscriptionPolicy</h1>
 </div>
 <section class="class-description" id="class-description">
 <hr>
 <div class="type-signature"><span class="modifiers">public interface </span><span class="element-name type-name-label">WebRealtimeSubscriptionPolicy</span></div>
-<div class="block">由具体应用判断一个 STOMP destination 是否可以登记为 Resource 或 Topic 订阅。</div>
+<div class="block">由具体应用授权一种 Resource 或 Topic 订阅，SSE 连接和 STOMP <code>SUBSCRIBE</code> 使用同一个策略。
+
+ <p>浏览器把订阅写成 <code>&lt;code&gt;:&lt;id&gt;</code>，例如 <code>IOT/DEVICE:123</code>。模块按 <code>code</code> 精确选择策略，
+ 把冒号后面的文本原样交给 <a href="#authorize(com.sca4d.core.api.call.Call,java.lang.String)"><code>authorize(Call, String)</code></a>。</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -104,13 +107,15 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>@NotNull com.sca4d.core.api.webrealtime.WebRealtimeTarget</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#authorize(com.sca4d.core.api.call.Call,java.lang.String)" class="member-name-link">authorize</a><wbr>(@NotNull com.sca4d.core.api.call.Call&nbsp;call,
- @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;destination)</code></div>
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
-<div class="block">检查当前帧的 Session、Principal 与权限，并返回要登记的共享目标。</div>
+<div class="block">检查当前请求或 STOMP 帧的 Session、Principal 与权限，并返回要登记的共享目标。</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#supports(java.lang.String)" class="member-name-link">supports</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;destination)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>@NotNull com.sca4d.core.api.name.code.TreeCode</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#code()" class="member-name-link">code</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">返回本策略负责的订阅编码，例如 <code>IOT/DEVICE</code>。</div>
+</div>
 </div>
 </div>
 </div>
@@ -126,13 +131,14 @@ loadScripts(document, 'script');</script>
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="supports(java.lang.String)">
-<h3>supports</h3>
-<div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">supports</span><wbr><span class="parameters">(@NotNull
- @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;destination)</span></div>
+<section class="detail" id="code()">
+<h3>code</h3>
+<div class="member-signature"><span class="annotations">@NotNull
+</span><span class="return-type">@NotNull com.sca4d.core.api.name.code.TreeCode</span>&nbsp;<span class="element-name">code</span>()</div>
+<div class="block">返回本策略负责的订阅编码，例如 <code>IOT/DEVICE</code>。</div>
 <dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>destination</code> - STOMP SUBSCRIBE destination @return 当前策略是否负责该 destination</dd>
+<dt>Returns:</dt>
+<dd>不含通配符的固定编码；同一应用内不能有两个策略返回相同编码，否则启动失败</dd>
 </dl>
 </section>
 </li>
@@ -144,16 +150,17 @@ loadScripts(document, 'script');</script>
 </span><span class="return-type">@NotNull com.sca4d.core.api.webrealtime.WebRealtimeTarget</span>&nbsp;<span class="element-name">authorize</span><wbr><span class="parameters">(@NotNull
  @NotNull com.sca4d.core.api.call.Call&nbsp;call,
  @NotNull
- @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;destination)</span></div>
-<div class="block">检查当前帧的 Session、Principal 与权限，并返回要登记的共享目标。</div>
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id)</span></div>
+<div class="block">检查当前请求或 STOMP 帧的 Session、Principal 与权限，并返回要登记的共享目标。</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>call</code> - 当前 SUBSCRIBE 帧独有的 Call</dd>
-<dd><code>destination</code> - App 定义的 STOMP destination</dd>
+<dd><code>call</code> - 当前 SSE 请求或 SUBSCRIBE 帧的 Call</dd>
+<dd><code>id</code> - 订阅中第一个冒号之后的文本，格式由应用定义</dd>
 <dt>Returns:</dt>
-<dd>已授权的 Resource 或 Topic 目标</dd>
+<dd>已授权的 Resource 或 Topic 目标，其他种类的目标会被模块拒绝</dd>
 <dt>Throws:</dt>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/RuntimeException.html" title="class or interface in java.lang" class="external-link">RuntimeException</a></code> - 身份、权限或目标无效时抛出，Spring 返回 STOMP ERROR 且不登记订阅</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - <code>id</code> 格式无效时抛出，模块转换为 <code>VALIDATION_FAILED</code>，SSE 返回 400，STOMP 返回 ERROR 帧</dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/RuntimeException.html" title="class or interface in java.lang" class="external-link">RuntimeException</a></code> - 身份或权限不满足时抛出，该订阅和同一 SSE 连接的其余订阅都不会登记</dd>
 </dl>
 </section>
 </li>

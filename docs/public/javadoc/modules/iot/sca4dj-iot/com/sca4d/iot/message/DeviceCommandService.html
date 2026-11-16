@@ -103,7 +103,7 @@ loadScripts(document, 'script');</script>
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
-<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.sca4d.iot.device.DeviceRepository,com.sca4d.iot.product.ProductDefinitionCatalog,com.sca4d.iot.message.DownlinkRepository,com.sca4d.iot.api.model.ThingModelRepository,com.sca4d.iot.model.ThingValueValidator,com.sca4d.core.api.id.IdGenerator,java.time.Clock,com.sca4d.iot.change.DeviceChangeNotifier,com.sca4d.iot.message.DeviceDeliveryScheduler)" class="member-name-link">DeviceCommandService</a><wbr>(@NotNull <a href="../device/DeviceRepository.html" title="class in com.sca4d.iot.device">DeviceRepository</a>&nbsp;devices,
+<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.sca4d.iot.device.DeviceRepository,com.sca4d.iot.product.ProductDefinitionCatalog,com.sca4d.iot.message.DownlinkRepository,com.sca4d.iot.api.model.ThingModelRepository,com.sca4d.iot.model.ThingValueValidator,com.sca4d.core.api.id.IdGenerator,java.time.Clock,com.sca4d.iot.change.DeviceChangeNotifier,com.sca4d.iot.message.DownlinkCompletion,com.sca4d.iot.message.DeviceDeliveryScheduler)" class="member-name-link">DeviceCommandService</a><wbr>(@NotNull <a href="../device/DeviceRepository.html" title="class in com.sca4d.iot.device">DeviceRepository</a>&nbsp;devices,
  @NotNull <a href="../product/ProductDefinitionCatalog.html" title="class in com.sca4d.iot.product">ProductDefinitionCatalog</a>&nbsp;products,
  @NotNull <a href="DownlinkRepository.html" title="class in com.sca4d.iot.message">DownlinkRepository</a>&nbsp;downlinks,
  @NotNull com.sca4d.iot.api.model.ThingModelRepository&nbsp;models,
@@ -111,6 +111,7 @@ loadScripts(document, 'script');</script>
  @NotNull com.sca4d.core.api.id.IdGenerator&nbsp;ids,
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Clock.html" title="class or interface in java.time" class="external-link">Clock</a>&nbsp;clock,
  @NotNull <a href="../change/DeviceChangeNotifier.html" title="class in com.sca4d.iot.change">DeviceChangeNotifier</a>&nbsp;changes,
+ @NotNull <a href="DownlinkCompletion.html" title="class in com.sca4d.iot.message">DownlinkCompletion</a>&nbsp;completion,
  @NotNull <a href="DeviceDeliveryScheduler.html" title="class in com.sca4d.iot.message">DeviceDeliveryScheduler</a>&nbsp;messagePublisher)</code></div>
 <div class="col-last even-row-color">
 <div class="block">创建 command 事务服务。</div>
@@ -181,7 +182,7 @@ loadScripts(document, 'script');</script>
 <h2>Constructor Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="&lt;init&gt;(com.sca4d.iot.device.DeviceRepository,com.sca4d.iot.product.ProductDefinitionCatalog,com.sca4d.iot.message.DownlinkRepository,com.sca4d.iot.api.model.ThingModelRepository,com.sca4d.iot.model.ThingValueValidator,com.sca4d.core.api.id.IdGenerator,java.time.Clock,com.sca4d.iot.change.DeviceChangeNotifier,com.sca4d.iot.message.DeviceDeliveryScheduler)">
+<section class="detail" id="&lt;init&gt;(com.sca4d.iot.device.DeviceRepository,com.sca4d.iot.product.ProductDefinitionCatalog,com.sca4d.iot.message.DownlinkRepository,com.sca4d.iot.api.model.ThingModelRepository,com.sca4d.iot.model.ThingValueValidator,com.sca4d.core.api.id.IdGenerator,java.time.Clock,com.sca4d.iot.change.DeviceChangeNotifier,com.sca4d.iot.message.DownlinkCompletion,com.sca4d.iot.message.DeviceDeliveryScheduler)">
 <h3>DeviceCommandService</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">DeviceCommandService</span><wbr><span class="parameters">(@NotNull
  @NotNull <a href="../device/DeviceRepository.html" title="class in com.sca4d.iot.device">DeviceRepository</a>&nbsp;devices,
@@ -199,6 +200,8 @@ loadScripts(document, 'script');</script>
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Clock.html" title="class or interface in java.time" class="external-link">Clock</a>&nbsp;clock,
  @NotNull
  @NotNull <a href="../change/DeviceChangeNotifier.html" title="class in com.sca4d.iot.change">DeviceChangeNotifier</a>&nbsp;changes,
+ @NotNull
+ @NotNull <a href="DownlinkCompletion.html" title="class in com.sca4d.iot.message">DownlinkCompletion</a>&nbsp;completion,
  @NotNull
  @NotNull <a href="DeviceDeliveryScheduler.html" title="class in com.sca4d.iot.message">DeviceDeliveryScheduler</a>&nbsp;messagePublisher)</span></div>
 <div class="block">创建 command 事务服务。</div>

@@ -109,6 +109,12 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">发布实时消息；存在活跃事务时在提交后发布，否则立即发布。</div>
 </div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#revoke(com.sca4d.core.api.webrealtime.WebRealtimeTarget)" class="member-name-link">revoke</a><wbr>(@NotNull <a href="WebRealtimeTarget.html" title="class in com.sca4d.core.api.webrealtime">WebRealtimeTarget</a>&nbsp;target)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">撤销目标匹配的全部连接：同步删除共享索引，使这些连接立即收不到后续消息，再通知所在节点关闭连接。
+ 存在活跃事务时在提交后执行，否则立即执行。</div>
+</div>
 </div>
 </div>
 </div>
@@ -138,6 +144,22 @@ loadScripts(document, 'script');</script>
 <dt>Parameters:</dt>
 <dd><code>target</code> - 由共享索引解析的目标</dd>
 <dd><code>event</code> - 发送给浏览器的业务事件</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="revoke(com.sca4d.core.api.webrealtime.WebRealtimeTarget)">
+<h3>revoke</h3>
+<div class="member-signature"><span class="return-type">void</span>&nbsp;<span class="element-name">revoke</span><wbr><span class="parameters">(@NotNull
+ @NotNull <a href="WebRealtimeTarget.html" title="class in com.sca4d.core.api.webrealtime">WebRealtimeTarget</a>&nbsp;target)</span></div>
+<div class="block">撤销目标匹配的全部连接：同步删除共享索引，使这些连接立即收不到后续消息，再通知所在节点关闭连接。
+ 存在活跃事务时在提交后执行，否则立即执行。
+
+ <p>用于 RBAC 之外由应用自己判断的授权发生变化后，例如成员关系被移除。浏览器的连接被关闭后重新建连，
+ 重新建连时订阅会被重新授权。关闭通知允许丢失，丢失时连接在下一次租约续期时发现索引已删除并自行关闭。</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>target</code> - 要撤销的目标；Account、Subject、Principal、Session、Resource、Topic 均可</dd>
 </dl>
 </section>
 </li>

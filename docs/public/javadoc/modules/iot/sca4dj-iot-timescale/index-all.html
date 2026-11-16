@@ -72,7 +72,11 @@ loadScripts(document, 'script');</script>
 </dl>
 <h2 class="title" id="I:C">C</h2>
 <dl class="index">
+<dt><a href="com/sca4d/iot/telemetry/TimescaleDownlinkAcknowledgementConsumer.html#code()" class="member-name-link">code()</a> - Method in class com.sca4d.iot.telemetry.<a href="com/sca4d/iot/telemetry/TimescaleDownlinkAcknowledgementConsumer.html" title="class in com.sca4d.iot.telemetry">TimescaleDownlinkAcknowledgementConsumer</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/iot/telemetry/TimescaleEventConsumer.html#code()" class="member-name-link">code()</a> - Method in class com.sca4d.iot.telemetry.<a href="com/sca4d/iot/telemetry/TimescaleEventConsumer.html" title="class in com.sca4d.iot.telemetry">TimescaleEventConsumer</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/iot/telemetry/TimescaleScheduleExecutionConsumer.html#code()" class="member-name-link">code()</a> - Method in class com.sca4d.iot.telemetry.<a href="com/sca4d/iot/telemetry/TimescaleScheduleExecutionConsumer.html" title="class in com.sca4d.iot.telemetry">TimescaleScheduleExecutionConsumer</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/iot/telemetry/TimescaleTelemetryConsumer.html#code()" class="member-name-link">code()</a> - Method in class com.sca4d.iot.telemetry.<a href="com/sca4d/iot/telemetry/TimescaleTelemetryConsumer.html" title="class in com.sca4d.iot.telemetry">TimescaleTelemetryConsumer</a></dt>
 <dd>&nbsp;</dd>
@@ -130,7 +134,11 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/iot/telemetry/TimescaleDeviceHistoryStore.html#events(long,com.sca4d.core.api.query.PageRequest)" class="member-name-link">events(long, PageRequest)</a> - Method in class com.sca4d.iot.telemetry.<a href="com/sca4d/iot/telemetry/TimescaleDeviceHistoryStore.html" title="class in com.sca4d.iot.telemetry">TimescaleDeviceHistoryStore</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/iot/telemetry/TimescaleDownlinkAcknowledgementConsumer.html#eventType()" class="member-name-link">eventType()</a> - Method in class com.sca4d.iot.telemetry.<a href="com/sca4d/iot/telemetry/TimescaleDownlinkAcknowledgementConsumer.html" title="class in com.sca4d.iot.telemetry">TimescaleDownlinkAcknowledgementConsumer</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/iot/telemetry/TimescaleEventConsumer.html#eventType()" class="member-name-link">eventType()</a> - Method in class com.sca4d.iot.telemetry.<a href="com/sca4d/iot/telemetry/TimescaleEventConsumer.html" title="class in com.sca4d.iot.telemetry">TimescaleEventConsumer</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/iot/telemetry/TimescaleScheduleExecutionConsumer.html#eventType()" class="member-name-link">eventType()</a> - Method in class com.sca4d.iot.telemetry.<a href="com/sca4d/iot/telemetry/TimescaleScheduleExecutionConsumer.html" title="class in com.sca4d.iot.telemetry">TimescaleScheduleExecutionConsumer</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/iot/telemetry/TimescaleTelemetryConsumer.html#eventType()" class="member-name-link">eventType()</a> - Method in class com.sca4d.iot.telemetry.<a href="com/sca4d/iot/telemetry/TimescaleTelemetryConsumer.html" title="class in com.sca4d.iot.telemetry">TimescaleTelemetryConsumer</a></dt>
 <dd>&nbsp;</dd>
@@ -183,6 +191,14 @@ loadScripts(document, 'script');</script>
 </dl>
 <h2 class="title" id="I:H">H</h2>
 <dl class="index">
+<dt><a href="com/sca4d/iot/telemetry/TimescaleDownlinkAcknowledgementConsumer.html#handle(com.sca4d.core.api.messaging.IncomingMessage)" class="member-name-link">handle(IncomingMessage&lt;Event&lt;DeviceDownlinkAcknowledged&gt;&gt;)</a> - Method in class com.sca4d.iot.telemetry.<a href="com/sca4d/iot/telemetry/TimescaleDownlinkAcknowledgementConsumer.html" title="class in com.sca4d.iot.telemetry">TimescaleDownlinkAcknowledgementConsumer</a></dt>
+<dd>
+<div class="block">消息投递入口先选择历史库，再开启事务；事务提交后才能确认消息。</div>
+</dd>
+<dt><a href="com/sca4d/iot/telemetry/TimescaleScheduleExecutionConsumer.html#handle(com.sca4d.core.api.messaging.IncomingMessage)" class="member-name-link">handle(IncomingMessage&lt;Event&lt;DeviceScheduleExecuted&gt;&gt;)</a> - Method in class com.sca4d.iot.telemetry.<a href="com/sca4d/iot/telemetry/TimescaleScheduleExecutionConsumer.html" title="class in com.sca4d.iot.telemetry">TimescaleScheduleExecutionConsumer</a></dt>
+<dd>
+<div class="block">消息投递入口先选择历史库，再开启事务；事务提交后才能确认消息。</div>
+</dd>
 <dt><a href="com/sca4d/iot/telemetry/TimescaleEventConsumer.html#handle(com.sca4d.core.api.messaging.IncomingMessage)" class="member-name-link">handle(IncomingMessage&lt;Event&lt;DeviceEventMessage&gt;&gt;)</a> - Method in class com.sca4d.iot.telemetry.<a href="com/sca4d/iot/telemetry/TimescaleEventConsumer.html" title="class in com.sca4d.iot.telemetry">TimescaleEventConsumer</a></dt>
 <dd>
 <div class="block">消息投递入口先选择历史库，再开启事务；事务提交后才能确认消息。</div>
@@ -190,6 +206,14 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sca4d/iot/telemetry/TimescaleTelemetryConsumer.html#handle(com.sca4d.core.api.messaging.IncomingMessage)" class="member-name-link">handle(IncomingMessage&lt;Event&lt;TelemetryBatch&gt;&gt;)</a> - Method in class com.sca4d.iot.telemetry.<a href="com/sca4d/iot/telemetry/TimescaleTelemetryConsumer.html" title="class in com.sca4d.iot.telemetry">TimescaleTelemetryConsumer</a></dt>
 <dd>
 <div class="block">消息投递入口先选择历史库，再开启事务；事务提交后才能确认消息。</div>
+</dd>
+<dt><a href="com/sca4d/iot/telemetry/TimescaleDownlinkAcknowledgementConsumer.html#handleEvent(com.sca4d.core.api.messaging.IncomingMessage)" class="member-name-link">handleEvent(IncomingMessage&lt;Event&lt;DeviceDownlinkAcknowledged&gt;&gt;)</a> - Method in class com.sca4d.iot.telemetry.<a href="com/sca4d/iot/telemetry/TimescaleDownlinkAcknowledgementConsumer.html" title="class in com.sca4d.iot.telemetry">TimescaleDownlinkAcknowledgementConsumer</a></dt>
+<dd>
+<div class="block">同一事件消息标识的重复投递不会产生重复记录。</div>
+</dd>
+<dt><a href="com/sca4d/iot/telemetry/TimescaleScheduleExecutionConsumer.html#handleEvent(com.sca4d.core.api.messaging.IncomingMessage)" class="member-name-link">handleEvent(IncomingMessage&lt;Event&lt;DeviceScheduleExecuted&gt;&gt;)</a> - Method in class com.sca4d.iot.telemetry.<a href="com/sca4d/iot/telemetry/TimescaleScheduleExecutionConsumer.html" title="class in com.sca4d.iot.telemetry">TimescaleScheduleExecutionConsumer</a></dt>
+<dd>
+<div class="block">同一事件消息标识的重复投递不会产生重复记录。</div>
 </dd>
 <dt><a href="com/sca4d/iot/telemetry/TimescaleEventConsumer.html#handleEvent(com.sca4d.core.api.messaging.IncomingMessage)" class="member-name-link">handleEvent(IncomingMessage&lt;Event&lt;DeviceEventMessage&gt;&gt;)</a> - Method in class com.sca4d.iot.telemetry.<a href="com/sca4d/iot/telemetry/TimescaleEventConsumer.html" title="class in com.sca4d.iot.telemetry">TimescaleEventConsumer</a></dt>
 <dd>
@@ -320,6 +344,12 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/sca4d/iot/telemetry/TimescaleDeviceHistoryStore.html#%3Cinit%3E(com.sca4d.iot.timescale.persistence.TimescaleRepository)" class="member-name-link">TimescaleDeviceHistoryStore(TimescaleRepository)</a> - Constructor for class com.sca4d.iot.telemetry.<a href="com/sca4d/iot/telemetry/TimescaleDeviceHistoryStore.html" title="class in com.sca4d.iot.telemetry">TimescaleDeviceHistoryStore</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/iot/telemetry/TimescaleDownlinkAcknowledgementConsumer.html" class="type-name-link" title="class in com.sca4d.iot.telemetry">TimescaleDownlinkAcknowledgementConsumer</a> - Class in <a href="com/sca4d/iot/telemetry/package-summary.html">com.sca4d.iot.telemetry</a></dt>
+<dd>
+<div class="block">消费下行 ACK 事件，并以 `$downlink.ack` 事件的存储格式幂等写入 TimescaleDB。</div>
+</dd>
+<dt><a href="com/sca4d/iot/telemetry/TimescaleDownlinkAcknowledgementConsumer.html#%3Cinit%3E(com.sca4d.iot.timescale.persistence.TimescaleRepository)" class="member-name-link">TimescaleDownlinkAcknowledgementConsumer(TimescaleRepository)</a> - Constructor for class com.sca4d.iot.telemetry.<a href="com/sca4d/iot/telemetry/TimescaleDownlinkAcknowledgementConsumer.html" title="class in com.sca4d.iot.telemetry">TimescaleDownlinkAcknowledgementConsumer</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/iot/telemetry/TimescaleEventConsumer.html" class="type-name-link" title="class in com.sca4d.iot.telemetry">TimescaleEventConsumer</a> - Class in <a href="com/sca4d/iot/telemetry/package-summary.html">com.sca4d.iot.telemetry</a></dt>
 <dd>
 <div class="block">消费 Device 事件和 IoT 状态机事件，并按发生时间与 Id 幂等写入 TimescaleDB。</div>
@@ -352,6 +382,12 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">创建清理两个 IoT 历史 hypertable 完整 chunk 的集群任务。</div>
 </dd>
+<dt><a href="com/sca4d/iot/telemetry/TimescaleScheduleExecutionConsumer.html" class="type-name-link" title="class in com.sca4d.iot.telemetry">TimescaleScheduleExecutionConsumer</a> - Class in <a href="com/sca4d/iot/telemetry/package-summary.html">com.sca4d.iot.telemetry</a></dt>
+<dd>
+<div class="block">消费定时执行事件，并以 `$schedule.execution` 事件的存储格式幂等写入 TimescaleDB。</div>
+</dd>
+<dt><a href="com/sca4d/iot/telemetry/TimescaleScheduleExecutionConsumer.html#%3Cinit%3E(com.sca4d.iot.timescale.persistence.TimescaleRepository)" class="member-name-link">TimescaleScheduleExecutionConsumer(TimescaleRepository)</a> - Constructor for class com.sca4d.iot.telemetry.<a href="com/sca4d/iot/telemetry/TimescaleScheduleExecutionConsumer.html" title="class in com.sca4d.iot.telemetry">TimescaleScheduleExecutionConsumer</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/iot/telemetry/TimescaleTelemetryConsumer.html" class="type-name-link" title="class in com.sca4d.iot.telemetry">TimescaleTelemetryConsumer</a> - Class in <a href="com/sca4d/iot/telemetry/package-summary.html">com.sca4d.iot.telemetry</a></dt>
 <dd>
 <div class="block">消费 reported Telemetry 消息并按 Id 幂等写入 TimescaleDB。</div>

@@ -399,6 +399,8 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/sca4d/core/spring/web/HttpErrorCode.html#category()" class="member-name-link">category()</a> - Method in enum class com.sca4d.core.spring.web.<a href="com/sca4d/core/spring/web/HttpErrorCode.html" title="enum class in com.sca4d.core.spring.web">HttpErrorCode</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/core/spring/dictionary/DatabaseDictionaries.html#children(java.lang.String,java.lang.Long,boolean,int,int)" class="member-name-link">children(String, Long, boolean, int, int)</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DatabaseDictionaries.html" title="class in com.sca4d.core.spring.dictionary">DatabaseDictionaries</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/i18n/ClasspathMessageCatalog.html" class="type-name-link" title="class in com.sca4d.core.spring.i18n">ClasspathMessageCatalog</a> - Class in <a href="com/sca4d/core/spring/i18n/package-summary.html">com.sca4d.core.spring.i18n</a></dt>
 <dd>
 <div class="block">从所有模块的标准资源目录读取消息，并拒绝同一 Locale 的重复键。</div>
@@ -536,6 +538,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">发现 Dictionary 枚举并聚合数据库动态字典和扩展项。</div>
 </dd>
+<dt><a href="com/sca4d/core/spring/error/package-summary.html">com.sca4d.core.spring.error</a> - package com.sca4d.core.spring.error</dt>
+<dd>
+<div class="block">从 classpath 上各模块登记的错误码枚举装配并校验 <code>ErrorCodeCatalog</code>。</div>
+</dd>
 <dt><a href="com/sca4d/core/spring/exception/package-summary.html">com.sca4d.core.spring.exception</a> - package com.sca4d.core.spring.exception</dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/gateway/package-summary.html">com.sca4d.core.spring.gateway</a> - package com.sca4d.core.spring.gateway</dt>
@@ -646,6 +652,8 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/sca4d/core/spring/dictionary/DictionaryRegistry.html#contains(java.lang.String)" class="member-name-link">contains(String)</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryRegistry.html" title="class in com.sca4d.core.spring.dictionary">DictionaryRegistry</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/core/spring/dictionary/DatabaseDictionaries.html#contains(java.lang.String,java.lang.String)" class="member-name-link">contains(String, String)</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DatabaseDictionaries.html" title="class in com.sca4d.core.spring.dictionary">DatabaseDictionaries</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/gateway/GatewayRegistrationLifecycle.html#contextClosed()" class="member-name-link">contextClosed()</a> - Method in class com.sca4d.core.spring.gateway.<a href="com/sca4d/core/spring/gateway/GatewayRegistrationLifecycle.html" title="class in com.sca4d.core.spring.gateway">GatewayRegistrationLifecycle</a></dt>
 <dd>
 <div class="block">停止续租并使用当前租约 ID 尝试注销，不阻止 Spring 容器关闭。</div>
@@ -655,6 +663,10 @@ loadScripts(document, 'script');</script>
 <div class="block">限制地理号码可以属于的洲别。</div>
 </dd>
 <dt><a href="com/sca4d/core/spring/version/ApiCapability.html#contract()" class="member-name-link">contract()</a> - Element in annotation interface com.sca4d.core.spring.version.<a href="com/sca4d/core/spring/version/ApiCapability.html" title="annotation interface in com.sca4d.core.spring.version">ApiCapability</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/core/spring/logging/LogContextConverter.html#convert(ch.qos.logback.classic.spi.ILoggingEvent)" class="member-name-link">convert(ILoggingEvent)</a> - Method in class com.sca4d.core.spring.logging.<a href="com/sca4d/core/spring/logging/LogContextConverter.html" title="class in com.sca4d.core.spring.logging">LogContextConverter</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/core/spring/logging/LogSourceConverter.html#convert(ch.qos.logback.classic.spi.ILoggingEvent)" class="member-name-link">convert(ILoggingEvent)</a> - Method in class com.sca4d.core.spring.logging.<a href="com/sca4d/core/spring/logging/LogSourceConverter.html" title="class in com.sca4d.core.spring.logging">LogSourceConverter</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/json/Sca4djMapper.html#copy()" class="member-name-link">copy()</a> - Method in class com.sca4d.core.spring.json.<a href="com/sca4d/core/spring/json/Sca4djMapper.html" title="class in com.sca4d.core.spring.json">Sca4djMapper</a></dt>
 <dd>
@@ -730,6 +742,12 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">配置分页默认值和上限。</div>
 </dd>
+<dt><a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html#countChildren(java.lang.String,long)" class="member-name-link">countChildren(String, long)</a> - Method in interface com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html" title="interface in com.sca4d.core.spring.dictionary">DictionaryMapper</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html#countChildren(java.lang.String,long)" class="member-name-link">countChildren(String, long)</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html" title="class in com.sca4d.core.spring.dictionary">DictionaryRepository</a></dt>
+<dd>
+<div class="block">统计一个选项的直接子选项。</div>
+</dd>
 <dt><a href="com/sca4d/core/spring/validation/PhoneNumber.Rule.html#countryCallingCodes()" class="member-name-link">countryCallingCodes()</a> - Element in annotation interface com.sca4d.core.spring.validation.<a href="com/sca4d/core/spring/validation/PhoneNumber.Rule.html" title="annotation interface in com.sca4d.core.spring.validation">PhoneNumber.Rule</a></dt>
 <dd>
 <div class="block">限制号码可以使用的国家或地区拨号前缀。</div>
@@ -750,13 +768,13 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">创建携带资源地址的 201 成功响应。</div>
 </dd>
-<dt><a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html#createDictionary(java.lang.String,java.lang.String,boolean,int)" class="member-name-link">createDictionary(String, String, boolean, int)</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html" title="class in com.sca4d.core.spring.dictionary">DictionaryRepository</a></dt>
+<dt><a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html#createDictionary(java.lang.String,java.lang.String,com.sca4d.core.api.i18n.LocalizedFields,int,boolean,int)" class="member-name-link">createDictionary(String, String, LocalizedFields, int, boolean, int)</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html" title="class in com.sca4d.core.spring.dictionary">DictionaryRepository</a></dt>
 <dd>
 <div class="block">新增动态字典。</div>
 </dd>
-<dt><a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html#createOption(java.lang.String,com.sca4d.core.api.dictionary.DictionaryOption)" class="member-name-link">createOption(String, DictionaryOption)</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html" title="class in com.sca4d.core.spring.dictionary">DictionaryRepository</a></dt>
+<dt><a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html#createOption(java.lang.String,java.lang.String,java.lang.String,com.sca4d.core.api.i18n.LocalizedFields,java.lang.Long,boolean,boolean,int)" class="member-name-link">createOption(String, String, String, LocalizedFields, Long, boolean, boolean, int)</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html" title="class in com.sca4d.core.spring.dictionary">DictionaryRepository</a></dt>
 <dd>
-<div class="block">新增数据库选项。</div>
+<div class="block">新增数据库选项，主键由 Repository 生成。</div>
 </dd>
 <dt><a href="com/sca4d/core/spring/call/CallHolder.html#current()" class="member-name-link">current()</a> - Static method in class com.sca4d.core.spring.call.<a href="com/sca4d/core/spring/call/CallHolder.html" title="class in com.sca4d.core.spring.call">CallHolder</a></dt>
 <dd>
@@ -836,7 +854,7 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">保存动态字典选项或代码字典扩展项的配置。</div>
 </dd>
-<dt><a href="com/sca4d/core/spring/dictionary/DatabaseDictionaryOption.html#%3Cinit%3E(java.lang.String,java.lang.String,com.sca4d.core.api.i18n.LocalizedFields,boolean,int,long)" class="member-name-link">DatabaseDictionaryOption(String, String, LocalizedFields, boolean, int, long)</a> - Constructor for class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DatabaseDictionaryOption.html" title="class in com.sca4d.core.spring.dictionary">DatabaseDictionaryOption</a></dt>
+<dt><a href="com/sca4d/core/spring/dictionary/DatabaseDictionaryOption.html#%3Cinit%3E(long,java.lang.String,java.lang.String,com.sca4d.core.api.i18n.LocalizedFields,java.lang.Long,int,java.lang.String,boolean,boolean,int,long)" class="member-name-link">DatabaseDictionaryOption(long, String, String, LocalizedFields, Long, int, String, boolean, boolean, int, long)</a> - Constructor for class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DatabaseDictionaryOption.html" title="class in com.sca4d.core.spring.dictionary">DatabaseDictionaryOption</a></dt>
 <dd>
 <div class="block">创建数据库字典选项。</div>
 </dd>
@@ -877,17 +895,21 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">处理按 HTTP 输入数据类型执行的默认校验失败。</div>
 </dd>
+<dt><a href="com/sca4d/core/spring/dictionary/DictionaryOptionDeletion.html#DELETED" class="member-name-link">DELETED</a> - Enum constant in enum class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryOptionDeletion.html" title="enum class in com.sca4d.core.spring.dictionary">DictionaryOptionDeletion</a></dt>
+<dd>
+<div class="block">选项已删除。</div>
+</dd>
 <dt><a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html#deleteDictionary(java.lang.String,long)" class="member-name-link">deleteDictionary(String, long)</a> - Method in interface com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html" title="interface in com.sca4d.core.spring.dictionary">DictionaryMapper</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html#deleteDictionary(java.lang.String,long)" class="member-name-link">deleteDictionary(String, long)</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html" title="class in com.sca4d.core.spring.dictionary">DictionaryRepository</a></dt>
 <dd>
 <div class="block">删除动态字典及其数据库选项。</div>
 </dd>
-<dt><a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html#deleteOption(java.lang.String,java.lang.String,long)" class="member-name-link">deleteOption(String, String, long)</a> - Method in interface com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html" title="interface in com.sca4d.core.spring.dictionary">DictionaryMapper</a></dt>
+<dt><a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html#deleteOption(java.lang.String,long,long)" class="member-name-link">deleteOption(String, long, long)</a> - Method in interface com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html" title="interface in com.sca4d.core.spring.dictionary">DictionaryMapper</a></dt>
 <dd>&nbsp;</dd>
-<dt><a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html#deleteOption(java.lang.String,java.lang.String,long)" class="member-name-link">deleteOption(String, String, long)</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html" title="class in com.sca4d.core.spring.dictionary">DictionaryRepository</a></dt>
+<dt><a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html#deleteOption(java.lang.String,long,long)" class="member-name-link">deleteOption(String, long, long)</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html" title="class in com.sca4d.core.spring.dictionary">DictionaryRepository</a></dt>
 <dd>
-<div class="block">按乐观版本删除一个数据库选项。</div>
+<div class="block">按主键和乐观版本删除一个数据库选项；有子选项时不删除。</div>
 </dd>
 <dt><a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html#deleteOptions(java.lang.String)" class="member-name-link">deleteOptions(String)</a> - Method in interface com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html" title="interface in com.sca4d.core.spring.dictionary">DictionaryMapper</a></dt>
 <dd>
@@ -907,6 +929,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">定义动态字典和代码字典扩展项的最小查询与写入 SQL。</div>
 </dd>
+<dt><a href="com/sca4d/core/spring/dictionary/DictionaryOptionDeletion.html" class="type-name-link" title="enum class in com.sca4d.core.spring.dictionary">DictionaryOptionDeletion</a> - Enum Class in <a href="com/sca4d/core/spring/dictionary/package-summary.html">com.sca4d.core.spring.dictionary</a></dt>
+<dd>
+<div class="block">表示 `DictionaryRepository.deleteOption` 的三种结果。</div>
+</dd>
 <dt><a href="com/sca4d/core/spring/dictionary/DictionaryRegistry.html" class="type-name-link" title="class in com.sca4d.core.spring.dictionary">DictionaryRegistry</a> - Class in <a href="com/sca4d/core/spring/dictionary/package-summary.html">com.sca4d.core.spring.dictionary</a></dt>
 <dd>
 <div class="block">校验并保存实现 `Dictionary` 的枚举类型及其不可变代码选项。</div>
@@ -919,7 +945,7 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">封装 `DictionaryMapper` 的动态字典与数据库选项读写，并把影响行数转换为 `boolean` 结果。</div>
 </dd>
-<dt><a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html#%3Cinit%3E(com.sca4d.core.spring.dictionary.DictionaryMapper)" class="member-name-link">DictionaryRepository(DictionaryMapper)</a> - Constructor for class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html" title="class in com.sca4d.core.spring.dictionary">DictionaryRepository</a></dt>
+<dt><a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html#%3Cinit%3E(com.sca4d.core.spring.dictionary.DictionaryMapper,com.sca4d.core.api.id.IdGenerator)" class="member-name-link">DictionaryRepository(DictionaryMapper, IdGenerator)</a> - Constructor for class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html" title="class in com.sca4d.core.spring.dictionary">DictionaryRepository</a></dt>
 <dd>
 <div class="block">创建字典 Repository。</div>
 </dd>
@@ -975,8 +1001,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">保存数据库动态字典的管理配置。</div>
 </dd>
-<dt><a href="com/sca4d/core/spring/dictionary/DynamicDictionary.html#%3Cinit%3E(java.lang.String,java.lang.String,boolean,int,long)" class="member-name-link">DynamicDictionary(String, String, boolean, int, long)</a> - Constructor for class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DynamicDictionary.html" title="class in com.sca4d.core.spring.dictionary">DynamicDictionary</a></dt>
-<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/core/spring/dictionary/DynamicDictionary.html#%3Cinit%3E(long,java.lang.String,java.lang.String,com.sca4d.core.api.i18n.LocalizedFields,int,boolean,int,long)" class="member-name-link">DynamicDictionary(long, String, String, LocalizedFields, int, boolean, int, long)</a> - Constructor for class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DynamicDictionary.html" title="class in com.sca4d.core.spring.dictionary">DynamicDictionary</a></dt>
+<dd>
+<div class="block">创建动态字典配置。</div>
+</dd>
 </dl>
 <h2 class="title" id="I:E">E</h2>
 <dl class="index">
@@ -1041,6 +1069,16 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">物理删除指定 owner 的设置行；owner 被删除时由调用方使用。</div>
 </dd>
+<dt><a href="com/sca4d/core/spring/error/ErrorCodeCatalogAutoConfiguration.html" class="type-name-link" title="class in com.sca4d.core.spring.error">ErrorCodeCatalogAutoConfiguration</a> - Class in <a href="com/sca4d/core/spring/error/package-summary.html">com.sca4d.core.spring.error</a></dt>
+<dd>
+<div class="block">在应用启动时校验全部已登记的错误码枚举，并提供按编码查询的目录。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/error/ErrorCodeCatalogAutoConfiguration.html#%3Cinit%3E()" class="member-name-link">ErrorCodeCatalogAutoConfiguration()</a> - Constructor for class com.sca4d.core.spring.error.<a href="com/sca4d/core/spring/error/ErrorCodeCatalogAutoConfiguration.html" title="class in com.sca4d.core.spring.error">ErrorCodeCatalogAutoConfiguration</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/core/spring/error/ErrorCodeRegistrations.html" class="type-name-link" title="class in com.sca4d.core.spring.error">ErrorCodeRegistrations</a> - Class in <a href="com/sca4d/core/spring/error/package-summary.html">com.sca4d.core.spring.error</a></dt>
+<dd>
+<div class="block">读取 classpath 上全部 <a href="com/sca4d/core/spring/error/ErrorCodeRegistrations.html#RESOURCE">"META-INF/sca4dj/error-codes"</a> 文件，得到各模块和应用登记的错误码枚举。</div>
+</dd>
 <dt><a href="com/sca4d/core/spring/web/annotation/ETag.html" class="type-name-link" title="annotation interface in com.sca4d.core.spring.web.annotation">ETag</a> - Annotation Interface in <a href="com/sca4d/core/spring/web/annotation/package-summary.html">com.sca4d.core.spring.web.annotation</a></dt>
 <dd>
 <div class="block">标记 HTTP 响应数据中用于生成强 ETag 的 <code>Version</code> 方法。</div>
@@ -1075,6 +1113,8 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">返回当前线程执行栈中尚未结束的方法执行。</div>
 </dd>
+<dt><a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html#existsEnabledOption(java.lang.String,java.lang.String)" class="member-name-link">existsEnabledOption(String, String)</a> - Method in interface com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html" title="interface in com.sca4d.core.spring.dictionary">DictionaryMapper</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/gateway/TrustedGatewayRequest.html#externalPath(jakarta.servlet.http.HttpServletRequest)" class="member-name-link">externalPath(HttpServletRequest)</a> - Static method in class com.sca4d.core.spring.gateway.<a href="com/sca4d/core/spring/gateway/TrustedGatewayRequest.html" title="class in com.sca4d.core.spring.gateway">TrustedGatewayRequest</a></dt>
 <dd>
 <div class="block">返回客户端签名和审计应采用的外部请求路径。</div>
@@ -1090,6 +1130,8 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">创建失败响应体。</div>
 </dd>
+<dt><a href="com/sca4d/core/spring/dictionary/DatabaseDictionaryOption.html#featured()" class="member-name-link">featured()</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DatabaseDictionaryOption.html" title="class in com.sca4d.core.spring.dictionary">DatabaseDictionaryOption</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/web/list/ListDefinition.Builder.html#fields(com.sca4d.core.api.query.Sort...)" class="member-name-link">fields(Sort...)</a> - Method in class com.sca4d.core.spring.web.list.<a href="com/sca4d/core/spring/web/list/ListDefinition.Builder.html" title="class in com.sca4d.core.spring.web.list">ListDefinition.Builder</a></dt>
 <dd>
 <div class="block">登记当前列表允许使用的排序字段。</div>
@@ -1134,14 +1176,30 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">按标准编码读取设置行；同一 owner 下同时存在标准编码和旧编码，或只有旧编码时抛出异常，不回退到默认值。</div>
 </dd>
+<dt><a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html#findChildren(java.lang.String,java.lang.Long,boolean,int,int)" class="member-name-link">findChildren(String, Long, boolean, int, int)</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html" title="class in com.sca4d.core.spring.dictionary">DictionaryRepository</a></dt>
+<dd>
+<div class="block">分页读取一个节点的直接数据库子选项。</div>
+</dd>
 <dt><a href="com/sca4d/core/spring/security/ConfiguredSecretKeyring.html#findCipher(java.lang.String)" class="member-name-link">findCipher(String)</a> - Method in class com.sca4d.core.spring.security.<a href="com/sca4d/core/spring/security/ConfiguredSecretKeyring.html" title="class in com.sca4d.core.spring.security">ConfiguredSecretKeyring</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html#findDictionaries()" class="member-name-link">findDictionaries()</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html" title="class in com.sca4d.core.spring.dictionary">DictionaryRepository</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html#findDictionary(java.lang.String)" class="member-name-link">findDictionary(String)</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html" title="class in com.sca4d.core.spring.dictionary">DictionaryRepository</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html#findOption(java.lang.String,long)" class="member-name-link">findOption(String, long)</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html" title="class in com.sca4d.core.spring.dictionary">DictionaryRepository</a></dt>
+<dd>
+<div class="block">按主键读取一个数据库选项。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html#findOptionByValue(java.lang.String,java.lang.String)" class="member-name-link">findOptionByValue(String, String)</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html" title="class in com.sca4d.core.spring.dictionary">DictionaryRepository</a></dt>
+<dd>
+<div class="block">按值读取一个数据库选项。</div>
+</dd>
 <dt><a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html#findOptions(java.lang.String)" class="member-name-link">findOptions(String)</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html" title="class in com.sca4d.core.spring.dictionary">DictionaryRepository</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html#findPath(java.lang.String,java.lang.String)" class="member-name-link">findPath(String, String)</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html" title="class in com.sca4d.core.spring.dictionary">DictionaryRepository</a></dt>
+<dd>
+<div class="block">读取从根到指定选项、含自身的路径。</div>
+</dd>
 <dt><a href="com/sca4d/core/spring/setting/SettingCatalog.html#findPreference(com.sca4d.core.api.name.code.TreeCode)" class="member-name-link">findPreference(TreeCode)</a> - Method in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingCatalog.html" title="class in com.sca4d.core.spring.setting">SettingCatalog</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/setting/SettingCatalog.html#findSystem(com.sca4d.core.api.name.code.TreeCode)" class="member-name-link">findSystem(TreeCode)</a> - Method in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingCatalog.html" title="class in com.sca4d.core.spring.setting">SettingCatalog</a></dt>
@@ -1402,6 +1460,14 @@ loadScripts(document, 'script');</script>
 </dl>
 <h2 class="title" id="I:H">H</h2>
 <dl class="index">
+<dt><a href="com/sca4d/core/spring/dictionary/DictionaryOptionDeletion.html#HAS_CHILDREN" class="member-name-link">HAS_CHILDREN</a> - Enum constant in enum class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryOptionDeletion.html" title="enum class in com.sca4d.core.spring.dictionary">DictionaryOptionDeletion</a></dt>
+<dd>
+<div class="block">选项仍有子选项，没有删除任何行；需要先删除或移走全部子选项。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html#hasEnabledOption(java.lang.String,java.lang.String)" class="member-name-link">hasEnabledOption(String, String)</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html" title="class in com.sca4d.core.spring.dictionary">DictionaryRepository</a></dt>
+<dd>
+<div class="block">用一次带索引的单条查询判断是否存在启用的同值选项。</div>
+</dd>
 <dt><a href="com/sca4d/core/spring/security/Argon2SecretHasher.html#hash(java.lang.String)" class="member-name-link">hash(String)</a> - Method in class com.sca4d.core.spring.security.<a href="com/sca4d/core/spring/security/Argon2SecretHasher.html" title="class in com.sca4d.core.spring.security">Argon2SecretHasher</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/web/clientstate/ClientStateTarget.html#hashCode()" class="member-name-link">hashCode()</a> - Method in class com.sca4d.core.spring.web.clientstate.<a href="com/sca4d/core/spring/web/clientstate/ClientStateTarget.html" title="class in com.sca4d.core.spring.web.clientstate">ClientStateTarget</a></dt>
@@ -1473,11 +1539,17 @@ loadScripts(document, 'script');</script>
 <dl class="index">
 <dt><a href="com/sca4d/core/spring/dictionary/DatabaseDictionaryOption.html#i18n()" class="member-name-link">i18n()</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DatabaseDictionaryOption.html" title="class in com.sca4d.core.spring.dictionary">DatabaseDictionaryOption</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/core/spring/dictionary/DynamicDictionary.html#i18n()" class="member-name-link">i18n()</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DynamicDictionary.html" title="class in com.sca4d.core.spring.dictionary">DynamicDictionary</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/i18n/I18nProperties.html" class="type-name-link" title="class in com.sca4d.core.spring.i18n">I18nProperties</a> - Class in <a href="com/sca4d/core/spring/i18n/package-summary.html">com.sca4d.core.spring.i18n</a></dt>
 <dd>
 <div class="block">保存 `sca4dj.i18n` 下配置的应用支持语言标签和默认语言标签。</div>
 </dd>
 <dt><a href="com/sca4d/core/spring/i18n/I18nProperties.html#%3Cinit%3E()" class="member-name-link">I18nProperties()</a> - Constructor for class com.sca4d.core.spring.i18n.<a href="com/sca4d/core/spring/i18n/I18nProperties.html" title="class in com.sca4d.core.spring.i18n">I18nProperties</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/core/spring/dictionary/DatabaseDictionaryOption.html#id()" class="member-name-link">id()</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DatabaseDictionaryOption.html" title="class in com.sca4d.core.spring.dictionary">DatabaseDictionaryOption</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/core/spring/dictionary/DynamicDictionary.html#id()" class="member-name-link">id()</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DynamicDictionary.html" title="class in com.sca4d.core.spring.dictionary">DynamicDictionary</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/web/HttpConstants.html#IDEMPOTENCY_KEY_HEADER" class="member-name-link">IDEMPOTENCY_KEY_HEADER</a> - Static variable in class com.sca4d.core.spring.web.<a href="com/sca4d/core/spring/web/HttpConstants.html" title="class in com.sca4d.core.spring.web">HttpConstants</a></dt>
 <dd>
@@ -1544,11 +1616,11 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">只在 SystemSetting 不存在时写入初始化值。</div>
 </dd>
-<dt><a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html#insertDictionary(java.lang.String,java.lang.String,boolean,int)" class="member-name-link">insertDictionary(String, String, boolean, int)</a> - Method in interface com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html" title="interface in com.sca4d.core.spring.dictionary">DictionaryMapper</a></dt>
+<dt><a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html#insertDictionary(long,java.lang.String,java.lang.String,com.sca4d.core.api.i18n.LocalizedFields,int,boolean,int)" class="member-name-link">insertDictionary(long, String, String, LocalizedFields, int, boolean, int)</a> - Method in interface com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html" title="interface in com.sca4d.core.spring.dictionary">DictionaryMapper</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/setting/SettingMapper.html#insertManaged(com.sca4d.core.api.name.code.TreeCode,java.lang.String,java.lang.String,int,java.lang.String,java.lang.String,byte%5B%5D,java.lang.Integer)" class="member-name-link">insertManaged(TreeCode, String, String, int, String, String, byte[], Integer)</a> - Method in interface com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingMapper.html" title="interface in com.sca4d.core.spring.setting">SettingMapper</a></dt>
 <dd>&nbsp;</dd>
-<dt><a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html#insertOption(java.lang.String,java.lang.String,java.lang.String,com.sca4d.core.api.i18n.LocalizedFields,boolean,int)" class="member-name-link">insertOption(String, String, String, LocalizedFields, boolean, int)</a> - Method in interface com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html" title="interface in com.sca4d.core.spring.dictionary">DictionaryMapper</a></dt>
+<dt><a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html#insertOption(java.lang.String,long,java.lang.String,java.lang.String,com.sca4d.core.api.i18n.LocalizedFields,java.lang.Long,int,java.lang.String,boolean,boolean,int)" class="member-name-link">insertOption(String, long, String, String, LocalizedFields, Long, int, String, boolean, boolean, int)</a> - Method in interface com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html" title="interface in com.sca4d.core.spring.dictionary">DictionaryMapper</a></dt>
 <dd>
 <div class="block">新增一个数据库字典选项。</div>
 </dd>
@@ -1705,6 +1777,8 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/dictionary/DynamicDictionary.html#label()" class="member-name-link">label()</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DynamicDictionary.html" title="class in com.sca4d.core.spring.dictionary">DynamicDictionary</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/core/spring/dictionary/DatabaseDictionaryOption.html#level()" class="member-name-link">level()</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DatabaseDictionaryOption.html" title="class in com.sca4d.core.spring.dictionary">DatabaseDictionaryOption</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/web/view/ViewJson.html#list(java.lang.String,java.util.function.Consumer)" class="member-name-link">list(String, Consumer&lt;ViewJson&gt;)</a> - Method in class com.sca4d.core.spring.web.view.<a href="com/sca4d/core/spring/web/view/ViewJson.html" title="class in com.sca4d.core.spring.web.view">ViewJson</a></dt>
 <dd>
 <div class="block">编辑数组中的对象元素，标量和 null 元素保持原值。</div>
@@ -1733,6 +1807,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">创建列表参数解析器。</div>
 </dd>
+<dt><a href="com/sca4d/core/spring/error/ErrorCodeRegistrations.html#load(java.lang.ClassLoader)" class="member-name-link">load(ClassLoader)</a> - Static method in class com.sca4d.core.spring.error.<a href="com/sca4d/core/spring/error/ErrorCodeRegistrations.html" title="class in com.sca4d.core.spring.error">ErrorCodeRegistrations</a></dt>
+<dd>
+<div class="block">加载 classpath 上全部已登记的错误码枚举。</div>
+</dd>
 <dt><a href="com/sca4d/core/spring/web/view/Localize.html" class="type-name-link" title="annotation interface in com.sca4d.core.spring.web.view">Localize</a> - Annotation Interface in <a href="com/sca4d/core/spring/web/view/package-summary.html">com.sca4d.core.spring.web.view</a></dt>
 <dd>
 <div class="block">声明 String View 字段在 HTTP 序列化时由静态文本来源或动态字段键生成。</div>
@@ -1748,6 +1826,26 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sca4d/core/spring/setting/SettingRepository.html#lockBootstrap()" class="member-name-link">lockBootstrap()</a> - Method in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingRepository.html" title="class in com.sca4d.core.spring.setting">SettingRepository</a></dt>
 <dd>
 <div class="block">尝试取得初始化互斥锁，锁由当前数据库事务持有，事务结束后自动释放。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html#lockMaxLevel(java.lang.String,boolean)" class="member-name-link">lockMaxLevel(String, boolean)</a> - Method in interface com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html" title="interface in com.sca4d.core.spring.dictionary">DictionaryMapper</a></dt>
+<dd>
+<div class="block">锁定动态字典行并读取它的最大层级数，锁在当前事务结束时释放。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/logging/LogContextConverter.html" class="type-name-link" title="class in com.sca4d.core.spring.logging">LogContextConverter</a> - Class in <a href="com/sca4d/core/spring/logging/package-summary.html">com.sca4d.core.spring.logging</a></dt>
+<dd>
+<div class="block">把一次调用、当前执行主体和请求的版本信息组合为紧凑的对象式日志上下文，注册为 <code>%context</code>。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/logging/LogContextConverter.html#%3Cinit%3E()" class="member-name-link">LogContextConverter()</a> - Constructor for class com.sca4d.core.spring.logging.<a href="com/sca4d/core/spring/logging/LogContextConverter.html" title="class in com.sca4d.core.spring.logging">LogContextConverter</a></dt>
+<dd>
+<div class="block">创建日志上下文转换器。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/logging/LogSourceConverter.html" class="type-name-link" title="class in com.sca4d.core.spring.logging">LogSourceConverter</a> - Class in <a href="com/sca4d/core/spring/logging/package-summary.html">com.sca4d.core.spring.logging</a></dt>
+<dd>
+<div class="block">把 Logback 事件中的 logger 名转换为默认应用的模块和类名，并注册为 <code>%source</code>。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/logging/LogSourceConverter.html#%3Cinit%3E()" class="member-name-link">LogSourceConverter()</a> - Constructor for class com.sca4d.core.spring.logging.<a href="com/sca4d/core/spring/logging/LogSourceConverter.html" title="class in com.sca4d.core.spring.logging">LogSourceConverter</a></dt>
+<dd>
+<div class="block">创建 Logback 日志来源转换器。</div>
 </dd>
 <dt><a href="com/sca4d/core/spring/persistence/mybatis/LongValueTypeHandler.html" class="type-name-link" title="class in com.sca4d.core.spring.persistence.mybatis">LongValueTypeHandler&lt;T&gt;</a> - Class in <a href="com/sca4d/core/spring/persistence/mybatis/package-summary.html">com.sca4d.core.spring.persistence.mybatis</a></dt>
 <dd>
@@ -1800,10 +1898,16 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">限制非空白普通文本包含的字符数。</div>
 </dd>
+<dt><a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html#MAX_LEVEL_LIMIT" class="member-name-link">MAX_LEVEL_LIMIT</a> - Static variable in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html" title="class in com.sca4d.core.spring.dictionary">DictionaryRepository</a></dt>
+<dd>
+<div class="block">动态字典允许设置的最大层级上限，保证最深的 <code>path</code> 不超过 1024 个字符。</div>
+</dd>
 <dt><a href="com/sca4d/core/spring/id/SnowflakeIdGenerator.html#MAX_NODE_ID" class="member-name-link">MAX_NODE_ID</a> - Static variable in class com.sca4d.core.spring.id.<a href="com/sca4d/core/spring/id/SnowflakeIdGenerator.html" title="class in com.sca4d.core.spring.id">SnowflakeIdGenerator</a></dt>
 <dd>
 <div class="block">节点编号允许的最大值。</div>
 </dd>
+<dt><a href="com/sca4d/core/spring/dictionary/DynamicDictionary.html#maxLevel()" class="member-name-link">maxLevel()</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DynamicDictionary.html" title="class in com.sca4d.core.spring.dictionary">DynamicDictionary</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/web/annotation/PageOptions.html#maxSize()" class="member-name-link">maxSize()</a> - Element in annotation interface com.sca4d.core.spring.web.annotation.<a href="com/sca4d/core/spring/web/annotation/PageOptions.html" title="annotation interface in com.sca4d.core.spring.web.annotation">PageOptions</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/web/list/ListDefinition.Builder.html#maxSize(int)" class="member-name-link">maxSize(int)</a> - Method in class com.sca4d.core.spring.web.list.<a href="com/sca4d/core/spring/web/list/ListDefinition.Builder.html" title="class in com.sca4d.core.spring.web.list">ListDefinition.Builder</a></dt>
@@ -1878,6 +1982,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">限制字符串形式包含的最少字符数。</div>
 </dd>
+<dt><a href="com/sca4d/core/spring/dictionary/DictionaryOptionDeletion.html#MISSING_OR_STALE" class="member-name-link">MISSING_OR_STALE</a> - Enum constant in enum class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryOptionDeletion.html" title="enum class in com.sca4d.core.spring.dictionary">DictionaryOptionDeletion</a></dt>
+<dd>
+<div class="block">选项不存在、属于其他字典，或调用方提供的乐观锁版本已变化，没有删除任何行。</div>
+</dd>
 <dt><a href="com/sca4d/core/spring/web/GlobalExceptionHandler.html#missingParameter(org.springframework.web.bind.MissingServletRequestParameterException,jakarta.servlet.http.HttpServletRequest)" class="member-name-link">missingParameter(MissingServletRequestParameterException, HttpServletRequest)</a> - Method in class com.sca4d.core.spring.web.<a href="com/sca4d/core/spring/web/GlobalExceptionHandler.html" title="class in com.sca4d.core.spring.web">GlobalExceptionHandler</a></dt>
 <dd>
 <div class="block">处理缺少必需查询参数。</div>
@@ -1888,6 +1996,10 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/sca4d/core/spring/web/view/BaseViewSerializerModifier.html#modifySerializer(com.fasterxml.jackson.databind.SerializationConfig,com.fasterxml.jackson.databind.BeanDescription,com.fasterxml.jackson.databind.JsonSerializer)" class="member-name-link">modifySerializer(SerializationConfig, BeanDescription, JsonSerializer&lt;?&gt;)</a> - Method in class com.sca4d.core.spring.web.view.<a href="com/sca4d/core/spring/web/view/BaseViewSerializerModifier.html" title="class in com.sca4d.core.spring.web.view">BaseViewSerializerModifier</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html#moveOption(java.lang.String,long,java.lang.Long,long)" class="member-name-link">moveOption(String, long, Long, long)</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html" title="class in com.sca4d.core.spring.dictionary">DictionaryRepository</a></dt>
+<dd>
+<div class="block">把选项连同它的整棵子树移到另一个父选项下，并重算后代的 <code>level</code> 和 <code>path</code>。</div>
+</dd>
 </dl>
 <h2 class="title" id="I:N">N</h2>
 <dl class="index">
@@ -1992,6 +2104,8 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">仅在值非空时按点分路径写入。</div>
 </dd>
+<dt><a href="com/sca4d/core/spring/dictionary/DatabaseDictionaries.html#option(java.lang.String,java.lang.String)" class="member-name-link">option(String, String)</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DatabaseDictionaries.html" title="class in com.sca4d.core.spring.dictionary">DatabaseDictionaries</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/dictionary/DatabaseDictionaries.html#options(java.lang.String)" class="member-name-link">options(String)</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DatabaseDictionaries.html" title="class in com.sca4d.core.spring.dictionary">DatabaseDictionaries</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/dictionary/DictionaryRegistry.html#options(java.lang.String)" class="member-name-link">options(String)</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryRegistry.html" title="class in com.sca4d.core.spring.dictionary">DictionaryRegistry</a></dt>
@@ -2028,10 +2142,16 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">返回当前选择器使用的参数类型。</div>
 </dd>
+<dt><a href="com/sca4d/core/spring/dictionary/DatabaseDictionaryOption.html#parentId()" class="member-name-link">parentId()</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DatabaseDictionaryOption.html" title="class in com.sca4d.core.spring.dictionary">DatabaseDictionaryOption</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/web/BearerToken.html#parse(java.lang.String)" class="member-name-link">parse(String)</a> - Static method in class com.sca4d.core.spring.web.<a href="com/sca4d/core/spring/web/BearerToken.html" title="class in com.sca4d.core.spring.web">BearerToken</a></dt>
 <dd>
 <div class="block">解析完整的 Authorization Header。</div>
 </dd>
+<dt><a href="com/sca4d/core/spring/dictionary/DatabaseDictionaryOption.html#path()" class="member-name-link">path()</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DatabaseDictionaryOption.html" title="class in com.sca4d.core.spring.dictionary">DatabaseDictionaryOption</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/core/spring/dictionary/DatabaseDictionaries.html#path(java.lang.String,java.lang.String)" class="member-name-link">path(String, String)</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DatabaseDictionaries.html" title="class in com.sca4d.core.spring.dictionary">DatabaseDictionaries</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/validation/BizId.html#payload()" class="member-name-link">payload()</a> - Element in annotation interface com.sca4d.core.spring.validation.<a href="com/sca4d/core/spring/validation/BizId.html" title="annotation interface in com.sca4d.core.spring.validation">BizId</a></dt>
 <dd>
 <div class="block">指定约束失败结果附带的元数据类型。</div>
@@ -2444,6 +2564,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">创建指向单个业务资源的状态目标。</div>
 </dd>
+<dt><a href="com/sca4d/core/spring/error/ErrorCodeRegistrations.html#RESOURCE" class="member-name-link">RESOURCE</a> - Static variable in class com.sca4d.core.spring.error.<a href="com/sca4d/core/spring/error/ErrorCodeRegistrations.html" title="class in com.sca4d.core.spring.error">ErrorCodeRegistrations</a></dt>
+<dd>
+<div class="block">各模块和应用登记错误码枚举的资源路径。</div>
+</dd>
 <dt><a href="com/sca4d/core/spring/web/ResponseETagContractValidator.html" class="type-name-link" title="class in com.sca4d.core.spring.web">ResponseETagContractValidator</a> - Class in <a href="com/sca4d/core/spring/web/package-summary.html">com.sca4d.core.spring.web</a></dt>
 <dd>
 <div class="block">在应用启动时校验 Controller 返回的顶层响应数据 ETag 声明。</div>
@@ -2547,6 +2671,16 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">取得指定权限已经批准的资源范围。</div>
 </dd>
+<dt><a href="com/sca4d/core/spring/dictionary/DatabaseDictionaries.html#search(java.lang.String,java.lang.String,boolean,int)" class="member-name-link">search(String, String, boolean, int)</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DatabaseDictionaries.html" title="class in com.sca4d.core.spring.dictionary">DatabaseDictionaries</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html#searchOptions(java.lang.String,java.lang.String,boolean,int)" class="member-name-link">searchOptions(String, String, boolean, int)</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html" title="class in com.sca4d.core.spring.dictionary">DictionaryRepository</a></dt>
+<dd>
+<div class="block">搜索数据库选项的值和名称。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html#searchOptions(java.lang.String,java.lang.String,java.lang.String,boolean,int)" class="member-name-link">searchOptions(String, String, String, boolean, int)</a> - Method in interface com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html" title="interface in com.sca4d.core.spring.dictionary">DictionaryMapper</a></dt>
+<dd>
+<div class="block">搜索选项值、默认 label 和各语言 label。</div>
+</dd>
 <dt><a href="com/sca4d/core/spring/security/SecretHasherAutoConfiguration.html" class="type-name-link" title="class in com.sca4d.core.spring.security">SecretHasherAutoConfiguration</a> - Class in <a href="com/sca4d/core/spring/security/package-summary.html">com.sca4d.core.spring.security</a></dt>
 <dd>
 <div class="block">为需要保存不可逆秘密值摘要的模块提供默认 Argon2id 实现。</div>
@@ -2587,13 +2721,27 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">查询规范编码及可能冲突的旧编码，旧值只用于阻止静默采用默认值。</div>
 </dd>
+<dt><a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html#selectChildren(java.lang.String,java.lang.Long,boolean,int,int)" class="member-name-link">selectChildren(String, Long, boolean, int, int)</a> - Method in interface com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html" title="interface in com.sca4d.core.spring.dictionary">DictionaryMapper</a></dt>
+<dd>
+<div class="block">分页读取一个节点的直接子选项。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html#selectDeepestLevel(java.lang.String,java.lang.String)" class="member-name-link">selectDeepestLevel(String, String)</a> - Method in interface com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html" title="interface in com.sca4d.core.spring.dictionary">DictionaryMapper</a></dt>
+<dd>
+<div class="block">读取路径以 <code>pathPrefix</code> 开头的选项中最深的层级。</div>
+</dd>
 <dt><a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html#selectDictionaries(java.lang.String)" class="member-name-link">selectDictionaries(String)</a> - Method in interface com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html" title="interface in com.sca4d.core.spring.dictionary">DictionaryMapper</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/web/annotation/CurrentPrincipal.html#selection()" class="member-name-link">selection()</a> - Element in annotation interface com.sca4d.core.spring.web.annotation.<a href="com/sca4d/core/spring/web/annotation/CurrentPrincipal.html" title="annotation interface in com.sca4d.core.spring.web.annotation">CurrentPrincipal</a></dt>
 <dd>
 <div class="block">返回当前接口使用的业务身份选择器类型。</div>
 </dd>
+<dt><a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html#selectOptionById(java.lang.String,long)" class="member-name-link">selectOptionById(String, long)</a> - Method in interface com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html" title="interface in com.sca4d.core.spring.dictionary">DictionaryMapper</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html#selectOptionByValue(java.lang.String,java.lang.String)" class="member-name-link">selectOptionByValue(String, String)</a> - Method in interface com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html" title="interface in com.sca4d.core.spring.dictionary">DictionaryMapper</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html#selectOptions(java.lang.String)" class="member-name-link">selectOptions(String)</a> - Method in interface com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html" title="interface in com.sca4d.core.spring.dictionary">DictionaryMapper</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html#selectPath(java.lang.String,java.lang.String)" class="member-name-link">selectPath(String, String)</a> - Method in interface com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html" title="interface in com.sca4d.core.spring.dictionary">DictionaryMapper</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/redis/KeyRedisSerializer.html#serialize(com.sca4d.core.api.name.Key)" class="member-name-link">serialize(Key)</a> - Method in class com.sca4d.core.spring.redis.<a href="com/sca4d/core/spring/redis/KeyRedisSerializer.html" title="class in com.sca4d.core.spring.redis">KeyRedisSerializer</a></dt>
 <dd>&nbsp;</dd>
@@ -2932,6 +3080,8 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/sca4d/core/spring/validation/TimeRangeValidator.html#%3Cinit%3E()" class="member-name-link">TimeRangeValidator()</a> - Constructor for class com.sca4d.core.spring.validation.<a href="com/sca4d/core/spring/validation/TimeRangeValidator.html" title="class in com.sca4d.core.spring.validation">TimeRangeValidator</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/core/spring/dictionary/DatabaseDictionaryOption.html#toOption()" class="member-name-link">toOption()</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DatabaseDictionaryOption.html" title="class in com.sca4d.core.spring.dictionary">DatabaseDictionaryOption</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/call/CallPreCommitTransactionListener.html#track(com.sca4d.core.api.call.CallExecution)" class="member-name-link">track(CallExecution)</a> - Static method in class com.sca4d.core.spring.call.<a href="com/sca4d/core/spring/call/CallPreCommitTransactionListener.html" title="class in com.sca4d.core.spring.call">CallPreCommitTransactionListener</a></dt>
 <dd>
 <div class="block">将执行关联到当前 Spring 事务，方法先于外层事务结束时仍能检查条件。</div>
@@ -2999,21 +3149,30 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">处理服务端不支持的请求媒体类型。</div>
 </dd>
-<dt><a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html#updateDictionary(java.lang.String,com.sca4d.core.api.persistence.Patch,com.sca4d.core.api.persistence.Patch,com.sca4d.core.api.persistence.Patch,long)" class="member-name-link">updateDictionary(String, Patch&lt;String&gt;, Patch&lt;Boolean&gt;, Patch&lt;Integer&gt;, long)</a> - Method in interface com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html" title="interface in com.sca4d.core.spring.dictionary">DictionaryMapper</a></dt>
+<dt><a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html#updateDictionary(java.lang.String,com.sca4d.core.api.persistence.Patch,com.sca4d.core.api.persistence.Patch,com.sca4d.core.api.persistence.Patch,com.sca4d.core.api.persistence.Patch,com.sca4d.core.api.persistence.Patch,long)" class="member-name-link">updateDictionary(String, Patch&lt;String&gt;, Patch&lt;LocalizedFields&gt;, Patch&lt;Integer&gt;, Patch&lt;Boolean&gt;, Patch&lt;Integer&gt;, long)</a> - Method in interface com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html" title="interface in com.sca4d.core.spring.dictionary">DictionaryMapper</a></dt>
 <dd>&nbsp;</dd>
-<dt><a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html#updateDictionary(java.lang.String,java.lang.String,boolean,int,long)" class="member-name-link">updateDictionary(String, String, boolean, int, long)</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html" title="class in com.sca4d.core.spring.dictionary">DictionaryRepository</a></dt>
+<dt><a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html#updateDictionary(java.lang.String,java.lang.String,com.sca4d.core.api.i18n.LocalizedFields,int,boolean,int,long)" class="member-name-link">updateDictionary(String, String, LocalizedFields, int, boolean, int, long)</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html" title="class in com.sca4d.core.spring.dictionary">DictionaryRepository</a></dt>
 <dd>
-<div class="block">按乐观版本修改动态字典的名称、启用状态和排序值。</div>
+<div class="block">按乐观版本完整修改动态字典的名称、层级上限、启用状态和排序值。</div>
 </dd>
 <dt><a href="com/sca4d/core/spring/setting/SettingMapper.html#updateManaged(com.sca4d.core.api.name.code.TreeCode,java.lang.String,java.lang.String,com.sca4d.core.api.persistence.Patch,com.sca4d.core.api.persistence.Patch,com.sca4d.core.api.persistence.Patch,com.sca4d.core.api.persistence.Patch,com.sca4d.core.api.persistence.Patch,com.sca4d.core.api.persistence.Patch,long)" class="member-name-link">updateManaged(TreeCode, String, String, Patch&lt;Integer&gt;, Patch&lt;Boolean&gt;, Patch&lt;String&gt;, Patch&lt;String&gt;, Patch&lt;byte[]&gt;, Patch&lt;Integer&gt;, long)</a> - Method in interface com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingMapper.html" title="interface in com.sca4d.core.spring.setting">SettingMapper</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html#updateOption(java.lang.String,long,com.sca4d.core.api.persistence.Patch,com.sca4d.core.api.persistence.Patch,com.sca4d.core.api.persistence.Patch,com.sca4d.core.api.persistence.Patch,com.sca4d.core.api.persistence.Patch,long)" class="member-name-link">updateOption(String, long, Patch&lt;String&gt;, Patch&lt;LocalizedFields&gt;, Patch&lt;Boolean&gt;, Patch&lt;Boolean&gt;, Patch&lt;Integer&gt;, long)</a> - Method in interface com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html" title="interface in com.sca4d.core.spring.dictionary">DictionaryMapper</a></dt>
+<dd>
+<div class="block">按字典键、主键和版本修改选项的名称、置顶、启用状态和排序值；选项值和层级位置不在这里修改。</div>
+</dd>
 <dt><a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html#updateOption(java.lang.String,com.sca4d.core.api.dictionary.DictionaryOption,long)" class="member-name-link">updateOption(String, DictionaryOption, long)</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryRepository.html" title="class in com.sca4d.core.spring.dictionary">DictionaryRepository</a></dt>
 <dd>
-<div class="block">按乐观版本完整修改数据库选项。</div>
+<div class="block">按选项主键和乐观版本修改名称、置顶、启用状态和排序值。</div>
 </dd>
-<dt><a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html#updateOption(java.lang.String,java.lang.String,com.sca4d.core.api.persistence.Patch,com.sca4d.core.api.persistence.Patch,com.sca4d.core.api.persistence.Patch,com.sca4d.core.api.persistence.Patch,long)" class="member-name-link">updateOption(String, String, Patch&lt;String&gt;, Patch&lt;LocalizedFields&gt;, Patch&lt;Boolean&gt;, Patch&lt;Integer&gt;, long)</a> - Method in interface com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html" title="interface in com.sca4d.core.spring.dictionary">DictionaryMapper</a></dt>
+<dt><a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html#updateOptionParent(java.lang.String,long,java.lang.Long,long)" class="member-name-link">updateOptionParent(String, long, Long, long)</a> - Method in interface com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html" title="interface in com.sca4d.core.spring.dictionary">DictionaryMapper</a></dt>
 <dd>
-<div class="block">按字典键、值和版本完整修改数据库选项。</div>
+<div class="block">按字典键、主键和版本修改选项的父节点并递增版本，不改动后代。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html#updateSubtreePath(java.lang.String,java.lang.String,java.lang.String,int)" class="member-name-link">updateSubtreePath(String, String, String, int)</a> - Method in interface com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html" title="interface in com.sca4d.core.spring.dictionary">DictionaryMapper</a></dt>
+<dd>
+<div class="block">把路径以 <code>oldPrefix</code> 开头的选项改为以 <code>newPrefix</code> 开头，并同步调整层级。
+ 包含子树根自身；不递增版本。</div>
 </dd>
 <dt><a href="com/sca4d/core/spring/web/GlobalExceptionHandler.html#uploadTooLarge(org.springframework.web.multipart.MaxUploadSizeExceededException,jakarta.servlet.http.HttpServletRequest)" class="member-name-link">uploadTooLarge(MaxUploadSizeExceededException, HttpServletRequest)</a> - Method in class com.sca4d.core.spring.web.<a href="com/sca4d/core/spring/web/GlobalExceptionHandler.html" title="class in com.sca4d.core.spring.web">GlobalExceptionHandler</a></dt>
 <dd>
@@ -3056,6 +3215,10 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/setting/StoredSetting.html#valueKeyId()" class="member-name-link">valueKeyId()</a> - Method in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/StoredSetting.html" title="class in com.sca4d.core.spring.setting">StoredSetting</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/core/spring/dictionary/DictionaryOptionDeletion.html#valueOf(java.lang.String)" class="member-name-link">valueOf(String)</a> - Static method in enum class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryOptionDeletion.html" title="enum class in com.sca4d.core.spring.dictionary">DictionaryOptionDeletion</a></dt>
+<dd>
+<div class="block">Returns the enum constant of this class with the specified name.</div>
+</dd>
 <dt><a href="com/sca4d/core/spring/validation/BizIdMode.html#valueOf(java.lang.String)" class="member-name-link">valueOf(String)</a> - Static method in enum class com.sca4d.core.spring.validation.<a href="com/sca4d/core/spring/validation/BizIdMode.html" title="enum class in com.sca4d.core.spring.validation">BizIdMode</a></dt>
 <dd>
 <div class="block">Returns the enum constant of this class with the specified name.</div>
@@ -3063,6 +3226,11 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sca4d/core/spring/web/HttpErrorCode.html#valueOf(java.lang.String)" class="member-name-link">valueOf(String)</a> - Static method in enum class com.sca4d.core.spring.web.<a href="com/sca4d/core/spring/web/HttpErrorCode.html" title="enum class in com.sca4d.core.spring.web">HttpErrorCode</a></dt>
 <dd>
 <div class="block">Returns the enum constant of this class with the specified name.</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/dictionary/DictionaryOptionDeletion.html#values()" class="member-name-link">values()</a> - Static method in enum class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryOptionDeletion.html" title="enum class in com.sca4d.core.spring.dictionary">DictionaryOptionDeletion</a></dt>
+<dd>
+<div class="block">Returns an array containing the constants of this enum class, in
+the order they are declared.</div>
 </dd>
 <dt><a href="com/sca4d/core/spring/identity/PrincipalSelectionInput.html#values()" class="member-name-link">values()</a> - Method in class com.sca4d.core.spring.identity.<a href="com/sca4d/core/spring/identity/PrincipalSelectionInput.html" title="class in com.sca4d.core.spring.identity">PrincipalSelectionInput</a></dt>
 <dd>

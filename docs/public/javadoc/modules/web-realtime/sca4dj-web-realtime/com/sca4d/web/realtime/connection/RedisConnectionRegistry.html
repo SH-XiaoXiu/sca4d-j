@@ -149,19 +149,33 @@ implements com.sca4d.core.api.connection.ConnectionRegistry</span></div>
 <div class="block">原子登记连接元数据和自动身份目标，并设置共同租约。</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#remove(com.sca4d.core.api.connection.ConnectionId)" class="member-name-link">remove</a><wbr>(@NotNull com.sca4d.core.api.connection.ConnectionId&nbsp;connectionId)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#register(com.sca4d.core.api.connection.ConnectionId,java.lang.String,com.sca4d.core.api.authentication.Session,java.util.Set)" class="member-name-link">register</a><wbr>(@NotNull com.sca4d.core.api.connection.ConnectionId&nbsp;connectionId,
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;nodeId,
+ @NotNull com.sca4d.core.api.authentication.Session&nbsp;session,
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html" title="class or interface in java.util" class="external-link">Set</a>&lt;com.sca4d.core.api.webrealtime.WebRealtimeTarget&gt;&nbsp;authorizedTargets)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">原子登记身份目标和已由调用方授权的 Resource、Topic 目标，共用连接租约。</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#remove(com.sca4d.core.api.connection.ConnectionId)" class="member-name-link">remove</a><wbr>(@NotNull com.sca4d.core.api.connection.ConnectionId&nbsp;connectionId)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">删除公共连接信息。</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#renew(com.sca4d.core.api.connection.ConnectionId)" class="member-name-link">renew</a><wbr>(@NotNull com.sca4d.core.api.connection.ConnectionId&nbsp;connectionId)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#renew(com.sca4d.core.api.connection.ConnectionId)" class="member-name-link">renew</a><wbr>(@NotNull com.sca4d.core.api.connection.ConnectionId&nbsp;connectionId)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">延长连接元数据和当前全部目标成员的租约。</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a><wbr>&lt;@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr>@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;@NotNull com.sca4d.core.api.connection.ConnectionId&gt;&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#resolve(com.sca4d.core.api.webrealtime.WebRealtimeTarget)" class="member-name-link">resolve</a><wbr>(@NotNull com.sca4d.core.api.webrealtime.WebRealtimeTarget&nbsp;target)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a><wbr>&lt;@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr>@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;@NotNull com.sca4d.core.api.connection.ConnectionId&gt;&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#resolve(com.sca4d.core.api.webrealtime.WebRealtimeTarget)" class="member-name-link">resolve</a><wbr>(@NotNull com.sca4d.core.api.webrealtime.WebRealtimeTarget&nbsp;target)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">删除到期成员，并把仍有连接元数据的 ConnectionId 按持有节点分组。</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a><wbr>&lt;@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr>@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;@NotNull com.sca4d.core.api.connection.ConnectionId&gt;&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#revoke(com.sca4d.core.api.webrealtime.WebRealtimeTarget)" class="member-name-link">revoke</a><wbr>(@NotNull com.sca4d.core.api.webrealtime.WebRealtimeTarget&nbsp;target)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">同步删除目标匹配的全部连接的共享索引；删除完成后，这些连接收不到任何后续发布。
+ 本方法不关闭本机连接句柄，由调用方按返回值通知持有节点关闭，通知丢失时连接在下一次租约续期时自行关闭。</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#subscribe(com.sca4d.core.api.connection.ConnectionId,java.lang.String,com.sca4d.core.api.webrealtime.WebRealtimeTarget)" class="member-name-link">subscribe</a><wbr>(@NotNull com.sca4d.core.api.connection.ConnectionId&nbsp;connectionId,
@@ -247,6 +261,20 @@ implements com.sca4d.core.api.connection.ConnectionRegistry</span></div>
 </section>
 </li>
 <li>
+<section class="detail" id="register(com.sca4d.core.api.connection.ConnectionId,java.lang.String,com.sca4d.core.api.authentication.Session,java.util.Set)">
+<h3>register</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">register</span><wbr><span class="parameters">(@NotNull
+ @NotNull com.sca4d.core.api.connection.ConnectionId&nbsp;connectionId,
+ @NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;nodeId,
+ @NotNull
+ @NotNull com.sca4d.core.api.authentication.Session&nbsp;session,
+ @NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html" title="class or interface in java.util" class="external-link">Set</a>&lt;com.sca4d.core.api.webrealtime.WebRealtimeTarget&gt;&nbsp;authorizedTargets)</span></div>
+<div class="block">原子登记身份目标和已由调用方授权的 Resource、Topic 目标，共用连接租约。</div>
+</section>
+</li>
+<li>
 <section class="detail" id="register(com.sca4d.core.api.connection.Connection)">
 <h3>register</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">register</span><wbr><span class="parameters">(@NotNull
@@ -308,6 +336,22 @@ implements com.sca4d.core.api.connection.ConnectionRegistry</span></div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code>terminateBySession</code>&nbsp;in interface&nbsp;<code>com.sca4d.core.api.connection.ConnectionRegistry</code></dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="revoke(com.sca4d.core.api.webrealtime.WebRealtimeTarget)">
+<h3>revoke</h3>
+<div class="member-signature"><span class="annotations">@NotNull
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type">@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr>@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;@NotNull com.sca4d.core.api.connection.ConnectionId&gt;&gt;</span>&nbsp;<span class="element-name">revoke</span><wbr><span class="parameters">(@NotNull
+ @NotNull com.sca4d.core.api.webrealtime.WebRealtimeTarget&nbsp;target)</span></div>
+<div class="block">同步删除目标匹配的全部连接的共享索引；删除完成后，这些连接收不到任何后续发布。
+ 本方法不关闭本机连接句柄，由调用方按返回值通知持有节点关闭，通知丢失时连接在下一次租约续期时自行关闭。</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>target</code> - 要撤销的目标</dd>
+<dt>Returns:</dt>
+<dd>删除前这些连接按持有节点的分组，没有匹配连接时为空</dd>
 </dl>
 </section>
 </li>

@@ -90,14 +90,14 @@ loadScripts(document, 'script');</script>
 <section class="class-description" id="class-description">
 <dl class="notes">
 <dt>All Implemented Interfaces:</dt>
-<dd><code>com.sca4d.iot.api.change.DeviceChangePublisher</code>, <code>com.sca4d.web.realtime.stomp.WebRealtimeSubscriptionPolicy</code></dd>
+<dd><code>com.sca4d.iot.api.change.DeviceChangePublisher</code>, <code>com.sca4d.web.realtime.WebRealtimeSubscriptionPolicy</code></dd>
 </dl>
 <hr>
 <div class="type-signature"><span class="annotations">@Component
 </span><span class="modifiers">public class </span><span class="element-name type-name-label">AppIotRealtime</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>
-implements com.sca4d.iot.api.change.DeviceChangePublisher, com.sca4d.web.realtime.stomp.WebRealtimeSubscriptionPolicy</span></div>
-<div class="block">把 IoT 模块失效通知发布到 App Web Realtime，并授权 Device Topic 订阅。</div>
+implements com.sca4d.iot.api.change.DeviceChangePublisher, com.sca4d.web.realtime.WebRealtimeSubscriptionPolicy</span></div>
+<div class="block">把 IoT 模块失效通知发布到 App Web Realtime，并授权 <code>IOT/DEVICE</code> 订阅。</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -130,19 +130,17 @@ implements com.sca4d.iot.api.change.DeviceChangePublisher, com.sca4d.web.realtim
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull com.sca4d.core.api.webrealtime.WebRealtimeTarget</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#authorize(com.sca4d.core.api.call.Call,java.lang.String)" class="member-name-link">authorize</a><wbr>(@NotNull com.sca4d.core.api.call.Call&nbsp;call,
- @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;destination)</code></div>
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">检查 `iot:devices:read` 后登记不包含 Spring broker 前缀的共享 Topic。</div>
+<div class="block">检查 `iot:devices:read` 后返回 Device 对应的共享 Topic 目标；标识必须是规范正整数。</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#publish(com.sca4d.iot.api.change.DeviceChange)" class="member-name-link">publish</a><wbr>(@NotNull com.sca4d.iot.api.change.DeviceChange&nbsp;change)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull com.sca4d.core.api.name.code.TreeCode</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#code()" class="member-name-link">code</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#publish(com.sca4d.iot.api.change.DeviceChange)" class="member-name-link">publish</a><wbr>(@NotNull com.sca4d.iot.api.change.DeviceChange&nbsp;change)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">发布已经提交且允许丢失的 Device 数据失效事件。</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#supports(java.lang.String)" class="member-name-link">supports</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;destination)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">只处理 <code>/topic/iot.device.&lt;deviceId&gt;</code> 格式的 STOMP destination。</div>
 </div>
 </div>
 </div>
@@ -192,14 +190,15 @@ implements com.sca4d.iot.api.change.DeviceChangePublisher, com.sca4d.web.realtim
 </section>
 </li>
 <li>
-<section class="detail" id="supports(java.lang.String)">
-<h3>supports</h3>
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">supports</span><wbr><span class="parameters">(@NotNull
- @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;destination)</span></div>
-<div class="block">只处理 <code>/topic/iot.device.&lt;deviceId&gt;</code> 格式的 STOMP destination。</div>
+<section class="detail" id="code()">
+<h3>code</h3>
+<div class="member-signature"><span class="annotations">@NotNull
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type">@NotNull com.sca4d.core.api.name.code.TreeCode</span>&nbsp;<span class="element-name">code</span>()</div>
 <dl class="notes">
 <dt>Specified by:</dt>
-<dd><code>supports</code>&nbsp;in interface&nbsp;<code>com.sca4d.web.realtime.stomp.WebRealtimeSubscriptionPolicy</code></dd>
+<dd><code>code</code>&nbsp;in interface&nbsp;<code>com.sca4d.web.realtime.WebRealtimeSubscriptionPolicy</code></dd>
+<dt>Returns:</dt>
+<dd>设备订阅编码 <code>IOT/DEVICE</code>，浏览器写成 <code>IOT/DEVICE:&lt;deviceId&gt;</code></dd>
 </dl>
 </section>
 </li>
@@ -211,11 +210,11 @@ implements com.sca4d.iot.api.change.DeviceChangePublisher, com.sca4d.web.realtim
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">@NotNull com.sca4d.core.api.webrealtime.WebRealtimeTarget</span>&nbsp;<span class="element-name">authorize</span><wbr><span class="parameters">(@NotNull
  @NotNull com.sca4d.core.api.call.Call&nbsp;call,
  @NotNull
- @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;destination)</span></div>
-<div class="block">检查 `iot:devices:read` 后登记不包含 Spring broker 前缀的共享 Topic。</div>
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;id)</span></div>
+<div class="block">检查 `iot:devices:read` 后返回 Device 对应的共享 Topic 目标；标识必须是规范正整数。</div>
 <dl class="notes">
 <dt>Specified by:</dt>
-<dd><code>authorize</code>&nbsp;in interface&nbsp;<code>com.sca4d.web.realtime.stomp.WebRealtimeSubscriptionPolicy</code></dd>
+<dd><code>authorize</code>&nbsp;in interface&nbsp;<code>com.sca4d.web.realtime.WebRealtimeSubscriptionPolicy</code></dd>
 </dl>
 </section>
 </li>

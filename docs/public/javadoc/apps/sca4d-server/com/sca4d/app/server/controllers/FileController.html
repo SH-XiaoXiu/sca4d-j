@@ -105,7 +105,8 @@ loadScripts(document, 'script');</script>
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
-<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.sca4d.app.server.files.PlatformFileService,com.sca4d.app.server.service.PlatformAccountApplicationService)" class="member-name-link">FileController</a><wbr>(@NotNull <a href="../files/PlatformFileService.html" title="class in com.sca4d.app.server.files">PlatformFileService</a>&nbsp;files,
+<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.sca4d.app.server.files.PlatformFileService,com.sca4d.storage.file.scene.FileSceneService,com.sca4d.app.server.service.PlatformAccountApplicationService)" class="member-name-link">FileController</a><wbr>(@NotNull <a href="../files/PlatformFileService.html" title="class in com.sca4d.app.server.files">PlatformFileService</a>&nbsp;files,
+ @NotNull com.sca4d.storage.file.scene.FileSceneService&nbsp;scenes,
  @NotNull <a href="../service/PlatformAccountApplicationService.html" title="class in com.sca4d.app.server.service">PlatformAccountApplicationService</a>&nbsp;accounts)</code></div>
 <div class="col-last even-row-color">
 <div class="block">创建 Platform 头像文件入口。</div>
@@ -136,8 +137,7 @@ loadScripts(document, 'script');</script>
 <div class="block">为当前账号有权读取的头像文件批量生成短期地址。</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull com.sca4d.core.spring.web.ApiResponse<wbr>&lt;<a href="../files/view/FileUploadView.html" title="class in com.sca4d.app.server.files.view">FileUploadView</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#createUpload(com.sca4d.app.server.files.request.CreateFileUploadRequest,java.lang.Long)" class="member-name-link">createUpload</a><wbr>(@NotNull <a href="../files/request/CreateFileUploadRequest.html" title="class in com.sca4d.app.server.files.request">CreateFileUploadRequest</a>&nbsp;request,
- @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&nbsp;currentPrincipalId)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#createUpload(com.sca4d.app.server.files.request.CreateFileUploadRequest)" class="member-name-link">createUpload</a><wbr>(@NotNull <a href="../files/request/CreateFileUploadRequest.html" title="class in com.sca4d.app.server.files.request">CreateFileUploadRequest</a>&nbsp;request)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">为本人或管理员可维护的 Platform Account 头像申请上传地址。</div>
 </div>
@@ -159,16 +159,19 @@ loadScripts(document, 'script');</script>
 <h2>Constructor Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="&lt;init&gt;(com.sca4d.app.server.files.PlatformFileService,com.sca4d.app.server.service.PlatformAccountApplicationService)">
+<section class="detail" id="&lt;init&gt;(com.sca4d.app.server.files.PlatformFileService,com.sca4d.storage.file.scene.FileSceneService,com.sca4d.app.server.service.PlatformAccountApplicationService)">
 <h3>FileController</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">FileController</span><wbr><span class="parameters">(@NotNull
  @NotNull <a href="../files/PlatformFileService.html" title="class in com.sca4d.app.server.files">PlatformFileService</a>&nbsp;files,
+ @NotNull
+ @NotNull com.sca4d.storage.file.scene.FileSceneService&nbsp;scenes,
  @NotNull
  @NotNull <a href="../service/PlatformAccountApplicationService.html" title="class in com.sca4d.app.server.service">PlatformAccountApplicationService</a>&nbsp;accounts)</span></div>
 <div class="block">创建 Platform 头像文件入口。</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>files</code> - App 文件服务</dd>
+<dd><code>scenes</code> - 按场景规则申请上传的服务</dd>
 <dd><code>accounts</code> - Platform Account 应用服务</dd>
 </dl>
 </section>
@@ -182,7 +185,7 @@ loadScripts(document, 'script');</script>
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="createUpload(com.sca4d.app.server.files.request.CreateFileUploadRequest,java.lang.Long)">
+<section class="detail" id="createUpload(com.sca4d.app.server.files.request.CreateFileUploadRequest)">
 <h3>createUpload</h3>
 <div class="member-signature"><span class="annotations">@PostMapping("/uploads")
 @RequirePermission(resolver=<a href="../files/PlatformUserProfileResourceResolver.html" title="class in com.sca4d.app.server.files">PlatformUserProfileResourceResolver.class</a>,
@@ -192,14 +195,11 @@ loadScripts(document, 'script');</script>
        payloadFactory=<a href="../audit/ApplicationAuditValues.FileUploadDetails.html" title="class in com.sca4d.app.server.audit">FileUploadDetails.class</a>)
 @NotNull
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">@NotNull com.sca4d.core.spring.web.ApiResponse&lt;<a href="../files/view/FileUploadView.html" title="class in com.sca4d.app.server.files.view">FileUploadView</a>&gt;</span>&nbsp;<span class="element-name">createUpload</span><wbr><span class="parameters">(@RequestBody @NotNull
- @NotNull <a href="../files/request/CreateFileUploadRequest.html" title="class in com.sca4d.app.server.files.request">CreateFileUploadRequest</a>&nbsp;request,
- @NotNull
- @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&nbsp;currentPrincipalId)</span></div>
+ @NotNull <a href="../files/request/CreateFileUploadRequest.html" title="class in com.sca4d.app.server.files.request">CreateFileUploadRequest</a>&nbsp;request)</span></div>
 <div class="block">为本人或管理员可维护的 Platform Account 头像申请上传地址。</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>request</code> - 目标 Account 和精确内容信息</dd>
-<dd><code>currentPrincipalId</code> - 当前 Platform Principal 标识</dd>
 <dt>Returns:</dt>
 <dd>客户端必须原样执行的上传请求</dd>
 </dl>

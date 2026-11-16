@@ -52,7 +52,7 @@ loadScripts(document, 'script');</script>
 <a href="#I:A">A</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:D">D</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:F">F</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:H">H</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:P">P</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:T">T</a>&nbsp;<a href="#I:U">U</a>&nbsp;<a href="#I:V">V</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a><span class="vertical-separator">|</span><a href="serialized-form.html">Serialized&nbsp;Form</a>
 <h2 class="title" id="I:A">A</h2>
 <dl class="index">
-<dt><a href="com/sca4d/messaging/outbox/MessageOutboxRepository.html#add(com.sca4d.core.api.id.Id,com.sca4d.core.api.name.code.TreeCode,byte%5B%5D,java.time.Instant)" class="member-name-link">add(Id, TreeCode, byte[], Instant)</a> - Method in class com.sca4d.messaging.outbox.<a href="com/sca4d/messaging/outbox/MessageOutboxRepository.html" title="class in com.sca4d.messaging.outbox">MessageOutboxRepository</a></dt>
+<dt><a href="com/sca4d/messaging/outbox/MessageOutboxRepository.html#add(com.sca4d.core.api.id.Id,com.sca4d.core.api.name.code.TreeCode,boolean,byte%5B%5D,java.time.Instant)" class="member-name-link">add(Id, TreeCode, boolean, byte[], Instant)</a> - Method in class com.sca4d.messaging.outbox.<a href="com/sca4d/messaging/outbox/MessageOutboxRepository.html" title="class in com.sca4d.messaging.outbox">MessageOutboxRepository</a></dt>
 <dd>
 <div class="block">在调用方事务内保存一条已经序列化的待发布消息。</div>
 </dd>
@@ -180,7 +180,7 @@ loadScripts(document, 'script');</script>
 </dl>
 <h2 class="title" id="I:I">I</h2>
 <dl class="index">
-<dt><a href="com/sca4d/messaging/outbox/mapper/OutboxMapper.html#insert(long,com.sca4d.core.api.name.code.TreeCode,byte%5B%5D,com.sca4d.messaging.outbox.OutboxStatus,java.time.Instant)" class="member-name-link">insert(long, TreeCode, byte[], OutboxStatus, Instant)</a> - Method in interface com.sca4d.messaging.outbox.mapper.<a href="com/sca4d/messaging/outbox/mapper/OutboxMapper.html" title="interface in com.sca4d.messaging.outbox.mapper">OutboxMapper</a></dt>
+<dt><a href="com/sca4d/messaging/outbox/mapper/OutboxMapper.html#insert(long,com.sca4d.core.api.name.code.TreeCode,boolean,byte%5B%5D,com.sca4d.messaging.outbox.OutboxStatus,java.time.Instant)" class="member-name-link">insert(long, TreeCode, boolean, byte[], OutboxStatus, Instant)</a> - Method in interface com.sca4d.messaging.outbox.mapper.<a href="com/sca4d/messaging/outbox/mapper/OutboxMapper.html" title="interface in com.sca4d.messaging.outbox.mapper">OutboxMapper</a></dt>
 <dd>
 <div class="block">新增一条待发布消息。</div>
 </dd>
@@ -246,7 +246,7 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">保存 Outbox 已写入领取租约后执行发布所需的列。</div>
 </dd>
-<dt><a href="com/sca4d/messaging/outbox/mapper/OutboxCandidate.html#%3Cinit%3E(long,long,com.sca4d.core.api.name.code.TreeCode,byte%5B%5D,long,long,com.sca4d.core.api.name.code.TreeCode,java.lang.Long,com.sca4d.core.api.retry.RetryRule)" class="member-name-link">OutboxCandidate(long, long, TreeCode, byte[], long, long, TreeCode, Long, RetryRule)</a> - Constructor for class com.sca4d.messaging.outbox.mapper.<a href="com/sca4d/messaging/outbox/mapper/OutboxCandidate.html" title="class in com.sca4d.messaging.outbox.mapper">OutboxCandidate</a></dt>
+<dt><a href="com/sca4d/messaging/outbox/mapper/OutboxCandidate.html#%3Cinit%3E(long,long,com.sca4d.core.api.name.code.TreeCode,boolean,byte%5B%5D,long,long,com.sca4d.core.api.name.code.TreeCode,java.lang.Long,com.sca4d.core.api.retry.RetryRule)" class="member-name-link">OutboxCandidate(long, long, TreeCode, boolean, byte[], long, long, TreeCode, Long, RetryRule)</a> - Constructor for class com.sca4d.messaging.outbox.mapper.<a href="com/sca4d/messaging/outbox/mapper/OutboxCandidate.html" title="class in com.sca4d.messaging.outbox.mapper">OutboxCandidate</a></dt>
 <dd>
 <div class="block">创建已经登记租约、尝试次数和版本的 Outbox 领取数据。</div>
 </dd>
@@ -320,6 +320,8 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">创建向业务消息 exchange 和 Handler 主队列 发布持久消息的操作。</div>
 </dd>
+<dt><a href="com/sca4d/messaging/outbox/mapper/OutboxCandidate.html#routeRequired()" class="member-name-link">routeRequired()</a> - Method in class com.sca4d.messaging.outbox.mapper.<a href="com/sca4d/messaging/outbox/mapper/OutboxCandidate.html" title="class in com.sca4d.messaging.outbox.mapper">OutboxCandidate</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/messaging/rabbit/RabbitMessageTopology.html#routingKey(com.sca4d.core.api.name.code.TreeCode)" class="member-name-link">routingKey(TreeCode)</a> - Method in class com.sca4d.messaging.rabbit.<a href="com/sca4d/messaging/rabbit/RabbitMessageTopology.html" title="class in com.sca4d.messaging.rabbit">RabbitMessageTopology</a></dt>
 <dd>
 <div class="block">在消息编码前追加 `MESSAGING:ROUTE` 路由前缀；业务消息编码本身保持原值，不做改写。</div>
@@ -335,7 +337,7 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">查询已登记的下一次或更晚消费信封，用于交接后的重复消息确认。</div>
 </dd>
-<dt><a href="com/sca4d/messaging/rabbit/RabbitPublisher.html#send(com.sca4d.core.api.id.Id,com.sca4d.core.api.name.code.TreeCode,byte%5B%5D)" class="member-name-link">send(Id, TreeCode, byte[])</a> - Method in class com.sca4d.messaging.rabbit.<a href="com/sca4d/messaging/rabbit/RabbitPublisher.html" title="class in com.sca4d.messaging.rabbit">RabbitPublisher</a></dt>
+<dt><a href="com/sca4d/messaging/rabbit/RabbitPublisher.html#send(com.sca4d.core.api.id.Id,com.sca4d.core.api.name.code.TreeCode,byte%5B%5D,boolean)" class="member-name-link">send(Id, TreeCode, byte[], boolean)</a> - Method in class com.sca4d.messaging.rabbit.<a href="com/sca4d/messaging/rabbit/RabbitPublisher.html" title="class in com.sca4d.messaging.rabbit">RabbitPublisher</a></dt>
 <dd>
 <div class="block">发布持久业务消息，并等待 mandatory return 与 publisher confirm。</div>
 </dd>

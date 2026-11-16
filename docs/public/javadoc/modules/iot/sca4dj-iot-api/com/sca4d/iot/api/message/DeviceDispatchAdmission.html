@@ -101,7 +101,7 @@ loadScripts(document, 'script');</script>
 <section class="method-summary" id="method-summary">
 <h2>Method Summary</h2>
 <div id="method-summary-table">
-<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="method-summary-table-tab0" role="tab" aria-selected="true" aria-controls="method-summary-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table', 3)" class="active-table-tab">All Methods</button><button id="method-summary-table-tab2" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab2', 3)" class="table-tab">Instance Methods</button><button id="method-summary-table-tab3" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab3', 3)" class="table-tab">Abstract Methods</button></div>
+<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="method-summary-table-tab0" role="tab" aria-selected="true" aria-controls="method-summary-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table', 3)" class="active-table-tab">All Methods</button><button id="method-summary-table-tab2" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab2', 3)" class="table-tab">Instance Methods</button><button id="method-summary-table-tab3" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab3', 3)" class="table-tab">Abstract Methods</button><button id="method-summary-table-tab5" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab5', 3)" class="table-tab">Default Methods</button></div>
 <div id="method-summary-table.tabpanel" role="tabpanel">
 <div class="summary-table three-column-summary" aria-labelledby="method-summary-table-tab0">
 <div class="table-header col-first">Modifier and Type</div>
@@ -112,6 +112,12 @@ loadScripts(document, 'script');</script>
  int&nbsp;attempt,
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;now)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default @NotNull <a href="DeviceDispatchRelease.html" title="class in com.sca4d.iot.api.message">DeviceDispatchRelease</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#released(com.sca4d.iot.api.message.DeviceDownlink,java.time.Instant)" class="member-name-link">released</a><wbr>(@NotNull <a href="DeviceDownlink.html" title="class in com.sca4d.iot.api.message">DeviceDownlink</a>&nbsp;message,
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;now)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">一次发送尝试结束后释放资源：消息已经离开 SENDING 和 WAITING_ACK，进入终态或回到 PENDING 等待重试。</div>
+</div>
 </div>
 </div>
 </div>
@@ -138,6 +144,27 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>本次消息的发送准入结果；实现方可在当前事务内持久化资源占用</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="released(com.sca4d.iot.api.message.DeviceDownlink,java.time.Instant)">
+<h3>released</h3>
+<div class="member-signature"><span class="annotations">@NotNull
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type">@NotNull <a href="DeviceDispatchRelease.html" title="class in com.sca4d.iot.api.message">DeviceDispatchRelease</a></span>&nbsp;<span class="element-name">released</span><wbr><span class="parameters">(@NotNull
+ @NotNull <a href="DeviceDownlink.html" title="class in com.sca4d.iot.api.message">DeviceDownlink</a>&nbsp;message,
+ @NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;now)</span></div>
+<div class="block">一次发送尝试结束后释放资源：消息已经离开 SENDING 和 WAITING_ACK，进入终态或回到 PENDING 等待重试。
+
+ <p>与 <a href="#admit(com.sca4d.iot.api.message.DeviceDownlink,int,java.time.Instant)"><code>admit(com.sca4d.iot.api.message.DeviceDownlink, int, java.time.Instant)</code></a> 成对使用，在改变下行状态的同一事务内调用，实现可以在该事务内更新占用记录。
+ 实现必须保持轻量，失败会让整个下行状态变化回滚。未实现时没有占用需要释放。</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>message</code> - 状态变化后重新读取的下行消息，可能不是本实现占用过资源的消息</dd>
+<dd><code>now</code> - 当前时间</dd>
+<dt>Returns:</dt>
+<dd>需要重新检查准入的其他消息；没有时返回 <a href="DeviceDispatchRelease.html#none()"><code>DeviceDispatchRelease.none()</code></a></dd>
 </dl>
 </section>
 </li>

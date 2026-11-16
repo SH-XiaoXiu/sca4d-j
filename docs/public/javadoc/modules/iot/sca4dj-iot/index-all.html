@@ -282,6 +282,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">把仍处于 PENDING、SENDING 或 WAITING_ACK 的消息转换成给定最终状态；消息已经结束或不存在时返回 false。</div>
 </dd>
+<dt><a href="com/sca4d/iot/message/DownlinkCompletion.html#complete(com.sca4d.iot.api.message.DeviceDownlink,com.sca4d.iot.api.message.DeviceDownlinkStatus,java.lang.String,java.time.Instant)" class="member-name-link">complete(DeviceDownlink, DeviceDownlinkStatus, String, Instant)</a> - Method in class com.sca4d.iot.message.<a href="com/sca4d/iot/message/DownlinkCompletion.html" title="class in com.sca4d.iot.message">DownlinkCompletion</a></dt>
+<dd>
+<div class="block">把仍在进行的下行消息转换成给定终态，写入成功时登记终态事件。</div>
+</dd>
 <dt><a href="com/sca4d/iot/model/CompositeThingModelRepository.html" class="type-name-link" title="class in com.sca4d.iot.model">CompositeThingModelRepository</a> - Class in <a href="com/sca4d/iot/model/package-summary.html">com.sca4d.iot.model</a></dt>
 <dd>
 <div class="block">按 Product code 选择物模型来源：代码 Product 从 <a href="com/sca4d/iot/model/StaticThingModelRepository.html" title="class in com.sca4d.iot.model"><code>StaticThingModelRepository</code></a> 只读读取，
@@ -528,7 +532,7 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">原子修改多个 desired property，并只为实际变化创建新的可靠状态同步消息。</div>
 </dd>
-<dt><a href="com/sca4d/iot/message/DesiredStateService.html#%3Cinit%3E(com.sca4d.iot.device.DeviceRepository,com.sca4d.iot.product.ProductDefinitionCatalog,com.sca4d.iot.message.DownlinkRepository,com.sca4d.iot.api.model.ThingModelRepository,com.sca4d.iot.model.ThingValueValidator,com.sca4d.core.api.id.IdGenerator,java.time.Clock,com.sca4d.iot.change.DeviceChangeNotifier,com.sca4d.iot.model.ThingDataJsonCodec,com.sca4d.iot.message.DeviceDeliveryScheduler,int)" class="member-name-link">DesiredStateService(DeviceRepository, ProductDefinitionCatalog, DownlinkRepository, ThingModelRepository, ThingValueValidator, IdGenerator, Clock, DeviceChangeNotifier, ThingDataJsonCodec, DeviceDeliveryScheduler, int)</a> - Constructor for class com.sca4d.iot.message.<a href="com/sca4d/iot/message/DesiredStateService.html" title="class in com.sca4d.iot.message">DesiredStateService</a></dt>
+<dt><a href="com/sca4d/iot/message/DesiredStateService.html#%3Cinit%3E(com.sca4d.iot.device.DeviceRepository,com.sca4d.iot.product.ProductDefinitionCatalog,com.sca4d.iot.message.DownlinkRepository,com.sca4d.iot.api.model.ThingModelRepository,com.sca4d.iot.model.ThingValueValidator,com.sca4d.core.api.id.IdGenerator,java.time.Clock,com.sca4d.iot.change.DeviceChangeNotifier,com.sca4d.iot.message.DownlinkCompletion,com.sca4d.iot.model.ThingDataJsonCodec,com.sca4d.iot.message.DeviceDeliveryScheduler,int)" class="member-name-link">DesiredStateService(DeviceRepository, ProductDefinitionCatalog, DownlinkRepository, ThingModelRepository, ThingValueValidator, IdGenerator, Clock, DeviceChangeNotifier, DownlinkCompletion, ThingDataJsonCodec, DeviceDeliveryScheduler, int)</a> - Constructor for class com.sca4d.iot.message.<a href="com/sca4d/iot/message/DesiredStateService.html" title="class in com.sca4d.iot.message">DesiredStateService</a></dt>
 <dd>
 <div class="block">创建 desired state 事务服务。</div>
 </dd>
@@ -550,7 +554,7 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">消费延迟 ACK 超时检查，并按下行消息的 retry policy 登记下一次发送。</div>
 </dd>
-<dt><a href="com/sca4d/iot/message/DeviceAcknowledgementCheckHandler.html#%3Cinit%3E(com.sca4d.iot.message.DownlinkRepository,com.sca4d.iot.message.DeviceDeliveryScheduler,java.time.Clock,com.sca4d.iot.change.DeviceChangeNotifier,com.sca4d.core.api.concurrent.DistributedLock,org.springframework.transaction.support.TransactionTemplate,com.sca4d.core.api.messaging.MessageCodec)" class="member-name-link">DeviceAcknowledgementCheckHandler(DownlinkRepository, DeviceDeliveryScheduler, Clock, DeviceChangeNotifier, DistributedLock, TransactionTemplate, MessageCodec&lt;DeviceAcknowledgementCheck&gt;)</a> - Constructor for class com.sca4d.iot.message.<a href="com/sca4d/iot/message/DeviceAcknowledgementCheckHandler.html" title="class in com.sca4d.iot.message">DeviceAcknowledgementCheckHandler</a></dt>
+<dt><a href="com/sca4d/iot/message/DeviceAcknowledgementCheckHandler.html#%3Cinit%3E(com.sca4d.iot.message.DownlinkRepository,com.sca4d.iot.message.DeviceDeliveryScheduler,java.time.Clock,com.sca4d.iot.change.DeviceChangeNotifier,com.sca4d.iot.message.DownlinkCompletion,com.sca4d.core.api.concurrent.DistributedLock,org.springframework.transaction.support.TransactionTemplate,com.sca4d.core.api.messaging.MessageCodec)" class="member-name-link">DeviceAcknowledgementCheckHandler(DownlinkRepository, DeviceDeliveryScheduler, Clock, DeviceChangeNotifier, DownlinkCompletion, DistributedLock, TransactionTemplate, MessageCodec&lt;DeviceAcknowledgementCheck&gt;)</a> - Constructor for class com.sca4d.iot.message.<a href="com/sca4d/iot/message/DeviceAcknowledgementCheckHandler.html" title="class in com.sca4d.iot.message">DeviceAcknowledgementCheckHandler</a></dt>
 <dd>
 <div class="block">创建按 messageId 加锁，并在短事务中处理 ACK 超时的 Consumer。</div>
 </dd>
@@ -564,7 +568,7 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">把显式 Device ACK 和 reported 推导 ACK 交给同一策略及下行状态机。</div>
 </dd>
-<dt><a href="com/sca4d/iot/message/DeviceAcknowledgementService.html#%3Cinit%3E(com.sca4d.iot.message.DownlinkRepository,java.time.Clock,com.sca4d.iot.change.DeviceChangeNotifier,com.sca4d.iot.message.DeviceDeliveryScheduler,com.sca4d.core.api.messaging.MessageBus,com.sca4d.core.api.concurrent.DistributedLock,org.springframework.transaction.support.TransactionTemplate)" class="member-name-link">DeviceAcknowledgementService(DownlinkRepository, Clock, DeviceChangeNotifier, DeviceDeliveryScheduler, MessageBus, DistributedLock, TransactionTemplate)</a> - Constructor for class com.sca4d.iot.message.<a href="com/sca4d/iot/message/DeviceAcknowledgementService.html" title="class in com.sca4d.iot.message">DeviceAcknowledgementService</a></dt>
+<dt><a href="com/sca4d/iot/message/DeviceAcknowledgementService.html#%3Cinit%3E(com.sca4d.iot.message.DownlinkRepository,java.time.Clock,com.sca4d.iot.change.DeviceChangeNotifier,com.sca4d.iot.message.DownlinkCompletion,com.sca4d.iot.message.DeviceDeliveryScheduler,com.sca4d.core.api.messaging.MessageBus,com.sca4d.core.api.concurrent.DistributedLock,org.springframework.transaction.support.TransactionTemplate)" class="member-name-link">DeviceAcknowledgementService(DownlinkRepository, Clock, DeviceChangeNotifier, DownlinkCompletion, DeviceDeliveryScheduler, MessageBus, DistributedLock, TransactionTemplate)</a> - Constructor for class com.sca4d.iot.message.<a href="com/sca4d/iot/message/DeviceAcknowledgementService.html" title="class in com.sca4d.iot.message">DeviceAcknowledgementService</a></dt>
 <dd>
 <div class="block">创建按 messageId 加锁，并在短事务中保存 ACK、执行策略和发布 ACK 事件的服务。</div>
 </dd>
@@ -578,15 +582,15 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">在事务提交后把 Device 数据失效通知交给具体应用安装的发布器。</div>
 </dd>
-<dt><a href="com/sca4d/iot/change/DeviceChangeNotifier.html#%3Cinit%3E(java.util.Collection)" class="member-name-link">DeviceChangeNotifier(Collection&lt;DeviceChangePublisher&gt;)</a> - Constructor for class com.sca4d.iot.change.<a href="com/sca4d/iot/change/DeviceChangeNotifier.html" title="class in com.sca4d.iot.change">DeviceChangeNotifier</a></dt>
+<dt><a href="com/sca4d/iot/change/DeviceChangeNotifier.html#%3Cinit%3E(java.util.function.Supplier)" class="member-name-link">DeviceChangeNotifier(Supplier&lt;List&lt;DeviceChangePublisher&gt;&gt;)</a> - Constructor for class com.sca4d.iot.change.<a href="com/sca4d/iot/change/DeviceChangeNotifier.html" title="class in com.sca4d.iot.change">DeviceChangeNotifier</a></dt>
 <dd>
-<div class="block">创建允许具体应用不安装任何通知通道的变化通知器。</div>
+<div class="block">创建允许具体应用不安装任何通知通道的变化通知器；发布器在每次发布时按需解析。</div>
 </dd>
 <dt><a href="com/sca4d/iot/message/DeviceCommandService.html" class="type-name-link" title="class in com.sca4d.iot.message">DeviceCommandService</a> - Class in <a href="com/sca4d/iot/message/package-summary.html">com.sca4d.iot.message</a></dt>
 <dd>
 <div class="block">校验物模型 command 输入并创建一次性可靠下行消息。</div>
 </dd>
-<dt><a href="com/sca4d/iot/message/DeviceCommandService.html#%3Cinit%3E(com.sca4d.iot.device.DeviceRepository,com.sca4d.iot.product.ProductDefinitionCatalog,com.sca4d.iot.message.DownlinkRepository,com.sca4d.iot.api.model.ThingModelRepository,com.sca4d.iot.model.ThingValueValidator,com.sca4d.core.api.id.IdGenerator,java.time.Clock,com.sca4d.iot.change.DeviceChangeNotifier,com.sca4d.iot.message.DeviceDeliveryScheduler)" class="member-name-link">DeviceCommandService(DeviceRepository, ProductDefinitionCatalog, DownlinkRepository, ThingModelRepository, ThingValueValidator, IdGenerator, Clock, DeviceChangeNotifier, DeviceDeliveryScheduler)</a> - Constructor for class com.sca4d.iot.message.<a href="com/sca4d/iot/message/DeviceCommandService.html" title="class in com.sca4d.iot.message">DeviceCommandService</a></dt>
+<dt><a href="com/sca4d/iot/message/DeviceCommandService.html#%3Cinit%3E(com.sca4d.iot.device.DeviceRepository,com.sca4d.iot.product.ProductDefinitionCatalog,com.sca4d.iot.message.DownlinkRepository,com.sca4d.iot.api.model.ThingModelRepository,com.sca4d.iot.model.ThingValueValidator,com.sca4d.core.api.id.IdGenerator,java.time.Clock,com.sca4d.iot.change.DeviceChangeNotifier,com.sca4d.iot.message.DownlinkCompletion,com.sca4d.iot.message.DeviceDeliveryScheduler)" class="member-name-link">DeviceCommandService(DeviceRepository, ProductDefinitionCatalog, DownlinkRepository, ThingModelRepository, ThingValueValidator, IdGenerator, Clock, DeviceChangeNotifier, DownlinkCompletion, DeviceDeliveryScheduler)</a> - Constructor for class com.sca4d.iot.message.<a href="com/sca4d/iot/message/DeviceCommandService.html" title="class in com.sca4d.iot.message">DeviceCommandService</a></dt>
 <dd>
 <div class="block">创建 command 事务服务。</div>
 </dd>
@@ -600,7 +604,7 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">使用 Redis 保存可由设备接入实现重建的当前连接信息。</div>
 </dd>
-<dt><a href="com/sca4d/iot/connection/DeviceConnectionRepository.html#%3Cinit%3E(org.springframework.data.redis.core.RedisTemplate,java.time.Clock,java.time.Duration,com.sca4d.iot.change.DeviceChangeNotifier,com.sca4d.core.spring.redis.RedisBatches)" class="member-name-link">DeviceConnectionRepository(RedisTemplate&lt;Key, String&gt;, Clock, Duration, DeviceChangeNotifier, RedisBatches)</a> - Constructor for class com.sca4d.iot.connection.<a href="com/sca4d/iot/connection/DeviceConnectionRepository.html" title="class in com.sca4d.iot.connection">DeviceConnectionRepository</a></dt>
+<dt><a href="com/sca4d/iot/connection/DeviceConnectionRepository.html#%3Cinit%3E(org.springframework.data.redis.core.RedisTemplate,java.time.Clock,java.time.Duration,com.sca4d.iot.change.DeviceChangeNotifier,com.sca4d.core.spring.redis.RedisBatches,com.sca4d.core.api.messaging.MessageBus)" class="member-name-link">DeviceConnectionRepository(RedisTemplate&lt;Key, String&gt;, Clock, Duration, DeviceChangeNotifier, RedisBatches, MessageBus)</a> - Constructor for class com.sca4d.iot.connection.<a href="com/sca4d/iot/connection/DeviceConnectionRepository.html" title="class in com.sca4d.iot.connection">DeviceConnectionRepository</a></dt>
 <dd>
 <div class="block">创建只保存共享运行事实的 Redis Repository。</div>
 </dd>
@@ -652,7 +656,7 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">消费可靠下行发送消息，并把协议发布结果写回业务状态。</div>
 </dd>
-<dt><a href="com/sca4d/iot/message/DeviceDispatchHandler.html#%3Cinit%3E(com.sca4d.iot.message.DownlinkRepository,com.sca4d.iot.message.DeviceTransportRouter,com.sca4d.iot.message.DeviceDeliveryScheduler,java.time.Clock,com.sca4d.iot.change.DeviceChangeNotifier,com.sca4d.core.api.concurrent.DistributedLock,org.springframework.transaction.support.TransactionTemplate,com.sca4d.core.api.messaging.MessageCodec,com.sca4d.iot.api.message.DeviceDispatchAdmission)" class="member-name-link">DeviceDispatchHandler(DownlinkRepository, DeviceTransportRouter, DeviceDeliveryScheduler, Clock, DeviceChangeNotifier, DistributedLock, TransactionTemplate, MessageCodec&lt;DeviceDispatchMessage&gt;, DeviceDispatchAdmission)</a> - Constructor for class com.sca4d.iot.message.<a href="com/sca4d/iot/message/DeviceDispatchHandler.html" title="class in com.sca4d.iot.message">DeviceDispatchHandler</a></dt>
+<dt><a href="com/sca4d/iot/message/DeviceDispatchHandler.html#%3Cinit%3E(com.sca4d.iot.message.DownlinkRepository,com.sca4d.iot.message.DeviceTransportRouter,com.sca4d.iot.message.DeviceDeliveryScheduler,java.time.Clock,com.sca4d.iot.change.DeviceChangeNotifier,com.sca4d.iot.message.DownlinkCompletion,com.sca4d.core.api.concurrent.DistributedLock,org.springframework.transaction.support.TransactionTemplate,com.sca4d.core.api.messaging.MessageCodec,com.sca4d.iot.api.message.DeviceDispatchAdmission)" class="member-name-link">DeviceDispatchHandler(DownlinkRepository, DeviceTransportRouter, DeviceDeliveryScheduler, Clock, DeviceChangeNotifier, DownlinkCompletion, DistributedLock, TransactionTemplate, MessageCodec&lt;DeviceDispatchMessage&gt;, DeviceDispatchAdmission)</a> - Constructor for class com.sca4d.iot.message.<a href="com/sca4d/iot/message/DeviceDispatchHandler.html" title="class in com.sca4d.iot.message">DeviceDispatchHandler</a></dt>
 <dd>
 <div class="block">创建按 messageId 加锁、使用短事务转换下行状态的消息 Consumer。</div>
 </dd>
@@ -796,6 +800,14 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/iot/query/DefaultDeviceHistoryQueryService.html#downlink(long)" class="member-name-link">downlink(long)</a> - Method in class com.sca4d.iot.query.<a href="com/sca4d/iot/query/DefaultDeviceHistoryQueryService.html" title="class in com.sca4d.iot.query">DefaultDeviceHistoryQueryService</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/iot/message/DownlinkCompletion.html" class="type-name-link" title="class in com.sca4d.iot.message">DownlinkCompletion</a> - Class in <a href="com/sca4d/iot/message/package-summary.html">com.sca4d.iot.message</a></dt>
+<dd>
+<div class="block">把下行消息写成终态，并在同一事务内通过 Outbox 登记 `IOT/DOWNLINK/FINISHED` 事实。</div>
+</dd>
+<dt><a href="com/sca4d/iot/message/DownlinkCompletion.html#%3Cinit%3E(com.sca4d.iot.message.DownlinkRepository,com.sca4d.core.api.messaging.MessageBus,com.sca4d.iot.message.DeviceDeliveryScheduler,java.util.function.Supplier)" class="member-name-link">DownlinkCompletion(DownlinkRepository, MessageBus, DeviceDeliveryScheduler, Supplier&lt;DeviceDispatchAdmission&gt;)</a> - Constructor for class com.sca4d.iot.message.<a href="com/sca4d/iot/message/DownlinkCompletion.html" title="class in com.sca4d.iot.message">DownlinkCompletion</a></dt>
+<dd>
+<div class="block">创建下行终态写入、终态事件登记和发送资源释放入口。</div>
+</dd>
 <dt><a href="com/sca4d/iot/message/DownlinkRepository.html" class="type-name-link" title="class in com.sca4d.iot.message">DownlinkRepository</a> - Class in <a href="com/sca4d/iot/message/package-summary.html">com.sca4d.iot.message</a></dt>
 <dd>
 <div class="block">保存 desired state、标准下行业务状态和每条消息的最新 ACK。</div>
@@ -849,7 +861,7 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">映射 desired 或 command 共用的下行消息持久化状态。</div>
 </dd>
-<dt><a href="com/sca4d/iot/persistence/EncodedDownlinkMessage.html#%3Cinit%3E(long,long,long,com.sca4d.iot.api.message.DeviceDownlinkKind,java.lang.String,java.lang.Long,java.lang.Long,java.time.Instant,java.lang.String,java.lang.String,long,java.lang.String,com.sca4d.iot.api.message.DeviceDownlinkStatus,int,java.time.Instant,java.time.Instant)" class="member-name-link">EncodedDownlinkMessage(long, long, long, DeviceDownlinkKind, String, Long, Long, Instant, String, String, long, String, DeviceDownlinkStatus, int, Instant, Instant)</a> - Constructor for class com.sca4d.iot.persistence.<a href="com/sca4d/iot/persistence/EncodedDownlinkMessage.html" title="class in com.sca4d.iot.persistence">EncodedDownlinkMessage</a></dt>
+<dt><a href="com/sca4d/iot/persistence/EncodedDownlinkMessage.html#%3Cinit%3E(long,long,long,com.sca4d.iot.api.message.DeviceDownlinkKind,java.lang.String,java.lang.Long,java.lang.Long,java.time.Instant,java.lang.String,java.lang.String,long,java.lang.String,com.sca4d.iot.api.message.DeviceDownlinkStatus,int,java.time.Instant,java.time.Instant,java.lang.String)" class="member-name-link">EncodedDownlinkMessage(long, long, long, DeviceDownlinkKind, String, Long, Long, Instant, String, String, long, String, DeviceDownlinkStatus, int, Instant, Instant, String)</a> - Constructor for class com.sca4d.iot.persistence.<a href="com/sca4d/iot/persistence/EncodedDownlinkMessage.html" title="class in com.sca4d.iot.persistence">EncodedDownlinkMessage</a></dt>
 <dd>
 <div class="block">创建 Mapper 返回的完整下行消息状态。</div>
 </dd>
@@ -922,6 +934,8 @@ loadScripts(document, 'script');</script>
 </dl>
 <h2 class="title" id="I:F">F</h2>
 <dl class="index">
+<dt><a href="com/sca4d/iot/persistence/EncodedDownlinkMessage.html#failureCode()" class="member-name-link">failureCode()</a> - Method in class com.sca4d.iot.persistence.<a href="com/sca4d/iot/persistence/EncodedDownlinkMessage.html" title="class in com.sca4d.iot.persistence">EncodedDownlinkMessage</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/iot/schedule/exception/DeviceScheduleTriggerException.html#failureCode()" class="member-name-link">failureCode()</a> - Method in exception class com.sca4d.iot.schedule.exception.<a href="com/sca4d/iot/schedule/exception/DeviceScheduleTriggerException.html" title="class in com.sca4d.iot.schedule.exception">DeviceScheduleTriggerException</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/iot/device/DeviceRepository.html#find(long)" class="member-name-link">find(long)</a> - Method in class com.sca4d.iot.device.<a href="com/sca4d/iot/device/DeviceRepository.html" title="class in com.sca4d.iot.device">DeviceRepository</a></dt>
@@ -1489,6 +1503,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">发布一次发送尝试；`earliestPublishAt` 不为空时，在该时间之前不会交给 Consumer。</div>
 </dd>
+<dt><a href="com/sca4d/iot/message/DownlinkCompletion.html#publishFinished(com.sca4d.iot.api.message.DeviceDownlink,com.sca4d.iot.api.message.DeviceDownlinkStatus,java.lang.String,java.time.Instant)" class="member-name-link">publishFinished(DeviceDownlink, DeviceDownlinkStatus, String, Instant)</a> - Method in class com.sca4d.iot.message.<a href="com/sca4d/iot/message/DownlinkCompletion.html" title="class in com.sca4d.iot.message">DownlinkCompletion</a></dt>
+<dd>
+<div class="block">为已经写成终态的下行消息登记终态事件，用于不经过 <a href="com/sca4d/iot/message/DownlinkCompletion.html#complete(com.sca4d.iot.api.message.DeviceDownlink,com.sca4d.iot.api.message.DeviceDownlinkStatus,java.lang.String,java.time.Instant)"><code>DownlinkCompletion.complete(com.sca4d.iot.api.message.DeviceDownlink, com.sca4d.iot.api.message.DeviceDownlinkStatus, java.lang.String, java.time.Instant)</code></a> 的终态写入。</div>
+</dd>
 </dl>
 <h2 class="title" id="I:R">R</h2>
 <dl class="index">
@@ -1529,6 +1547,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sca4d/iot/state/RedisReportedStateStore.html#%3Cinit%3E(org.springframework.data.redis.core.RedisTemplate,com.sca4d.iot.model.ThingDataJsonCodec,com.sca4d.core.spring.redis.RedisBatches)" class="member-name-link">RedisReportedStateStore(RedisTemplate&lt;Key, String&gt;, ThingDataJsonCodec, RedisBatches)</a> - Constructor for class com.sca4d.iot.state.<a href="com/sca4d/iot/state/RedisReportedStateStore.html" title="class in com.sca4d.iot.state">RedisReportedStateStore</a></dt>
 <dd>
 <div class="block">创建不设置有效期的 Redis latest reported 存储。</div>
+</dd>
+<dt><a href="com/sca4d/iot/message/DownlinkCompletion.html#released(long,java.time.Instant)" class="member-name-link">released(long, Instant)</a> - Method in class com.sca4d.iot.message.<a href="com/sca4d/iot/message/DownlinkCompletion.html" title="class in com.sca4d.iot.message">DownlinkCompletion</a></dt>
+<dd>
+<div class="block">通知发送准入实现一次发送尝试已经结束，并为它要求唤醒的消息重新登记发送。</div>
 </dd>
 <dt><a href="com/sca4d/iot/device/DeviceDetailsChange.html#remark()" class="member-name-link">remark()</a> - Method in class com.sca4d.iot.device.<a href="com/sca4d/iot/device/DeviceDetailsChange.html" title="class in com.sca4d.iot.device">DeviceDetailsChange</a></dt>
 <dd>&nbsp;</dd>
@@ -1702,6 +1724,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sca4d/iot/persistence/mapper/DeviceDownlinkMapper.html#selectAcknowledgementsByMessageIds(java.util.List)" class="member-name-link">selectAcknowledgementsByMessageIds(List&lt;Long&gt;)</a> - Method in interface com.sca4d.iot.persistence.mapper.<a href="com/sca4d/iot/persistence/mapper/DeviceDownlinkMapper.html" title="interface in com.sca4d.iot.persistence.mapper">DeviceDownlinkMapper</a></dt>
 <dd>
 <div class="block">批量读取仍保存在主库中的最新回执投影。</div>
+</dd>
+<dt><a href="com/sca4d/iot/persistence/mapper/DeviceDownlinkMapper.html#selectActiveDesiredMessages(long,long,java.lang.String,java.util.Set)" class="member-name-link">selectActiveDesiredMessages(long, long, String, Set&lt;DeviceDownlinkStatus&gt;)</a> - Method in interface com.sca4d.iot.persistence.mapper.<a href="com/sca4d/iot/persistence/mapper/DeviceDownlinkMapper.html" title="interface in com.sca4d.iot.persistence.mapper">DeviceDownlinkMapper</a></dt>
+<dd>
+<div class="block">读取指定 desired 属性当前处于给定状态的下行消息，用于结束它们之前登记终态事件。</div>
 </dd>
 <dt><a href="com/sca4d/iot/persistence/mapper/DeviceMapper.html#selectDeviceAccessMethodsBatch(java.util.Collection)" class="member-name-link">selectDeviceAccessMethodsBatch(Collection&lt;Long&gt;)</a> - Method in interface com.sca4d.iot.persistence.mapper.<a href="com/sca4d/iot/persistence/mapper/DeviceMapper.html" title="interface in com.sca4d.iot.persistence.mapper">DeviceMapper</a></dt>
 <dd>&nbsp;</dd>

@@ -101,7 +101,7 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/iot/AppIotRealtime.html" title="class in com.sca4d.app.server.iot">AppIotRealtime</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">把 IoT 模块失效通知发布到 App Web Realtime，并授权 Device Topic 订阅。</div>
+<div class="block">把 IoT 模块失效通知发布到 App Web Realtime，并授权 <code>IOT/DEVICE</code> 订阅。</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/audit/ApplicationAuditValues.html" title="class in com.sca4d.app.server.audit">ApplicationAuditValues</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
@@ -652,21 +652,13 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">执行本地目录存储签发的匿名短期 PUT 和 GET 请求。</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/logging/LogContextConverter.html" title="class in com.sca4d.app.server.logging">LogContextConverter</a></div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/authentication/LoginResult.html" title="class in com.sca4d.app.server.authentication">LoginResult</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">把一次调用及其当前执行主体组合为紧凑的对象式日志上下文。</div>
-</div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/authentication/LoginResult.html" title="class in com.sca4d.app.server.authentication">LoginResult</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">返回登录认证进度，以及因素满足后建立的可选 Session。</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/authentication/view/LoginResultView.html" title="class in com.sca4d.app.server.authentication.view">LoginResultView</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">返回登录认证进度和满足要求后签发的 Session Token。</div>
-</div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/logging/LogSourceConverter.html" title="class in com.sca4d.app.server.logging">LogSourceConverter</a></div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/authentication/view/LoginResultView.html" title="class in com.sca4d.app.server.authentication.view">LoginResultView</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
-<div class="block">把 Logback 事件中的 logger 名转换为默认应用的模块和类名，并注册为 <code>%source</code>。</div>
+<div class="block">返回登录认证进度和满足要求后签发的 Session Token。</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/system/ManagedDictionary.html" title="class in com.sca4d.app.server.system">ManagedDictionary</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
@@ -840,89 +832,89 @@ loadScripts(document, 'script');</script>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">把联邦资料解析为 Sca4d Server Platform Account，并按 Provider 策略执行 JIT。</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/files/PlatformFilePermissionPolicy.html" title="class in com.sca4d.app.server.files">PlatformFilePermissionPolicy</a></div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/files/PlatformFileService.html" title="class in com.sca4d.app.server.files">PlatformFileService</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
-<div class="block">根据文件记录中的上传 Principal、scene 和目标 Resource 判断头像文件读写权限。</div>
+<div class="block">执行示例 App 头像文件的上传完成和读取地址签发；申请上传由场景文件服务按头像场景规则完成。</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/files/PlatformFileService.html" title="class in com.sca4d.app.server.files">PlatformFileService</a></div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/service/PlatformLoginService.html" title="class in com.sca4d.app.server.service">PlatformLoginService</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">执行示例 App 的头像文件申请、完成和读取流程。</div>
-</div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/service/PlatformLoginService.html" title="class in com.sca4d.app.server.service">PlatformLoginService</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">把登录动作认证与 Session 建立组合成 Sca4d Server 登录流程。</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/notification/PlatformNotificationConfiguration.html" title="class in com.sca4d.app.server.notification">PlatformNotificationConfiguration</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/notification/PlatformNotificationConfiguration.html" title="class in com.sca4d.app.server.notification">PlatformNotificationConfiguration</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">用 Account LogicSetting 为 Notification 框架解析全局语言和业务区域。</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/platform/PlatformPhoneAccountIdentifierNormalizer.html" title="class in com.sca4d.app.server.platform">PlatformPhoneAccountIdentifierNormalizer</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/platform/PlatformPhoneAccountIdentifierNormalizer.html" title="class in com.sca4d.app.server.platform">PlatformPhoneAccountIdentifierNormalizer</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">把 Platform 手机登录标识规范为已经校验的 E.164 文本。</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/platform/PlatformPrincipalSelection.html" title="class in com.sca4d.app.server.platform">PlatformPrincipalSelection</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/platform/PlatformPrincipalSelection.html" title="class in com.sca4d.app.server.platform">PlatformPrincipalSelection</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">为已认证平台账号选择明确关联的平台业务主体。</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/controllers/platform/PlatformRoleController.html" title="class in com.sca4d.app.server.controllers.platform">PlatformRoleController</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/controllers/platform/PlatformRoleController.html" title="class in com.sca4d.app.server.controllers.platform">PlatformRoleController</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">管理完整示例 App 的 Platform 角色、角色 ACTION 和角色 Account 关系。</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/notification/PlatformSmsRecipientResolver.html" title="class in com.sca4d.app.server.notification">PlatformSmsRecipientResolver</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/notification/PlatformSmsRecipientResolver.html" title="class in com.sca4d.app.server.notification">PlatformSmsRecipientResolver</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">从有效 Platform Account 的 App Profile 读取当前 E.164 SMS 地址。</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/entity/PlatformUserProfile.html" title="class in com.sca4d.app.server.entity">PlatformUserProfile</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/entity/PlatformUserProfile.html" title="class in com.sca4d.app.server.entity">PlatformUserProfile</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">保存示例 App 为 Platform 用户维护的展示名称和可选联系方式。</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/platform/PlatformUserProfileBootstrap.html" title="class in com.sca4d.app.server.platform">PlatformUserProfileBootstrap</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/platform/PlatformUserProfileBootstrap.html" title="class in com.sca4d.app.server.platform">PlatformUserProfileBootstrap</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">在 IAM bootstrap 完成后为默认 Platform Account 补齐示例 App 用户资料。</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="com/sca4d/app/server/mapper/PlatformUserProfileMapper.html" title="interface in com.sca4d.app.server.mapper">PlatformUserProfileMapper</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab1">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/sca4d/app/server/mapper/PlatformUserProfileMapper.html" title="interface in com.sca4d.app.server.mapper">PlatformUserProfileMapper</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
 <div class="block">定义示例 App 用户资料的最小查询和写入 SQL。</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/files/PlatformUserProfilePermissionPolicy.html" title="class in com.sca4d.app.server.files">PlatformUserProfilePermissionPolicy</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/files/PlatformUserProfilePermissionPolicy.html" title="class in com.sca4d.app.server.files">PlatformUserProfilePermissionPolicy</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">判断当前 Platform Principal 能否为目标用户资料申请头像上传。</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/repository/PlatformUserProfileRepository.html" title="class in com.sca4d.app.server.repository">PlatformUserProfileRepository</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/repository/PlatformUserProfileRepository.html" title="class in com.sca4d.app.server.repository">PlatformUserProfileRepository</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">隔离 App 用户资料服务对 MyBatis、空结果和影响行数的依赖。</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/files/PlatformUserProfileResourceResolver.html" title="class in com.sca4d.app.server.files">PlatformUserProfileResourceResolver</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/files/PlatformUserProfileResourceResolver.html" title="class in com.sca4d.app.server.files">PlatformUserProfileResourceResolver</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">从头像上传请求读取目标 Account，并解析其 Platform 用户资料资源。</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/service/PlatformUserProfileService.html" title="class in com.sca4d.app.server.service">PlatformUserProfileService</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/service/PlatformUserProfileService.html" title="class in com.sca4d.app.server.service">PlatformUserProfileService</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">管理示例 App 自己拥有的 Platform 用户资料。</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/plugin/PluginAuthenticationConfiguration.html" title="class in com.sca4d.app.server.plugin">PluginAuthenticationConfiguration</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/plugin/PluginAuthenticationConfiguration.html" title="class in com.sca4d.app.server.plugin">PluginAuthenticationConfiguration</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">为 App 装配普通认证入口，并声明一次操作固定 MFA 插件代次。</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/controllers/PreferenceController.html" title="class in com.sca4d.app.server.controllers">PreferenceController</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/controllers/PreferenceController.html" title="class in com.sca4d.app.server.controllers">PreferenceController</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">管理当前 Platform Principal 的已注册个人偏好。</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/preference/PreferenceService.html" title="class in com.sca4d.app.server.preference">PreferenceService</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/preference/PreferenceService.html" title="class in com.sca4d.app.server.preference">PreferenceService</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">按当前 Platform Principal 读取、替换和恢复已注册的个人偏好。</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/preference/view/PreferenceView.html" title="class in com.sca4d.app.server.preference.view">PreferenceView</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/preference/view/PreferenceView.html" title="class in com.sca4d.app.server.preference.view">PreferenceView</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">返回一个已注册个人偏好的结构版本、完整 JSON 值和维护状态。</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/system/request/PreviewEmailTemplateRequest.html" title="class in com.sca4d.app.server.system.request">PreviewEmailTemplateRequest</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/system/request/PreviewEmailTemplateRequest.html" title="class in com.sca4d.app.server.system.request">PreviewEmailTemplateRequest</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">接收一份未保存 Email 源码、目标 Locale 和预览变量。</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/ProductSettings.html" title="class in com.sca4d.app.server">ProductSettings</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/ProductSettings.html" title="class in com.sca4d.app.server">ProductSettings</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">声明 Sca4d Server 可以由客户管理的产品名称、联系人和 TOTP issuer。</div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/files/ProfileAvatarFileScene.html" title="class in com.sca4d.app.server.files">ProfileAvatarFileScene</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">Platform 用户头像的上传场景：目标是 Platform 用户资料，允许 JPEG、PNG 和 WebP，最大 5 MiB。</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/app/server/controllers/ProfileController.html" title="class in com.sca4d.app.server.controllers">ProfileController</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">

@@ -107,15 +107,50 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">返回代码字典是否明确允许数据库增加选项。</div>
 </div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>@NotNull @Unmodifiable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;@NotNull <a href="DictionaryOption.html" title="class in com.sca4d.core.api.dictionary">DictionaryOption</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#children(java.lang.String,java.lang.Long,boolean,int,int)" class="member-name-link">children</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;key,
+ @Nullable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&nbsp;parentId,
+ boolean&nbsp;enabledOnly,
+ int&nbsp;offset,
+ int&nbsp;limit)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">分页查询某个节点的直接子选项。</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#contains(java.lang.String,java.lang.String)" class="member-name-link">contains</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;key,
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;value)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">判断字典中是否存在指定值的启用选项。</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>@NotNull @Unmodifiable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html" title="class or interface in java.util" class="external-link">Set</a><wbr>&lt;@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#keys()" class="member-name-link">keys</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">返回当前应用声明或数据库创建的全部字典键。</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>@NotNull @Unmodifiable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;@NotNull <a href="DictionaryOption.html" title="class in com.sca4d.core.api.dictionary">DictionaryOption</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#options(java.lang.String)" class="member-name-link">options</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;key)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a><wbr>&lt;<a href="DictionaryOption.html" title="class in com.sca4d.core.api.dictionary">DictionaryOption</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#option(java.lang.String,java.lang.String)" class="member-name-link">option</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;key,
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;value)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">按值查询一个选项，包含停用的选项。</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>@NotNull @Unmodifiable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;@NotNull <a href="DictionaryOption.html" title="class in com.sca4d.core.api.dictionary">DictionaryOption</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#options(java.lang.String)" class="member-name-link">options</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;key)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">查询一个字典的代码选项与数据库选项。</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>@NotNull @Unmodifiable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;@NotNull <a href="DictionaryOption.html" title="class in com.sca4d.core.api.dictionary">DictionaryOption</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#path(java.lang.String,java.lang.String)" class="member-name-link">path</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;key,
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;value)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">查询从根选项到指定选项的路径。</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>@NotNull @Unmodifiable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;@NotNull <a href="DictionaryOption.html" title="class in com.sca4d.core.api.dictionary">DictionaryOption</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#search(java.lang.String,java.lang.String,boolean,int)" class="member-name-link">search</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;key,
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;query,
+ boolean&nbsp;enabledOnly,
+ int&nbsp;limit)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">在一个字典的全部层级中搜索选项。</div>
 </div>
 </div>
 </div>
@@ -168,12 +203,138 @@ loadScripts(document, 'script');</script>
 @NotNull
 </span><span class="return-type">@NotNull @Unmodifiable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;@NotNull <a href="DictionaryOption.html" title="class in com.sca4d.core.api.dictionary">DictionaryOption</a>&gt;</span>&nbsp;<span class="element-name">options</span><wbr><span class="parameters">(@NotNull
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;key)</span></div>
-<div class="block">查询一个字典的代码选项与数据库选项。</div>
+<div class="block">查询一个字典的代码选项与数据库选项。
+
+ <p>层级字典返回全部层级的节点，只适合选项总数很小的字典；选项可能很多时使用
+ <a href="#children(java.lang.String,java.lang.Long,boolean,int,int)"><code>children(String, Long, boolean, int, int)</code></a> 和 <a href="#search(java.lang.String,java.lang.String,boolean,int)"><code>search(String, String, boolean, int)</code></a>。</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>key</code> - 字典键</dd>
 <dt>Returns:</dt>
-<dd>先按排序值、再按选项值排序的不可修改选项</dd>
+<dd>先按排序值、再按选项值排序的不可修改选项，包含停用的选项</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - 字典不存在时抛出</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="contains(java.lang.String,java.lang.String)">
+<h3>contains</h3>
+<div class="member-signature"><span class="annotations">@CheckReturnValue
+</span><span class="return-type">boolean</span>&nbsp;<span class="element-name">contains</span><wbr><span class="parameters">(@NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;key,
+ @NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;value)</span></div>
+<div class="block">判断字典中是否存在指定值的启用选项。
+
+ <p>值按不区分大小写比较，只有启用的选项算包含，停用的选项返回 <code>false</code>。
+ 数据库字典只执行一次带索引的单条查询，不读取整个字典。</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>key</code> - 字典键</dd>
+<dd><code>value</code> - 选项值</dd>
+<dt>Returns:</dt>
+<dd>存在启用的同值选项时返回 <code>true</code></dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - 字典不存在时抛出</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="option(java.lang.String,java.lang.String)">
+<h3>option</h3>
+<div class="member-signature"><span class="annotations">@CheckReturnValue
+@NotNull
+</span><span class="return-type">@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;<a href="DictionaryOption.html" title="class in com.sca4d.core.api.dictionary">DictionaryOption</a>&gt;</span>&nbsp;<span class="element-name">option</span><wbr><span class="parameters">(@NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;key,
+ @NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;value)</span></div>
+<div class="block">按值查询一个选项，包含停用的选项。</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>key</code> - 字典键</dd>
+<dd><code>value</code> - 选项值，不区分大小写</dd>
+<dt>Returns:</dt>
+<dd>匹配的选项；字典中没有该值时返回空</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - 字典不存在时抛出</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="children(java.lang.String,java.lang.Long,boolean,int,int)">
+<h3>children</h3>
+<div class="member-signature"><span class="annotations">@CheckReturnValue
+@NotNull
+</span><span class="return-type">@NotNull @Unmodifiable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;@NotNull <a href="DictionaryOption.html" title="class in com.sca4d.core.api.dictionary">DictionaryOption</a>&gt;</span>&nbsp;<span class="element-name">children</span><wbr><span class="parameters">(@NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;key,
+ @Nullable
+ @Nullable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&nbsp;parentId,
+ boolean&nbsp;enabledOnly,
+ int&nbsp;offset,
+ int&nbsp;limit)</span></div>
+<div class="block">分页查询某个节点的直接子选项。
+
+ <p>结果按排序值、再按选项值排序；不会把置顶选项提前，是否提前由调用方决定。
+ 代码字典和平铺字典没有层级：<code>parentId</code> 为空时分页返回全部选项，不为空时返回空列表。</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>key</code> - 字典键</dd>
+<dd><code>parentId</code> - 父选项的主键；为空表示取根层</dd>
+<dd><code>enabledOnly</code> - 为 <code>true</code> 时只返回启用的选项，分页在过滤之后计算，不会因为过滤得到不足一页的结果</dd>
+<dd><code>offset</code> - 跳过的选项数，不能为负数</dd>
+<dd><code>limit</code> - 返回的最大选项数，必须为正数</dd>
+<dt>Returns:</dt>
+<dd>不可修改的子选项</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - 字典不存在、offset 为负数或 limit 不是正数时抛出</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="search(java.lang.String,java.lang.String,boolean,int)">
+<h3>search</h3>
+<div class="member-signature"><span class="annotations">@CheckReturnValue
+@NotNull
+</span><span class="return-type">@NotNull @Unmodifiable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;@NotNull <a href="DictionaryOption.html" title="class in com.sca4d.core.api.dictionary">DictionaryOption</a>&gt;</span>&nbsp;<span class="element-name">search</span><wbr><span class="parameters">(@NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;key,
+ @NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;query,
+ boolean&nbsp;enabledOnly,
+ int&nbsp;limit)</span></div>
+<div class="block">在一个字典的全部层级中搜索选项。
+
+ <p>选项值按前缀匹配；默认 label 和 i18n 中各语言的 label 按包含匹配；全部不区分大小写。
+ 代码选项的名称来自消息键，只按选项值匹配。启用的选项排在停用的选项前，各自再按排序值、选项值排序。</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>key</code> - 字典键</dd>
+<dd><code>query</code> - 搜索文本，去除首尾空白后不能为空</dd>
+<dd><code>enabledOnly</code> - 为 <code>true</code> 时只返回启用的选项</dd>
+<dd><code>limit</code> - 返回的最大选项数，必须为正数</dd>
+<dt>Returns:</dt>
+<dd>不可修改的匹配选项</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - 字典不存在、query 为空白或 limit 不是正数时抛出</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="path(java.lang.String,java.lang.String)">
+<h3>path</h3>
+<div class="member-signature"><span class="annotations">@CheckReturnValue
+@NotNull
+</span><span class="return-type">@NotNull @Unmodifiable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;@NotNull <a href="DictionaryOption.html" title="class in com.sca4d.core.api.dictionary">DictionaryOption</a>&gt;</span>&nbsp;<span class="element-name">path</span><wbr><span class="parameters">(@NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;key,
+ @NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;value)</span></div>
+<div class="block">查询从根选项到指定选项的路径。</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>key</code> - 字典键</dd>
+<dd><code>value</code> - 目标选项值，不区分大小写</dd>
+<dt>Returns:</dt>
+<dd>从根到目标、包含目标自身的选项；字典中没有该值时返回空列表</dd>
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - 字典不存在时抛出</dd>
 </dl>

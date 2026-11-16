@@ -75,25 +75,33 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">通过 TimescaleDB 两张历史表实现 Device 历史查询契约。</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/iot/telemetry/TimescaleEventConsumer.html" title="class in com.sca4d.iot.telemetry">TimescaleEventConsumer</a></div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/iot/telemetry/TimescaleDownlinkAcknowledgementConsumer.html" title="class in com.sca4d.iot.telemetry">TimescaleDownlinkAcknowledgementConsumer</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">消费下行 ACK 事件，并以 `$downlink.ack` 事件的存储格式幂等写入 TimescaleDB。</div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/iot/telemetry/TimescaleEventConsumer.html" title="class in com.sca4d.iot.telemetry">TimescaleEventConsumer</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">消费 Device 事件和 IoT 状态机事件，并按发生时间与 Id 幂等写入 TimescaleDB。</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/iot/config/TimescaleIotAutoConfiguration.html" title="class in com.sca4d.iot.config">TimescaleIotAutoConfiguration</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/iot/config/TimescaleIotAutoConfiguration.html" title="class in com.sca4d.iot.config">TimescaleIotAutoConfiguration</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">在启用时为 IoT Telemetry 和事件创建独立 TimescaleDB 存储及消息 Consumer。</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/sca4d/iot/timescale/persistence/TimescaleMapper.html" title="interface in com.sca4d.iot.timescale.persistence">TimescaleMapper</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="com/sca4d/iot/timescale/persistence/TimescaleMapper.html" title="interface in com.sca4d.iot.timescale.persistence">TimescaleMapper</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab1">
 <div class="block">定义独立 TimescaleDB 中 Telemetry、事件查询、分区键内幂等写入和保留期清理 SQL。</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/iot/timescale/persistence/TimescaleRepository.html" title="class in com.sca4d.iot.timescale.persistence">TimescaleRepository</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/iot/timescale/persistence/TimescaleRepository.html" title="class in com.sca4d.iot.timescale.persistence">TimescaleRepository</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">隐藏 TimescaleDB Mapper、JSON 字段和两张固定 hypertable 的写入形状。</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/iot/telemetry/TimescaleRetentionTask.html" title="class in com.sca4d.iot.telemetry">TimescaleRetentionTask</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/iot/telemetry/TimescaleRetentionTask.html" title="class in com.sca4d.iot.telemetry">TimescaleRetentionTask</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">使用 `drop_chunks` 清理 TimescaleDB Telemetry 和事件历史。</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/iot/telemetry/TimescaleScheduleExecutionConsumer.html" title="class in com.sca4d.iot.telemetry">TimescaleScheduleExecutionConsumer</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">消费定时执行事件，并以 `$schedule.execution` 事件的存储格式幂等写入 TimescaleDB。</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/iot/telemetry/TimescaleTelemetryConsumer.html" title="class in com.sca4d.iot.telemetry">TimescaleTelemetryConsumer</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">

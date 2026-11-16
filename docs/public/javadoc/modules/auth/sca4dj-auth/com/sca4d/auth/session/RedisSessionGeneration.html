@@ -137,6 +137,11 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">在一次 Redis pipeline 中分别原子增加多个 Account 的 Session 失效代次，再逐个通知监听器。</div>
 </div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#notifyTerminated(com.sca4d.core.api.authentication.SessionId)" class="member-name-link">notifyTerminated</a><wbr>(@NotNull com.sca4d.core.api.authentication.SessionId&nbsp;sessionId)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">通知已安装的监听器单个 Session 已终止；不改变失效代次，监听器失败只记录警告。</div>
+</div>
 </div>
 </div>
 </div>
@@ -220,6 +225,20 @@ loadScripts(document, 'script');</script>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/NullPointerException.html" title="class or interface in java.lang" class="external-link">NullPointerException</a></code> - 集合或元素为空时抛出</dd>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - 任一 Account 标识不是正数时抛出</dd>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - Redis 没有完整返回非负失效代次时抛出；此时不通知监听器</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="notifyTerminated(com.sca4d.core.api.authentication.SessionId)">
+<h3>notifyTerminated</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">notifyTerminated</span><wbr><span class="parameters">(@NotNull
+ @NotNull com.sca4d.core.api.authentication.SessionId&nbsp;sessionId)</span></div>
+<div class="block">通知已安装的监听器单个 Session 已终止；不改变失效代次，监听器失败只记录警告。</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>sessionId</code> - 登录状态已经注销的 Session 标识</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/NullPointerException.html" title="class or interface in java.lang" class="external-link">NullPointerException</a></code> - Session 标识为空时抛出</dd>
 </dl>
 </section>
 </li>

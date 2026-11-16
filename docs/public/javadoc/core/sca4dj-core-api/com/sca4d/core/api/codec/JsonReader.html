@@ -150,6 +150,16 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">读取必填的数组字段，每个元素对应一个读取器。</div>
 </div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>&lt;T&gt;&nbsp;T</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#decode(com.sca4d.core.api.codec.JsonCodec)" class="member-name-link">decode</a><wbr>(@NotNull <a href="JsonCodec.html" title="interface in com.sca4d.core.api.codec">JsonCodec</a>&lt;T&gt;&nbsp;codec)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">用编解码器读取当前位置的嵌套对象，失败路径从整个 JSON 根开始。</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="JsonReader.html" title="class in com.sca4d.core.api.codec">JsonReader</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#elements()" class="member-name-link">elements</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">读取当前位置的数组，每个元素对应一个读取器，用于根节点本身就是数组的 JSON。</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="JsonReader.html" title="class in com.sca4d.core.api.codec">JsonReader</a>&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#entries()" class="member-name-link">entries</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
@@ -518,6 +528,28 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
+<section class="detail" id="decode(com.sca4d.core.api.codec.JsonCodec)">
+<h3>decode</h3>
+<div class="member-signature"><span class="annotations">@NotNull
+</span><span class="modifiers">public</span>&nbsp;<span class="type-parameters">&lt;T&gt;</span>&nbsp;<span class="return-type">T</span>&nbsp;<span class="element-name">decode</span><wbr><span class="parameters">(@NotNull
+ @NotNull <a href="JsonCodec.html" title="interface in com.sca4d.core.api.codec">JsonCodec</a>&lt;T&gt;&nbsp;codec)</span></div>
+<div class="block">用编解码器读取当前位置的嵌套对象，失败路径从整个 JSON 根开始。
+
+ <p>编解码器自己的失败路径从它收到的节点起算，例如 <code>type.maxLength</code>。本方法把当前位置接在前面，
+ 得到 <code>fields[2].type.maxLength</code>。编解码器抛出的其他异常不改变。</div>
+<dl class="notes">
+<dt>Type Parameters:</dt>
+<dd><code>T</code> - 嵌套对象的类型</dd>
+<dt>Parameters:</dt>
+<dd><code>codec</code> - 嵌套对象使用的编解码器</dd>
+<dt>Returns:</dt>
+<dd>编解码器还原出的值</dd>
+<dt>Throws:</dt>
+<dd><code><a href="../data/exception/DataAssertionException.html" title="class in com.sca4d.core.api.data.exception">DataAssertionException</a></code> - 当前位置缺失，或编解码器读取失败时抛出；失败路径为完整路径</dd>
+</dl>
+</section>
+</li>
+<li>
 <section class="detail" id="node()">
 <h3>node</h3>
 <div class="member-signature"><span class="annotations">@NotNull
@@ -531,6 +563,20 @@ loadScripts(document, 'script');</script>
 <dd>节点的深拷贝</dd>
 <dt>Throws:</dt>
 <dd><code><a href="../data/exception/DataAssertionException.html" title="class in com.sca4d.core.api.data.exception">DataAssertionException</a></code> - 节点缺失时抛出</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="elements()">
+<h3>elements</h3>
+<div class="member-signature"><span class="annotations">@NotNull
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type">@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="JsonReader.html" title="class in com.sca4d.core.api.codec">JsonReader</a>&gt;</span>&nbsp;<span class="element-name">elements</span>()</div>
+<div class="block">读取当前位置的数组，每个元素对应一个读取器，用于根节点本身就是数组的 JSON。</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>按原顺序排列、不可修改的元素读取器，元素路径形如 <code>$[0]</code></dd>
+<dt>Throws:</dt>
+<dd><code><a href="../data/exception/DataAssertionException.html" title="class in com.sca4d.core.api.data.exception">DataAssertionException</a></code> - 当前位置缺失或不是数组时抛出</dd>
 </dl>
 </section>
 </li>

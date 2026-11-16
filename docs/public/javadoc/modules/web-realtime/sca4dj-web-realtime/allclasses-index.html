@@ -65,7 +65,7 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/web/realtime/connection/DefaultWebRealtimePublisher.html" title="class in com.sca4d.web.realtime.connection">DefaultWebRealtimePublisher</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
-<div class="block">把应用实时事件转换成 WebRealtimeMessage 并交给固定 MessageBus。</div>
+<div class="block">把应用实时事件交给固定 MessageBus，并在 Session 或权限变化时撤销依据旧授权建立的连接。</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/sca4d/web/realtime/connection/LocalConnection.html" title="interface in com.sca4d.web.realtime.connection">LocalConnection</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
@@ -191,20 +191,24 @@ loadScripts(document, 'script');</script>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
 <div class="block">使用已经认证的 Session 建立由共享索引路由的 Server-Sent Events 连接。</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="com/sca4d/web/realtime/stomp/WebRealtimeSubscriptionPolicy.html" title="interface in com.sca4d.web.realtime.stomp">WebRealtimeSubscriptionPolicy</a></div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="com/sca4d/web/realtime/WebRealtimeSubscriptionPolicy.html" title="interface in com.sca4d.web.realtime">WebRealtimeSubscriptionPolicy</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab1">
-<div class="block">由具体应用判断一个 STOMP destination 是否可以登记为 Resource 或 Topic 订阅。</div>
+<div class="block">由具体应用授权一种 Resource 或 Topic 订阅，SSE 连接和 STOMP <code>SUBSCRIBE</code> 使用同一个策略。</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/web/realtime/ticket/WebRealtimeTicket.html" title="class in com.sca4d.web.realtime.ticket">WebRealtimeTicket</a></div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/web/realtime/WebRealtimeSubscriptions.html" title="class in com.sca4d.web.realtime">WebRealtimeSubscriptions</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">按订阅编码选择应用的 <a href="com/sca4d/web/realtime/WebRealtimeSubscriptionPolicy.html" title="interface in com.sca4d.web.realtime"><code>WebRealtimeSubscriptionPolicy</code></a>，SSE 和 STOMP 共用同一个入口。</div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/web/realtime/ticket/WebRealtimeTicket.html" title="class in com.sca4d.web.realtime.ticket">WebRealtimeTicket</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">返回给浏览器的一次性 WebSocket 握手票据和到期时间。</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="com/sca4d/web/realtime/ticket/WebRealtimeTicketService.html" title="interface in com.sca4d.web.realtime.ticket">WebRealtimeTicketService</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab1">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/sca4d/web/realtime/ticket/WebRealtimeTicketService.html" title="interface in com.sca4d.web.realtime.ticket">WebRealtimeTicketService</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
 <div class="block">为已认证 HTTP 请求签发短期且只能消费一次的 WebSocket 握手票据。</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/web/realtime/stomp/WebSocketSessions.html" title="class in com.sca4d.web.realtime.stomp">WebSocketSessions</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/web/realtime/stomp/WebSocketSessions.html" title="class in com.sca4d.web.realtime.stomp">WebSocketSessions</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">记录 Spring 已建立的 WebSocket 句柄，使失效事件能在写出后定向关闭连接。</div>
 </div>
 </div>

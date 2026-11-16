@@ -145,16 +145,20 @@ loadScripts(document, 'script');</script>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">按 Device 当前绑定的具体协议类型选择唯一的下行 Publisher。</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="DownlinkRepository.html" title="class in com.sca4d.iot.message">DownlinkRepository</a></div>
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="DownlinkCompletion.html" title="class in com.sca4d.iot.message">DownlinkCompletion</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="block">把下行消息写成终态，并在同一事务内通过 Outbox 登记 `IOT/DOWNLINK/FINISHED` 事实。</div>
+</div>
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="DownlinkRepository.html" title="class in com.sca4d.iot.message">DownlinkRepository</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">保存 desired state、标准下行业务状态和每条消息的最新 ACK。</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="DownlinkRetentionTask.html" title="class in com.sca4d.iot.message">DownlinkRetentionTask</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="DownlinkRetentionTask.html" title="class in com.sca4d.iot.message">DownlinkRetentionTask</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">分批删除超过保留期的最终状态下行消息，使 PostgreSQL 只保留可靠投递所需状态和近期查询数据。</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="StandardDeviceUplinkReceiver.html" title="class in com.sca4d.iot.message">StandardDeviceUplinkReceiver</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="StandardDeviceUplinkReceiver.html" title="class in com.sca4d.iot.message">StandardDeviceUplinkReceiver</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">把协议标准上行结果交给 IoT 的 reported、事件和回执业务事务。</div>
 </div>
 </div>

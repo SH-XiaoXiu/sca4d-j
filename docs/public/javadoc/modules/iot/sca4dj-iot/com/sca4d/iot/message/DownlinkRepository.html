@@ -235,7 +235,7 @@ loadScripts(document, 'script');</script>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">批量读取最近记录；每个标识对应有序且不可修改的列表，无记录时为空列表。</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;com.sca4d.iot.api.message.DeviceDownlink&gt;</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#finishPreviousDesiredMessages(long,long,java.lang.String,com.sca4d.iot.api.message.DeviceDownlinkStatus,java.time.Instant)" class="member-name-link">finishPreviousDesiredMessages</a><wbr>(long&nbsp;deviceId,
  long&nbsp;bindingGeneration,
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;propertyCode,
@@ -443,7 +443,8 @@ loadScripts(document, 'script');</script>
 <li>
 <section class="detail" id="finishPreviousDesiredMessages(long,long,java.lang.String,com.sca4d.iot.api.message.DeviceDownlinkStatus,java.time.Instant)">
 <h3>finishPreviousDesiredMessages</h3>
-<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">finishPreviousDesiredMessages</span><wbr><span class="parameters">(long&nbsp;deviceId,
+<div class="member-signature"><span class="annotations">@NotNull
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type">@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;com.sca4d.iot.api.message.DeviceDownlink&gt;</span>&nbsp;<span class="element-name">finishPreviousDesiredMessages</span><wbr><span class="parameters">(long&nbsp;deviceId,
  long&nbsp;bindingGeneration,
  @NotNull
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;propertyCode,
@@ -452,6 +453,10 @@ loadScripts(document, 'script');</script>
  @NotNull
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;now)</span></div>
 <div class="block">将指定属性尚未结束的 desired 消息改为给定状态。</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>被结束的消息在修改之前的状态；没有未结束消息时为空列表</dd>
+</dl>
 </section>
 </li>
 <li>
