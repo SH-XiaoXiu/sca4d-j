@@ -132,7 +132,7 @@ curl --silent http://localhost:8088/actuator/health
 ./gradlew :apps:<应用名>-server:bootRun
 ```
 
-在 IDE 中直接运行启动类时，工作目录使用仓库根目录或 `apps/<应用名>-server`，两者都能导入 `.env/`。
+在 IDE 中直接运行启动类时，工作目录使用仓库根目录或 `apps/<应用名>-server`，两者都能导入 `.env/`。环境文件不在这两个位置时，例如公共模块位于仓库的子目录，把环境变量 `SCA4DJ_ENV_DIR` 设为 `.env` 目录的路径，Server 和 Gateway 都从该目录导入。
 
 Server 的监听端口由具体应用的 `server.port` 决定。`.env/application.env` 中的 `SCA4DJ_SERVER_BASE_URL` 必须与它一致，Gateway 据此访问 Server。
 

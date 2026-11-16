@@ -593,7 +593,7 @@ Gateway 和 Server 都从 `sca4dj.gateway.protocol.*` 读取以下名称；缺�
 
 Gateway 内置 SSE 与 WebSocket 路由还读取 `sca4dj.gateway.routes.sse-path` 和 `sca4dj.gateway.routes.websocket-path`，默认 `/events` 与 `/events/ws`；它们必须与 Server 的有效路由一致。逐路由 `RegisteredServer` 外部前缀仍由该路由自己声明。
 
-Gateway 默认启用 `local` profile。本地配置从仓库根目录 `.env/application.env` 和 `.env/logging.env` 读取注册 Secret、监听端口与日志写入参数；部署环境通过进程环境变量覆盖这些值，不依赖仓库内的本机配置文件。
+Gateway 默认启用 `local` profile。本地配置从仓库根目录（或 `SCA4DJ_ENV_DIR` 指定的目录）下的 `application.env` 和 `logging.env` 读取注册 Secret、监听端口与日志写入参数；部署环境通过进程环境变量覆盖这些值，不依赖仓库内的本机配置文件。
 
 Spring Cloud Discovery 和 LoadBalancer 实例缓存保持关闭。Gateway 每次选择实例时直接读取 `GatewayInstanceRegistry` 的租约和 readiness 状态，不从服务发现或 `ServiceInstanceListSupplier` 缓存读取实例。
 
