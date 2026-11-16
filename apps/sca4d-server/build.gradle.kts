@@ -68,7 +68,7 @@ dependencies {
     runtimeOnly(project(":modules:job:sca4dj-job"))
     runtimeOnly(project(":modules:scheduling:sca4dj-scheduling-quartz"))
     implementation(project(":modules:web-realtime:sca4dj-web-realtime"))
-    runtimeOnly(project(":modules:storage:sca4dj-storage-file"))
+    implementation(project(":modules:storage:sca4dj-storage-file"))
     runtimeOnly(project(":modules:storage:sca4dj-storage-local"))
     runtimeOnly(project(":modules:storage:sca4dj-storage-minio"))
     runtimeOnly(libs.spring.retry)

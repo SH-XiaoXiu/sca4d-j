@@ -11,6 +11,7 @@ import com.sca4d.app.server.files.view.FileUploadView;
 import com.sca4d.app.server.platform.PlatformAccountRecord;
 import com.sca4d.app.server.platform.PlatformPrincipalSelection;
 import com.sca4d.app.server.service.PlatformAccountApplicationService;
+import com.sca4d.app.server.service.PlatformUserProfileService;
 import com.sca4d.core.api.annotation.Audit;
 import com.sca4d.core.api.annotation.AuditTarget;
 import com.sca4d.core.api.annotation.RequirePermission;
@@ -20,9 +21,11 @@ import com.sca4d.core.api.storage.FileAccessUrl;
 import com.sca4d.core.api.storage.FileErrorCode;
 import com.sca4d.core.api.storage.FileUpload;
 import com.sca4d.core.api.storage.StoredFile;
+import com.sca4d.core.spring.call.CallHolder;
 import com.sca4d.core.spring.web.ApiResponse;
 import com.sca4d.core.spring.web.annotation.CurrentPrincipal;
 import com.sca4d.iam.base.PlatformPrincipal;
+import com.sca4d.storage.file.scene.FileSceneService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.jetbrains.annotations.NotNull;
@@ -33,9 +36,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
-import java.util.Set;
 
 /** 为示例 App 的 Platform 用户头像提供存储无关的上传和读取接口。 */
 @RestController
@@ -44,9 +45,7 @@ import java.util.Set;
 @CurrentPrincipal(selection = PlatformPrincipalSelection.class)
 public class FileController {
 
-    private static final long AVATAR_MAX_SIZE_BYTES = 5L * 1024 * 1024;
-
-    private static final Set<String> AVATAR_CONTENT_TYPES = Set.of("image/jpeg", "image/png", "image/webp");
+    private final @NotNull FileSceneService scenes;
 
     private final @NotNull PlatformAccountApplicationService accounts;
 
@@ -56,12 +55,15 @@ public class FileController {
      * 创建 Platform 头像文件入口。
      *
      * @param files App 文件服务
+     * @param scenes 按场景规则申请上传的服务
      * @param accounts Platform Account 应用服务
      */
     public FileController(
             @NotNull PlatformFileService files,
+            @NotNull FileSceneService scenes,
             @NotNull PlatformAccountApplicationService accounts) {
         this.files = Objects.requireNonNull(files, "文件服务不能为空");
+        this.scenes = Objects.requireNonNull(scenes, "场景文件服务不能为空");
         this.accounts = Objects.requireNonNull(accounts, "Platform Account 应用服务不能为空");
     }
 
@@ -69,28 +71,22 @@ public class FileController {
      * 为本人或管理员可维护的 Platform Account 头像申请上传地址。
      *
      * @param request 目标 Account 和精确内容信息
-     * @param currentPrincipalId 当前 Platform Principal 标识
      * @return 客户端必须原样执行的上传请求
      */
     @PostMapping("/uploads")
     @Operation(summary = "申请文件上传地址")
     @RequirePermission(resolver = PlatformUserProfileResourceResolver.class, action = Action.WRITE_VALUE)
     @Audit(operation = "STORAGE/FILE/UPLOAD/CREATE", targetResolver = PlatformUserProfileResourceResolver.class, payloadFactory = ApplicationAuditValues.FileUploadDetails.class)
-    public @NotNull ApiResponse<FileUploadView> createUpload(
-            @RequestBody @NotNull CreateFileUploadRequest request,
-            @CurrentPrincipal @NotNull Long currentPrincipalId) {
+    public @NotNull ApiResponse<FileUploadView> createUpload(@RequestBody @NotNull CreateFileUploadRequest request) {
         PlatformAccountRecord targetAccount = accounts.loadByAccountId(request.getTargetAccountId());
 
-        String contentType = request.getContentType().trim().toLowerCase(Locale.ROOT);
-        if (!AVATAR_CONTENT_TYPES.contains(contentType)
-                || request.getSizeBytes() > AVATAR_MAX_SIZE_BYTES) {
-            throw new BusinessException(FileErrorCode.INVALID);
-        }
-        FileUpload upload = files.createAvatarUpload(
-                targetAccount.account().principalId(),
-                new PlatformPrincipal(currentPrincipalId),
+        // 头像场景规则检查媒体类型和大小，并确定目标用户资料；写权限已经由方法上的 RequirePermission 检查。
+        FileUpload upload = scenes.createUpload(
+                CallHolder.current(),
+                PlatformUserProfileService.PROFILE_AVATAR,
+                Long.toString(targetAccount.account().principalId()),
                 request.getFilename(),
-                contentType,
+                request.getContentType(),
                 request.getSizeBytes());
         return ApiResponse.created(FileUploadView.from(upload));
     }
