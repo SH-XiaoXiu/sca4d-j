@@ -24,7 +24,9 @@ Map<String, JsonReader> labels = root.object("labels").entries();
 - `value(key)` 把节点自身读成键的类型，用于 Map 的值和裸标量；`entries()` 按 JSON 顺序返回键由调用方决定的字段。
 - `object`、`array` 及对应的 `optional` 方法返回子读取器，路径逐层扩展，如 `fields.PRICE.zh-CN.label`、`scopes[2].values[0]`。
 - `allowOnly(...)` 拒绝未声明的字段，错误路径指向多余的字段。
-- `node()` 返回当前节点的副本，仅供仍接收 `JsonNode` 的嵌套 Codec 使用。
+- `elements()` 读取当前位置的数组，用于根节点本身就是数组的 JSON，元素路径形如 `$[0]`。
+- `decode(codec)` 用 `JsonCodec` 读取当前位置的嵌套对象。Codec 内部的失败路径从它收到的节点起算，本方法把当前位置接在前面，例如 `fields[2].type.maxLength`。
+- `node()` 返回当前节点的副本，嵌套对象应优先使用 `decode(codec)`，只有需要自行处理 `JsonNode` 时才使用它。
 
 失败抛出 `DataAssertionException`，`field` 为完整路径，根为 `$`，信息不含 JSON 中的实际值。
 
