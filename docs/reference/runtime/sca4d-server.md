@@ -84,7 +84,7 @@ Settings 默认只读取数据库覆盖值或 Java 默认值，不把普通运�
 
 ## Messaging 与 RabbitMQ
 
-RabbitMQ 连接默认值来自 `application.yml`：主机 `localhost`、端口 `5672`、账号与密码均为 `sca4dj`。App 固定启用 correlated publisher confirm 和 publisher returns；这些示例凭据只适合本地。
+RabbitMQ 连接默认值来自 `application.yml`：主机 `localhost`、端口 `5672`、虚拟主机 `/`、账号与密码均为 `sca4dj`。多个应用共用同一个 RabbitMQ 时，用 `SCA4DJ_RABBITMQ_VHOST` 为每个应用指定独立的虚拟主机，STOMP 中继的虚拟主机默认跟随它；Compose 启动 RabbitMQ 时按该值创建虚拟主机，部署环境的虚拟主机需要在启动应用前创建，并授予应用账号权限。多个应用共用同一个 Redis 时，用 `SCA4DJ_REDIS_DATABASE` 为每个应用指定不同的逻辑库编号，默认 `0`。App 固定启用 correlated publisher confirm 和 publisher returns；这些示例凭据只适合本地。
 
 `sca4dj.messaging` 通过 `SCA4DJ_MESSAGING_*` 配置 confirm timeout、派发间隔、批量、租约、初始/最大退避、已发送保留期和清理批量。完整变量示例在 `.env/rabbitmq.env.example`。
 

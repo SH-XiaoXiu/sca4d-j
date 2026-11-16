@@ -30,9 +30,11 @@ spring:
     redis:
       host: ${SCA4DJ_REDIS_HOST:localhost}
       port: ${SCA4DJ_REDIS_PORT:6379}
+      database: ${SCA4DJ_REDIS_DATABASE:0}
   rabbitmq:
     host: ${SCA4DJ_RABBITMQ_HOST:localhost}
     port: ${SCA4DJ_RABBITMQ_PORT:5672}
+    virtual-host: ${SCA4DJ_RABBITMQ_VHOST:/}
     username: ${SCA4DJ_RABBITMQ_USERNAME:sca4dj}
     password: ${SCA4DJ_RABBITMQ_PASSWORD:sca4dj}
     publisher-confirm-type: correlated
@@ -195,7 +197,7 @@ sca4dj:
         client-passcode: ${SCA4DJ_WEB_REALTIME_STOMP_RELAY_CLIENT_PASSCODE:${SCA4DJ_RABBITMQ_PASSWORD:sca4dj}}
         system-login: ${SCA4DJ_WEB_REALTIME_STOMP_RELAY_SYSTEM_LOGIN:${SCA4DJ_RABBITMQ_USERNAME:sca4dj}}
         system-passcode: ${SCA4DJ_WEB_REALTIME_STOMP_RELAY_SYSTEM_PASSCODE:${SCA4DJ_RABBITMQ_PASSWORD:sca4dj}}
-        virtual-host: ${SCA4DJ_WEB_REALTIME_STOMP_RELAY_VIRTUAL_HOST:/}
+        virtual-host: ${SCA4DJ_WEB_REALTIME_STOMP_RELAY_VIRTUAL_HOST:${SCA4DJ_RABBITMQ_VHOST:/}}
         startup-connect-timeout: ${SCA4DJ_WEB_REALTIME_STOMP_RELAY_STARTUP_CONNECT_TIMEOUT:PT3S}
   iot:
     connection-ttl: ${SCA4DJ_IOT_CONNECTION_TTL:PT30M}
