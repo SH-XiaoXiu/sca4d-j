@@ -27,6 +27,8 @@ class OutboxClaim {
 
     private final @Nullable TreeCode targetHandlerCode;
 
+    private final boolean routeRequired;
+
     private final byte @NotNull [] envelope;
 
     private final long attemptCount;
@@ -46,6 +48,7 @@ class OutboxClaim {
             @NotNull Id outboxId,
             @NotNull Id messageId,
             @NotNull TreeCode messageCode,
+            boolean routeRequired,
             byte @NotNull [] envelope,
             long attemptCount,
             @NotNull String leaseId,
@@ -59,10 +62,15 @@ class OutboxClaim {
         this.handlerRetryRule = handlerRetryRule;
         this.messageId = Objects.requireNonNull(messageId, "Id 不能为空");
         this.messageCode = Objects.requireNonNull(messageCode, "消息编码不能为空");
+        this.routeRequired = routeRequired;
         this.envelope = Arrays.copyOf(Objects.requireNonNull(envelope, "消息信封不能为空"), envelope.length);
         this.attemptCount = attemptCount;
         this.leaseId = Objects.requireNonNull(leaseId, "Outbox 租约标识不能为空");
         this.version = version;
+    }
+
+    boolean routeRequired() {
+        return routeRequired;
     }
 
     @NotNull
@@ -124,6 +132,7 @@ class OutboxClaim {
                 outboxId,
                 messageId,
                 messageCode,
+                routeRequired,
                 envelope,
                 attemptCount,
                 leaseId,
@@ -142,6 +151,7 @@ class OutboxClaim {
                 outboxId,
                 messageId,
                 messageCode,
+                routeRequired,
                 envelope,
                 attemptCount,
                 leaseId,

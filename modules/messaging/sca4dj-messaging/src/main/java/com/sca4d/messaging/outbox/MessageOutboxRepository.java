@@ -30,17 +30,21 @@ public class MessageOutboxRepository {
     /**
      * 在调用方事务内保存一条已经序列化的待发布消息。
      *
+     * @param routeRequired 没有匹配 RabbitMQ 路由时是否按发布失败处理；允许没有订阅者的 Event 传 {@code false}
+     *
      * @throws AffectedRowsMismatchException 新增没有影响一行时抛出
      */
     @AffectedRows(target = "新增 Outbox 消息")
     public void add(
             @NotNull Id messageId,
             @NotNull TreeCode messageCode,
+            boolean routeRequired,
             byte @NotNull [] envelope,
             @NotNull Instant availableAt) {
         mapper.insert(
                 messageId.value(),
                 messageCode,
+                routeRequired,
                 envelope,
                 OutboxStatus.PENDING,
                 availableAt);
@@ -107,6 +111,7 @@ public class MessageOutboxRepository {
                                 Id.of(row.outboxId()),
                                 Id.of(row.messageId()),
                                 row.messageCode(),
+                                row.routeRequired(),
                                 row.envelope(),
                                 row.attemptCount(),
                                 leaseId,

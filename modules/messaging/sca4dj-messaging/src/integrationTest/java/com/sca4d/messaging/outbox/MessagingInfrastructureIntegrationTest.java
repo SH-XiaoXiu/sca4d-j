@@ -1,6 +1,7 @@
 package com.sca4d.messaging.outbox;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.awaitility.Awaitility.await;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -328,6 +329,22 @@ class MessagingInfrastructureIntegrationTest {
                 .isEmpty();
         assertThat(jdbc.queryForObject("SELECT attempt_count FROM messaging_outbox", Long.class)).isEqualTo(2);
         admin.deleteQueue(target);
+    }
+
+    @Test
+    @DisplayName("Event 没有订阅者视为发布成功，Outbox 记录正常变为 SENT")
+    void eventWithoutSubscriberIsPublished() {
+        Event<String> unsubscribed = new Event<>(
+                new EventType<>("TEST/UNSUBSCRIBED/EVENT", 1, String.class),
+                null,
+                NOW,
+                "payload");
+        assertThatCode(() -> bus.dispatch(unsubscribed, DispatchPolicy.immediate())).doesNotThrowAnyException();
+
+        transactions.executeWithoutResult(status -> bus.dispatch(unsubscribed, DispatchPolicy.outbox()));
+        dispatcher.dispatch();
+
+        assertThat(jdbc.queryForObject("SELECT status FROM messaging_outbox", String.class)).isEqualTo("SENT");
     }
 
     @Test

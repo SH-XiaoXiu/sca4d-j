@@ -20,6 +20,8 @@ public class OutboxCandidate {
 
     private final @Nullable TreeCode targetHandlerCode;
 
+    private final boolean routeRequired;
+
     private final byte @NotNull [] envelope;
 
     private final long attemptCount;
@@ -35,6 +37,7 @@ public class OutboxCandidate {
             long outboxId,
             long messageId,
             @NotNull TreeCode messageCode,
+            boolean routeRequired,
             byte @NotNull [] envelope,
             long attemptCount,
             long version,
@@ -47,9 +50,15 @@ public class OutboxCandidate {
         this.handlerRetryRule = handlerRetryRule;
         this.messageId = messageId;
         this.messageCode = Objects.requireNonNull(messageCode, "消息编码不能为空");
+        this.routeRequired = routeRequired;
         this.envelope = Arrays.copyOf(Objects.requireNonNull(envelope, "消息信封不能为空"), envelope.length);
         this.attemptCount = attemptCount;
         this.version = version;
+    }
+
+    /** @return 没有匹配路由时是否按发布失败处理 */
+    public boolean routeRequired() {
+        return routeRequired;
     }
 
     /** @return 本次代理发布记录标识 */

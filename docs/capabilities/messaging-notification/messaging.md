@@ -14,7 +14,7 @@ Messaging 为 `EventHandler` 与 `MessageHandler` 声明 RabbitMQ 主队列和�
 
 `DispatchReceipt` 只证明交接或发布，不表示消费者已经完成业务。
 
-每个 Handler 的 `TreeCode` 在应用内唯一。主队列、业务 exchange 和 DLQ 使用应用隔离名称。同一 Handler 的多个实例竞争消费，不同 Handler 各自获得消息。业务消息通过持久 direct exchange 按消息编码路由。
+每个 Handler 的 `TreeCode` 在应用内唯一。主队列、业务 exchange 和 DLQ 使用应用隔离名称。同一 Handler 的多个实例竞争消费，不同 Handler 各自获得消息。业务消息通过持久 direct exchange 按消息编码路由。Event 允许没有订阅者，没有队列绑定时视为发布成功；命令型 Message 和定向重试必须有匹配路由，否则发布失败。
 
 ```mermaid
 flowchart TB

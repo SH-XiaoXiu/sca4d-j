@@ -110,7 +110,8 @@ flowchart TD
 | 情况 | 记录结果 | 调用方或运维应如何处理 |
 |---|---|---|
 | RabbitMQ 拒绝发布（`IllegalStateException`，消息为 `RabbitMQ 拒绝消息发布: ...`） | `FAILED`，按退避重试 | 查看 `last_error` 与 Broker 状态，修复后记录在退避时间到达后的下一次领取时重新发布 |
-| 没有匹配的路由（`IllegalStateException`，消息为 `RabbitMQ 没有匹配消息路由`） | `FAILED`，按退避重试 | 检查 exchange、routing key 与队列绑定。源码中未定义自动停止发布的条件，记录会持续重试直到路由恢复 |
+| 命令型 Message 或定向重试没有匹配的路由（`IllegalStateException`，消息为 `RabbitMQ 没有匹配消息路由`） | `FAILED`，按退避重试 | 检查 exchange、routing key 与队列绑定。源码中未定义自动停止发布的条件，记录会持续重试直到路由恢复 |
+| Event 没有任何订阅者 | 视为发布成功，写回 `SENT` | Event 是发布订阅语义，允许没有订阅者；Messaging 只记录 DEBUG 日志。登记消息时写入 `route_required`，Event 为 `false`，命令型 Message 和定向重试为 `true`，派发时按该列决定没有路由是否失败 |
 | publisher confirm 超时、被中断或执行失败（`MessagingException`） | `FAILED`，按退避重试 | 检查 Broker 连接和 `confirmTimeout` 设置 |
 | Broker 已接收，但 `SENT` 写回失败 | 记录保持 `FAILED` 并会再次发布 | 同一消息可能被重复发布，主队列消费者必须按原消息标识或稳定业务键去重，见 [Messaging 模块](/capabilities/messaging-notification/messaging) |
 | 派发期间实例崩溃或写回失败 | 租约过期后由任一实例重新领取 | 同一消息可能被重复发布，消费者需要去重 |

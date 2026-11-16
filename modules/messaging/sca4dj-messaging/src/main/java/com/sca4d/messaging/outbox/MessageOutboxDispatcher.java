@@ -83,7 +83,11 @@ public class MessageOutboxDispatcher {
                 // 在事务外等待 mandatory return 和 publisher confirm，再用独立事务写回 SENT。
                 TreeCode handlerCode = message.targetHandlerCode();
                 if (handlerCode == null) {
-                    sender.send(message.messageId(), message.messageCode(), message.envelope());
+                    sender.send(
+                            message.messageId(),
+                            message.messageCode(),
+                            message.envelope(),
+                            message.routeRequired());
                 } else {
                     sender.sendHandler(
                             message.outboxId(),

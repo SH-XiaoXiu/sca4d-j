@@ -30,9 +30,9 @@ class AppInitialMigrationIntegrationTest {
                 .locations("classpath:db/migration")
                 .load();
 
-        assertThat(flyway.migrate().migrationsExecuted).isEqualTo(5);
-        assertThat(flyway.info().applied()).hasSize(5);
-        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("5");
+        assertThat(flyway.migrate().migrationsExecuted).isEqualTo(6);
+        assertThat(flyway.info().applied()).hasSize(6);
+        assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("6");
         assertThat(flyway.migrate().migrationsExecuted).isZero();
         flyway.validate();
 
@@ -48,6 +48,12 @@ class AppInitialMigrationIntegrationTest {
                         String.class))
                 .contains("owner_type", "owner_id", "schema_version", "has_value", "encryption_context_version")
                 .doesNotContain("scope", "account_id");
+        assertThat(
+                jdbc.queryForList(
+                        "SELECT column_name FROM information_schema.columns "
+                                + "WHERE table_schema = 'public' AND table_name = 'messaging_outbox'",
+                        String.class))
+                .contains("route_required");
         assertThat(
                 jdbc.queryForList(
                         "SELECT column_name FROM information_schema.columns "

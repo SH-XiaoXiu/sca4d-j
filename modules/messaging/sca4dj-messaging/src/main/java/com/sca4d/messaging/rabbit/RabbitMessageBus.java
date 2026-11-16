@@ -5,6 +5,7 @@ import static com.sca4d.core.api.messaging.DispatchReceipt.Status.AFTER_COMMIT_R
 import static com.sca4d.core.api.messaging.DispatchReceipt.Status.BROKER_ACCEPTED;
 import static com.sca4d.core.api.messaging.DispatchReceipt.Status.OUTBOX_ENLISTED;
 
+import com.sca4d.core.api.event.Event;
 import com.sca4d.core.api.id.Id;
 import com.sca4d.core.api.id.IdGenerator;
 import com.sca4d.core.api.isolation.AppName;
@@ -84,7 +85,11 @@ public class RabbitMessageBus implements MessageBus {
     private @NotNull DispatchReceipt dispatchNow(@NotNull Message message) {
         Instant now = clock.instant();
         Id messageId = ids.nextId();
-        publisher.send(messageId, message.code(), codec.encode(messageId, message, now, sourceApplication));
+        publisher.send(
+                messageId,
+                message.code(),
+                codec.encode(messageId, message, now, sourceApplication),
+                requiresRoute(message));
         return new DispatchReceipt(messageId, BROKER_ACCEPTED);
     }
 
@@ -95,7 +100,7 @@ public class RabbitMessageBus implements MessageBus {
         byte[] envelope = codec.encode(messageId, message, now, sourceApplication);
         TransactionCallbacks.afterCommit(() -> {
             try {
-                publisher.send(messageId, message.code(), envelope);
+                publisher.send(messageId, message.code(), envelope, requiresRoute(message));
             } catch (RuntimeException exception) {
                 LOG.warn(
                         "事务已提交但允许丢失的业务消息发布失败，本次不重试 | messageId={} messageCode={}",
@@ -117,6 +122,7 @@ public class RabbitMessageBus implements MessageBus {
         outbox.add(
                 messageId,
                 message.code(),
+                requiresRoute(message),
                 codec.encode(messageId, message, now, sourceApplication),
                 availableAt);
         LOG.debug(
@@ -125,6 +131,11 @@ public class RabbitMessageBus implements MessageBus {
                 message.code(),
                 availableAt);
         return new DispatchReceipt(messageId, OUTBOX_ENLISTED);
+    }
+
+    /** Event 允许没有订阅者；其他 Message 是命令，必须有 Handler 接收。 */
+    private static boolean requiresRoute(@NotNull Message message) {
+        return !(message instanceof Event<?>);
     }
 
     private static void requireTransaction(@NotNull String operation) {
