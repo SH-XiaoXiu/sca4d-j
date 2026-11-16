@@ -36,6 +36,9 @@ pending=''
 # shellcheck disable=SC1090
 source "$config"
 prefix=${prefix%/}
+# 环境变量优先于配置文件，便于临时指向其他远端或分支。
+remote=${SCA4DJ_REMOTE:-$remote}
+branch=${SCA4DJ_BRANCH:-$branch}
 
 case $track in
   dev | fixes | frozen) ;;
