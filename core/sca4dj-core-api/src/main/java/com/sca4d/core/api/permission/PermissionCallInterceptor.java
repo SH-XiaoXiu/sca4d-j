@@ -21,8 +21,10 @@ import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CompletionStage;
@@ -83,11 +85,13 @@ public class PermissionCallInterceptor implements CallLifecycle.Around {
             throw new IllegalStateException("权限判断前必须完成业务主体选择");
         }
 
-        // 解析并去重权限声明，同一 `Permission` 在一次调用中只执行一次策略判断。
+        // 解析并去重权限声明，同一 `Permission` 在一次调用中只执行一次策略判断；
+        // 同一个解析器被多个声明引用时，只对这次方法执行解析一次。
         List<Permission> resolvedPermissions = new ArrayList<>();
         Set<Permission> distinctPermissions = new LinkedHashSet<>();
+        Map<Class<?>, Object> resolverResults = new HashMap<>();
         for (RequirePermission requirement : checked.declarations(RequirePermission.class)) {
-            for (Permission permission : resolvePermissions(requirement, checked)) {
+            for (Permission permission : resolvePermissions(requirement, checked, resolverResults)) {
                 if (distinctPermissions.add(permission)) {
                     resolvedPermissions.add(permission);
                 }
@@ -136,8 +140,9 @@ public class PermissionCallInterceptor implements CallLifecycle.Around {
         }
         List<Permission> resolvedPermissions = new ArrayList<>();
         Set<Permission> distinctPermissions = new LinkedHashSet<>();
+        Map<Class<?>, Object> resolverResults = new HashMap<>();
         for (RequirePermission requirement : checked.declarations(RequirePermission.class)) {
-            for (Permission permission : resolvePermissions(requirement, checked)) {
+            for (Permission permission : resolvePermissions(requirement, checked, resolverResults)) {
                 if (distinctPermissions.add(permission)) {
                     resolvedPermissions.add(permission);
                 }
@@ -164,11 +169,13 @@ public class PermissionCallInterceptor implements CallLifecycle.Around {
      *
      * @param requirement 当前权限声明
      * @param execution 当前方法执行
+     * @param resolverResults 本次方法执行内各动态资源解析器已经返回的结果；同一个解析器只调用一次，结果只读
      * @return 非空权限集合
      */
     private @NotNull List<@NotNull Permission> resolvePermissions(
             @NotNull RequirePermission requirement,
-            @NotNull CallExecution execution) {
+            @NotNull CallExecution execution,
+            @NotNull Map<Class<?>, Object> resolverResults) {
         boolean fixedOperation = !requirement.operation().isBlank();
         boolean expression = !requirement.resource().isBlank();
         boolean dynamicResource = requirement.resolver() != NoCallValueResolver.class;
@@ -190,7 +197,9 @@ public class PermissionCallInterceptor implements CallLifecycle.Around {
 
         Object resolved = expression
                 ? expressionResolver.resolve(requirement.resource(), execution)
-                : resolverLookup.resolver(requirement.resolver()).resolve(execution);
+                : resolverResults.computeIfAbsent(
+                        requirement.resolver(),
+                        type -> resolverLookup.resolver(requirement.resolver()).resolve(execution));
         if (expression && !(resolved instanceof Collection<?>)) {
             return List.of(new Permission(reference(resolved, requirement.resourceType()), action));
         }

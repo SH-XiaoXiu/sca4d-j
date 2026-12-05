@@ -990,6 +990,34 @@ class CallInvokerTest {
     }
 
     @Test
+    @DisplayName("Resolves A Shared Resource Resolver Once For Several Permission Declarations")
+    void resolvesSharedResolverOncePerExecution() throws Exception {
+        List<String> events = new ArrayList<>();
+        AtomicInteger resolutions = new AtomicInteger();
+        CallInvoker executor = batchExecutor(events, null, new BatchResourcesResolver() {
+            @Override
+            public Collection<Resource> resolve(CallExecution execution) {
+                resolutions.incrementAndGet();
+                return super.resolve(execution);
+            }
+        });
+        Method method = SharedResolverService.class.getDeclaredMethod("update", List.class);
+
+        String result = execute(
+                executor,
+                Call.system("shared-resolver", NOW, new SystemPrincipal(1, TreeCode.ofSegment("MAIN"))),
+                SharedResolverService.class,
+                method,
+                new Object[] {List.of(1L)},
+                () -> "done");
+
+        assertEquals("done", result);
+        assertEquals(1, resolutions.get());
+        // 同一资源的读取和修改是两个不同动作，两项判断都要执行，只是不再重复解析资源。
+        assertEquals(2, events.stream().filter(event -> event.equals("permission-1")).count());
+    }
+
+    @Test
     @DisplayName("Stops A Resource Batch At The First Denied Permission")
     void stopsResourceBatchAtFirstDeniedPermission() throws Exception {
         List<String> events = new ArrayList<>();
@@ -1621,6 +1649,18 @@ class CallInvokerTest {
 
         @RequirePermission(resolver = BatchResourcesResolver.class, action = Action.READ_VALUE)
         private String read(List<Long> ids) {
+            return ids.toString();
+        }
+    }
+
+    /**
+     * 对同一批动态资源声明读取和修改两个动作的测试服务。
+     */
+    private static class SharedResolverService {
+
+        @RequirePermission(resolver = BatchResourcesResolver.class, action = Action.READ_VALUE)
+        @RequirePermission(resolver = BatchResourcesResolver.class, action = Action.UPDATE_VALUE)
+        private String update(List<Long> ids) {
             return ids.toString();
         }
     }
