@@ -16,6 +16,7 @@ import com.sca4d.core.spring.id.SnowflakeIdGenerator;
 import com.sca4d.core.spring.persistence.batch.SqlBatchProperties;
 import com.sca4d.core.spring.persistence.batch.SqlBatches;
 import com.sca4d.core.spring.persistence.mybatis.LocalizedFieldsTypeHandler;
+import com.sca4d.core.spring.persistence.mybatis.TreeCodeTypeHandler;
 import org.apache.ibatis.session.Configuration;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.apache.ibatis.type.JdbcType;
@@ -67,7 +68,8 @@ class ConfigurationPersistenceIntegrationTest {
 
     /**
      * 用 `dictionary-settings.sql` 创建表，注册 `DictionaryMapper.xml` 与 `SettingMapper.xml`，
-     * 并通过 `LocalizedFieldsTypeHandler` 处理 `LocalizedFields` 字段。
+     * 并与 `CoreMyBatisAutoConfiguration` 一致地通过 `LocalizedFieldsTypeHandler` 处理 `LocalizedFields` 字段、
+     * 通过 `TreeCodeTypeHandler` 处理设置归属者类型。
      */
     @BeforeAll
     static void initialize() throws Exception {
@@ -86,6 +88,7 @@ class ConfigurationPersistenceIntegrationTest {
         configuration.setMapUnderscoreToCamelCase(true);
         configuration.getTypeHandlerRegistry()
                 .register(LocalizedFields.class, JdbcType.OTHER, new LocalizedFieldsTypeHandler(new ObjectMapper()));
+        configuration.getTypeHandlerRegistry().register(TreeCode.class, JdbcType.VARCHAR, new TreeCodeTypeHandler());
         factory.setConfiguration(configuration);
         factory.setMapperLocations(
                 new ClassPathResource("mapper/core/DictionaryMapper.xml"),
