@@ -9,7 +9,6 @@ import com.sca4d.core.api.call.NoCallValueResolver;
 import com.sca4d.core.api.call.SPICallValueResolver;
 import com.sca4d.core.api.error.CoreErrorCode;
 import com.sca4d.core.api.error.exception.BusinessException;
-import com.sca4d.core.api.exception.CoreApiException;
 import com.sca4d.core.api.identity.Principal;
 import com.sca4d.core.api.name.code.TreeCode;
 import com.sca4d.core.api.resource.Resource;
@@ -17,8 +16,6 @@ import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.math.BigDecimal;
-import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -201,7 +198,7 @@ public class PermissionCallInterceptor implements CallLifecycle.Around {
                         requirement.resolver(),
                         type -> resolverLookup.resolver(requirement.resolver()).resolve(execution));
         if (expression && !(resolved instanceof Collection<?>)) {
-            return List.of(new Permission(reference(resolved, requirement.resourceType()), action));
+            return List.of(new Permission(Resource.Ref.declared(resolved, requirement.resourceType(), ""), action));
         }
         if (!(resolved instanceof Collection<?> resources)) {
             throw new IllegalStateException(
@@ -218,7 +215,7 @@ public class PermissionCallInterceptor implements CallLifecycle.Around {
         List<Permission> permissions = new ArrayList<>(resources.size());
         for (Object value : resources) {
             if (expression) {
-                permissions.add(new Permission(reference(value, requirement.resourceType()), action));
+                permissions.add(new Permission(Resource.Ref.declared(value, requirement.resourceType(), ""), action));
                 continue;
             }
             if (!(value instanceof Resource resource)) {
@@ -229,46 +226,6 @@ public class PermissionCallInterceptor implements CallLifecycle.Around {
             permissions.add(new Permission(resource, action));
         }
         return permissions;
-    }
-
-    /**
-     * 把权限表达式的返回值转换为 Permission 使用的 Resource。
-     *
-     * <p>{@link Resource} 必须与 {@code resourceType} 的类型一致；正整数或非空文本只作为标识，并与 {@code resourceType} 组成 {@link Resource.Ref}。
-     *
-     * @param value 表达式或解析器返回的单个资源值
-     * @param resourceType 注解声明的资源类型，可以为空白，但标识值要求它非空
-     * @return 可以交给权限策略判断的资源
-     * @throws IllegalStateException 资源类型不一致、标识不是正整数或非空文本，或缺少必需的资源类型时抛出
-     * @throws CoreApiException 数字标识无法精确转换为整数时抛出
-     */
-    private static @NotNull Resource reference(@NotNull Object value, @NotNull String resourceType) {
-        if (value instanceof Resource resource) {
-            if (!resourceType.isBlank() && !TreeCode.of(resourceType).equals(resource.type())) {
-                throw new IllegalStateException("资源值与声明的 resourceType 不一致");
-            }
-            return resource;
-        }
-        if (resourceType.isBlank()) {
-            throw new IllegalStateException("权限资源标识必须声明 resourceType");
-        }
-        String id;
-        if (value instanceof Number number) {
-            try {
-                BigInteger integer = new BigDecimal(number.toString()).toBigIntegerExact();
-                if (integer.signum() <= 0) {
-                    throw new IllegalStateException("权限资源标识必须是正整数");
-                }
-                id = integer.toString();
-            } catch (ArithmeticException | NumberFormatException exception) {
-                throw new CoreApiException("权限资源标识必须是正整数", exception);
-            }
-        } else if (value instanceof String text && !text.isBlank()) {
-            id = text.trim();
-        } else {
-            throw new IllegalStateException("权限资源必须是 Resource、正整数或非空文本标识");
-        }
-        return new Resource.Ref(resourceType, id);
     }
 
 }
