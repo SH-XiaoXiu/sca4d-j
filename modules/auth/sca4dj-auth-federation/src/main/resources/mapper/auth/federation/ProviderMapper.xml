@@ -32,7 +32,7 @@
              unlinked_identity_action, auto_link_verified_email, i18n, icon_reference)
         VALUES
             (#{code}, #{protocol}, #{status}, #{loginPageVisible}, #{displayOrder},
-             #{unlinkedIdentityAction}, #{autoLinkVerifiedEmail}, #{i18n,jdbcType=OTHER}, #{iconReference})
+             #{unlinkedIdentityAction}, #{autoLinkVerifiedEmail}, CAST(#{i18n} AS JSONB), #{iconReference})
     </insert>
     <update id="update">
         UPDATE auth_federated_provider

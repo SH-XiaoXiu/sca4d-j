@@ -45,7 +45,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import java.util.List;
 import java.util.Map;
 
-/** 验证联邦身份资料更新、账号清理及协议配置替换的持久化不变量。 */
+/** 验证联邦登录源译文与协议配置的持久化，以及联邦身份的更新和清理。 */
 @Testcontainers
 class FederatedPersistenceIntegrationTest {
     @Container
@@ -128,7 +128,33 @@ class FederatedPersistenceIntegrationTest {
         jdbc.execute(
                 "TRUNCATE auth_federated_identity, auth_federated_provider_configuration, auth_federated_provider RESTART IDENTITY");
         jdbc.update(
-                "INSERT INTO auth_federated_provider (id, code, protocol, i18n) VALUES (1, 'first', 'OIDC', '{}'::jsonb), (2, 'second', 'OIDC', '{}'::jsonb)");
+                "INSERT INTO auth_federated_provider (code, protocol, i18n) VALUES ('first', 'OIDC', '{}'::jsonb), ('second', 'OIDC', '{}'::jsonb)");
+    }
+
+    @Test
+    @DisplayName("使用默认 PostgreSQL 参数绑定新增联邦登录源并读回译文")
+    void createsProviderWithLocalizedText() {
+        Map<String, Map<String, String>> translations = Map.of(
+                "zh-CN",
+                Map.of("name", "企业登录", "buttonText", "使用企业账号登录"),
+                "en-US",
+                Map.of("name", "Enterprise login", "buttonText", "Sign in with an enterprise account"));
+        FederatedProvider provider = new FederatedProvider(
+                3,
+                "localized",
+                FederatedProviderProtocol.OIDC,
+                FederatedProviderStatus.DISABLED,
+                false,
+                0,
+                FederatedUnlinkedIdentityAction.REJECT,
+                false,
+                translations,
+                null,
+                new Version(1));
+
+        providers.insert(provider);
+
+        assertThat(providers.findByCode(provider.code()).orElseThrow().i18n()).isEqualTo(translations);
     }
 
     @Test
