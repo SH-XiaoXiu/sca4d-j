@@ -75,6 +75,7 @@ dependencies {
 | `modules/iot/sca4dj-iot-emqx` | EMQX HTTP 回调、MQTT 运行时、Topic 与协议转换 | `implementation` |
 | `modules/iot/sca4dj-iot-timescale` | 独立 TimescaleDB 的 Telemetry 与事件历史 | `implementation` |
 | `modules/web-realtime/sca4dj-web-realtime` | SSE、WebSocket 票据、STOMP 和节点路由 | `implementation` |
+| `modules/im/sca4dj-im` | 会话、消息、成员已读位图和提交后实时推送 | `implementation` |
 | `modules/messaging/sca4dj-messaging` | RabbitMQ 与 PostgreSQL Outbox | `runtimeOnly` |
 | `modules/job/sca4dj-job` | 持久化 Job run 与 worker | `runtimeOnly` |
 | `modules/scheduling/sca4dj-scheduling-quartz` | 代码计划与 Quartz 集群调度 | `runtimeOnly` |

@@ -291,6 +291,10 @@ const themeConfig = {
     '/reference/': referenceSidebar,
     '/requirements/': requirementsSidebar,
     '/ai-collaboration/': aiCollaborationSidebar,
+    '/capabilities/im/': [
+      { text: '即时消息', link: '/capabilities/im/' },
+      { text: 'IM 模块', link: '/capabilities/im/im' }
+    ],
     '/': homeSidebar
   },
   outline: { label: '本页内容', level: [2, 3] },

@@ -159,6 +159,7 @@ com.example.document.DocumentErrorCode
 - EmailNotificationErrorCode：`3000` 至 `3099`；
 - NotificationErrorCode：`3100` 至 `3199`；
 - SmsNotificationErrorCode：`3200` 至 `3299`；
-- X509ErrorCode：`3300` 至 `3399`。
+- X509ErrorCode：`3300` 至 `3399`；
+- ImErrorCode：`3600` 至 `3699`。
 
 示例应用的 SystemDictionaryErrorCode 使用 `4000` 至 `4009`。

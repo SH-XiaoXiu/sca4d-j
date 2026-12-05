@@ -21,6 +21,7 @@ rootProject.name = "sca4d-j"
 include("core:sca4dj-core-api")
 include("core:sca4dj-core-spring")
 include("modules:iam:sca4dj-iam")
+include("modules:im:sca4dj-im")
 include("modules:auth:sca4dj-auth")
 include("modules:auth:sca4dj-auth-password")
 include("modules:auth:sca4dj-auth-passkey")

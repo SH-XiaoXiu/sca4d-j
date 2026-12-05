@@ -12,6 +12,7 @@
 | [文件与存储](/capabilities/file-storage/) | 文件生命周期、文件服务以及 Local、MinIO 存储实现 |
 | [任务与调度](/capabilities/jobs-scheduling/) | Pipeline、Job、流程状态和 Quartz 调度 |
 | [实时通信与 Gateway](/capabilities/realtime-gateway/) | SSE、STOMP、订阅策略和独立 Gateway |
+| [即时通讯](/capabilities/im/) | 会话、参与方、成员、消息序号、已读位图和实时推送 |
 | [IoT](/capabilities/iot/) | 设备生命周期、运行状态、历史数据、调度、EMQX、MQTT 和 TimescaleDB |
 | [运行与可观测性](/capabilities/operations-observability/) | 日志开发规则、审计和系统管理接口 |
 

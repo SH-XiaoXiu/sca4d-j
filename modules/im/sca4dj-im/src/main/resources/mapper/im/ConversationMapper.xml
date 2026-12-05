@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sca4d.im.mapper.ConversationMapper">
+    <sql id="columns">
+        id, kind, subject_type, subject_id, last_seq, last_message_id, created_at
+    </sql>
+    <select id="selectIdByPartyKey" resultType="long">
+        SELECT id FROM im_conversation WHERE party_key = #{partyKey}
+    </select>
+    <insert id="insert">
+        INSERT INTO im_conversation (id, kind, party_key, subject_type, subject_id, created_at, updated_at)
+        VALUES (#{id}, #{kind}, #{partyKey}, #{subjectType}, #{subjectId}, #{createdAt}, #{createdAt})
+        ON CONFLICT (party_key) WHERE party_key IS NOT NULL DO NOTHING
+    </insert>
+    <!-- 行锁必须每次实际执行，不能命中 MyBatis 会话缓存。 -->
+    <select id="selectForUpdate" resultType="com.sca4d.im.mapper.ConversationState" flushCache="true" useCache="false">
+        SELECT <include refid="columns"/> FROM im_conversation WHERE id = #{id} FOR UPDATE
+    </select>
+    <select id="selectByIds" resultType="com.sca4d.im.mapper.ConversationState">
+        SELECT <include refid="columns"/> FROM im_conversation
+        WHERE id IN <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </select>
+    <update id="updateSubject">
+        UPDATE im_conversation SET subject_type = #{subjectType}, subject_id = #{subjectId} WHERE id = #{id}
+    </update>
+    <!-- 递增并返回递增前的值；更新语句同时持有会话行锁，保证槽位不重复。 -->
+    <select id="allocateSlot" resultType="int" flushCache="true" useCache="false">
+        UPDATE im_conversation SET next_slot = next_slot + 1 WHERE id = #{id} RETURNING next_slot - 1
+    </select>
+    <update id="updateLastMessage">
+        UPDATE im_conversation
+        SET last_seq = #{seq}, last_message_id = #{messageId}, last_message_at = #{sentAt}
+        WHERE id = #{id}
+    </update>
+</mapper>
