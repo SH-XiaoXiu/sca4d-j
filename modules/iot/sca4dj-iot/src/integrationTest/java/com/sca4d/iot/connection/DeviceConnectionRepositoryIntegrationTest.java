@@ -252,6 +252,37 @@ class DeviceConnectionRepositoryIntegrationTest {
     }
 
     @Test
+    @DisplayName("跨多个脚本批次的查询把每个连接还原到对应 Device")
+    void mapsConnectionsToTheirDevicesAcrossScriptBatches() {
+        DeviceConnectionRepository repository = repository(Clock.fixed(NOW, ZoneOffset.UTC));
+        List<Long> deviceIds = LongStream.rangeClosed(1, 450).boxed().toList();
+        for (long deviceId : deviceIds) {
+            if (deviceId % 3 == 0) {
+                repository.connected(
+                        new DeviceConnection(
+                                new DeviceConnectionId("batch-" + deviceId),
+                                deviceId,
+                                DeviceConnectionProtocol.MQTT,
+                                null,
+                                DeviceAccessMethod.anonymous(),
+                                NOW));
+            }
+        }
+
+        Map<Long, List<DeviceConnection>> result = repository.connections(deviceIds);
+
+        assertThat(result).hasSize(450);
+        result.forEach((deviceId, connections) -> {
+            if (deviceId % 3 == 0) {
+                assertThat(connections).extracting(connection -> connection.id().value())
+                        .containsExactly("batch-" + deviceId);
+            } else {
+                assertThat(connections).isEmpty();
+            }
+        });
+    }
+
+    @Test
     @DisplayName("查询删除过期索引和缺少主记录的索引")
     void removesExpiredAndDanglingIndexes() {
         DeviceConnectionRepository writer = repository(Clock.fixed(NOW, ZoneOffset.UTC));
@@ -314,7 +345,9 @@ class DeviceConnectionRepositoryIntegrationTest {
                 Duration.ofMinutes(1),
                 new DeviceChangeNotifier(() -> List.of()),
                 new RedisBatches(new RedisPipelineProperties()),
-                messages);
+                messages,
+                new ConnectionPresentDeviceOnlinePolicy(),
+                true);
     }
 
     /** 创建 Device 71 不使用 Session 的 MQTT 连接信息。 */

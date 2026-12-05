@@ -56,3 +56,10 @@ public class ThermostatDetailQuery {
 ## 扩展方式
 
 本查询由 IoT API 固定提供。具体应用不替换 `DeviceRuntimeQueryService` 的实现。应用需要不同的展示结果时，在应用层转换 `DeviceRuntimeSnapshot`，不在 IoT 模块中新增字段。
+
+
+## 批量读取在线状态
+
+支持截止时间的在线策略可以通过 DeviceConnectionQueryService 的 `onlineDeviceIds(ids)` 或 `allOnlineDeviceIds()` 读取 Redis 在线索引。连接登记、续期、断开和对账会维护索引。读取默认关闭。部署所有实例后，调用 DeviceConnectionRepository 的 `rebuildOnlineIndex()` 重建索引，再设置 `sca4dj.iot.connection.online-index.enabled=true` 开启读取。
+
+索引不可用时，调用方使用 `connections(ids)` 并交由 DeviceOnlinePolicy 判断。连接记录因 Redis 淘汰等原因提前消失时，索引可能继续报告在线至原截止时间。下发设备操作等需要准确状态的操作仍使用连接明细判断。

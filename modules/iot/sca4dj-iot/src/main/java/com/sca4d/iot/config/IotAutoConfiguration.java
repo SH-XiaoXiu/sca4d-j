@@ -79,8 +79,10 @@ import com.sca4d.iot.state.ReportedStateService;
 import org.apache.ibatis.type.JdbcType;
 import org.mybatis.spring.annotation.MapperScan;
 import org.mybatis.spring.boot.autoconfigure.ConfigurationCustomizer;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.SmartInitializingSingleton;
+import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -340,7 +342,8 @@ public class IotAutoConfiguration {
             IotProperties properties,
             DeviceChangeNotifier changes,
             RedisBatches redisBatches,
-            MessageBus messages) {
+            MessageBus messages,
+            DeviceOnlinePolicy onlinePolicy) {
         properties.validate();
         return new DeviceConnectionRepository(
                 redis,
@@ -348,7 +351,19 @@ public class IotAutoConfiguration {
                 properties.getConnectionTtl(),
                 changes,
                 redisBatches,
-                messages);
+                messages,
+                onlinePolicy,
+                properties.getConnection().getOnlineIndex().isEnabled());
+    }
+
+    /** @return 启用在线设备索引读取时，在启动阶段按当前连接幂等重建一次索引 */
+    @Bean
+    @ConditionalOnProperty(prefix = "sca4dj.iot.connection.online-index", name = "enabled", havingValue = "true")
+    ApplicationRunner onlineDeviceIndexRebuild(DeviceConnectionRepository connections) {
+        return arguments -> {
+            long devices = connections.rebuildOnlineIndex();
+            LoggerFactory.getLogger(IotAutoConfiguration.class).info("在线设备索引已重建 | devices={}", devices);
+        };
     }
 
     /** @return 连接投影非空时判定在线的默认策略 */
