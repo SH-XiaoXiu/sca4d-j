@@ -214,6 +214,10 @@ class MessagingInfrastructureIntegrationTest {
     }
 
     private void startConsumers() {
+        startConsumers(List.of(primary, copy));
+    }
+
+    private void startConsumers(List<TestHandler> handlers) {
         consumers = new RabbitHandlerContainers(
                 connection,
                 topology,
@@ -223,7 +227,7 @@ class MessagingInfrastructureIntegrationTest {
                 manager,
                 clock,
                 retryRules,
-                List.of(primary, copy),
+                handlers,
                 List.of());
         consumers.start();
     }
@@ -267,6 +271,10 @@ class MessagingInfrastructureIntegrationTest {
     @Test
     @DisplayName("交接提交后 ACK 连接中断，原消息重投不重复登记或执行已知旧尝试")
     void survivesAckFailureAfterCommit() {
+        // 只启动 primary，保证第一次提交是它的 Handler 事务，故障落在随后的重试交接事务上。
+        consumers.stop();
+        startConsumers(List.of(primary));
+        manager.skippedCommits.set(1);
         manager.afterCommit.set(connection::resetConnection);
         Id messageId = bus.dispatch(event(), DispatchPolicy.immediate()).messageId();
         await().atMost(Duration.ofSeconds(15)).untilAsserted(() -> {
@@ -283,6 +291,10 @@ class MessagingInfrastructureIntegrationTest {
     @Test
     @DisplayName("交接事务失败时保留 Broker 消息并最终恢复登记")
     void retainsOriginalMessageWhenCommitFails() {
+        // 只启动 primary，保证第一次提交是它的 Handler 事务，故障落在随后的重试交接事务上。
+        consumers.stop();
+        startConsumers(List.of(primary));
+        manager.skippedCommits.set(1);
         manager.beforeCommit.set(() -> {
             throw new TransactionSystemException("injected commit failure");
         });
@@ -421,6 +433,27 @@ class MessagingInfrastructureIntegrationTest {
         assertThat(retryRows()).isEqualTo(1);
     }
 
+    @Test
+    @DisplayName("Handler 在容器事务内登记 Outbox 消息，正常返回后提交，抛出异常时回滚")
+    void runsHandlerInsideTransaction() {
+        EventType<String> derived = new EventType<>("TEST/HANDLER/DERIVED", 1, String.class);
+        Event<String> derivedEvent = new Event<>(derived, null, NOW, "derived");
+        primary.action = incoming -> {
+            bus.dispatch(derivedEvent, DispatchPolicy.outbox());
+            return HandlingDecision.acknowledge();
+        };
+        bus.dispatch(event(), DispatchPolicy.immediate());
+        await().atMost(Duration.ofSeconds(10)).untilAsserted(() -> assertThat(derivedRows(derived)).isEqualTo(1));
+
+        primary.action = incoming -> {
+            bus.dispatch(derivedEvent, DispatchPolicy.outbox());
+            throw new IllegalStateException("injected handler failure");
+        };
+        bus.dispatch(event(), DispatchPolicy.immediate());
+        await().atMost(Duration.ofSeconds(10)).untilAsserted(() -> assertThat(retryRows()).isEqualTo(1));
+        assertThat(derivedRows(derived)).isEqualTo(1);
+    }
+
     /** 无限消费规则按序列等待，末项持续复用，成功后停止登记。 */
     @Test
     void repeatsLastSequenceIntervalUntilSuccessfulConsumption() {
@@ -478,6 +511,14 @@ class MessagingInfrastructureIntegrationTest {
                         Integer.class));
     }
 
+    private int derivedRows(EventType<String> type) {
+        return Objects.requireNonNull(
+                jdbc.queryForObject(
+                        "SELECT count(*) FROM messaging_outbox WHERE message_code = ? AND target_handler_code IS NULL",
+                        Integer.class,
+                        type.code().format(NameFormat.COLON)));
+    }
+
     private Instant nextAt(long attempt) {
         return Objects
                 .requireNonNull(
@@ -498,12 +539,18 @@ class MessagingInfrastructureIntegrationTest {
 
         private final AtomicReference<Runnable> afterCommit = new AtomicReference<>();
 
+        private final AtomicInteger skippedCommits = new AtomicInteger();
+
         private FaultTransactions(DataSource source) {
             super(source);
         }
 
         @Override
         protected void doCommit(@NotNull DefaultTransactionStatus status) {
+            if (skippedCommits.getAndUpdate(count -> Math.max(0, count - 1)) > 0) {
+                super.doCommit(status);
+                return;
+            }
             Runnable before = beforeCommit.getAndSet(null);
             if (before != null)
                 before.run();

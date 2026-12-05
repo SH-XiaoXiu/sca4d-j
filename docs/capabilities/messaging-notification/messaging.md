@@ -124,6 +124,8 @@ class MemberJoinedHandler implements EventHandler<MemberJoined> {
 
 应用提供 `EventHandler<T>` 或 `MessageHandler<M>` 的 Spring Bean。Messaging 自动配置通过 `List<EventHandler<?>>` 与 `List<MessageHandler<?>>` 接收全部实现。每个 Handler 声明自己的主队列、业务 exchange 绑定和 DLQ。消费侧按至少一次投递设计，Handler 必须使用 `messageId` 或稳定业务键保护副作用。
 
+Messaging 在一个数据库事务内执行每次 `handleEvent` 或 `MessageHandler.handle`。Handler 可以在其中直接写库，也可以调用 `DispatchPolicy.outbox()` 或 `DispatchPolicy.afterCommit()` 发布后续消息，这些写入随事务一起提交。Handler 正常返回时提交，包括返回重试决定；抛出异常时回滚，并按 `retryRule()` 交接重试。Handler 上不需要再声明 `@Transactional`。
+
 消息编解码由应用提供 `MessageCodec<?>` Bean。Messaging 通过 `List<MessageCodec<?>>` 收集 Codec，按消息编码分组，并按协议版本选择。
 
 交换机、队列和 DLQ 由 `RabbitMessageTopology` 根据 Handler 声明登记，框架在启动时声明这些对象。业务代码不在发布或消费路径中临时创建交换机和队列。
