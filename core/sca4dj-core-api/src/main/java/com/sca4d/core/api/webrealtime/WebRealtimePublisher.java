@@ -9,10 +9,11 @@ import org.jetbrains.annotations.NotNull;
 public interface WebRealtimePublisher {
 
     /**
-     * 发布实时消息；存在活跃事务时在提交后发布，否则立即发布。
+     * 发布实时消息。投递时机由 policy 决定：`DispatchPolicy.afterCommit()` 在事务提交后投递，没有事务时立即投递；回滚时不投递。
      *
      * @param target 由共享索引解析的目标
      * @param event 发送给浏览器的业务事件
+     * @param policy 投递时机，通常使用 `DispatchPolicy.afterCommit()`
      */
     @NotNull
     DispatchReceipt publish(

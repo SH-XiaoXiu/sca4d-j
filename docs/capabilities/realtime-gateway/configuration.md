@@ -19,6 +19,7 @@ WebRealtimeProperties 绑定配置前缀 `sca4dj.web-realtime`。Spring Boot 使
 | `stompConnectTimeout` | `PT10S` |
 | `inboundFrameMaxBytes` | `65536` |
 | `allowedOrigins` | `http://localhost:5173` |
+| `allowMissingOrigin` | `false` |
 | `stomp.mode` | `NODE_ROUTED` |
 | `stomp.sendBufferMaxBytes` | `262144` |
 | `stomp.sendTimeLimit` | `PT10S` |
@@ -27,14 +28,21 @@ WebRealtimeProperties 绑定配置前缀 `sca4dj.web-realtime`。Spring Boot 使
 | `stomp.channelQueueMaxBytes` | `16777216` |
 | `stomp.connectionQueueCapacity` | `64` |
 | `stomp.connectionQueueMaxBytes` | `1048576` |
+| `stomp.heartbeat` | `PT10S` |
 
 `node.transport`（配置键 `sca4dj.web-realtime.node.transport`）接受 `LOCAL` 或 `RABBIT`。`LOCAL` 只投递当前 JVM 的连接，不能用于多个应用实例。`RABBIT` 直接投递本机连接，并通过 RabbitMQ 临时节点队列投递其他实例的连接。
+
+`allowMissingOrigin` 为 `true` 时，不带 `Origin` 头的 WebSocket 握手可以继续检查票据。浏览器总会发送 `Origin`，页面脚本也不能去掉它，所以浏览器仍按 `allowedOrigins` 检查；这项设置只让移动 APP 等原生客户端不必伪造来源。原生客户端仍然需要一次性票据。
+
+握手拦截器把 `Origin` 与请求自身来源（协议、主机、端口）相同的握手按同源接受，不要求它在 `allowedOrigins` 中。经 Gateway 转发时，Gateway 的 WebSocket 客户端（Reactor Netty）在握手请求没有 `Origin` 时，会按上游地址补出 `Origin: http://<上游主机:端口>`，不带 `Origin` 的原生客户端因此以同源身份通过，不受 `allowMissingOrigin` 限制。仍然拒绝：不在 `allowedOrigins` 中的其他 `Origin`，包括只有端口或协议不同的值。
 
 `sseMaxSubscriptions` 限制一个 SSE 连接提交的订阅数，超过时连接请求被拒绝。时长和数量必须为正数，Origin 列表不能为空且不能包含空白项。`leaseDuration`、`heartbeatInterval`、`sseConnectionTimeout` 和 `ticketTtl` 以毫秒计算，不能短于 1 毫秒或超过 Java `long` 的毫秒表示范围。`nodeMessageTtl`、`stompConnectTimeout`、`stomp.sendTimeLimit` 和 `stomp.relay.startupConnectTimeout` 最终传给 Spring、RabbitMQ 或 Socket 的 int 类型毫秒参数，必须在 1 至 2147483647 毫秒之间。
 
 `NODE_ROUTED` 使用 Spring simple broker。`BROKER_RELAY` 使用 `stomp.relay.host`、`port`、`clientLogin`、`clientPasscode`、`systemLogin`、`systemPasscode`、`virtualHost` 和 `startupConnectTimeout` 连接 RabbitMQ STOMP plugin。`stomp.relay.port` 必须在 1 到 65535 之间。relay 未配置时默认连接 `localhost` 的 `61613` 端口，`virtualHost` 为 `/`，`startupConnectTimeout` 为 `PT3S`。生产环境必须配置完整的实际 Origin。relay 凭据不能写入版本库。
 
 STOMP 入站、出站分别维护工作线程和容量预算。同一方向内，同一连接的消息串行执行，不同连接可以并发。`channelQueueCapacity` 限制当前方向全部连接尚未完成的消息数，`connectionQueueCapacity` 限制其中单个连接的消息数。`channelQueueMaxBytes` 和 `connectionQueueMaxBytes` 按载荷字节数限制内存；文本载荷按 UTF-8 最大可能字节数保守计入。通道和连接预算不能替代单帧限制，也不是整个 JVM 的内存上限。数量与字节预算都包含正在执行的消息，一条消息的全部通道订阅处理器执行结束后才归还预算。
+
+`stomp.heartbeat` 是 `NODE_ROUTED` 模式下服务端发送心跳、并期望收到客户端心跳的间隔，在 `CONNECTED` 帧中声明为 `heart-beat:<毫秒>,<毫秒>`。客户端按 STOMP 1.2 规则与它协商；连续约三个间隔收不到客户端任何帧时，Spring 关闭连接。心跳由模块自己的单线程调度器 `webRealtimeHeartbeatScheduler` 执行。`BROKER_RELAY` 模式的心跳由 RabbitMQ STOMP plugin 与客户端协商，不使用这项配置。
 
 `channelWorkerCount` 允许 1 至 64；两项消息容量允许 1 至 65536；两项字节预算允许 1 字节至 1 GiB。单连接设置超过通道设置时，仍受通道总预算约束。
 

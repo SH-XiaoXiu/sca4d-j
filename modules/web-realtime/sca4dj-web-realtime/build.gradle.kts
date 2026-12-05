@@ -37,6 +37,7 @@ dependencies {
 
     testImplementation(libs.spring.boot.starter.test)
     testRuntimeOnly(libs.jackson.datatype.jsr310)
+    testRuntimeOnly(libs.jakarta.servlet)
     add("integrationTestImplementation", libs.spring.boot.testcontainers)
     add("integrationTestImplementation", libs.bucket4j.redisson)
     add("integrationTestImplementation", libs.spring.amqp)

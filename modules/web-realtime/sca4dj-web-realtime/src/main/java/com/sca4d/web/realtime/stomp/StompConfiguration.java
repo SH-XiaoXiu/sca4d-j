@@ -12,6 +12,7 @@ import org.springframework.messaging.converter.MessageConverter;
 import org.springframework.messaging.simp.config.ChannelRegistration;
 import org.springframework.messaging.simp.config.MessageBrokerRegistry;
 import org.springframework.messaging.simp.config.StompBrokerRelayRegistration;
+import org.springframework.scheduling.TaskScheduler;
 import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBroker;
 import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
 import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
@@ -38,11 +39,17 @@ public class StompConfiguration implements WebSocketMessageBrokerConfigurer {
 
     private final @NotNull StompOutboundInterceptor outboundInterceptor;
 
+    private final @NotNull TaskScheduler heartbeatScheduler;
+
     private final @NotNull TicketHandshakeInterceptor handshakeInterceptor;
 
     private final @NotNull WebSocketSessions sockets;
 
-    /** 创建 Spring STOMP 基础设施配置。 */
+    /**
+     * 创建 Spring STOMP 基础设施配置。
+     *
+     * @param heartbeatScheduler 只用于 simple broker 发送和检查 STOMP 心跳的调度器
+     */
     public StompConfiguration(
             @NotNull WebRealtimeProperties properties,
             @NotNull TicketHandshakeInterceptor handshakeInterceptor,
@@ -51,7 +58,8 @@ public class StompConfiguration implements WebSocketMessageBrokerConfigurer {
             @NotNull StompOutboundInterceptor outboundInterceptor,
             @NotNull ObjectMapper objectMapper,
             @Qualifier("stompInboundDispatcher") @NotNull StompChannelDispatcher inboundDispatcher,
-            @Qualifier("stompOutboundDispatcher") @NotNull StompChannelDispatcher outboundDispatcher) {
+            @Qualifier("stompOutboundDispatcher") @NotNull StompChannelDispatcher outboundDispatcher,
+            @Qualifier("webRealtimeHeartbeatScheduler") @NotNull TaskScheduler heartbeatScheduler) {
         this.properties = Objects.requireNonNull(properties, "Web Realtime 配置不能为空");
         this.handshakeInterceptor = Objects.requireNonNull(handshakeInterceptor, "WebSocket 握手拦截器不能为空");
         this.sockets = Objects.requireNonNull(sockets, "WebSocket 连接句柄不能为空");
@@ -60,6 +68,7 @@ public class StompConfiguration implements WebSocketMessageBrokerConfigurer {
         this.objectMapper = Objects.requireNonNull(objectMapper, "ObjectMapper 不能为空");
         this.inboundDispatcher = Objects.requireNonNull(inboundDispatcher, "STOMP 入站分派器不能为空");
         this.outboundDispatcher = Objects.requireNonNull(outboundDispatcher, "STOMP 出站分派器不能为空");
+        this.heartbeatScheduler = Objects.requireNonNull(heartbeatScheduler, "STOMP 心跳调度器不能为空");
     }
 
     /** 注册固定 `/events/ws` 原生 WebSocket STOMP 入口，不启用 SockJS。 */
@@ -94,16 +103,22 @@ public class StompConfiguration implements WebSocketMessageBrokerConfigurer {
         registration.executor(outboundDispatcher).interceptors(outboundDispatcher, outboundInterceptor);
     }
 
-    /** 配置本地 simple broker 或 RabbitMQ STOMP relay，并固定应用和用户 destination 前缀。 */
+    /**
+     * 配置本地 simple broker 或 RabbitMQ STOMP relay，并固定应用和用户 destination 前缀。
+     * simple broker 按配置间隔双向心跳，客户端超过约三个间隔没有任何帧时由 Spring 关闭连接；relay 模式的心跳由 RabbitMQ 负责。
+     */
     @Override
     public void configureMessageBroker(@NotNull MessageBrokerRegistry registry) {
         registry.setApplicationDestinationPrefixes(WebRealtimeProtocol.APPLICATION_DESTINATION_PREFIX)
                 .setUserDestinationPrefix(WebRealtimeProtocol.USER_DESTINATION_PREFIX)
                 .setPreservePublishOrder(false);
         if (properties.getStomp().getMode() == StompBrokerMode.NODE_ROUTED) {
+            long heartbeat = properties.getStomp().getHeartbeat().toMillis();
             registry.enableSimpleBroker(
                     WebRealtimeProtocol.QUEUE_DESTINATION_PREFIX,
-                    WebRealtimeProtocol.TOPIC_DESTINATION_PREFIX);
+                    WebRealtimeProtocol.TOPIC_DESTINATION_PREFIX)
+                    .setHeartbeatValue(new long[] {heartbeat, heartbeat})
+                    .setTaskScheduler(heartbeatScheduler);
             return;
         }
         WebRealtimeProperties.Relay relay = properties.getStomp().getRelay();

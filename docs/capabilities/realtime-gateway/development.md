@@ -14,7 +14,7 @@
 
 ## 跨节点
 
-连接只保存在接入节点，本地注册表（registry）不得被当成全局在线状态。跨实例事件经 RabbitMQ 广播，每个节点只投递本地匹配的连接。
+连接只保存在接入节点，本地注册表（registry）不得被当成全局在线状态。发布的事件先经 `MessageBus` 进入一个由各实例竞争消费的持久队列，取到事件的实例在 Redis 索引中解析目标连接，本机连接直接写出，其他实例的连接按节点分批定向投递，不是广播。`LOCAL` 模式没有节点间投递，只适用于单个应用实例，但发布仍经过 `MessageBus`，因此仍然依赖 RabbitMQ。
 
 ## 请求态
 
@@ -78,4 +78,4 @@ public class DocumentRealtimeNotifier {
 
 `WebRealtimeTarget.topic(...)` 的字符串由应用定义。订阅策略必须为同一工作区返回相同的字符串，见 [WebRealtimeSubscriptionPolicy](/capabilities/realtime-gateway/subscription-policy)。需要通知单个成员时，使用 `WebRealtimeTarget.subject(memberSubjectId)`。
 
-`DispatchPolicy.afterCommit()` 表示在事务提交后投递。文档更新事务回滚时，通知不会发出。
+`DispatchPolicy.afterCommit()` 表示在事务提交后投递；提交时机由调用方传入的 `DispatchPolicy` 决定，`WebRealtimePublisher` 本身不改变它。文档更新事务回滚时，通知不会发出。

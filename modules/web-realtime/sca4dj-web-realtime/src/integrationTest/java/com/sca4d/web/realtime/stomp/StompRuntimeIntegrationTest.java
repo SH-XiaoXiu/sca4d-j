@@ -21,6 +21,7 @@ import com.sca4d.core.api.identity.RealmKey;
 import com.sca4d.core.api.identity.Subject;
 import com.sca4d.core.api.identity.SubjectType;
 import com.sca4d.core.api.name.code.TreeCode;
+import com.sca4d.core.api.setting.ConfiguredConstants;
 import com.sca4d.core.spring.call.CallHolder;
 import com.sca4d.web.realtime.WebRealtimeSubscriptions;
 import com.sca4d.web.realtime.config.WebRealtimeProperties;
@@ -30,6 +31,7 @@ import com.sca4d.web.realtime.connection.LocalConnectionRegistry;
 import com.sca4d.web.realtime.connection.NodeRouter;
 import com.sca4d.web.realtime.connection.RedisConnectionRegistry;
 import com.sca4d.web.realtime.ticket.TicketHandshakeInterceptor;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.context.annotation.Bean;
@@ -40,6 +42,7 @@ import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.messaging.simp.broker.BrokerAvailabilityEvent;
 import org.springframework.mock.web.MockServletContext;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.context.support.AnnotationConfigWebApplicationContext;
 import org.springframework.web.socket.CloseStatus;
@@ -77,6 +80,12 @@ class StompRuntimeIntegrationTest {
             .withExposedPorts(5672, 15672, 61613)
             .withAdminUser("sca4dj")
             .withAdminPassword("sca4dj");
+
+    /** 本测试直接创建 Spring 上下文，不经过环境后处理器，协议常量需要自己初始化。 */
+    @BeforeAll
+    static void initializeProtocol() {
+        ConfiguredConstants.initialize(WebRealtimeProtocol.class, ignored -> null);
+    }
 
     @ParameterizedTest
     @EnumSource(StompBrokerMode.class)
@@ -148,7 +157,12 @@ class StompRuntimeIntegrationTest {
                 handler.handleMessage(
                         socket,
                         new TextMessage("CONNECT\naccept-version:1.2\nhost:/\nheart-beat:0,0\n\n\0"));
-                assertThat(frames.poll(10, TimeUnit.SECONDS)).startsWith("CONNECTED\n");
+                String connected = frames.poll(10, TimeUnit.SECONDS);
+                assertThat(connected).startsWith("CONNECTED\n");
+                // simple broker 按默认 10 秒双向声明心跳；relay 模式的心跳由 RabbitMQ 决定，不在这里断言。
+                if (mode == StompBrokerMode.NODE_ROUTED) {
+                    assertThat(connected).contains("heart-beat:10000,10000");
+                }
                 handler.handleMessage(
                         socket,
                         new TextMessage(
@@ -252,6 +266,13 @@ class StompRuntimeIntegrationTest {
         @Bean(destroyMethod = "close")
         StompChannelDispatcher stompOutboundDispatcher(WebRealtimeProperties properties, WebSocketSessions sockets) {
             return new StompChannelDispatcher("outbound", properties.getStomp(), sockets);
+        }
+
+        @Bean(name = "webRealtimeHeartbeatScheduler")
+        ThreadPoolTaskScheduler webRealtimeHeartbeatScheduler() {
+            ThreadPoolTaskScheduler scheduler = new ThreadPoolTaskScheduler();
+            scheduler.setPoolSize(1);
+            return scheduler;
         }
 
         @Bean

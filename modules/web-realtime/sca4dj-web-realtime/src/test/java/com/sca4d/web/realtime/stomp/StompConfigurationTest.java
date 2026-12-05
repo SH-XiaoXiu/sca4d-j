@@ -13,6 +13,7 @@ import com.sca4d.web.realtime.ticket.TicketHandshakeInterceptor;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.scheduling.TaskScheduler;
 import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
 import org.springframework.web.socket.config.annotation.StompWebSocketEndpointRegistration;
 
@@ -38,7 +39,8 @@ class StompConfigurationTest {
                 mock(StompOutboundInterceptor.class),
                 mock(ObjectMapper.class),
                 mock(StompChannelDispatcher.class),
-                mock(StompChannelDispatcher.class));
+                mock(StompChannelDispatcher.class),
+                mock(TaskScheduler.class));
         StompEndpointRegistry registry = mock(StompEndpointRegistry.class);
         StompWebSocketEndpointRegistration endpoint = mock(StompWebSocketEndpointRegistration.class, RETURNS_SELF);
         when(registry.addEndpoint(WebRealtimeProtocol.WEBSOCKET_ENDPOINT)).thenReturn(endpoint);

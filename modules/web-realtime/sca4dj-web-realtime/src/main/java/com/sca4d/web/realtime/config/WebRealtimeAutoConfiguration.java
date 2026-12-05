@@ -48,6 +48,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
 import java.time.Clock;
 
@@ -191,6 +192,17 @@ public class WebRealtimeAutoConfiguration {
     @Bean
     StompRateLimits stompRateLimits(@NotNull RateLimiter limiter) {
         return new StompRateLimits(limiter);
+    }
+
+    /**
+     * @return simple broker 发送和检查 STOMP 心跳使用的单线程调度器；心跳任务只写一个空行帧，不执行业务处理
+     */
+    @Bean(name = "webRealtimeHeartbeatScheduler")
+    ThreadPoolTaskScheduler webRealtimeHeartbeatScheduler() {
+        ThreadPoolTaskScheduler scheduler = new ThreadPoolTaskScheduler();
+        scheduler.setPoolSize(1);
+        scheduler.setThreadNamePrefix("web-realtime-heartbeat-");
+        return scheduler;
     }
 
     /** @return 在 Spring WebSocket transport 中保存当前实际连接句柄的装饰器 */

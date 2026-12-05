@@ -81,9 +81,9 @@ sequenceDiagram
     STOMP-->>Browser: CONNECTED
 ```
 
-Origin 在票据消费前检查。票据无效、重复、过期、入口不匹配或对应 Session 已离线时拒绝 Upgrade。入口不匹配也会消费票据，避免同一凭据探测多个端点。反向代理和应用访问日志必须隐藏票据查询参数。
+Origin 在票据消费前检查。Origin 不在允许列表且与请求自身来源不同、票据缺失或重复、无效、过期、入口不匹配或对应 Session 已离线时，以 HTTP 403 拒绝 Upgrade；客户端应重新申请票据后再连接，不应原样重试。入口不匹配也会消费票据，避免同一凭据探测多个端点。反向代理和应用访问日志必须隐藏票据查询参数。
 
-STOMP `CONNECT` 不认证身份，只确认协议参数，并使用握手阶段绑定的权威 `Session`。Spring 拒绝重复命令和连接前命令。模块拒绝非 STOMP 1.2、过期 Session 和超过限额的 CONNECT。入站命令检查失败时，Spring 返回 `ERROR` 帧。WebSocket transport 在 Upgrade 后超过配置时间仍未收到第一条消息时关闭连接。
+STOMP `CONNECT` 不认证身份，只确认协议参数，并使用握手阶段绑定的权威 `Session`。服务端在 `CONNECTED` 帧中声明心跳间隔，客户端应开启双向心跳，见 [WebRealtimeProperties](configuration.md)。浏览器收到的事件 `eventCode` 是大写斜杠形式，例如 `AUTHENTICATION/SESSION/CHANGED`，客户端按原样比较，不自行改写大小写或分隔符。Spring 拒绝重复命令和连接前命令。模块拒绝非 STOMP 1.2、过期 Session 和超过限额的 CONNECT。入站命令检查失败时，Spring 返回 `ERROR` 帧。WebSocket transport 在 Upgrade 后超过配置时间仍未收到第一条消息时关闭连接。
 
 每个 `SUBSCRIBE` 和 `/app/**` `SEND` 都新建并清理各自的 Call。动态订阅策略在当前 `SUBSCRIBE` 的 Call 中执行。具体应用的消息处理方法在当前 `SEND` 的 Call 中执行。业务 destination 由具体应用显式提供。
 
