@@ -136,11 +136,11 @@ class InboxTemplateRepositoryIntegrationTest {
     void queriesReceiptsForEachAccount() {
         jdbc.update("""
                 INSERT INTO notification_inbox_message
-                    (id, message_id, account_id, notification_code, language_tag, title, text_content, created_at, read_at)
+                    (id, message_id, account_id, notification_code, language_tag, title, text_content, html_content, created_at, read_at)
                 VALUES
-                    (1, 101, 201, 'NOTICE', 'zh-CN', '通知', '内容', '2026-01-01T01:00Z', '2026-01-01T01:01Z'),
-                    (2, 101, 202, 'NOTICE', 'zh-CN', '通知', '内容', '2026-01-01T02:00Z', NULL),
-                    (3, 102, 201, 'NOTICE', 'zh-CN', '通知', '内容', '2026-01-01T03:00Z', NULL)
+                    (1, 101, 201, 'NOTICE', 'zh-CN', '通知', '内容', '<p>内容</p>', '2026-01-01T01:00Z', '2026-01-01T01:01Z'),
+                    (2, 101, 202, 'NOTICE', 'zh-CN', '通知', '内容', '<p>内容</p>', '2026-01-01T02:00Z', NULL),
+                    (3, 102, 201, 'NOTICE', 'zh-CN', '通知', '内容', '<p>内容</p>', '2026-01-01T03:00Z', NULL)
                 """);
 
         assertThat(inbox.receipts(List.of())).isEmpty();
