@@ -12,20 +12,49 @@ import com.sca4d.iam.rbac.RbacPermissionCache;
 import com.sca4d.iam.rbac.RedisRbacPermissionCache;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.AnyNestedCondition;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Conditional;
 import org.springframework.data.redis.core.RedisTemplate;
 
-/** 在应用安装脚手架 Redis 模板时启用跨实例 RBAC 权限缓存。 */
+/**
+ * 在应用安装脚手架 Redis 模板时启用跨实例 RBAC 权限缓存。
+ *
+ * <p>属性 {@code sca4dj.iam.rbac.cache.enabled=false} 可关闭 Redis 缓存，回退到不保存授权结果的实现。
+ */
 @AutoConfiguration(after = CoreRedisAutoConfiguration.class, before = IamAutoConfiguration.class)
 @ConditionalOnClass(RedisTemplate.class)
-@ConditionalOnBean(annotation = Sca4djRedis.class)
+@Conditional(IamRbacRedisAutoConfiguration.ScaffoldRedisTemplateInstalled.class)
 public class IamRbacRedisAutoConfiguration {
 
     /** 创建 IAM RBAC Redis 自动配置。 */
     public IamRbacRedisAutoConfiguration() {
+    }
+
+    /**
+     * 识别脚手架 Redis 模板：Core 默认模板的 {@code defaultCandidate=false}，按注解或类型的
+     * {@code @ConditionalOnBean} 不会把它当作候选，因此按 Core 固定的名称识别；应用自行提供带
+     * {@link Sca4djRedis} 的模板时仍按注解识别。
+     */
+    static class ScaffoldRedisTemplateInstalled extends AnyNestedCondition {
+
+        ScaffoldRedisTemplateInstalled() {
+            super(ConfigurationPhase.REGISTER_BEAN);
+        }
+
+        /** Core 默认创建的模板。 */
+        @ConditionalOnBean(name = "sca4djRedisTemplate")
+        static class CoreTemplate {
+        }
+
+        /** 应用自行提供的 {@link Sca4djRedis} 模板。 */
+        @ConditionalOnBean(annotation = Sca4djRedis.class)
+        static class ApplicationTemplate {
+        }
     }
 
     /** RBAC 多 key Lua 和 GET 使用同一 Redis Cluster 槽。 */
@@ -44,6 +73,7 @@ public class IamRbacRedisAutoConfiguration {
      */
     @Bean
     @NotNull
+    @ConditionalOnProperty(prefix = "sca4dj.iam.rbac.cache", name = "enabled", havingValue = "true", matchIfMissing = true)
     @ConditionalOnMissingBean(RbacPermissionCache.class)
     RbacPermissionCache redisRbacPermissionCache(
             @Sca4djRedis @NotNull RedisTemplate<Key, String> redis,
