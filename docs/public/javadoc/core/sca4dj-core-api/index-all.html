@@ -114,10 +114,6 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">匹配 Account 的全部在线浏览器连接。</div>
 </dd>
-<dt><a href="com/sca4d/core/api/notification/NotificationRecipient.html#ACCOUNT_TYPE" class="member-name-link">ACCOUNT_TYPE</a> - Static variable in class com.sca4d.core.api.notification.<a href="com/sca4d/core/api/notification/NotificationRecipient.html" title="class in com.sca4d.core.api.notification">NotificationRecipient</a></dt>
-<dd>
-<div class="block">Account 接收人使用的稳定类型。</div>
-</dd>
 <dt><a href="com/sca4d/core/api/identity/AccountDirectory.html" class="type-name-link" title="interface in com.sca4d.core.api.identity">AccountDirectory</a> - Interface in <a href="com/sca4d/core/api/identity/package-summary.html">com.sca4d.core.api.identity</a></dt>
 <dd>
 <div class="block">按开放登录标识查找可用 Account，并校验指定 Account 是否仍然可用。</div>
@@ -2071,6 +2067,11 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">描述消息内容由渠道内联展示还是作为附件处理。</div>
 </dd>
+<dt><a href="com/sca4d/core/api/storage/ContentDispositionHeader.html" class="type-name-link" title="class in com.sca4d.core.api.storage">ContentDispositionHeader</a> - Class in <a href="com/sca4d/core/api/storage/package-summary.html">com.sca4d.core.api.storage</a></dt>
+<dd>
+<div class="block">生成带原文件名的 HTTP <code>Content-Disposition</code> 响应头值，使浏览器在新标签页标题和默认下载名中显示原文件名，
+ 而不是对象键。</div>
+</dd>
 <dt><a href="com/sca4d/core/api/message/ContentMessage.html" class="type-name-link" title="class in com.sca4d.core.api.message">ContentMessage</a> - Class in <a href="com/sca4d/core/api/message/package-summary.html">com.sca4d.core.api.message</a></dt>
 <dd>
 <div class="block">保存一种由稳定编码标识、只携带 MessageContent 的普通消息。</div>
@@ -2375,6 +2376,11 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sca4d/core/api/audit/AuditOperation.html#declared(java.lang.String)" class="member-name-link">declared(String)</a> - Static method in class com.sca4d.core.api.audit.<a href="com/sca4d/core/api/audit/AuditOperation.html" title="class in com.sca4d.core.api.audit">AuditOperation</a></dt>
 <dd>
 <div class="block">校验并创建业务代码中新声明的层级审计操作。</div>
+</dd>
+<dt><a href="com/sca4d/core/api/resource/Resource.Ref.html#declared(java.lang.Object,java.lang.String,java.lang.String)" class="member-name-link">declared(Object, String, String)</a> - Static method in class com.sca4d.core.api.resource.<a href="com/sca4d/core/api/resource/Resource.Ref.html" title="class in com.sca4d.core.api.resource">Resource.Ref</a></dt>
+<dd>
+<div class="block">把注解声明的资源类型和调用中取得的资源值转换为 Resource，供 <code>@RequirePermission</code>、<code>@Audit</code>
+ 这类按参数或表达式定位资源的声明使用。</div>
 </dd>
 <dt><a href="com/sca4d/core/api/call/CallExecution.html#declaringType()" class="member-name-link">declaringType()</a> - Method in class com.sca4d.core.api.call.<a href="com/sca4d/core/api/call/CallExecution.html" title="class in com.sca4d.core.api.call">CallExecution</a></dt>
 <dd>&nbsp;</dd>
@@ -3193,7 +3199,7 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">返回由 HTTP 路由或服务端业务读取并关闭的文件内容。</div>
 </dd>
-<dt><a href="com/sca4d/core/api/storage/FileContent.html#%3Cinit%3E(java.io.InputStream,java.lang.String,long)" class="member-name-link">FileContent(InputStream, String, long)</a> - Constructor for class com.sca4d.core.api.storage.<a href="com/sca4d/core/api/storage/FileContent.html" title="class in com.sca4d.core.api.storage">FileContent</a></dt>
+<dt><a href="com/sca4d/core/api/storage/FileContent.html#%3Cinit%3E(java.io.InputStream,java.lang.String,java.lang.String,long)" class="member-name-link">FileContent(InputStream, String, String, long)</a> - Constructor for class com.sca4d.core.api.storage.<a href="com/sca4d/core/api/storage/FileContent.html" title="class in com.sca4d.core.api.storage">FileContent</a></dt>
 <dd>
 <div class="block">创建需要由 App 传输的文件内容。</div>
 </dd>
@@ -3212,6 +3218,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sca4d/core/api/storage/StoredFile.html#fileId()" class="member-name-link">fileId()</a> - Method in class com.sca4d.core.api.storage.<a href="com/sca4d/core/api/storage/StoredFile.html" title="class in com.sca4d.core.api.storage">StoredFile</a></dt>
 <dd>
 <div class="block">文件标识。</div>
+</dd>
+<dt><a href="com/sca4d/core/api/storage/FileContent.html#filename()" class="member-name-link">filename()</a> - Method in class com.sca4d.core.api.storage.<a href="com/sca4d/core/api/storage/FileContent.html" title="class in com.sca4d.core.api.storage">FileContent</a></dt>
+<dd>
+<div class="block">返回上传时保存的原始文件名。</div>
 </dd>
 <dt><a href="com/sca4d/core/api/storage/FileUploadIntent.html#filename()" class="member-name-link">filename()</a> - Method in class com.sca4d.core.api.storage.<a href="com/sca4d/core/api/storage/FileUploadIntent.html" title="class in com.sca4d.core.api.storage">FileUploadIntent</a></dt>
 <dd>
@@ -4108,6 +4118,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">起始节点标识。</div>
 </dd>
+<dt><a href="com/sca4d/core/api/storage/ContentDispositionHeader.html#inline(java.lang.String)" class="member-name-link">inline(String)</a> - Static method in class com.sca4d.core.api.storage.<a href="com/sca4d/core/api/storage/ContentDispositionHeader.html" title="class in com.sca4d.core.api.storage">ContentDispositionHeader</a></dt>
+<dd>
+<div class="block">生成让浏览器直接预览内容并带有原文件名的响应头值。</div>
+</dd>
 <dt><a href="com/sca4d/core/api/message/ContentDisposition.html#INLINE" class="member-name-link">INLINE</a> - Enum constant in enum class com.sca4d.core.api.message.<a href="com/sca4d/core/api/message/ContentDisposition.html" title="enum class in com.sca4d.core.api.message">ContentDisposition</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/api/concurrent/IdempotencyBeginResult.html#inProgress(java.time.Duration)" class="member-name-link">inProgress(Duration)</a> - Static method in class com.sca4d.core.api.concurrent.<a href="com/sca4d/core/api/concurrent/IdempotencyBeginResult.html" title="class in com.sca4d.core.api.concurrent">IdempotencyBeginResult</a></dt>
@@ -4612,6 +4626,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sca4d/core/api/plugin/PluginMount.html#key()" class="member-name-link">key()</a> - Element in annotation interface com.sca4d.core.api.plugin.<a href="com/sca4d/core/api/plugin/PluginMount.html" title="annotation interface in com.sca4d.core.api.plugin">PluginMount</a></dt>
 <dd>
 <div class="block">返回 KEYED 扩展的实现编码；SINGLE 使用空字符串。</div>
+</dd>
+<dt><a href="com/sca4d/core/api/resource/Resource.Ref.html#key()" class="member-name-link">key()</a> - Method in class com.sca4d.core.api.resource.<a href="com/sca4d/core/api/resource/Resource.Ref.html" title="class in com.sca4d.core.api.resource">Resource.Ref</a></dt>
+<dd>
+<div class="block">返回存储、传输和比较使用的资源键，由 <a href="com/sca4d/core/api/resource/Resource.Ref.html#parse(java.lang.String)"><code>Resource.Ref.parse(String)</code></a> 还原。</div>
 </dd>
 <dt><a href="com/sca4d/core/api/scheduling/JobSchedule.html#key()" class="member-name-link">key()</a> - Method in class com.sca4d.core.api.scheduling.<a href="com/sca4d/core/api/scheduling/JobSchedule.html" title="class in com.sca4d.core.api.scheduling">JobSchedule</a></dt>
 <dd>
@@ -5346,7 +5364,8 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/sca4d/core/api/notification/NotificationRecipient.html" class="type-name-link" title="class in com.sca4d.core.api.notification">NotificationRecipient</a> - Class in <a href="com/sca4d/core/api/notification/package-summary.html">com.sca4d.core.api.notification</a></dt>
 <dd>
-<div class="block">保存通知接收人的内部身份类型和稳定标识，不包含渠道地址。</div>
+<div class="block">保存通知接收人的资源类型和稳定标识，不包含渠道地址。接收人是一个被引用的资源，
+ 如 Account 接收人的类型是 <a href="com/sca4d/core/api/identity/Account.html#RESOURCE_TYPE"><code>Account.RESOURCE_TYPE</code></a>。</div>
 </dd>
 <dt><a href="com/sca4d/core/api/notification/NotificationRecipient.html#%3Cinit%3E(com.sca4d.core.api.name.code.TreeCode,java.lang.String)" class="member-name-link">NotificationRecipient(TreeCode, String)</a> - Constructor for class com.sca4d.core.api.notification.<a href="com/sca4d/core/api/notification/NotificationRecipient.html" title="class in com.sca4d.core.api.notification">NotificationRecipient</a></dt>
 <dd>
@@ -5923,6 +5942,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">解析有效且已经使用规范 E.164 表示的电话号码。</div>
 </dd>
+<dt><a href="com/sca4d/core/api/resource/Resource.Ref.html#parse(java.lang.String)" class="member-name-link">parse(String)</a> - Static method in class com.sca4d.core.api.resource.<a href="com/sca4d/core/api/resource/Resource.Ref.html" title="class in com.sca4d.core.api.resource">Resource.Ref</a></dt>
+<dd>
+<div class="block">还原 <a href="com/sca4d/core/api/resource/Resource.Ref.html#key()"><code>Resource.Ref.key()</code></a> 生成的资源键。</div>
+</dd>
 <dt><a href="com/sca4d/core/api/name/Key.html#parse(java.lang.String,com.sca4d.core.api.name.NameFormat)" class="member-name-link">parse(String, NameFormat)</a> - Static method in class com.sca4d.core.api.name.<a href="com/sca4d/core/api/name/Key.html" title="class in com.sca4d.core.api.name">Key</a></dt>
 <dd>
 <div class="block">在 Redis 等边界恢复逻辑键，拒绝跨 App 名称以及非规范键节点。</div>
@@ -6273,7 +6296,7 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">付费服务电话。</div>
 </dd>
-<dt><a href="com/sca4d/core/api/storage/FileStorage.html#prepareAccess(long,com.sca4d.core.api.storage.StorageObject,java.time.Instant)" class="member-name-link">prepareAccess(long, StorageObject, Instant)</a> - Method in interface com.sca4d.core.api.storage.<a href="com/sca4d/core/api/storage/FileStorage.html" title="interface in com.sca4d.core.api.storage">FileStorage</a></dt>
+<dt><a href="com/sca4d/core/api/storage/FileStorage.html#prepareAccess(long,com.sca4d.core.api.storage.StorageObject,java.lang.String,java.time.Instant)" class="member-name-link">prepareAccess(long, StorageObject, String, Instant)</a> - Method in interface com.sca4d.core.api.storage.<a href="com/sca4d/core/api/storage/FileStorage.html" title="interface in com.sca4d.core.api.storage">FileStorage</a></dt>
 <dd>
 <div class="block">创建短期读取地址。</div>
 </dd>
@@ -6431,7 +6454,7 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/sca4d/core/api/webrealtime/WebRealtimePublisher.html#publish(com.sca4d.core.api.webrealtime.WebRealtimeTarget,com.sca4d.core.api.event.Event,com.sca4d.core.api.messaging.DispatchPolicy)" class="member-name-link">publish(WebRealtimeTarget, Event&lt;?&gt;, DispatchPolicy)</a> - Method in interface com.sca4d.core.api.webrealtime.<a href="com/sca4d/core/api/webrealtime/WebRealtimePublisher.html" title="interface in com.sca4d.core.api.webrealtime">WebRealtimePublisher</a></dt>
 <dd>
-<div class="block">发布实时消息；存在活跃事务时在提交后发布，否则立即发布。</div>
+<div class="block">发布实时消息。投递时机由 policy 决定：`DispatchPolicy.afterCommit()` 在事务提交后投递，没有事务时立即投递；回滚时不投递。</div>
 </dd>
 <dt><a href="com/sca4d/core/api/isolation/AppName.html#publish(java.lang.String)" class="member-name-link">publish(String)</a> - Static method in class com.sca4d.core.api.isolation.<a href="com/sca4d/core/api/isolation/AppName.html" title="class in com.sca4d.core.api.isolation">AppName</a></dt>
 <dd>
@@ -7111,6 +7134,14 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Account 使用的稳定 Resource 类型。</div>
 </dd>
+<dt><a href="com/sca4d/core/api/identity/Principal.html#RESOURCE_TYPE" class="member-name-link">RESOURCE_TYPE</a> - Static variable in interface com.sca4d.core.api.identity.<a href="com/sca4d/core/api/identity/Principal.html" title="interface in com.sca4d.core.api.identity">Principal</a></dt>
+<dd>
+<div class="block">Principal 作为 Resource 被引用时使用的稳定类型，标识为 Principal 标识的十进制文本。</div>
+</dd>
+<dt><a href="com/sca4d/core/api/identity/Subject.html#RESOURCE_TYPE" class="member-name-link">RESOURCE_TYPE</a> - Static variable in class com.sca4d.core.api.identity.<a href="com/sca4d/core/api/identity/Subject.html" title="class in com.sca4d.core.api.identity">Subject</a></dt>
+<dd>
+<div class="block">Subject 作为 Resource 被引用时使用的稳定类型，标识为 Subject 标识的十进制文本。</div>
+</dd>
 <dt><a href="com/sca4d/core/api/permission/Operation.html#RESOURCE_TYPE" class="member-name-link">RESOURCE_TYPE</a> - Static variable in class com.sca4d.core.api.permission.<a href="com/sca4d/core/api/permission/Operation.html" title="class in com.sca4d.core.api.permission">Operation</a></dt>
 <dd>
 <div class="block">操作资源使用的资源类型。</div>
@@ -7120,6 +7151,14 @@ loadScripts(document, 'script');</script>
 <div class="block">文件使用的稳定 Resource 类型。</div>
 </dd>
 <dt><a href="com/sca4d/core/api/identity/Account.html#RESOURCE_TYPE_VALUE" class="member-name-link">RESOURCE_TYPE_VALUE</a> - Static variable in class com.sca4d.core.api.identity.<a href="com/sca4d/core/api/identity/Account.html" title="class in com.sca4d.core.api.identity">Account</a></dt>
+<dd>
+<div class="block">供 Java 注解参数使用的资源类型文本。</div>
+</dd>
+<dt><a href="com/sca4d/core/api/identity/Principal.html#RESOURCE_TYPE_VALUE" class="member-name-link">RESOURCE_TYPE_VALUE</a> - Static variable in interface com.sca4d.core.api.identity.<a href="com/sca4d/core/api/identity/Principal.html" title="interface in com.sca4d.core.api.identity">Principal</a></dt>
+<dd>
+<div class="block">供 Java 注解参数使用的资源类型文本。</div>
+</dd>
+<dt><a href="com/sca4d/core/api/identity/Subject.html#RESOURCE_TYPE_VALUE" class="member-name-link">RESOURCE_TYPE_VALUE</a> - Static variable in class com.sca4d.core.api.identity.<a href="com/sca4d/core/api/identity/Subject.html" title="class in com.sca4d.core.api.identity">Subject</a></dt>
 <dd>
 <div class="block">供 Java 注解参数使用的资源类型文本。</div>
 </dd>

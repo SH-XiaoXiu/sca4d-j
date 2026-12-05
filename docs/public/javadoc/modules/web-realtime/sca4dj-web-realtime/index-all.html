@@ -101,7 +101,11 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/sca4d/web/realtime/ticket/TicketHandshakeInterceptor.html#beforeHandshake(org.springframework.http.server.ServerHttpRequest,org.springframework.http.server.ServerHttpResponse,org.springframework.web.socket.WebSocketHandler,java.util.Map)" class="member-name-link">beforeHandshake(ServerHttpRequest, ServerHttpResponse, WebSocketHandler, Map&lt;String, Object&gt;)</a> - Method in class com.sca4d.web.realtime.ticket.<a href="com/sca4d/web/realtime/ticket/TicketHandshakeInterceptor.html" title="class in com.sca4d.web.realtime.ticket">TicketHandshakeInterceptor</a></dt>
 <dd>
-<div class="block">校验 Origin 和唯一 ticket 参数，成功时把权威 Session 放入握手属性。</div>
+<div class="block">校验 Origin 和唯一 ticket 参数，成功时把权威 Session 放入握手属性。
+ Origin 不在允许列表、缺少或重复 ticket、ticket 失效或已被消费时返回 403，客户端应重新签发票据而不是原样重试。
+ 没有 Origin 头时，只有配置允许原生客户端握手才继续检查票据。
+ Origin 与请求自身的来源（协议、主机、端口）相同时按同源接受：经 Gateway 转发的握手，客户端没有 Origin 时
+ Reactor Netty 会按上游地址补出这个同源值，不接受它就会拒绝所有不带 Origin 的原生客户端。</div>
 </dd>
 <dt><a href="com/sca4d/web/realtime/stomp/StompBrokerMode.html#BROKER_RELAY" class="member-name-link">BROKER_RELAY</a> - Enum constant in enum class com.sca4d.web.realtime.stomp.<a href="com/sca4d/web/realtime/stomp/StompBrokerMode.html" title="enum class in com.sca4d.web.realtime.stomp">StompBrokerMode</a></dt>
 <dd>
@@ -198,7 +202,8 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/sca4d/web/realtime/stomp/StompConfiguration.html#configureMessageBroker(org.springframework.messaging.simp.config.MessageBrokerRegistry)" class="member-name-link">configureMessageBroker(MessageBrokerRegistry)</a> - Method in class com.sca4d.web.realtime.stomp.<a href="com/sca4d/web/realtime/stomp/StompConfiguration.html" title="class in com.sca4d.web.realtime.stomp">StompConfiguration</a></dt>
 <dd>
-<div class="block">配置本地 simple broker 或 RabbitMQ STOMP relay，并固定应用和用户 destination 前缀。</div>
+<div class="block">配置本地 simple broker 或 RabbitMQ STOMP relay，并固定应用和用户 destination 前缀。
+ simple broker 按配置间隔双向心跳，客户端超过约三个间隔没有任何帧时由 Spring 关闭连接；relay 模式的心跳由 RabbitMQ 负责。</div>
 </dd>
 <dt><a href="com/sca4d/web/realtime/stomp/StompConfiguration.html#configureMessageConverters(java.util.List)" class="member-name-link">configureMessageConverters(List&lt;MessageConverter&gt;)</a> - Method in class com.sca4d.web.realtime.stomp.<a href="com/sca4d/web/realtime/stomp/StompConfiguration.html" title="class in com.sca4d.web.realtime.stomp">StompConfiguration</a></dt>
 <dd>
@@ -300,6 +305,8 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/web/realtime/connection/BrowserEnvelope.html#getEventCode()" class="member-name-link">getEventCode()</a> - Method in class com.sca4d.web.realtime.connection.<a href="com/sca4d/web/realtime/connection/BrowserEnvelope.html" title="class in com.sca4d.web.realtime.connection">BrowserEnvelope</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/web/realtime/config/WebRealtimeProperties.Stomp.html#getHeartbeat()" class="member-name-link">getHeartbeat()</a> - Method in class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeProperties.Stomp.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties.Stomp</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/web/realtime/config/WebRealtimeProperties.html#getHeartbeatInterval()" class="member-name-link">getHeartbeatInterval()</a> - Method in class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeProperties.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/web/realtime/config/WebRealtimeProperties.Relay.html#getHost()" class="member-name-link">getHost()</a> - Method in class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeProperties.Relay.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties.Relay</a></dt>
@@ -372,6 +379,8 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">握手完成后保存远端 IP 的属性键。</div>
 </dd>
+<dt><a href="com/sca4d/web/realtime/config/WebRealtimeProperties.html#isAllowMissingOrigin()" class="member-name-link">isAllowMissingOrigin()</a> - Method in class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeProperties.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/web/realtime/rabbit/RabbitNodeRouter.html#isAutoStartup()" class="member-name-link">isAutoStartup()</a> - Method in class com.sca4d.web.realtime.rabbit.<a href="com/sca4d/web/realtime/rabbit/RabbitNodeRouter.html" title="class in com.sca4d.web.realtime.rabbit">RabbitNodeRouter</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/web/realtime/rabbit/RabbitNodeRouter.html#isRunning()" class="member-name-link">isRunning()</a> - Method in class com.sca4d.web.realtime.rabbit.<a href="com/sca4d/web/realtime/rabbit/RabbitNodeRouter.html" title="class in com.sca4d.web.realtime.rabbit">RabbitNodeRouter</a></dt>
@@ -584,6 +593,8 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/web/realtime/config/WebRealtimeProperties.html#setAllowedOrigins(java.util.List)" class="member-name-link">setAllowedOrigins(List&lt;String&gt;)</a> - Method in class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeProperties.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/web/realtime/config/WebRealtimeProperties.html#setAllowMissingOrigin(boolean)" class="member-name-link">setAllowMissingOrigin(boolean)</a> - Method in class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeProperties.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/web/realtime/config/WebRealtimeProperties.Stomp.html#setChannelQueueCapacity(int)" class="member-name-link">setChannelQueueCapacity(int)</a> - Method in class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeProperties.Stomp.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties.Stomp</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/web/realtime/config/WebRealtimeProperties.Stomp.html#setChannelQueueMaxBytes(int)" class="member-name-link">setChannelQueueMaxBytes(int)</a> - Method in class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeProperties.Stomp.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties.Stomp</a></dt>
@@ -599,6 +610,8 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sca4d/web/realtime/config/WebRealtimeProperties.Stomp.html#setConnectionQueueCapacity(int)" class="member-name-link">setConnectionQueueCapacity(int)</a> - Method in class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeProperties.Stomp.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties.Stomp</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/web/realtime/config/WebRealtimeProperties.Stomp.html#setConnectionQueueMaxBytes(int)" class="member-name-link">setConnectionQueueMaxBytes(int)</a> - Method in class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeProperties.Stomp.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties.Stomp</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/web/realtime/config/WebRealtimeProperties.Stomp.html#setHeartbeat(java.time.Duration)" class="member-name-link">setHeartbeat(Duration)</a> - Method in class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeProperties.Stomp.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties.Stomp</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/web/realtime/config/WebRealtimeProperties.html#setHeartbeatInterval(java.time.Duration)" class="member-name-link">setHeartbeatInterval(Duration)</a> - Method in class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeProperties.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties</a></dt>
 <dd>&nbsp;</dd>
@@ -674,7 +687,7 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">使用 Spring STOMP 配置 WebSocket 端点、broker 模式和入出站拦截器。</div>
 </dd>
-<dt><a href="com/sca4d/web/realtime/stomp/StompConfiguration.html#%3Cinit%3E(com.sca4d.web.realtime.config.WebRealtimeProperties,com.sca4d.web.realtime.ticket.TicketHandshakeInterceptor,com.sca4d.web.realtime.stomp.WebSocketSessions,com.sca4d.web.realtime.stomp.StompInboundInterceptor,com.sca4d.web.realtime.stomp.StompOutboundInterceptor,com.fasterxml.jackson.databind.ObjectMapper,com.sca4d.web.realtime.stomp.StompChannelDispatcher,com.sca4d.web.realtime.stomp.StompChannelDispatcher)" class="member-name-link">StompConfiguration(WebRealtimeProperties, TicketHandshakeInterceptor, WebSocketSessions, StompInboundInterceptor, StompOutboundInterceptor, ObjectMapper, StompChannelDispatcher, StompChannelDispatcher)</a> - Constructor for class com.sca4d.web.realtime.stomp.<a href="com/sca4d/web/realtime/stomp/StompConfiguration.html" title="class in com.sca4d.web.realtime.stomp">StompConfiguration</a></dt>
+<dt><a href="com/sca4d/web/realtime/stomp/StompConfiguration.html#%3Cinit%3E(com.sca4d.web.realtime.config.WebRealtimeProperties,com.sca4d.web.realtime.ticket.TicketHandshakeInterceptor,com.sca4d.web.realtime.stomp.WebSocketSessions,com.sca4d.web.realtime.stomp.StompInboundInterceptor,com.sca4d.web.realtime.stomp.StompOutboundInterceptor,com.fasterxml.jackson.databind.ObjectMapper,com.sca4d.web.realtime.stomp.StompChannelDispatcher,com.sca4d.web.realtime.stomp.StompChannelDispatcher,org.springframework.scheduling.TaskScheduler)" class="member-name-link">StompConfiguration(WebRealtimeProperties, TicketHandshakeInterceptor, WebSocketSessions, StompInboundInterceptor, StompOutboundInterceptor, ObjectMapper, StompChannelDispatcher, StompChannelDispatcher, TaskScheduler)</a> - Constructor for class com.sca4d.web.realtime.stomp.<a href="com/sca4d/web/realtime/stomp/StompConfiguration.html" title="class in com.sca4d.web.realtime.stomp">StompConfiguration</a></dt>
 <dd>
 <div class="block">创建 Spring STOMP 基础设施配置。</div>
 </dd>

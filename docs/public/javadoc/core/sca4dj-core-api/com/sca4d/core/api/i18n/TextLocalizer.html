@@ -188,7 +188,7 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>text</code> - 待本地化文本</dd>
-<dd><code>requestedLocale</code> - 当前请求 Locale</dd>
+<dd><code>requestedLocale</code> - 当前请求 Locale；不含语言时（例如 `Accept-Language: *`）按应用默认 Locale 处理</dd>
 <dt>Returns:</dt>
 <dd>最终字符串；静态消息完全缺失时返回消息键</dd>
 </dl>
@@ -210,7 +210,7 @@ loadScripts(document, 'script');</script>
 <dt>Parameters:</dt>
 <dd><code>fields</code> - 当前业务行保存的完整多语言字段</dd>
 <dd><code>key</code> - View 声明的字段键</dd>
-<dd><code>requestedLocale</code> - 当前请求 Locale</dd>
+<dd><code>requestedLocale</code> - 当前请求 Locale；不含语言时（例如 `Accept-Language: *`）按应用默认 Locale 处理</dd>
 <dt>Returns:</dt>
 <dd>请求 Locale 或默认 Locale 中保存的文本</dd>
 <dt>Throws:</dt>

@@ -688,6 +688,14 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">创建 Core Jackson 自动配置。</div>
 </dd>
+<dt><a href="com/sca4d/core/spring/config/CoreLocaleResolverAutoConfiguration.html" class="type-name-link" title="class in com.sca4d.core.spring.config">CoreLocaleResolverAutoConfiguration</a> - Class in <a href="com/sca4d/core/spring/config/package-summary.html">com.sca4d.core.spring.config</a></dt>
+<dd>
+<div class="block">在 Spring Boot 的 `WebMvcAutoConfiguration` 之前注册名为 `localeResolver` 的 `RequestLocaleResolver`。
+ Boot 在没有同名 Bean 时会注册自己的 `AcceptHeaderLocaleResolver`，该解析器不使用应用默认 Locale，
+ 因此本类先于 Boot 注册。应用未装配语言目录时使用 Spring 的请求头解析器。应用声明同名 Bean 时由应用决定。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/config/CoreLocaleResolverAutoConfiguration.html#%3Cinit%3E()" class="member-name-link">CoreLocaleResolverAutoConfiguration()</a> - Constructor for class com.sca4d.core.spring.config.<a href="com/sca4d/core/spring/config/CoreLocaleResolverAutoConfiguration.html" title="class in com.sca4d.core.spring.config">CoreLocaleResolverAutoConfiguration</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/persistence/mybatis/CoreMyBatisAutoConfiguration.html" class="type-name-link" title="class in com.sca4d.core.spring.persistence.mybatis">CoreMyBatisAutoConfiguration</a> - Class in <a href="com/sca4d/core/spring/persistence/mybatis/package-summary.html">com.sca4d.core.spring.persistence.mybatis</a></dt>
 <dd>
 <div class="block">注册 MyBatis 的 Repository 影响行数切面与插件、禁止 BATCH 执行器、Core 类型处理器和默认 Mapper XML 位置。</div>
@@ -1974,7 +1982,7 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">处理当前路由不支持的 HTTP 方法。</div>
 </dd>
-<dt><a href="com/sca4d/core/spring/web/GlobalExceptionHandler.html#methodValidation(jakarta.servlet.http.HttpServletRequest)" class="member-name-link">methodValidation(HttpServletRequest)</a> - Method in class com.sca4d.core.spring.web.<a href="com/sca4d/core/spring/web/GlobalExceptionHandler.html" title="class in com.sca4d.core.spring.web">GlobalExceptionHandler</a></dt>
+<dt><a href="com/sca4d/core/spring/web/GlobalExceptionHandler.html#methodValidation(org.springframework.web.method.annotation.HandlerMethodValidationException,jakarta.servlet.http.HttpServletRequest)" class="member-name-link">methodValidation(HandlerMethodValidationException, HttpServletRequest)</a> - Method in class com.sca4d.core.spring.web.<a href="com/sca4d/core/spring/web/GlobalExceptionHandler.html" title="class in com.sca4d.core.spring.web">GlobalExceptionHandler</a></dt>
 <dd>
 <div class="block">处理 Spring 方法校验失败。</div>
 </dd>

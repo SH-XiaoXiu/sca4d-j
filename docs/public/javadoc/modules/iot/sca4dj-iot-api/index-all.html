@@ -144,6 +144,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">主事务提交后尝试发布一次，不写入 Outbox。</div>
 </dd>
+<dt><a href="com/sca4d/iot/api/connection/DeviceConnectionQueryService.html#allOnlineDeviceIds()" class="member-name-link">allOnlineDeviceIds()</a> - Method in interface com.sca4d.iot.api.connection.<a href="com/sca4d/iot/api/connection/DeviceConnectionQueryService.html" title="interface in com.sca4d.iot.api.connection">DeviceConnectionQueryService</a></dt>
+<dd>
+<div class="block">一次读取全局在线设备索引中全部仍在线的 Device，用于周期性刷新进程内快照。</div>
+</dd>
 <dt><a href="com/sca4d/iot/api/message/DeviceDispatchDecision.html#allow()" class="member-name-link">allow()</a> - Static method in class com.sca4d.iot.api.message.<a href="com/sca4d/iot/api/message/DeviceDispatchDecision.html" title="class in com.sca4d.iot.api.message">DeviceDispatchDecision</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/iot/api/DeviceAccessMethod.html#anonymous()" class="member-name-link">anonymous()</a> - Static method in class com.sca4d.iot.api.<a href="com/sca4d/iot/api/DeviceAccessMethod.html" title="class in com.sca4d.iot.api">DeviceAccessMethod</a></dt>
@@ -1254,6 +1258,14 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">已经建立可用连接。</div>
 </dd>
+<dt><a href="com/sca4d/iot/api/connection/DeviceConnectionQueryService.html#onlineDeviceIds(java.util.Collection)" class="member-name-link">onlineDeviceIds(Collection&lt;Long&gt;)</a> - Method in interface com.sca4d.iot.api.connection.<a href="com/sca4d/iot/api/connection/DeviceConnectionQueryService.html" title="interface in com.sca4d.iot.api.connection">DeviceConnectionQueryService</a></dt>
+<dd>
+<div class="block">从全局在线设备索引批量读取在线 Device，不读取连接明细，也不写 Redis。</div>
+</dd>
+<dt><a href="com/sca4d/iot/api/connection/DeviceOnlinePolicy.html#onlineUntil(java.util.List,java.time.Instant)" class="member-name-link">onlineUntil(List&lt;DeviceConnection&gt;, Instant)</a> - Method in interface com.sca4d.iot.api.connection.<a href="com/sca4d/iot/api/connection/DeviceOnlinePolicy.html" title="interface in com.sca4d.iot.api.connection">DeviceOnlinePolicy</a></dt>
+<dd>
+<div class="block">返回当前证据下在线结论有效到的时刻；只有 <a href="com/sca4d/iot/api/connection/DeviceOnlinePolicy.html#supportsOnlineUntil()"><code>DeviceOnlinePolicy.supportsOnlineUntil()</code></a> 为 <code>true</code> 时才会被调用。</div>
+</dd>
 <dt><a href="com/sca4d/iot/api/model/ThingValueType.Builder.html#optionalField(java.lang.String,com.sca4d.iot.api.model.ThingValueType)" class="member-name-link">optionalField(String, ThingValueType)</a> - Method in class com.sca4d.iot.api.model.<a href="com/sca4d/iot/api/model/ThingValueType.Builder.html" title="class in com.sca4d.iot.api.model">ThingValueType.Builder</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/iot/api/model/ThingValueType.html#optionalFields()" class="member-name-link">optionalFields()</a> - Method in class com.sca4d.iot.api.model.<a href="com/sca4d/iot/api/model/ThingValueType.html" title="class in com.sca4d.iot.api.model">ThingValueType</a></dt>
@@ -1709,6 +1721,8 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">同一 desired 属性已经产生更新的 desired sequence。</div>
 </dd>
+<dt><a href="com/sca4d/iot/api/connection/DeviceOnlinePolicy.html#supportsOnlineUntil()" class="member-name-link">supportsOnlineUntil()</a> - Method in interface com.sca4d.iot.api.connection.<a href="com/sca4d/iot/api/connection/DeviceOnlinePolicy.html" title="interface in com.sca4d.iot.api.connection">DeviceOnlinePolicy</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/iot/api/IotCapabilities.html#SYSTEM_IDENTITY" class="member-name-link">SYSTEM_IDENTITY</a> - Static variable in class com.sca4d.iot.api.<a href="com/sca4d/iot/api/IotCapabilities.html" title="class in com.sca4d.iot.api">IotCapabilities</a></dt>
 <dd>
 <div class="block">IoT 各实例共享的系统自主执行身份。</div>

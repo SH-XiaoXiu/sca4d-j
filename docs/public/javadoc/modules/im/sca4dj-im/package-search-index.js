@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html"},{"l":"com.sca4d.im"},{"l":"com.sca4d.im.config"},{"l":"com.sca4d.im.mapper"}];updateSearchResults();

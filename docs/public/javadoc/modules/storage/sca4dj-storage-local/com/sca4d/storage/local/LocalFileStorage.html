@@ -146,8 +146,9 @@ implements com.sca4d.core.api.storage.FileStorage</span></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#open(com.sca4d.core.api.storage.StorageObject)" class="member-name-link">open</a><wbr>(@NotNull com.sca4d.core.api.storage.StorageObject&nbsp;object)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/net/URI.html" title="class or interface in java.net" class="external-link">URI</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#prepareAccess(long,com.sca4d.core.api.storage.StorageObject,java.time.Instant)" class="member-name-link">prepareAccess</a><wbr>(long&nbsp;fileId,
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#prepareAccess(long,com.sca4d.core.api.storage.StorageObject,java.lang.String,java.time.Instant)" class="member-name-link">prepareAccess</a><wbr>(long&nbsp;fileId,
  @NotNull com.sca4d.core.api.storage.StorageObject&nbsp;object,
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;filename,
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;expiresAt)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull com.sca4d.core.api.storage.StorageUpload</code></div>
@@ -283,12 +284,14 @@ implements com.sca4d.core.api.storage.FileStorage</span></div>
 </section>
 </li>
 <li>
-<section class="detail" id="prepareAccess(long,com.sca4d.core.api.storage.StorageObject,java.time.Instant)">
+<section class="detail" id="prepareAccess(long,com.sca4d.core.api.storage.StorageObject,java.lang.String,java.time.Instant)">
 <h3>prepareAccess</h3>
 <div class="member-signature"><span class="annotations">@NotNull
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/net/URI.html" title="class or interface in java.net" class="external-link">URI</a></span>&nbsp;<span class="element-name">prepareAccess</span><wbr><span class="parameters">(long&nbsp;fileId,
  @NotNull
  @NotNull com.sca4d.core.api.storage.StorageObject&nbsp;object,
+ @NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;filename,
  @NotNull
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;expiresAt)</span></div>
 <dl class="notes">

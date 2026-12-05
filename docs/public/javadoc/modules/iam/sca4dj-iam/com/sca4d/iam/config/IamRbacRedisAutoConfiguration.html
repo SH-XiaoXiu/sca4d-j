@@ -92,10 +92,12 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="annotations">@AutoConfiguration(after=com.sca4d.core.spring.config.CoreRedisAutoConfiguration.class,
                    before=<a href="IamAutoConfiguration.html" title="class in com.sca4d.iam.config">IamAutoConfiguration.class</a>)
 @ConditionalOnClass(org.springframework.data.redis.core.RedisTemplate.class)
-@ConditionalOnBean(annotation=com.sca4d.core.spring.redis.Sca4djRedis.class)
+@Conditional(com.sca4d.iam.config.IamRbacRedisAutoConfiguration.ScaffoldRedisTemplateInstalled.class)
 </span><span class="modifiers">public class </span><span class="element-name type-name-label">IamRbacRedisAutoConfiguration</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">在应用安装脚手架 Redis 模板时启用跨实例 RBAC 权限缓存。</div>
+<div class="block">在应用安装脚手架 Redis 模板时启用跨实例 RBAC 权限缓存。
+
+ <p>属性 <code>sca4dj.iam.rbac.cache.enabled=false</code> 可关闭 Redis 缓存，回退到不保存授权结果的实现。</div>
 </section>
 <section class="summary">
 <ul class="summary-list">

@@ -118,6 +118,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">当 Device 当前 desired sequence 仍等于 expectedDesiredSequence 时更新为 desiredSequence；条件不满足时返回 false 且不修改数据。</div>
 </dd>
+<dt><a href="com/sca4d/iot/connection/DeviceConnectionRepository.html#allOnlineDeviceIds()" class="member-name-link">allOnlineDeviceIds()</a> - Method in class com.sca4d.iot.connection.<a href="com/sca4d/iot/connection/DeviceConnectionRepository.html" title="class in com.sca4d.iot.connection">DeviceConnectionRepository</a></dt>
+<dd>
+<div class="block">索引启用且策略支持截止时间时一次读出全部在线 Device。</div>
+</dd>
 <dt><a href="com/sca4d/iot/persistence/EncodedDownlinkMessage.html#attemptCount()" class="member-name-link">attemptCount()</a> - Method in class com.sca4d.iot.persistence.<a href="com/sca4d/iot/persistence/EncodedDownlinkMessage.html" title="class in com.sca4d.iot.persistence">EncodedDownlinkMessage</a></dt>
 <dd>&nbsp;</dd>
 </dl>
@@ -303,6 +307,8 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/iot/device/DeviceRegistration.html#connection()" class="member-name-link">connection()</a> - Method in class com.sca4d.iot.device.<a href="com/sca4d/iot/device/DeviceRegistration.html" title="class in com.sca4d.iot.device">DeviceRegistration</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/iot/config/IotProperties.Connection.html#%3Cinit%3E()" class="member-name-link">Connection()</a> - Constructor for class com.sca4d.iot.config.<a href="com/sca4d/iot/config/IotProperties.Connection.html" title="class in com.sca4d.iot.config">IotProperties.Connection</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/iot/persistence/DeviceState.html#connectionIdentifierType()" class="member-name-link">connectionIdentifierType()</a> - Method in class com.sca4d.iot.persistence.<a href="com/sca4d/iot/persistence/DeviceState.html" title="class in com.sca4d.iot.persistence">DeviceState</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/iot/persistence/DeviceState.html#connectionIdentifierValue()" class="member-name-link">connectionIdentifierValue()</a> - Method in class com.sca4d.iot.persistence.<a href="com/sca4d/iot/persistence/DeviceState.html" title="class in com.sca4d.iot.persistence">DeviceState</a></dt>
@@ -317,7 +323,7 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/iot/connection/DeviceConnectionRepository.html#connections(java.util.Collection)" class="member-name-link">connections(Collection&lt;Long&gt;)</a> - Method in class com.sca4d.iot.connection.<a href="com/sca4d/iot/connection/DeviceConnectionRepository.html" title="class in com.sca4d.iot.connection">DeviceConnectionRepository</a></dt>
 <dd>
-<div class="block">使用分批 pipeline 读取连接信息，每个 Device 的 Lua 脚本同时清理失效索引。</div>
+<div class="block">分批调用 Lua 脚本读取连接信息，每个脚本处理一批 Device 并清理它们的失效索引。</div>
 </dd>
 <dt><a href="com/sca4d/iot/persistence/EncodedReportedGroup.html#contentHash()" class="member-name-link">contentHash()</a> - Method in class com.sca4d.iot.persistence.<a href="com/sca4d/iot/persistence/EncodedReportedGroup.html" title="class in com.sca4d.iot.persistence">EncodedReportedGroup</a></dt>
 <dd>&nbsp;</dd>
@@ -604,7 +610,7 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">使用 Redis 保存可由设备接入实现重建的当前连接信息。</div>
 </dd>
-<dt><a href="com/sca4d/iot/connection/DeviceConnectionRepository.html#%3Cinit%3E(org.springframework.data.redis.core.RedisTemplate,java.time.Clock,java.time.Duration,com.sca4d.iot.change.DeviceChangeNotifier,com.sca4d.core.spring.redis.RedisBatches,com.sca4d.core.api.messaging.MessageBus)" class="member-name-link">DeviceConnectionRepository(RedisTemplate&lt;Key, String&gt;, Clock, Duration, DeviceChangeNotifier, RedisBatches, MessageBus)</a> - Constructor for class com.sca4d.iot.connection.<a href="com/sca4d/iot/connection/DeviceConnectionRepository.html" title="class in com.sca4d.iot.connection">DeviceConnectionRepository</a></dt>
+<dt><a href="com/sca4d/iot/connection/DeviceConnectionRepository.html#%3Cinit%3E(org.springframework.data.redis.core.RedisTemplate,java.time.Clock,java.time.Duration,com.sca4d.iot.change.DeviceChangeNotifier,com.sca4d.core.spring.redis.RedisBatches,com.sca4d.core.api.messaging.MessageBus,com.sca4d.iot.api.connection.DeviceOnlinePolicy,boolean)" class="member-name-link">DeviceConnectionRepository(RedisTemplate&lt;Key, String&gt;, Clock, Duration, DeviceChangeNotifier, RedisBatches, MessageBus, DeviceOnlinePolicy, boolean)</a> - Constructor for class com.sca4d.iot.connection.<a href="com/sca4d/iot/connection/DeviceConnectionRepository.html" title="class in com.sca4d.iot.connection">DeviceConnectionRepository</a></dt>
 <dd>
 <div class="block">创建只保存共享运行事实的 Redis Repository。</div>
 </dd>
@@ -1091,6 +1097,8 @@ loadScripts(document, 'script');</script>
 <dl class="index">
 <dt><a href="com/sca4d/iot/config/IotProperties.html#getAcknowledgementTimeout()" class="member-name-link">getAcknowledgementTimeout()</a> - Method in class com.sca4d.iot.config.<a href="com/sca4d/iot/config/IotProperties.html" title="class in com.sca4d.iot.config">IotProperties</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/iot/config/IotProperties.html#getConnection()" class="member-name-link">getConnection()</a> - Method in class com.sca4d.iot.config.<a href="com/sca4d/iot/config/IotProperties.html" title="class in com.sca4d.iot.config">IotProperties</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/iot/config/IotProperties.html#getConnectionTtl()" class="member-name-link">getConnectionTtl()</a> - Method in class com.sca4d.iot.config.<a href="com/sca4d/iot/config/IotProperties.html" title="class in com.sca4d.iot.config">IotProperties</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/iot/config/IotProperties.html#getDeviceScheduleBatchSize()" class="member-name-link">getDeviceScheduleBatchSize()</a> - Method in class com.sca4d.iot.config.<a href="com/sca4d/iot/config/IotProperties.html" title="class in com.sca4d.iot.config">IotProperties</a></dt>
@@ -1110,6 +1118,8 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sca4d/iot/config/IotProperties.html#getMaxEventsPerMessage()" class="member-name-link">getMaxEventsPerMessage()</a> - Method in class com.sca4d.iot.config.<a href="com/sca4d/iot/config/IotProperties.html" title="class in com.sca4d.iot.config">IotProperties</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/iot/config/IotProperties.html#getMaxReportedProperties()" class="member-name-link">getMaxReportedProperties()</a> - Method in class com.sca4d.iot.config.<a href="com/sca4d/iot/config/IotProperties.html" title="class in com.sca4d.iot.config">IotProperties</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/iot/config/IotProperties.Connection.html#getOnlineIndex()" class="member-name-link">getOnlineIndex()</a> - Method in class com.sca4d.iot.config.<a href="com/sca4d/iot/config/IotProperties.Connection.html" title="class in com.sca4d.iot.config">IotProperties.Connection</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/iot/config/IotProperties.html#getProductCatalogScanBatchSize()" class="member-name-link">getProductCatalogScanBatchSize()</a> - Method in class com.sca4d.iot.config.<a href="com/sca4d/iot/config/IotProperties.html" title="class in com.sca4d.iot.config">IotProperties</a></dt>
 <dd>&nbsp;</dd>
@@ -1237,6 +1247,15 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/sca4d/iot/config/IotProperties.html#%3Cinit%3E()" class="member-name-link">IotProperties()</a> - Constructor for class com.sca4d.iot.config.<a href="com/sca4d/iot/config/IotProperties.html" title="class in com.sca4d.iot.config">IotProperties</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/iot/config/IotProperties.Connection.html" class="type-name-link" title="class in com.sca4d.iot.config">IotProperties.Connection</a> - Class in <a href="com/sca4d/iot/config/package-summary.html">com.sca4d.iot.config</a></dt>
+<dd>
+<div class="block">配置 Device 连接相关的可选能力。</div>
+</dd>
+<dt><a href="com/sca4d/iot/config/IotProperties.OnlineIndex.html" class="type-name-link" title="class in com.sca4d.iot.config">IotProperties.OnlineIndex</a> - Class in <a href="com/sca4d/iot/config/package-summary.html">com.sca4d.iot.config</a></dt>
+<dd>
+<div class="block">配置全局在线设备索引的读取。写路径始终维护索引；滚动升级期间旧实例不维护索引，
+ 因此全部实例升级并完成重建之后再打开读取，关闭时批量查询回退到逐 Device 精确路径。</div>
+</dd>
 <dt><a href="com/sca4d/iot/config/IotProperties.Reported.html" class="type-name-link" title="class in com.sca4d.iot.config">IotProperties.Reported</a> - Class in <a href="com/sca4d/iot/config/package-summary.html">com.sca4d.iot.config</a></dt>
 <dd>
 <div class="block">配置 latest reported 投影的存储选择。</div>
@@ -1251,6 +1270,8 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">检查 Device 是否仍处于调用方持有的绑定版本。</div>
 </dd>
+<dt><a href="com/sca4d/iot/config/IotProperties.OnlineIndex.html#isEnabled()" class="member-name-link">isEnabled()</a> - Method in class com.sca4d.iot.config.<a href="com/sca4d/iot/config/IotProperties.OnlineIndex.html" title="class in com.sca4d.iot.config">IotProperties.OnlineIndex</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/iot/connection/ConnectionPresentDeviceOnlinePolicy.html#isOnline(java.util.List)" class="member-name-link">isOnline(List&lt;DeviceConnection&gt;)</a> - Method in class com.sca4d.iot.connection.<a href="com/sca4d/iot/connection/ConnectionPresentDeviceOnlinePolicy.html" title="class in com.sca4d.iot.connection">ConnectionPresentDeviceOnlinePolicy</a></dt>
 <dd>&nbsp;</dd>
 </dl>
@@ -1340,6 +1361,14 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">顺序值早于当前投影，未改变投影。</div>
 </dd>
+<dt><a href="com/sca4d/iot/connection/DeviceConnectionRepository.html#onlineDeviceIds(java.util.Collection)" class="member-name-link">onlineDeviceIds(Collection&lt;Long&gt;)</a> - Method in class com.sca4d.iot.connection.<a href="com/sca4d/iot/connection/DeviceConnectionRepository.html" title="class in com.sca4d.iot.connection">DeviceConnectionRepository</a></dt>
+<dd>
+<div class="block">索引启用且策略支持截止时间时只读索引，否则返回空 Optional 让调用方走精确路径。</div>
+</dd>
+<dt><a href="com/sca4d/iot/config/IotProperties.OnlineIndex.html#%3Cinit%3E()" class="member-name-link">OnlineIndex()</a> - Constructor for class com.sca4d.iot.config.<a href="com/sca4d/iot/config/IotProperties.OnlineIndex.html" title="class in com.sca4d.iot.config">IotProperties.OnlineIndex</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/iot/connection/ConnectionPresentDeviceOnlinePolicy.html#onlineUntil(java.util.List,java.time.Instant)" class="member-name-link">onlineUntil(List&lt;DeviceConnection&gt;, Instant)</a> - Method in class com.sca4d.iot.connection.<a href="com/sca4d/iot/connection/ConnectionPresentDeviceOnlinePolicy.html" title="class in com.sca4d.iot.connection">ConnectionPresentDeviceOnlinePolicy</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/iot/persistence/EncodedReportedGroup.html#orderScope()" class="member-name-link">orderScope()</a> - Method in class com.sca4d.iot.persistence.<a href="com/sca4d/iot/persistence/EncodedReportedGroup.html" title="class in com.sca4d.iot.persistence">EncodedReportedGroup</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/iot/state/ReportedGroupState.html#orderScope()" class="member-name-link">orderScope()</a> - Method in class com.sca4d.iot.state.<a href="com/sca4d/iot/state/ReportedGroupState.html" title="class in com.sca4d.iot.state">ReportedGroupState</a></dt>
@@ -1513,6 +1542,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sca4d/iot/device/DeviceService.html#rebindDisabledDevice(long,com.sca4d.iot.device.DeviceBindingChange)" class="member-name-link">rebindDisabledDevice(long, DeviceBindingChange)</a> - Method in class com.sca4d.iot.device.<a href="com/sca4d/iot/device/DeviceService.html" title="class in com.sca4d.iot.device">DeviceService</a></dt>
 <dd>
 <div class="block">在具体应用确认 Device 已停用后切换物模型版本和设备协议。</div>
+</dd>
+<dt><a href="com/sca4d/iot/connection/DeviceConnectionRepository.html#rebuildOnlineIndex()" class="member-name-link">rebuildOnlineIndex()</a> - Method in class com.sca4d.iot.connection.<a href="com/sca4d/iot/connection/DeviceConnectionRepository.html" title="class in com.sca4d.iot.connection">DeviceConnectionRepository</a></dt>
+<dd>
+<div class="block">扫描全部 Device 连接反向索引，用策略重新计算并写入在线设备索引；可重复执行，结果只取决于当前连接。</div>
 </dd>
 <dt><a href="com/sca4d/iot/persistence/EncodedDeviceAcknowledgement.html#receivedAt()" class="member-name-link">receivedAt()</a> - Method in class com.sca4d.iot.persistence.<a href="com/sca4d/iot/persistence/EncodedDeviceAcknowledgement.html" title="class in com.sca4d.iot.persistence">EncodedDeviceAcknowledgement</a></dt>
 <dd>&nbsp;</dd>
@@ -1797,6 +1830,8 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/iot/config/IotProperties.html#setDownlinkRetention(java.time.Duration)" class="member-name-link">setDownlinkRetention(Duration)</a> - Method in class com.sca4d.iot.config.<a href="com/sca4d/iot/config/IotProperties.html" title="class in com.sca4d.iot.config">IotProperties</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/iot/config/IotProperties.OnlineIndex.html#setEnabled(boolean)" class="member-name-link">setEnabled(boolean)</a> - Method in class com.sca4d.iot.config.<a href="com/sca4d/iot/config/IotProperties.OnlineIndex.html" title="class in com.sca4d.iot.config">IotProperties.OnlineIndex</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/iot/config/IotProperties.html#setMaxDesiredProperties(int)" class="member-name-link">setMaxDesiredProperties(int)</a> - Method in class com.sca4d.iot.config.<a href="com/sca4d/iot/config/IotProperties.html" title="class in com.sca4d.iot.config">IotProperties</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/iot/config/IotProperties.html#setMaxEventsPerMessage(int)" class="member-name-link">setMaxEventsPerMessage(int)</a> - Method in class com.sca4d.iot.config.<a href="com/sca4d/iot/config/IotProperties.html" title="class in com.sca4d.iot.config">IotProperties</a></dt>
@@ -1868,6 +1903,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sca4d/iot/message/DeviceCommandService.html#submitScheduled(long,java.lang.String,java.util.Map,java.time.Instant,java.time.Duration,long,java.time.Instant)" class="member-name-link">submitScheduled(long, String, Map&lt;String, ?&gt;, Instant, Duration, long, Instant)</a> - Method in class com.sca4d.iot.message.<a href="com/sca4d/iot/message/DeviceCommandService.html" title="class in com.sca4d.iot.message">DeviceCommandService</a></dt>
 <dd>
 <div class="block">创建由一个设备定时规则产生的 command 下行，并保存规则标识和原定触发时间。</div>
+</dd>
+<dt><a href="com/sca4d/iot/connection/ConnectionPresentDeviceOnlinePolicy.html#supportsOnlineUntil()" class="member-name-link">supportsOnlineUntil()</a> - Method in class com.sca4d.iot.connection.<a href="com/sca4d/iot/connection/ConnectionPresentDeviceOnlinePolicy.html" title="class in com.sca4d.iot.connection">ConnectionPresentDeviceOnlinePolicy</a></dt>
+<dd>
+<div class="block">连接信息的有效期就是在线结论的有效期。</div>
 </dd>
 </dl>
 <h2 class="title" id="I:T">T</h2>

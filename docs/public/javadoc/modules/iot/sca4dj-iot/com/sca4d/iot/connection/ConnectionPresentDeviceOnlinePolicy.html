@@ -127,6 +127,15 @@ implements com.sca4d.iot.api.connection.DeviceOnlinePolicy</span></div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isOnline(java.util.List)" class="member-name-link">isOnline</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;com.sca4d.iot.api.connection.DeviceConnection&gt;&nbsp;connections)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#onlineUntil(java.util.List,java.time.Instant)" class="member-name-link">onlineUntil</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;com.sca4d.iot.api.connection.DeviceConnection&gt;&nbsp;connections,
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;connectionsValidUntil)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#supportsOnlineUntil()" class="member-name-link">supportsOnlineUntil</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">连接信息的有效期就是在线结论的有效期。</div>
+</div>
 </div>
 </div>
 </div>
@@ -168,6 +177,33 @@ implements com.sca4d.iot.api.connection.DeviceOnlinePolicy</span></div>
 <dd><code>isOnline</code>&nbsp;in interface&nbsp;<code>com.sca4d.iot.api.connection.DeviceOnlinePolicy</code></dd>
 <dt>Returns:</dt>
 <dd>连接集合非空时为 <code>true</code></dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="supportsOnlineUntil()">
+<h3>supportsOnlineUntil</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">supportsOnlineUntil</span>()</div>
+<div class="block">连接信息的有效期就是在线结论的有效期。</div>
+<dl class="notes">
+<dt>Specified by:</dt>
+<dd><code>supportsOnlineUntil</code>&nbsp;in interface&nbsp;<code>com.sca4d.iot.api.connection.DeviceOnlinePolicy</code></dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="onlineUntil(java.util.List,java.time.Instant)">
+<h3>onlineUntil</h3>
+<div class="member-signature"><span class="annotations">@NotNull
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type">@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a></span>&nbsp;<span class="element-name">onlineUntil</span><wbr><span class="parameters">(@NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;com.sca4d.iot.api.connection.DeviceConnection&gt;&nbsp;connections,
+ @NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;connectionsValidUntil)</span></div>
+<dl class="notes">
+<dt>Specified by:</dt>
+<dd><code>onlineUntil</code>&nbsp;in interface&nbsp;<code>com.sca4d.iot.api.connection.DeviceOnlinePolicy</code></dd>
+<dt>Returns:</dt>
+<dd>有连接时为连接信息最晚失效的时刻，没有连接时为 <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html#EPOCH" title="class or interface in java.time" class="external-link"><code>Instant.EPOCH</code></a></dd>
 </dl>
 </section>
 </li>

@@ -215,7 +215,7 @@ loadScripts(document, 'script');</script>
 <div class="block">按精确匹配、同语言首个配置项、默认 Locale 的顺序选择 Locale。</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>requested</code> - 请求 Locale</dd>
+<dd><code>requested</code> - 请求 Locale；不含语言时（例如 `Accept-Language: *` 解析出的根 Locale）按没有匹配处理</dd>
 <dt>Returns:</dt>
 <dd>应用支持的 Locale</dd>
 </dl>
@@ -230,9 +230,9 @@ loadScripts(document, 'script');</script>
 <div class="block">按请求优先级选择第一个可用 Locale。</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>requestedLocales</code> - 已按 Accept-Language 权重排序的 Locale</dd>
+<dd><code>requestedLocales</code> - 已按 Accept-Language 权重排序的 Locale；不含语言的条目（通配符 `*`、无法解析的标签）被跳过</dd>
 <dt>Returns:</dt>
-<dd>应用支持的 Locale；请求列表为空时返回默认 Locale</dd>
+<dd>应用支持的 Locale；请求列表为空或没有可匹配的条目时返回默认 Locale</dd>
 </dl>
 </section>
 </li>

@@ -56,6 +56,8 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/notification/inbox/InboxMessage.html#accountId()" class="member-name-link">accountId()</a> - Method in class com.sca4d.notification.inbox.<a href="com/sca4d/notification/inbox/InboxMessage.html" title="class in com.sca4d.notification.inbox">InboxMessage</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/notification/inbox/InboxReceipt.html#accountId()" class="member-name-link">accountId()</a> - Method in class com.sca4d.notification.inbox.<a href="com/sca4d/notification/inbox/InboxReceipt.html" title="class in com.sca4d.notification.inbox">InboxReceipt</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/notification/inbox/InboxRepository.html#add(long,com.sca4d.core.api.id.Id,long,com.sca4d.core.api.notification.Notification,com.sca4d.notification.inbox.template.RenderedInboxMessage)" class="member-name-link">add(long, Id, long, Notification, RenderedInboxMessage)</a> - Method in class com.sca4d.notification.inbox.<a href="com/sca4d/notification/inbox/InboxRepository.html" title="class in com.sca4d.notification.inbox">InboxRepository</a></dt>
 <dd>
 <div class="block">按原始 messageId 和 Account 幂等保存渲染快照。</div>
@@ -111,6 +113,8 @@ loadScripts(document, 'script');</script>
 <div class="block">按当前请求版本条件删除停用模板。</div>
 </dd>
 <dt><a href="com/sca4d/notification/inbox/InboxNotificationDelivery.html#deliver(com.sca4d.core.api.id.Id,com.sca4d.core.api.notification.Notification)" class="member-name-link">deliver(Id, Notification)</a> - Method in class com.sca4d.notification.inbox.<a href="com/sca4d/notification/inbox/InboxNotificationDelivery.html" title="class in com.sca4d.notification.inbox">InboxNotificationDelivery</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/notification/inbox/InboxReceipt.html#deliveredAt()" class="member-name-link">deliveredAt()</a> - Method in class com.sca4d.notification.inbox.<a href="com/sca4d/notification/inbox/InboxReceipt.html" title="class in com.sca4d.notification.inbox">InboxReceipt</a></dt>
 <dd>&nbsp;</dd>
 </dl>
 <h2 class="title" id="I:E">E</h2>
@@ -177,6 +181,14 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sca4d/notification/inbox/InboxNotificationDelivery.html#%3Cinit%3E(com.sca4d.notification.inbox.template.InboxTemplateRepository,com.sca4d.notification.inbox.template.InboxTemplateRenderer,com.sca4d.notification.inbox.InboxRepository,com.sca4d.notification.inbox.InboxService,com.sca4d.core.api.id.IdGenerator)" class="member-name-link">InboxNotificationDelivery(InboxTemplateRepository, InboxTemplateRenderer, InboxRepository, InboxService, IdGenerator)</a> - Constructor for class com.sca4d.notification.inbox.<a href="com/sca4d/notification/inbox/InboxNotificationDelivery.html" title="class in com.sca4d.notification.inbox">InboxNotificationDelivery</a></dt>
 <dd>
 <div class="block">创建站内信渠道投递实现。</div>
+</dd>
+<dt><a href="com/sca4d/notification/inbox/InboxReceipt.html" class="type-name-link" title="class in com.sca4d.notification.inbox">InboxReceipt</a> - Class in <a href="com/sca4d/notification/inbox/package-summary.html">com.sca4d.notification.inbox</a></dt>
+<dd>
+<div class="block">站内信实际写入与首次阅读的时间，不包含通知内容。</div>
+</dd>
+<dt><a href="com/sca4d/notification/inbox/InboxReceipt.html#%3Cinit%3E(long,long,java.time.Instant,java.time.Instant)" class="member-name-link">InboxReceipt(long, long, Instant, Instant)</a> - Constructor for class com.sca4d.notification.inbox.<a href="com/sca4d/notification/inbox/InboxReceipt.html" title="class in com.sca4d.notification.inbox">InboxReceipt</a></dt>
+<dd>
+<div class="block">创建已写入收件箱的站内信回执。</div>
 </dd>
 <dt><a href="com/sca4d/notification/inbox/InboxRepository.html" class="type-name-link" title="class in com.sca4d.notification.inbox">InboxRepository</a> - Class in <a href="com/sca4d/notification/inbox/package-summary.html">com.sca4d.notification.inbox</a></dt>
 <dd>
@@ -258,6 +270,8 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/notification/inbox/InboxMessage.html#messageId()" class="member-name-link">messageId()</a> - Method in class com.sca4d.notification.inbox.<a href="com/sca4d/notification/inbox/InboxMessage.html" title="class in com.sca4d.notification.inbox">InboxMessage</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/notification/inbox/InboxReceipt.html#messageId()" class="member-name-link">messageId()</a> - Method in class com.sca4d.notification.inbox.<a href="com/sca4d/notification/inbox/InboxReceipt.html" title="class in com.sca4d.notification.inbox">InboxReceipt</a></dt>
+<dd>&nbsp;</dd>
 </dl>
 <h2 class="title" id="I:N">N</h2>
 <dl class="index">
@@ -289,6 +303,12 @@ loadScripts(document, 'script');</script>
 <dl class="index">
 <dt><a href="com/sca4d/notification/inbox/InboxMessage.html#readAt()" class="member-name-link">readAt()</a> - Method in class com.sca4d.notification.inbox.<a href="com/sca4d/notification/inbox/InboxMessage.html" title="class in com.sca4d.notification.inbox">InboxMessage</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/notification/inbox/InboxReceipt.html#readAt()" class="member-name-link">readAt()</a> - Method in class com.sca4d.notification.inbox.<a href="com/sca4d/notification/inbox/InboxReceipt.html" title="class in com.sca4d.notification.inbox">InboxReceipt</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/notification/inbox/InboxService.html#receipts(java.util.Collection)" class="member-name-link">receipts(Collection&lt;Long&gt;)</a> - Method in class com.sca4d.notification.inbox.<a href="com/sca4d/notification/inbox/InboxService.html" title="class in com.sca4d.notification.inbox">InboxService</a></dt>
+<dd>
+<div class="block">按调用方持有的通知消息标识查询已写入收件箱的记录；无需加载标题、正文及模板。</div>
+</dd>
 <dt><a href="com/sca4d/notification/inbox/template/InboxTemplateRenderer.html#render(com.fasterxml.jackson.databind.JsonNode,java.util.Locale,java.util.Map)" class="member-name-link">render(JsonNode, Locale, Map&lt;String, String&gt;)</a> - Method in class com.sca4d.notification.inbox.template.<a href="com/sca4d/notification/inbox/template/InboxTemplateRenderer.html" title="class in com.sca4d.notification.inbox.template">InboxTemplateRenderer</a></dt>
 <dd>
 <div class="block">按 Locale 选择模板，并生成站内信快照使用的标题、纯文本和安全 HTML。</div>
@@ -313,6 +333,8 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sca4d/notification/inbox/template/mapper/InboxTemplateMapper.html#selectPage(long,int,java.util.List)" class="member-name-link">selectPage(long, int, List&lt;SortOrder&gt;)</a> - Method in interface com.sca4d.notification.inbox.template.mapper.<a href="com/sca4d/notification/inbox/template/mapper/InboxTemplateMapper.html" title="interface in com.sca4d.notification.inbox.template.mapper">InboxTemplateMapper</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/notification/inbox/mapper/InboxMessageMapper.html#selectPage(long,java.lang.Long,int)" class="member-name-link">selectPage(long, Long, int)</a> - Method in interface com.sca4d.notification.inbox.mapper.<a href="com/sca4d/notification/inbox/mapper/InboxMessageMapper.html" title="interface in com.sca4d.notification.inbox.mapper">InboxMessageMapper</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/notification/inbox/mapper/InboxMessageMapper.html#selectReceipts(java.util.Collection)" class="member-name-link">selectReceipts(Collection&lt;Long&gt;)</a> - Method in interface com.sca4d.notification.inbox.mapper.<a href="com/sca4d/notification/inbox/mapper/InboxMessageMapper.html" title="interface in com.sca4d.notification.inbox.mapper">InboxMessageMapper</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/notification/inbox/template/InboxTemplateRepository.html#setEnabled(long,boolean)" class="member-name-link">setEnabled(long, boolean)</a> - Method in class com.sca4d.notification.inbox.template.<a href="com/sca4d/notification/inbox/template/InboxTemplateRepository.html" title="class in com.sca4d.notification.inbox.template">InboxTemplateRepository</a></dt>
 <dd>
