@@ -13,6 +13,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
+import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 
@@ -54,6 +55,17 @@ public class InboxService {
     @Transactional(readOnly = true)
     public @NotNull List<@NotNull InboxMessage> page(long accountId, Long beforeId, int limit) {
         return repository.page(accountId, beforeId, limit);
+    }
+
+    /**
+     * 按调用方持有的通知消息标识查询已写入收件箱的记录；无需加载标题、正文及模板。
+     *
+     * @param messageIds 原始通知消息标识，调用方须先按其业务范围限制
+     * @return 已写入的回执，同一个原始消息若分别写入多个账号则分别返回
+     */
+    @Transactional(readOnly = true)
+    public @NotNull List<InboxReceipt> receipts(@NotNull Collection<Long> messageIds) {
+        return repository.receipts(messageIds);
     }
 
     /** @return 指定 Account 的未读数量 */

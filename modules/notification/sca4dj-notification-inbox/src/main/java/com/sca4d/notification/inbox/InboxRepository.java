@@ -10,6 +10,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 
@@ -36,6 +37,11 @@ public class InboxRepository {
             throw new IllegalArgumentException("站内信分页参数不合法");
         }
         return List.copyOf(mapper.selectPage(accountId, beforeId, limit));
+    }
+
+    /** @return 批量查询实际写入的站内信回执 */
+    @NotNull List<InboxReceipt> receipts(@NotNull Collection<Long> messageIds) {
+        return messageIds.isEmpty() ? List.of() : List.copyOf(mapper.selectReceipts(messageIds));
     }
 
     /** @return 指定 Account 的未读数量 */
