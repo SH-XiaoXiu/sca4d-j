@@ -290,13 +290,30 @@ public class GlobalExceptionHandler {
     /**
      * 处理 Spring 方法校验失败。
      *
+     * @param exception 方法参数校验异常
      * @param request 当前 HTTP 请求
-     * @return 400 通用输入错误
+     * @return 请求参数错误为 400 并返回各项原因，响应返回值错误为 500
      */
     @ExceptionHandler(HandlerMethodValidationException.class)
-    public ResponseEntity<ApiResponse<Void>> methodValidation(HttpServletRequest request) {
-        LOG.trace("请求参数校验失败 | request={}", requestLine(request));
-        return failure(HttpErrorCode.BAD_REQUEST, HttpStatus.BAD_REQUEST, null, request);
+    public ResponseEntity<ApiResponse<List<FieldViolation>>> methodValidation(
+            HandlerMethodValidationException exception,
+            HttpServletRequest request) {
+        if (exception.isForReturnValue()) {
+            LOG.error("响应返回值校验失败 | request={}", requestLine(request), exception);
+            return failure(CoreErrorCode.INTERNAL, HttpStatus.INTERNAL_SERVER_ERROR, null, request);
+        }
+        List<FieldViolation> violations = new ArrayList<>();
+        exception.getParameterValidationResults().forEach(result -> {
+            // 嵌套对象的字段错误用字段名，直接绑定在参数上的约束用参数名。
+            String parameter = Objects.requireNonNullElse(result.getMethodParameter().getParameterName(), "");
+            result.getResolvableErrors().forEach(error -> violations.add(new FieldViolation(
+                    error instanceof FieldError fieldError ? fieldError.getField() : parameter,
+                    Objects.requireNonNullElseGet(
+                            error.getDefaultMessage(),
+                            () -> localize("validation.invalid", List.of(parameter))))));
+        });
+        LOG.trace("请求参数校验失败 | request={} fields={}", requestLine(request), fieldNames(violations));
+        return failure(HttpErrorCode.BAD_REQUEST, HttpStatus.BAD_REQUEST, violations, request);
     }
 
     /**

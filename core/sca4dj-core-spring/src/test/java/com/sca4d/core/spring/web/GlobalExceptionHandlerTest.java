@@ -73,6 +73,37 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    @DisplayName("Reports Parameter Name And Reason For Method Validation Failure")
+    void reportsParameterNameAndReasonForMethodValidationFailure() throws NoSuchMethodException {
+        var method = GlobalExceptionHandlerTest.class.getDeclaredMethod("pagedQuery", int.class);
+        var parameter = new org.springframework.core.MethodParameter(method, 0);
+        parameter.initParameterNameDiscovery(new org.springframework.core.DefaultParameterNameDiscoverer());
+        var result = new org.springframework.validation.method.ParameterValidationResult(
+                parameter,
+                0,
+                List.of(new org.springframework.context.support.DefaultMessageSourceResolvable(
+                        new String[] {"Positive"}, "必须大于 0")),
+                null,
+                null,
+                null,
+                (error, type) -> null);
+        var exception = new org.springframework.web.method.annotation.HandlerMethodValidationException(
+                org.springframework.validation.method.MethodValidationResult.create(
+                        this, method, List.of(result)));
+
+        var response = handler.methodValidation(exception, new MockHttpServletRequest("GET", "/orders"));
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().getData()).hasSize(1);
+        assertThat(response.getBody().getData().get(0).getField()).isEqualTo("page");
+        assertThat(response.getBody().getData().get(0).getMessage()).isEqualTo("必须大于 0");
+    }
+
+    @SuppressWarnings("unused")
+    private void pagedQuery(int page) {}
+
+    @Test
     @DisplayName("Returns Status Only For Event Stream Business Failure")
     void returnsStatusOnlyForEventStreamBusinessFailure() {
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/events");
