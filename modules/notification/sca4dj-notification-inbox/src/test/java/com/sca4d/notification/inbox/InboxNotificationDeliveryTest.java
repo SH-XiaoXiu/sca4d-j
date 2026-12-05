@@ -1,5 +1,6 @@
 package com.sca4d.notification.inbox;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -27,7 +28,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * 验证站内信按原始 Id 幂等保存，并只在首次新增后发布刷新事件。
+ * 验证站内信按原始 Id 幂等保存，只在首次新增后发布刷新事件，且刷新事件载荷可以编码给浏览器。
  */
 class InboxNotificationDeliveryTest {
 
@@ -70,5 +71,11 @@ class InboxNotificationDeliveryTest {
         delivery.deliver(Id.of(20), notification);
 
         verify(service, times(1)).publish(7L);
+    }
+
+    @Test
+    @DisplayName("Inbox changed 载荷编码为带 accountId 的 JSON")
+    void encodesChangedPayload() {
+        assertThat(new ObjectMapper().valueToTree(new InboxChanged(7)).toString()).isEqualTo("{\"accountId\":7}");
     }
 }
