@@ -1,6 +1,5 @@
 package com.sca4d.notification;
 
-import static com.sca4d.core.api.name.NameFormat.COLON;
 import static com.sca4d.core.api.name.NameFormat.SLASH;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -63,7 +62,7 @@ public class NotificationMessageCodec implements MessageCodec<NotificationMessag
         Notification notification = Objects.requireNonNull(value, "NotificationMessage 不能为空").notification();
         ObjectNode root = json.createObjectNode();
         root.put("notificationCode", notification.code().format(SLASH));
-        root.put("recipientType", notification.recipient().type().format(COLON));
+        root.put("recipientType", notification.recipient().type().format(SLASH));
         root.put("recipientId", notification.recipient().id());
         root.put("languageTag", notification.locale().toLanguageTag());
         Region region = notification.region();
@@ -118,7 +117,7 @@ public class NotificationMessageCodec implements MessageCodec<NotificationMessag
             Notification notification = new Notification(
                     TreeCode.of(root.required("notificationCode").textValue()),
                     new NotificationRecipient(
-                            TreeCode.ofSegment(root.required("recipientType").textValue()),
+                            TreeCode.ofSlash(root.required("recipientType").textValue()),
                             root.required("recipientId").textValue()),
                     Locale.forLanguageTag(root.required("languageTag").textValue()),
                     Map.copyOf(variables),
