@@ -13,7 +13,7 @@
 - `write` 把服务端内容流写入临时对象；
 - `inspect` 读取临时对象或正式对象的媒体类型和大小；
 - `promote` 把临时对象转为正式对象；
-- `prepareAccess` 签发短期读取地址，`open` 打开内容流；
+- `prepareAccess` 签发短期读取地址，读取响应带原文件名的内联 `Content-Disposition`，`open` 打开内容流；
 - `delete` 删除对象，并且必须允许重复调用。
 
 文件记录在创建时保存 backend ID 、容器和对象键。修改默认 backend 只影响以后创建的文件，历史文件继续使用原来的实现。因此，停用一个存储实现前，必须确认已经没有文件记录引用它。
@@ -56,7 +56,7 @@ LocalFileStorage 把对象保存在配置根目录下。它适合本机开发、
 本地目录不能自己生成对象存储预签名 URL 。因此，应用需要提供两个匿名路由：
 
 - PUT 路由接收上传内容；
-- GET 路由返回文件流。
+- GET 路由返回文件流，并带原文件名的内联 `Content-Disposition`（`ContentDispositionHeader.inline` 生成）。
 
 这两个路由不要求 Session，但请求必须带文件服务签发的加密短期 Token 。 Token 绑定应用运行命名空间、 PUT 或 GET 动作、文件 ID 和到期时间。文件服务验签后，还会检查文件状态、上传期限、媒体类型和精确字节数。模块本身不暴露这两个路由，路由由应用实现，见[Storage Local 模块](/capabilities/file-storage/storage-local)。
 
@@ -74,7 +74,7 @@ MinioFileStorage 使用内部端点执行 Bucket 检查、对象检查、复制�
 
 完成上传时，MinIO 实现先读取临时对象的媒体类型和大小，再复制到正式对象键并删除临时对象。复制成功但首次删除临时对象失败时，不会删除已经生成的正式对象。后续清理会再次执行幂等删除。
 
-预签名 URL 只允许访问指定对象和动作，不代表 Bucket 可以匿名读取。 Access Key 与 Secret Key 只进入受保护配置，不能返回给客户端或写入日志。模块的代码默认值是开发用的 `minioadmin`，生产环境必须通过配置覆盖。
+读取用的预签名 URL 带有 `response-content-disposition` 查询参数，MinIO 返回对象时据此设置含原文件名的 `Content-Disposition`，浏览器标题和默认下载名因此是原文件名而不是对象键。预签名 URL 只允许访问指定对象和动作，不代表 Bucket 可以匿名读取。 Access Key 与 Secret Key 只进入受保护配置，不能返回给客户端或写入日志。模块的代码默认值是开发用的 `minioadmin`，生产环境必须通过配置覆盖。
 
 ## 配置示例
 

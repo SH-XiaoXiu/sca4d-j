@@ -458,6 +458,7 @@ class PlatformUserProfilePersistenceIntegrationTest {
         public @NotNull URI prepareAccess(
                 long fileId,
                 @NotNull StorageObject object,
+                @NotNull String filename,
                 @NotNull Instant expiresAt) {
             return URI.create("https://files.example.test/objects/" + fileId);
         }

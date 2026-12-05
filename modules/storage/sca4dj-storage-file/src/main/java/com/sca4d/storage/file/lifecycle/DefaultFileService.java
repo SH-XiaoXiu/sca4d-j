@@ -674,7 +674,8 @@ public class DefaultFileService implements FileService {
             URI url;
             try {
                 // 每条记录始终使用创建时保存的 backendId，切换默认存储不会改变历史文件位置。
-                url = storages.storage(record.backendId()).prepareAccess(id, object(record), accessExpiresAt);
+                url = storages.storage(record.backendId())
+                        .prepareAccess(id, object(record), record.filename(), accessExpiresAt);
             } catch (BusinessException exception) {
                 throw exception;
             } catch (RuntimeException exception) {
@@ -830,7 +831,7 @@ public class DefaultFileService implements FileService {
                     record.status(),
                     contentType,
                     sizeBytes);
-            return new FileContent(stream, contentType, sizeBytes);
+            return new FileContent(stream, contentType, record.filename(), sizeBytes);
         } catch (BusinessException | IOException exception) {
             throw exception;
         } catch (RuntimeException exception) {

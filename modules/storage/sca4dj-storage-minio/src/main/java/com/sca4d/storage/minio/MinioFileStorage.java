@@ -1,5 +1,6 @@
 package com.sca4d.storage.minio;
 
+import com.sca4d.core.api.storage.ContentDispositionHeader;
 import com.sca4d.core.api.storage.FileStorage;
 import com.sca4d.core.api.storage.StorageObject;
 import com.sca4d.core.api.storage.StorageObjectMetadata;
@@ -194,14 +195,19 @@ public class MinioFileStorage implements FileStorage {
     public @NotNull URI prepareAccess(
             long fileId,
             @NotNull StorageObject object,
+            @NotNull String filename,
             @NotNull Instant expiresAt) {
         try {
+            // 签名地址携带 response-content-disposition，MinIO 返回对象时据此设置带原文件名的响应头。
             String url = publicClient.getPresignedObjectUrl(
                     GetPresignedObjectUrlArgs.builder()
                             .method(Method.GET)
                             .bucket(object.container())
                             .object(object.objectKey())
                             .expiry(expirySeconds(expiresAt), TimeUnit.SECONDS)
+                            .extraQueryParams(Map.of(
+                                    "response-content-disposition",
+                                    ContentDispositionHeader.inline(filename)))
                             .build());
             return URI.create(url);
         } catch (Exception exception) {

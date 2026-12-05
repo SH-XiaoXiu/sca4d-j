@@ -114,6 +114,7 @@ public class LocalFileStorage implements FileStorage {
     public @NotNull URI prepareAccess(
             long fileId,
             @NotNull StorageObject object,
+            @NotNull String filename,
             @NotNull Instant expiresAt) {
         return signer.accessUrl(fileId, expiresAt);
     }

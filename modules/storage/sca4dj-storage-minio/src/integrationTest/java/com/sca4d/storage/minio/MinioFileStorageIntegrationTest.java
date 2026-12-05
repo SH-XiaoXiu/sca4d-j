@@ -2,6 +2,7 @@ package com.sca4d.storage.minio;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.sca4d.core.api.storage.ContentDispositionHeader;
 import com.sca4d.core.api.storage.StorageObject;
 import com.sca4d.core.api.storage.StorageUpload;
 import com.sca4d.core.api.storage.testing.FileStorageContract;
@@ -17,11 +18,13 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -116,13 +119,38 @@ class MinioFileStorageIntegrationTest extends FileStorageContract {
         assertThat(accepted.statusCode()).isEqualTo(200);
         assertThat(storage.inspect(object).orElseThrow().contentType()).isEqualTo("image/png");
 
-        URI accessUrl = storage.prepareAccess(201L, object, clock.instant().plusSeconds(300));
+        URI accessUrl = storage.prepareAccess(201L, object, "nginx.png", clock.instant().plusSeconds(300));
         try (HttpClient client = HttpClient.newHttpClient()) {
             HttpResponse<byte[]> response = client.send(
                     HttpRequest.newBuilder(accessUrl).GET().build(),
                     HttpResponse.BodyHandlers.ofByteArray());
             assertThat(response.statusCode()).isEqualTo(200);
             assertThat(response.body()).containsExactly(content);
+        }
+        storage.delete(object);
+    }
+
+    @Test
+    @DisplayName("读取地址让对象存储返回原文件名的内联 Content-Disposition，并保持媒体类型")
+    void returnsOriginalFilenameWithInlineDisposition() throws Exception {
+        StorageObject object = new StorageObject(BUCKET, "example-app:sca4dj:storage/objects/0a1b2c3d4e5f");
+        byte[] content = "%PDF-1.4\n%%EOF\n".getBytes(StandardCharsets.US_ASCII);
+        storage.write(object, "application/pdf", content.length, new ByteArrayInputStream(content));
+
+        URI accessUrl = storage.prepareAccess(
+                202L,
+                object,
+                "报价单 \"终稿\".pdf",
+                clock.instant().plusSeconds(300));
+        try (HttpClient client = HttpClient.newHttpClient()) {
+            HttpResponse<byte[]> response = client.send(
+                    HttpRequest.newBuilder(accessUrl).GET().build(),
+                    HttpResponse.BodyHandlers.ofByteArray());
+            assertThat(response.statusCode()).isEqualTo(200);
+            assertThat(response.body()).containsExactly(content);
+            assertThat(response.headers().firstValue("Content-Type")).contains("application/pdf");
+            assertThat(response.headers().firstValue("Content-Disposition"))
+                    .contains(ContentDispositionHeader.inline("报价单 \"终稿\".pdf"));
         }
         storage.delete(object);
     }

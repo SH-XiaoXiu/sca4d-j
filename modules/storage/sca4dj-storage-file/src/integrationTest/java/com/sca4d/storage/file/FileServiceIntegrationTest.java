@@ -157,7 +157,7 @@ class FileServiceIntegrationTest {
         FileUse use = use("11");
         FileUpload upload = files.createUpload(
                 uploader,
-                new FileUploadIntent(use, "avatar.png", "image/png", 12));
+                new FileUploadIntent(use, "头像 \"终稿\".png", "image/png", 12));
         byte[] content = png();
 
         assertThat(upload.fileId()).isPositive();
@@ -172,6 +172,7 @@ class FileServiceIntegrationTest {
         assertThat(files.bind(upload.fileId(), use).status()).isEqualTo(FileStatus.IN_USE);
         assertThat(files.completeUpload(upload.fileId(), uploader).status()).isEqualTo(FileStatus.IN_USE);
         assertThat(files.createAccessUrls(List.of(upload.fileId()))).hasSize(1);
+        assertThat(storage.accessedFilename()).isEqualTo("头像 \"终稿\".png");
 
         files.release(upload.fileId(), use);
         files.release(upload.fileId(), use);
@@ -635,6 +636,8 @@ class FileServiceIntegrationTest {
 
         private volatile StorageObject preparedObject;
 
+        private volatile String accessedFilename;
+
         private final AtomicInteger preparedUploadCount = new AtomicInteger();
 
         private volatile long failingDeleteFileId;
@@ -696,8 +699,10 @@ class FileServiceIntegrationTest {
         public @NotNull URI prepareAccess(
                 long fileId,
                 @NotNull StorageObject object,
+                @NotNull String filename,
                 @NotNull Instant expiresAt) {
             loadObject(object);
+            accessedFilename = filename;
             return URI.create("https://access.example.test/" + fileId);
         }
 
@@ -759,9 +764,14 @@ class FileServiceIntegrationTest {
             return Objects.requireNonNull(preparedObject);
         }
 
+        String accessedFilename() {
+            return Objects.requireNonNull(accessedFilename);
+        }
+
         void reset() {
             objects.clear();
             preparedObject = null;
+            accessedFilename = null;
             preparedUploadCount.set(0);
             failingDeleteFileId = 0L;
             inspectionFails = false;
