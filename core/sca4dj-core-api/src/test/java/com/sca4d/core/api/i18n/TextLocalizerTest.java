@@ -29,6 +29,21 @@ class TextLocalizerTest {
     }
 
     @Test
+    @DisplayName("Language-less Request Locale Such As Accept-Language Wildcard Uses Default")
+    void languageLessRequestLocaleUsesDefault() {
+        TextLocalizer localizer = new TextLocalizer(
+                locales,
+                (key, locale, arguments) -> Optional.of(locale.toLanguageTag() + ":" + key));
+        LocalizedFields fields = LocalizedFields.of(Map.of(ZH_CN, Map.of("name", "默认名称")));
+
+        assertEquals(ZH_CN, locales.resolve(Locale.ROOT));
+        assertEquals(EN_US, locales.resolve(List.of(Locale.ROOT, EN_US)));
+        assertEquals(ZH_CN, locales.resolve(List.of(Locale.ROOT)));
+        assertEquals("zh-CN:greeting", localizer.localize(MessageText.of("greeting"), Locale.ROOT));
+        assertEquals("默认名称", localizer.localize(fields, "name", Locale.ROOT));
+    }
+
+    @Test
     @DisplayName("Static Message Falls Back To Default Then Key")
     void staticMessageFallsBackToDefaultThenKey() {
         Map<String, String> messages = Map.of("zh-CN:greeting", "你好，{0}");

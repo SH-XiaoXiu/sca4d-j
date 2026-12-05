@@ -1,6 +1,7 @@
 package com.sca4d.core.api.i18n;
 
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 
 import java.util.LinkedHashSet;
@@ -65,11 +66,14 @@ public class LocaleCatalog {
     /**
      * 按精确匹配、同语言首个配置项、默认 Locale 的顺序选择 Locale。
      *
-     * @param requested 请求 Locale
+     * @param requested 请求 Locale；不含语言时（例如 `Accept-Language: *` 解析出的根 Locale）按没有匹配处理
      * @return 应用支持的 Locale
      */
     public @NotNull Locale resolve(@NotNull Locale requested) {
-        Locale normalized = normalize(Objects.requireNonNull(requested, "请求 Locale 不能为空"));
+        Locale normalized = requestedLanguage(Objects.requireNonNull(requested, "请求 Locale 不能为空"));
+        if (normalized == null) {
+            return defaultLocale;
+        }
         for (Locale supported : supportedLocales) {
             if (supported.equals(normalized)) {
                 return supported;
@@ -86,14 +90,17 @@ public class LocaleCatalog {
     /**
      * 按请求优先级选择第一个可用 Locale。
      *
-     * @param requestedLocales 已按 Accept-Language 权重排序的 Locale
-     * @return 应用支持的 Locale；请求列表为空时返回默认 Locale
+     * @param requestedLocales 已按 Accept-Language 权重排序的 Locale；不含语言的条目（通配符 `*`、无法解析的标签）被跳过
+     * @return 应用支持的 Locale；请求列表为空或没有可匹配的条目时返回默认 Locale
      */
     public @NotNull Locale resolve(@NotNull List<Locale> requestedLocales) {
         Objects.requireNonNull(requestedLocales, "请求 Locale 列表不能为空");
         for (Locale requested : requestedLocales) {
             Objects.requireNonNull(requested, "请求 Locale 列表不能包含 null");
-            Locale normalized = normalize(requested);
+            Locale normalized = requestedLanguage(requested);
+            if (normalized == null) {
+                continue;
+            }
             for (Locale supported : supportedLocales) {
                 if (supported.equals(normalized)) {
                     return supported;
@@ -108,7 +115,13 @@ public class LocaleCatalog {
         return defaultLocale;
     }
 
-    /** 只保留经 Java Locale 往返转换后仍包含语言的标签。 */
+    /** 返回请求 Locale 经 Java Locale 往返转换后的形式；不含语言时返回 null，由调用方按没有匹配处理。 */
+    private static @Nullable Locale requestedLanguage(Locale locale) {
+        Locale normalized = Locale.forLanguageTag(locale.toLanguageTag());
+        return normalized.getLanguage().isBlank() ? null : normalized;
+    }
+
+    /** 只保留经 Java Locale 往返转换后仍包含语言的标签，用于校验配置的支持列表和默认 Locale。 */
     private static Locale normalize(Locale locale) {
         Locale normalized = Locale.forLanguageTag(locale.toLanguageTag());
         if (normalized.getLanguage().isBlank()) {
