@@ -101,7 +101,9 @@ public interface Resource {
          */
         @Contract(pure = true)
         public static @NotNull Resource declared(
-                @Nullable Object value, @NotNull String resourceType, @NotNull String idPrefix) {
+                @Nullable Object value,
+                @NotNull String resourceType,
+                @NotNull String idPrefix) {
             Objects.requireNonNull(idPrefix, "资源标识前缀不能为空");
             if (value instanceof Resource resource) {
                 if (!resourceType.isBlank() && !TreeCode.of(resourceType).equals(resource.type())) {

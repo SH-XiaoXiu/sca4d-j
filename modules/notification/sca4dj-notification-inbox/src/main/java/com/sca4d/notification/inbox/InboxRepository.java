@@ -40,7 +40,8 @@ public class InboxRepository {
     }
 
     /** @return 批量查询实际写入的站内信回执 */
-    @NotNull List<InboxReceipt> receipts(@NotNull Collection<Long> messageIds) {
+    @NotNull
+    List<InboxReceipt> receipts(@NotNull Collection<Long> messageIds) {
         return messageIds.isEmpty() ? List.of() : List.copyOf(mapper.selectReceipts(messageIds));
     }
 

@@ -306,11 +306,14 @@ public class GlobalExceptionHandler {
         exception.getParameterValidationResults().forEach(result -> {
             // 嵌套对象的字段错误用字段名，直接绑定在参数上的约束用参数名。
             String parameter = Objects.requireNonNullElse(result.getMethodParameter().getParameterName(), "");
-            result.getResolvableErrors().forEach(error -> violations.add(new FieldViolation(
-                    error instanceof FieldError fieldError ? fieldError.getField() : parameter,
-                    Objects.requireNonNullElseGet(
-                            error.getDefaultMessage(),
-                            () -> localize("validation.invalid", List.of(parameter))))));
+            result.getResolvableErrors()
+                    .forEach(
+                            error -> violations.add(
+                                    new FieldViolation(
+                                            error instanceof FieldError fieldError ? fieldError.getField() : parameter,
+                                            Objects.requireNonNullElseGet(
+                                                    error.getDefaultMessage(),
+                                                    () -> localize("validation.invalid", List.of(parameter))))));
         });
         LOG.trace("请求参数校验失败 | request={} fields={}", requestLine(request), fieldNames(violations));
         return failure(HttpErrorCode.BAD_REQUEST, HttpStatus.BAD_REQUEST, violations, request);

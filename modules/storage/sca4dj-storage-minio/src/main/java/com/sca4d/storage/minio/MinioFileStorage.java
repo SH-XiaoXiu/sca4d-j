@@ -205,9 +205,10 @@ public class MinioFileStorage implements FileStorage {
                             .bucket(object.container())
                             .object(object.objectKey())
                             .expiry(expirySeconds(expiresAt), TimeUnit.SECONDS)
-                            .extraQueryParams(Map.of(
-                                    "response-content-disposition",
-                                    ContentDispositionHeader.inline(filename)))
+                            .extraQueryParams(
+                                    Map.of(
+                                            "response-content-disposition",
+                                            ContentDispositionHeader.inline(filename)))
                             .build());
             return URI.create(url);
         } catch (Exception exception) {

@@ -81,15 +81,19 @@ class GlobalExceptionHandlerTest {
         var result = new org.springframework.validation.method.ParameterValidationResult(
                 parameter,
                 0,
-                List.of(new org.springframework.context.support.DefaultMessageSourceResolvable(
-                        new String[] {"Positive"}, "必须大于 0")),
+                List.of(
+                        new org.springframework.context.support.DefaultMessageSourceResolvable(
+                                new String[] {"Positive"},
+                                "必须大于 0")),
                 null,
                 null,
                 null,
                 (error, type) -> null);
         var exception = new org.springframework.web.method.annotation.HandlerMethodValidationException(
                 org.springframework.validation.method.MethodValidationResult.create(
-                        this, method, List.of(result)));
+                        this,
+                        method,
+                        List.of(result)));
 
         var response = handler.methodValidation(exception, new MockHttpServletRequest("GET", "/orders"));
 
@@ -101,7 +105,8 @@ class GlobalExceptionHandlerTest {
     }
 
     @SuppressWarnings("unused")
-    private void pagedQuery(int page) {}
+    private void pagedQuery(int page) {
+    }
 
     @Test
     @DisplayName("Returns Status Only For Event Stream Business Failure")

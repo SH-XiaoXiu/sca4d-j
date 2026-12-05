@@ -116,7 +116,10 @@ class InboxTemplateRepositoryIntegrationTest {
         context.registerBean(InboxTemplateRepository.class);
         context.refresh();
         templates = context.getBean(InboxTemplateRepository.class);
-        inbox = new InboxService(new InboxRepository(context.getBean(InboxMessageMapper.class)), null, Clock.systemUTC());
+        inbox = new InboxService(
+                new InboxRepository(context.getBean(InboxMessageMapper.class)),
+                null,
+                Clock.systemUTC());
     }
 
     @AfterAll
@@ -134,21 +137,29 @@ class InboxTemplateRepositoryIntegrationTest {
     @Test
     @DisplayName("按通知消息批量查询不同账号的送达时间与阅读时间")
     void queriesReceiptsForEachAccount() {
-        jdbc.update("""
-                INSERT INTO notification_inbox_message
-                    (id, message_id, account_id, notification_code, language_tag, title, text_content, html_content, created_at, read_at)
-                VALUES
-                    (1, 101, 201, 'NOTICE', 'zh-CN', '通知', '内容', '<p>内容</p>', '2026-01-01T01:00Z', '2026-01-01T01:01Z'),
-                    (2, 101, 202, 'NOTICE', 'zh-CN', '通知', '内容', '<p>内容</p>', '2026-01-01T02:00Z', NULL),
-                    (3, 102, 201, 'NOTICE', 'zh-CN', '通知', '内容', '<p>内容</p>', '2026-01-01T03:00Z', NULL)
-                """);
+        jdbc.update(
+                """
+                        INSERT INTO notification_inbox_message
+                            (id, message_id, account_id, notification_code, language_tag, title, text_content, html_content, created_at, read_at)
+                        VALUES
+                            (1, 101, 201, 'NOTICE', 'zh-CN', '通知', '内容', '<p>内容</p>', '2026-01-01T01:00Z', '2026-01-01T01:01Z'),
+                            (2, 101, 202, 'NOTICE', 'zh-CN', '通知', '内容', '<p>内容</p>', '2026-01-01T02:00Z', NULL),
+                            (3, 102, 201, 'NOTICE', 'zh-CN', '通知', '内容', '<p>内容</p>', '2026-01-01T03:00Z', NULL)
+                        """);
 
         assertThat(inbox.receipts(List.of())).isEmpty();
         assertThat(inbox.receipts(List.of(101L, 999L)))
-                .extracting(InboxReceipt::messageId, InboxReceipt::accountId, InboxReceipt::deliveredAt, InboxReceipt::readAt)
+                .extracting(
+                        InboxReceipt::messageId,
+                        InboxReceipt::accountId,
+                        InboxReceipt::deliveredAt,
+                        InboxReceipt::readAt)
                 .containsExactlyInAnyOrder(
                         tuple(
-                                101L, 201L, Instant.parse("2026-01-01T01:00:00Z"), Instant.parse("2026-01-01T01:01:00Z")),
+                                101L,
+                                201L,
+                                Instant.parse("2026-01-01T01:00:00Z"),
+                                Instant.parse("2026-01-01T01:01:00Z")),
                         tuple(101L, 202L, Instant.parse("2026-01-01T02:00:00Z"), null));
     }
 

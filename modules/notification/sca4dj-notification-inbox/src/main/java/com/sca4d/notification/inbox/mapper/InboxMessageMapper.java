@@ -30,7 +30,8 @@ public interface InboxMessageMapper {
             @Param("limit") int limit);
 
     /** @return 给定消息的收件时间与已读时间，不返回消息内容 */
-    @NotNull List<InboxReceipt> selectReceipts(@Param("ids") @NotNull Collection<Long> ids);
+    @NotNull
+    List<InboxReceipt> selectReceipts(@Param("ids") @NotNull Collection<Long> ids);
 
     /**
      * @return 指定 Account 的未读数量

@@ -15,9 +15,9 @@ import java.util.Objects;
  */
 public class NotificationRecipient {
 
-    private static final int MAX_TYPE_LENGTH = 128;
-
     private static final int MAX_ID_LENGTH = 256;
+
+    private static final int MAX_TYPE_LENGTH = 128;
 
     private final @NotNull TreeCode type;
 

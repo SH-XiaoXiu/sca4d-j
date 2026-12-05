@@ -8,10 +8,13 @@ import java.util.Objects;
 
 /** 站内信实际写入与首次阅读的时间，不包含通知内容。 */
 public class InboxReceipt {
-    private final long messageId;
-    private final long accountId;
     private final @NotNull Instant deliveredAt;
+
     private final @Nullable Instant readAt;
+
+    private final long accountId;
+
+    private final long messageId;
 
     /**
      * 创建已写入收件箱的站内信回执。
