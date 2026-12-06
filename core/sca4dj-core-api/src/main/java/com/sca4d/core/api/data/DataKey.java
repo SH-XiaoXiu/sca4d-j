@@ -76,7 +76,7 @@ public class DataKey<T> {
 
     @Override
     public boolean equals(Object other) {
-        return this == other || other instanceof DataKey<?> key && name.equals(key.name) && type.equals(key.type);
+        return this == other || (other instanceof DataKey<?> key && name.equals(key.name) && type.equals(key.type));
     }
 
     @Override

@@ -17,7 +17,7 @@ public final class ApiTarget {
         this.code = Objects.requireNonNull(code);
         this.key = key;
         TreeCode wildcard = TreeCode.ofSegment("*");
-        if (code.hasNode(wildcard) || key != null && key.hasNode(wildcard)) {
+        if (code.hasNode(wildcard) || (key != null && key.hasNode(wildcard))) {
             throw new IllegalArgumentException("插件目标编码不能包含通配符");
         }
     }

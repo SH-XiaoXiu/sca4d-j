@@ -52,7 +52,12 @@ public final class ErrorCodeRegistrations {
                 try (BufferedReader reader = new BufferedReader(
                         new InputStreamReader(resource.openStream(), StandardCharsets.UTF_8))) {
                     String line;
-                    while ((line = reader.readLine()) != null) {
+                    while (true) {
+                        line = reader.readLine();
+                        if (line == null) {
+                            break;
+                        }
+
                         String name = line.strip();
                         if (!name.isEmpty() && !name.startsWith("#")) {
                             names.add(name);

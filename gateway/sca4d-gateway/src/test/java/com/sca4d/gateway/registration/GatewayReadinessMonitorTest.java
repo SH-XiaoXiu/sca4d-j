@@ -39,8 +39,9 @@ class GatewayReadinessMonitorTest {
             peak.accumulateAndGet(active.incrementAndGet(), Math::max);
             pending.add(sink);
         }).doOnEach(signal -> {
-            if (signal.isOnNext() || signal.isOnError())
+            if (signal.isOnNext() || signal.isOnError()) {
                 active.decrementAndGet();
+            }
         })).build();
         var monitor = new GatewayReadinessMonitor(registry, properties, client);
         try (var executor = Executors.newSingleThreadExecutor()) {

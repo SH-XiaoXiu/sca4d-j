@@ -132,6 +132,7 @@ public class QuartzJobScheduler implements JobScheduler, SmartLifecycle {
             contracts.put(key, contract);
             fingerprints.put(key, DigestUtil.sha256Hex(contract));
         });
+
         // 先取得 Redis 锁，再开始数据库事务，使同一应用的多个实例串行修改代码计划。
         Integer deletedCount = distributedLock.execute(
                 RECONCILE_LOCK,
@@ -143,6 +144,7 @@ public class QuartzJobScheduler implements JobScheduler, SmartLifecycle {
                         throw new SchedulingQuartzException("Quartz 代码计划对账失败", exception);
                     }
                 }));
+
         // 只有数据库对账全部成功后才替换 fire 可见的定义，避免执行一半新、一半旧的计划。
         registry.replace(definitions);
         log.debug(

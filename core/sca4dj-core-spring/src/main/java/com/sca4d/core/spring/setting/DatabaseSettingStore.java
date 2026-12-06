@@ -59,7 +59,7 @@ public class DatabaseSettingStore implements SettingReader<String>, SettingWrite
         String value = null;
         if (stored.hasValue()) {
             value = stored.valueCiphertext() == null ? stored.valueText() : decrypt(owner, stored);
-            if (value == null || stored.valueText() != null && stored.valueCiphertext() != null) {
+            if (value == null || (stored.valueText() != null && stored.valueCiphertext() != null)) {
                 throw new IllegalStateException("设置持久化内容不完整或冲突: " + key);
             }
         }
@@ -83,8 +83,9 @@ public class DatabaseSettingStore implements SettingReader<String>, SettingWrite
             boolean secret,
             @NotNull Version expected) {
         SettingValue<String> current = read(setting, owner);
-        if (current.locked())
+        if (current.locked()) {
             throw new SettingReadOnlyException(setting.toString());
+        }
         VersionCondition condition = versionConditions.resolve(expected);
         EncodedSetting encoded = encode(setting, owner, value, secret);
         repository.replace(
@@ -106,8 +107,9 @@ public class DatabaseSettingStore implements SettingReader<String>, SettingWrite
             int codecVersion,
             @NotNull Version expected) {
         SettingValue<String> current = read(setting, owner);
-        if (current.locked())
+        if (current.locked()) {
             throw new SettingReadOnlyException(setting.toString());
+        }
         VersionCondition condition = versionConditions.resolve(expected);
         if (expected.value() == 0) {
             if (current.revision().orElseThrow().value() != 0 || condition.expected().value() != 0) {
@@ -130,10 +132,12 @@ public class DatabaseSettingStore implements SettingReader<String>, SettingWrite
      * @throws IllegalStateException 敏感设置需要加密但 SecretKeyring 未配置时抛出
      */
     EncodedSetting encode(TreeCode setting, SettingOwner owner, String text, boolean secret) {
-        if (!secret)
+        if (!secret) {
             return new EncodedSetting(text, null, null, null);
-        if (keyring == null)
+        }
+        if (keyring == null) {
             throw new IllegalStateException("敏感设置缺少 SecretKeyring");
+        }
         return EncodedSetting.encrypted(keyring.activeCipher(), owner, setting.format(NameFormat.COLON), text);
     }
 

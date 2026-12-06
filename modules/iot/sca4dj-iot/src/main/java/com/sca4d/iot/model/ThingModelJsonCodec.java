@@ -306,6 +306,7 @@ public class ThingModelJsonCodec implements VersionedCodec<ThingModel, String> {
         } catch (IllegalArgumentException exception) {
             throw invalidField(path(path, "kind"), exception);
         }
+
         // 布尔和时间类型没有数值或长度约束，只允许 kind 字段，其余字段直接拒绝。
         if (kind == ThingValueKind.BOOLEAN) {
             rejectUnknown(node, Set.of("kind"), path);
@@ -315,6 +316,7 @@ public class ThingModelJsonCodec implements VersionedCodec<ThingModel, String> {
             rejectUnknown(node, Set.of("kind"), path);
             return ThingValueType.timestampType();
         }
+
         // 数组先递归解析元素类型，元素类型缺失或非法时整个数组类型解析失败；其余类型只创建对应 builder，约束在下面按 JSON 中出现的字段补充。
         ThingValueType.Builder builder = switch (kind) {
             case INTEGER -> ThingValueType.integerType();
@@ -326,7 +328,9 @@ public class ThingModelJsonCodec implements VersionedCodec<ThingModel, String> {
                     valueType(
                             requiredNode(node, "elementType", path),
                             path(path, "elementType")));
-            default -> throw invalidField(path(path, "kind"), null);
+            default -> {
+                throw invalidField(path(path, "kind"), null);
+            }
         };
         if (node.has("minimum")) {
             builder.minimum(requiredText(node, "minimum", path));

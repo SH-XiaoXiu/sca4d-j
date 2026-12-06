@@ -38,12 +38,14 @@ public final class YamlCodec<T> implements Codec<T, byte[]> {
 
     @Override
     public @NotNull T decode(byte @NotNull [] value) {
-        if (value.length > 1_048_576)
+        if (value.length > 1_048_576) {
             throw new IllegalArgumentException("设置 YAML 超过 1 MiB");
+        }
         try {
             JsonNode document = mapper.readerFor(JsonNode.class).readValue(value);
-            if (document == null)
+            if (document == null) {
                 throw new IllegalArgumentException("设置 YAML 内容为空");
+            }
             return domain.decode(document);
         } catch (IOException failure) {
             throw new IllegalArgumentException("设置 YAML 格式无效", failure);

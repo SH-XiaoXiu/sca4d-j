@@ -30,8 +30,9 @@ class CompatibilityResolverTest {
                 new ClientVersion("app", "feature-x", null, null, 1),
                 new ClientVersion("app", "1.2", null, null, 1),
                 new ClientVersion("other", "1.10.0", null, null, 1),
-                new ClientVersion("app", "1.10.0", null, null, 3)))
+                new ClientVersion("app", "1.10.0", null, null, 3))) {
             assertEquals(CompatibilityStatus.BLOCKED, resolver.resolve(client, "projects", null).status());
+        }
         assertEquals(
                 1,
                 resolver.resolve(new ClientVersion("app", "1.2.0", null, null, 1), "projects", null).contract());

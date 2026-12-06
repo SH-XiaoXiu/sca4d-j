@@ -230,8 +230,9 @@ public class LocalFileStorage implements FileStorage {
         if (Files.isRegularFile(metadata, LinkOption.NOFOLLOW_LINKS)) {
             try (InputStream input = Files.newInputStream(metadata, LinkOption.NOFOLLOW_LINKS)) {
                 String contentType = new String(input.readAllBytes(), StandardCharsets.UTF_8).trim();
-                if (!contentType.isEmpty())
+                if (!contentType.isEmpty()) {
                     return contentType;
+                }
             }
         }
         return detectContentType(path);
@@ -251,10 +252,12 @@ public class LocalFileStorage implements FileStorage {
         try (InputStream input = new BufferedInputStream(Files.newInputStream(path, LinkOption.NOFOLLOW_LINKS))) {
             count = input.read(bytes);
         }
-        if (count >= 3 && (bytes[0] & 0xff) == 0xff && (bytes[1] & 0xff) == 0xd8 && (bytes[2] & 0xff) == 0xff)
+        if (count >= 3 && (bytes[0] & 0xff) == 0xff && (bytes[1] & 0xff) == 0xd8 && (bytes[2] & 0xff) == 0xff) {
             return "image/jpeg";
-        if (count >= 8 && bytes[0] == (byte) 0x89 && bytes[1] == 'P' && bytes[2] == 'N' && bytes[3] == 'G')
+        }
+        if (count >= 8 && bytes[0] == (byte) 0x89 && bytes[1] == 'P' && bytes[2] == 'N' && bytes[3] == 'G') {
             return "image/png";
+        }
         if (count >= 12
                 && bytes[0] == 'R'
                 && bytes[1] == 'I'
@@ -263,8 +266,9 @@ public class LocalFileStorage implements FileStorage {
                 && bytes[8] == 'W'
                 && bytes[9] == 'E'
                 && bytes[10] == 'B'
-                && bytes[11] == 'P')
+                && bytes[11] == 'P') {
             return "image/webp";
+        }
         String detected = Files.probeContentType(path);
         return detected == null ? "application/octet-stream" : detected;
     }
@@ -282,23 +286,28 @@ public class LocalFileStorage implements FileStorage {
 
         @Override
         public int read() throws IOException {
-            if (remaining <= 0)
+            if (remaining <= 0) {
                 return -1;
+            }
             int value = delegate.read();
-            if (value >= 0)
+            if (value >= 0) {
                 remaining--;
+            }
             return value;
         }
 
         @Override
         public int read(byte @NotNull [] bytes, int offset, int length) throws IOException {
-            if (length == 0)
+            if (length == 0) {
                 return 0;
-            if (remaining <= 0)
+            }
+            if (remaining <= 0) {
                 return -1;
+            }
             int count = delegate.read(bytes, offset, (int) Math.min(length, remaining));
-            if (count > 0)
+            if (count > 0) {
                 remaining -= count;
+            }
             return count;
         }
     }

@@ -11,6 +11,7 @@ final class PluginScopeInvocation {
     static Object invoke(PluginRuntime runtime, Invocation invocation) throws Throwable {
         PluginLease lease = runtime.openScope();
         boolean deferred = TransactionSynchronizationManager.isSynchronizationActive();
+
         // 事务同步已开启时保留租用到提交或回滚完成，避免事务结束前卸载插件实现。
         if (deferred) {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
@@ -23,8 +24,9 @@ final class PluginScopeInvocation {
         try {
             return invocation.invoke();
         } finally {
-            if (!deferred)
+            if (!deferred) {
                 lease.close();
+            }
         }
     }
 

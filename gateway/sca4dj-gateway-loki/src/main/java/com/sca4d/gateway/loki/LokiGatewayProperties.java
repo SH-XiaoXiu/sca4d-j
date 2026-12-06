@@ -117,7 +117,7 @@ public class LokiGatewayProperties {
         if (!("http".equalsIgnoreCase(uri.getScheme()) || "https".equalsIgnoreCase(uri.getScheme()))
                 || uri.getHost() == null
                 || uri.getRawUserInfo() != null
-                || path != null && !path.isEmpty() && !"/".equals(path)
+                || (path != null && !path.isEmpty() && !"/".equals(path))
                 || uri.getRawQuery() != null
                 || uri.getRawFragment() != null) {
             throw new IllegalStateException("sca4dj.gateway.logging.loki-origin 必须是 HTTP(S) Origin");

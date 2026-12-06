@@ -101,6 +101,7 @@ public class GatewayInstanceRegistry {
                             .map(GatewayInstanceRegistry::capabilityCode)
                             .collect(Collectors.toUnmodifiableSet());
                 }));
+
         // 路径声明在租约过期后仍然保留，避免最后一个声明该路径能力的实例退出后，请求落到不具备该能力的实例。
         requirements.forEach((path, codes) -> {
             Set<TreeCode> previous = apiRequirements.get(path);
@@ -109,6 +110,7 @@ public class GatewayInstanceRegistry {
             }
         });
         apiRequirements.putAll(requirements);
+
         // 分配新租约并原子替换同名实例，旧租约 ID 不能再续租或删除新注册。
         String leaseId = UUID.randomUUID().toString();
         GatewayInstance instance = new GatewayInstance(
@@ -305,9 +307,9 @@ public class GatewayInstanceRegistry {
                 || value.getRawQuery() != null
                 || value.getRawFragment() != null
                 || value.getRawUserInfo() != null
-                || value.getRawPath() != null
+                || (value.getRawPath() != null
                         && !value.getRawPath().isEmpty()
-                        && !"/".equals(value.getRawPath())) {
+                        && !"/".equals(value.getRawPath()))) {
             throw new IllegalArgumentException("Gateway Server 基础地址必须是 HTTP(S) Origin");
         }
         return value;

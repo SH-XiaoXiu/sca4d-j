@@ -40,8 +40,9 @@ public final class FileSettingReader implements SettingReader<byte[]> {
     public @NotNull SettingValue<byte[]> read(@NotNull TreeCode setting, @NotNull SettingOwner owner) {
         Path path = checkedPath(root, location.apply(setting, owner));
         try {
-            if (!Files.exists(path))
+            if (!Files.exists(path)) {
                 return SettingValue.read(code(), setting, owner, null, 0, null, false);
+            }
             return SettingValue.read(code(), setting, owner, readBytes(path), 0, null, false);
         } catch (IOException failure) {
             throw new CoreSpringException("设置文件读取失败: " + setting, failure);
@@ -52,8 +53,9 @@ public final class FileSettingReader implements SettingReader<byte[]> {
     static byte[] readBytes(Path path) throws IOException {
         try (var input = Files.newInputStream(path)) {
             byte[] content = input.readNBytes(1_048_577);
-            if (content.length > 1_048_576)
+            if (content.length > 1_048_576) {
                 throw new IllegalArgumentException("设置文件超过 1 MiB");
+            }
             return content;
         }
     }
@@ -62,11 +64,13 @@ public final class FileSettingReader implements SettingReader<byte[]> {
     static Path checkedPath(Path root, Path location) {
         Path normalizedRoot = root.toAbsolutePath().normalize();
         Path path = normalizedRoot.resolve(location).normalize();
-        if (!path.startsWith(normalizedRoot) || path.equals(normalizedRoot))
+        if (!path.startsWith(normalizedRoot) || path.equals(normalizedRoot)) {
             throw new IllegalArgumentException("设置文件必须位于声明根目录内");
+        }
         for (Path current = path; current != null; current = current.getParent()) {
-            if (Files.isSymbolicLink(current))
+            if (Files.isSymbolicLink(current)) {
                 throw new IllegalArgumentException("设置路径不能包含符号链接");
+            }
         }
         return path;
     }

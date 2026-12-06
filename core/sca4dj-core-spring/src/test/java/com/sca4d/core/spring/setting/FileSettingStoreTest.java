@@ -38,8 +38,9 @@ class FileSettingStoreTest {
 
         @Override
         public @NotNull JsonNode decode(@NotNull JsonNode wire) {
-            if (!wire.isObject())
+            if (!wire.isObject()) {
                 throw new IllegalArgumentException("配置必须是对象");
+            }
             return wire.deepCopy();
         }
     });

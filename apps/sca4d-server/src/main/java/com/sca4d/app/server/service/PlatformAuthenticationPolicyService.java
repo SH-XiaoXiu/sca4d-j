@@ -69,6 +69,7 @@ public class PlatformAuthenticationPolicyService implements AuthenticationPolicy
             @NotNull Duration reusableAuthenticationMaximumAge,
             @NotNull List<AuthenticationMethodSettings> methodSettings) {
         Account checked = Objects.requireNonNull(account, "认证设置账号不能为空");
+
         // 构造完整候选配置，先检查字段范围，再由当前作用域固定的插件判断可满足性。
         AccountAuthenticationSettings replacement = new AccountAuthenticationSettings(
                 loginFactorCount,
@@ -82,6 +83,7 @@ public class PlatformAuthenticationPolicyService implements AuthenticationPolicy
                         replacement.sensitiveActionFactorCount(),
                         replacement.reusableAuthenticationMaximumAge(),
                         List.copyOf(replacement.methods().values())));
+
         // 插件校验通过后才写入宿主设置，校验失败不会修改账号配置。
         SettingValue<AccountAuthenticationSettings> saved = settings.ACCOUNT_POLICY
                 .replace(SettingOwner.account(checked), replacement);
@@ -144,8 +146,9 @@ public class PlatformAuthenticationPolicyService implements AuthenticationPolicy
 
     /** 构造账号设置所有者并拒绝非法标识。 */
     private static @NotNull SettingOwner accountOwner(long accountId) {
-        if (accountId <= 0)
+        if (accountId <= 0) {
             throw new IllegalArgumentException("Account 标识必须为正数");
+        }
         return new SettingOwner(Account.RESOURCE_TYPE, Long.toString(accountId));
     }
 }

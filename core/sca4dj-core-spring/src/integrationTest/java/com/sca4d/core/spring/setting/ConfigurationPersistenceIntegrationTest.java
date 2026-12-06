@@ -142,6 +142,7 @@ class ConfigurationPersistenceIntegrationTest {
         assertThat(dictionaries.deleteDictionary("test", 0)).isFalse();
         assertThat(dictionaries.findOptions("test")).hasSize(1);
         assertThat(dictionaries.findDictionary("test").orElseThrow().enabled()).isFalse();
+
         // 在选项表上注入删除失败的触发器，使字典删除在删除选项时报错，验证字典记录被同一事务回滚。
         jdbc.execute(
                 "CREATE OR REPLACE FUNCTION reject_option_delete() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'test rollback'; END $$");
@@ -162,6 +163,7 @@ class ConfigurationPersistenceIntegrationTest {
     @DisplayName("设置从明文切换密文、恢复默认和再次覆盖时保持版本与 ENV 写保护")
     void settingReplacementPreservesOwnerAndTombstoneSemantics() {
         SettingOwner owner = new SettingOwner(TreeCode.ofSegment("TEST"), "one");
+
         // 修订号从 0 开始，每次成功写入后递增；后续调用必须传入上一次写入后的修订号。
         settings.replace(owner, "value", 1, "plain", null, null, null, VersionCondition.optimistic(new Version(0)));
         settings.replace(
@@ -183,6 +185,7 @@ class ConfigurationPersistenceIntegrationTest {
         assertThat(tombstone.valueCiphertext()).isNull();
         settings.replace(owner, "value", 1, "", null, null, null, VersionCondition.optimistic(new Version(3)));
         assertThat(settings.find(owner, "value").orElseThrow().valueText()).isEmpty();
+
         // 系统设置被 SYNC 同步后，即使传入的修订号匹配，普通 reset 也必须被拒绝；释放同步后才允许再次 replace。
         settings.initializeSystem("env", 1, "initial", null, null, null);
         settings.synchronizeSystem("env", 1, "environment", null, null, null);

@@ -49,8 +49,9 @@ public class SmsCodeChallengeState {
             int attemptCount,
             @NotNull SmsCodeChallengeStatus status,
             @NotNull Version version) {
-        if (accountId < 0 || attemptCount < 0)
+        if (accountId < 0 || attemptCount < 0) {
             throw new IllegalArgumentException("Challenge 数值不能为负数");
+        }
         this.challengeId = Objects.requireNonNull(challengeId, "Challenge 标识不能为空");
         this.accountId = accountId;
         this.codeHash = Objects.requireNonNull(codeHash, "验证码摘要不能为空");

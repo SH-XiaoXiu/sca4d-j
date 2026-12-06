@@ -129,8 +129,9 @@ class MfaPluginTransactionIntegrationTest {
         @Transactional
         public void readPolicy(boolean fail) {
             policy.requirementFor(42, AuthenticationActions.LOGIN_ACTION);
-            if (fail)
+            if (fail) {
                 throw new IllegalStateException("测试事务回滚");
+            }
         }
     }
 

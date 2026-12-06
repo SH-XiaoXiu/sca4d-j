@@ -51,15 +51,18 @@ public final class ApplicationVersion {
             @NotNull String buildVersion) {
         for (String value : new String[] {product, component, releaseVersion, releaseId, componentBuildId,
                 sourceRevision, builtAt, buildMode, buildVersion}) {
-            if (value == null || value.isBlank() || value.contains("${"))
+            if (value == null || value.isBlank() || value.contains("${")) {
                 throw new IllegalArgumentException("版本配置不能为空或包含未解析变量");
+            }
         }
         for (String headerValue : new String[] {component, releaseVersion, releaseId, componentBuildId}) {
-            if (!headerValue.matches("[A-Za-z0-9._-]{1,240}"))
+            if (!headerValue.matches("[A-Za-z0-9._-]{1,240}")) {
                 throw new IllegalArgumentException("版本配置不能作为 HTTP Header 值使用");
+            }
         }
-        if (apiContractVersion <= 0)
+        if (apiContractVersion <= 0) {
             throw new IllegalArgumentException("契约版本必须为正数");
+        }
         this.product = product;
         this.component = component;
         this.releaseVersion = releaseVersion;

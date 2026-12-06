@@ -57,6 +57,7 @@ public final class DefaultMfaPolicy implements MfaPolicy {
             // 手机验证只允许当前账号可用的短信方法，不采用普通登录的方法开关。
             return facts.availableMethods(accountId).contains(SMS) ? Set.of(SMS) : Set.of();
         }
+
         // 汇总已经完成的因素类别，同类方法不能重复贡献独立因素。
         MfaSettings current = facts.settings(accountId);
         Map<TreeCode, MfaMethodFacts> installed = installedMethods();
@@ -64,6 +65,7 @@ public final class DefaultMfaPolicy implements MfaPolicy {
         completed.forEach(authentication -> completedKinds.addAll(authentication.factorKinds()));
         boolean login = AuthenticationActions.LOGIN_ACTION.equals(action);
         boolean first = login && completed.isEmpty();
+
         // 首次登录必须能够识别账号；后续认证只选择能补充尚未完成因素的方法。
         return current.methods()
                 .stream()
@@ -87,6 +89,7 @@ public final class DefaultMfaPolicy implements MfaPolicy {
                 throw new IllegalArgumentException("认证方法未安装: " + configured.methodCode());
             }
         }
+
         // 用账号实际可用的方法分别检查首次登录、完整登录和敏感动作要求。
         Set<TreeCode> available = facts.availableMethods(accountId);
         if (factorKinds(
@@ -136,6 +139,7 @@ public final class DefaultMfaPolicy implements MfaPolicy {
                 available,
                 AuthenticationMethodSettings::sensitiveActionEnabled,
                 excluded);
+
         // 必须保留账号识别入口，同时满足登录和敏感动作要求，才能移除最后一个凭据。
         return !first.isEmpty()
                 && login.size() >= current.loginFactorCount()

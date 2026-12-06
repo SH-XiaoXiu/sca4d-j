@@ -213,6 +213,7 @@ public class EmqxConnectionRepository {
         List<EmqxClientConnection> current = List.copyOf(
                 Objects.requireNonNull(connections, "EMQX 对账连接不能为空"));
         Instant cutoff = Objects.requireNonNull(observedAt, "EMQX 对账观察时间不能为空");
+
         // 把 Broker 快照中的全部当前连接脚本分批放入 pipeline，并记录不能被清理的连接代次。
         Set<DeviceConnectionId> retained = new HashSet<>();
         for (EmqxClientConnection connection : current) {

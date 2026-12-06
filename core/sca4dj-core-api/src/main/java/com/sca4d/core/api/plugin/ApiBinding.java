@@ -25,8 +25,8 @@ public final class ApiBinding {
         if (!definition.code().equals(target.code()) || !definition.operations().keySet().equals(operations.keySet())) {
             throw new IllegalArgumentException("绑定与契约操作不一致");
         }
-        if (definition.selection() == ExtensionSelection.SINGLE && target.key() != null
-                || definition.selection() == ExtensionSelection.KEYED && target.key() == null) {
+        if ((definition.selection() == ExtensionSelection.SINGLE && target.key() != null)
+                || (definition.selection() == ExtensionSelection.KEYED && target.key() == null)) {
             throw new IllegalArgumentException("实现编码与选择规则不一致");
         }
     }

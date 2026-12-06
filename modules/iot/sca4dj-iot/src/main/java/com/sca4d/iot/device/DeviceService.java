@@ -111,6 +111,7 @@ public class DeviceService {
     /** 在 Product 与 Device 聚合锁内重新解析 Product 并保存 Device。 */
     private @NotNull Device createLocked(long deviceId, @NotNull DeviceRegistration input) {
         ProductResolution product = products.resolve(input.product());
+
         // 校验 Device 是 Product 允许的确定子集，并且物模型和协议存在。
         if (input.connection().isPresent() == input.accessMethods().isEmpty()
                 || !product.definition().accessMethods().containsAll(input.accessMethods())) {

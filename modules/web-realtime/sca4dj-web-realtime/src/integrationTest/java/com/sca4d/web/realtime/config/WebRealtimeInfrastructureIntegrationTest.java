@@ -364,6 +364,7 @@ class WebRealtimeInfrastructureIntegrationTest {
             assertThat(firstRegistry.resolve(topic)).isEmpty();
             assertThat(firstRegistry.renew(first.id())).isFalse();
             assertThat(secondRegistry.renew(second.id())).isFalse();
+
             // 关闭通知经节点路由送达两个节点，写出后关闭连接。
             for (TestConnection connection : List.of(first, second)) {
                 BrowserWrite closing = connection.received();

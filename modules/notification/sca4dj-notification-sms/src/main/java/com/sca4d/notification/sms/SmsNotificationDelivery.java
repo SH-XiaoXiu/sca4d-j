@@ -100,11 +100,13 @@ public class SmsNotificationDelivery implements NotificationDelivery {
     public boolean available(@NotNull Notification notification) {
         Notification checked = Objects.requireNonNull(notification, "通知不能为空");
         String phone = recipients.resolve(checked.recipient()).orElse(null);
-        if (phone == null)
+        if (phone == null) {
             return false;
+        }
         ParsedPhoneNumber parsed = regions.parse(phone);
-        if (parsed == null)
+        if (parsed == null) {
             return false;
+        }
         SmsRoute route = routes.resolve(checked.code(), checked.region(), parsed, checked.locale());
         return selector.candidates(route)
                 .stream()
@@ -146,6 +148,7 @@ public class SmsNotificationDelivery implements NotificationDelivery {
                     checked.locale())
                     .orElse(null);
             SmsProviderClient transport = transports.get(provider.type());
+
             // 缺少绑定或 Transport 的候选项不能发送，跳过并记录 Provider ID 与类型，便于排查路由配置。
             if (binding == null || transport == null) {
                 LOG.warn(
@@ -160,8 +163,9 @@ public class SmsNotificationDelivery implements NotificationDelivery {
 
             // 已接受的尝试直接完成；结果未知时禁止切换 Provider，明确拒绝时才尝试下一项。
             SmsDeliveryAttempt existing = deliveries.attempt(messageId, provider.providerId());
-            if (existing != null && existing.status() == SmsDeliveryStatus.DELIVERED)
+            if (existing != null && existing.status() == SmsDeliveryStatus.DELIVERED) {
                 return DeliveryOutcome.confirmed();
+            }
             if (existing != null
                     && (existing.status() == SmsDeliveryStatus.ACCEPTED
                             || existing.status() == SmsDeliveryStatus.UNKNOWN
@@ -178,12 +182,14 @@ public class SmsNotificationDelivery implements NotificationDelivery {
             }
             if (existing != null
                     && (existing.status() == SmsDeliveryStatus.REJECTED
-                            || existing.status() == SmsDeliveryStatus.FAILED))
+                            || existing.status() == SmsDeliveryStatus.FAILED)) {
                 continue;
+            }
 
             // begin 返回 false 表示同一消息在该 Provider 上的尝试已由其他投递占用，本次跳过，避免重复发送。
-            if (!deliveries.begin(messageId, provider, route, DigestUtil.sha256Hex(phone), mask(phone)))
+            if (!deliveries.begin(messageId, provider, route, DigestUtil.sha256Hex(phone), mask(phone))) {
                 continue;
+            }
             SmsProviderResult result = transport.send(
                     provider,
                     binding,
@@ -198,8 +204,9 @@ public class SmsNotificationDelivery implements NotificationDelivery {
                     result.status(),
                     result.requestId(),
                     result.failureCode());
-            if (result.status() == SmsDeliveryStatus.DELIVERED)
+            if (result.status() == SmsDeliveryStatus.DELIVERED) {
                 return DeliveryOutcome.confirmed();
+            }
             if (result.status() == SmsDeliveryStatus.ACCEPTED
                     || result.status() == SmsDeliveryStatus.UNKNOWN
                     || result.status() == SmsDeliveryStatus.PENDING) {
@@ -259,8 +266,9 @@ public class SmsNotificationDelivery implements NotificationDelivery {
                 checked.attempt(),
                 result.status(),
                 result.failureCode());
-        if (result.status() == SmsDeliveryStatus.DELIVERED)
+        if (result.status() == SmsDeliveryStatus.DELIVERED) {
             return DeliveryOutcome.confirmed();
+        }
         if (result.status() == SmsDeliveryStatus.ACCEPTED
                 || result.status() == SmsDeliveryStatus.PENDING
                 || result.status() == SmsDeliveryStatus.UNKNOWN) {
@@ -313,8 +321,9 @@ public class SmsNotificationDelivery implements NotificationDelivery {
         Map<String, String> result = new LinkedHashMap<>();
         binding.parameterMapping().forEach((providerName, variableName) -> {
             String value = variables.get(variableName);
-            if (value == null)
+            if (value == null) {
                 throw new IllegalArgumentException("SMS 绑定引用了未提供的变量: " + variableName);
+            }
             result.put(providerName, value);
         });
         return Map.copyOf(result);

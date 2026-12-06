@@ -216,15 +216,17 @@ public class MinioStorageProperties {
 
     private static @NotNull String requireText(@NotNull String value, @NotNull String name) {
         String checked = Objects.requireNonNull(value, name + "不能为空").trim();
-        if (checked.isEmpty())
+        if (checked.isEmpty()) {
             throw new IllegalArgumentException(name + "不能为空");
+        }
         return checked;
     }
 
     private static @NotNull String requireCredential(@NotNull String value, @NotNull String name) {
         String checked = Objects.requireNonNull(value, name + "不能为空");
-        if (checked.isEmpty() || checked.chars().anyMatch(Character::isISOControl))
+        if (checked.isEmpty() || checked.chars().anyMatch(Character::isISOControl)) {
             throw new IllegalArgumentException(name + "不能为空且不能包含控制字符");
+        }
         return checked;
     }
 }

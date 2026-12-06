@@ -38,8 +38,9 @@ final class PluginBindingsLifecycle implements SmartLifecycle {
         try {
             // 绑定 Spring 已完成代理的单例，插件调用仍经过原有事务和权限代理。
             for (String name : factory.getBeanDefinitionNames()) {
-                if (!factory.containsSingleton(name))
+                if (!factory.containsSingleton(name)) {
                     continue;
+                }
                 Object bean = factory.getBean(name);
                 PluginBinding binding = AnnotatedElementUtils
                         .findMergedAnnotation(AopUtils.getTargetClass(bean), PluginBinding.class);
@@ -50,8 +51,9 @@ final class PluginBindingsLifecycle implements SmartLifecycle {
                         binding = AnnotatedElementUtils.findMergedAnnotation(factoryMethod, PluginBinding.class);
                     }
                 }
-                if (binding == null)
+                if (binding == null) {
                     continue;
+                }
                 Class<?> declaration = binding.value();
                 if (declaration.isInterface()) {
                     ApiContract contract = (ApiContract) Class.forName(
@@ -65,6 +67,7 @@ final class PluginBindingsLifecycle implements SmartLifecycle {
                     host.runtime().bind((ApiBinding) bridge.getMethod("bind", declaration).invoke(null, bean));
                 }
             }
+
             // 宿主服务全部绑定后才执行插件初始化；必需扩展缺失时阻止应用启动。
             for (String artifact : properties.getArtifacts()) {
                 host.runtime().replace(Path.of(artifact), properties.getDrainTimeout());

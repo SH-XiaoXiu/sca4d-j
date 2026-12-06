@@ -50,7 +50,7 @@ public class DeviceScheduleExecuted {
             @JsonProperty("status") @NotNull DeviceScheduleExecutionStatus status,
             @JsonProperty("messageId") @Nullable Long messageId,
             @JsonProperty("failureCode") @Nullable String failureCode) {
-        if (deviceId <= 0 || bindingGeneration <= 0 || scheduleId <= 0 || messageId != null && messageId <= 0) {
+        if (deviceId <= 0 || bindingGeneration <= 0 || scheduleId <= 0 || (messageId != null && messageId <= 0)) {
             throw new IllegalArgumentException("定时执行事件的标识不合法");
         }
         this.deviceId = deviceId;

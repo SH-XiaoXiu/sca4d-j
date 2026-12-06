@@ -111,6 +111,7 @@ public class PasskeyAssertionService {
             if (!result.isSuccess() || !result.isUserVerified() || !result.isSignatureCounterValid()) {
                 throw new BusinessException(PasskeyErrorCode.ASSERTION_REJECTED);
             }
+
             // 结果返回本次实际校验的 Credential，模块再复核期望账号并读取乐观版本。
             PasskeyCredential credential = credentials.findByCredentialId(
                     result.getCredential().getCredentialId().getBytes());

@@ -146,6 +146,7 @@ public class RedisDistributedLock implements DistributedLock {
         }
         long ownerId = ASYNC_OWNERS.getAndIncrement();
         RLock lock = redisson.getLock(checkedKey.format(COLON));
+
         // 锁获取阻塞当前线程，取得锁后才在调用线程同步调用任务；因此任务创建 CompletionStage 时仍可读取当前 Call 和事务状态。
         boolean acquired;
         try {

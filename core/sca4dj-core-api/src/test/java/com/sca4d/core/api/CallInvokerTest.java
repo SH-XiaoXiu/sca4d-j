@@ -1013,6 +1013,7 @@ class CallInvokerTest {
 
         assertEquals("done", result);
         assertEquals(1, resolutions.get());
+
         // 同一资源的读取和修改是两个不同动作，两项判断都要执行，只是不再重复解析资源。
         assertEquals(2, events.stream().filter(event -> event.equals("permission-1")).count());
     }

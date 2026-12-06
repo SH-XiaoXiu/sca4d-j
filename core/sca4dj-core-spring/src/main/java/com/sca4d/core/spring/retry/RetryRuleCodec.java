@@ -50,10 +50,11 @@ public class RetryRuleCodec implements VersionedCodec<RetryRule, String> {
     public @NotNull String encode(@NotNull RetryRule rule) {
         Objects.requireNonNull(rule);
         ObjectNode json = mapper.createObjectNode().put("version", version());
-        if (rule.maximumAttempts().isPresent())
+        if (rule.maximumAttempts().isPresent()) {
             json.put("maxAttempts", rule.maximumAttempts().getAsLong());
-        else
+        } else {
             json.putNull("maxAttempts");
+        }
         Backoff backoff = rule.backoff();
         ObjectNode value = json.putObject("backoff").put("type", backoff.kind().name());
         switch (backoff.kind()) {
@@ -89,8 +90,9 @@ public class RetryRuleCodec implements VersionedCodec<RetryRule, String> {
             Backoff backoff = switch (Backoff.Kind.valueOf(value.required("type").asText())) {
                 case FIXED -> Backoff.fixed(Duration.ofMillis(number(value, "delayMillis")));
                 case EXPONENTIAL -> {
-                    if (!value.required("multiplier").isNumber())
+                    if (!value.required("multiplier").isNumber()) {
                         throw new IllegalArgumentException("无效退避倍率");
+                    }
                     yield Backoff.exponential(
                             Duration.ofMillis(number(value, "initialMillis")),
                             value.get("multiplier").doubleValue(),
@@ -98,12 +100,14 @@ public class RetryRuleCodec implements VersionedCodec<RetryRule, String> {
                 }
                 case SEQUENCE -> {
                     JsonNode array = value.required("delaysMillis");
-                    if (!array.isArray())
+                    if (!array.isArray()) {
                         throw new IllegalArgumentException("重试间隔必须为数组");
+                    }
                     List<Duration> delays = new ArrayList<>();
                     for (JsonNode item : array) {
-                        if (!item.isIntegralNumber() || !item.canConvertToLong())
+                        if (!item.isIntegralNumber() || !item.canConvertToLong()) {
                             throw new IllegalArgumentException("无效重试间隔");
+                        }
                         delays.add(Duration.ofMillis(item.longValue()));
                     }
                     yield Backoff.sequence(delays.toArray(Duration[]::new));
@@ -127,8 +131,9 @@ public class RetryRuleCodec implements VersionedCodec<RetryRule, String> {
      */
     private static long number(JsonNode node, String name) {
         JsonNode value = node.required(name);
-        if (!value.isIntegralNumber() || !value.canConvertToLong())
+        if (!value.isIntegralNumber() || !value.canConvertToLong()) {
             throw new IllegalArgumentException("无效重试规则整数: " + name);
+        }
         return value.longValue();
     }
 }

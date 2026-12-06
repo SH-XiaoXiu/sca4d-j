@@ -114,8 +114,8 @@ public class MqttMessageRouter {
         if (index == leftLevels.length && index == rightLevels.length) {
             return true;
         }
-        return index < leftLevels.length && "#".equals(leftLevels[index])
-                || index < rightLevels.length && "#".equals(rightLevels[index]);
+        return (index < leftLevels.length && "#".equals(leftLevels[index]))
+                || (index < rightLevels.length && "#".equals(rightLevels[index]));
     }
 
     /** MQTT Topic Filter 匹配，不把共享订阅前缀作为路由内容。 */

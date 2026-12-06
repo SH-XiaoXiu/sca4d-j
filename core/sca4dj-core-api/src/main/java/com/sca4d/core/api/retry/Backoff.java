@@ -73,8 +73,9 @@ public class Backoff {
     @Contract(pure = true)
     public static @NotNull Backoff sequence(Duration @NotNull... delays) {
         List<Duration> values = List.of(Objects.requireNonNull(delays));
-        if (values.isEmpty())
+        if (values.isEmpty()) {
             throw new IllegalArgumentException("重试间隔序列不能为空");
+        }
         values.forEach(Backoff::millis);
         return new Backoff(Kind.SEQUENCE, values, 1, values.getLast());
     }
@@ -86,16 +87,20 @@ public class Backoff {
     @CheckReturnValue
     @Contract(pure = true)
     public @NotNull Duration delayAfter(long attempt) {
-        if (attempt < 1)
+        if (attempt < 1) {
             throw new IllegalArgumentException("尝试次数必须为正数");
-        if (kind == Kind.FIXED)
+        }
+        if (kind == Kind.FIXED) {
             return delays.getFirst();
-        if (kind == Kind.SEQUENCE)
+        }
+        if (kind == Kind.SEQUENCE) {
             return delays.get((int) Math.min(attempt - 1, delays.size() - 1));
+        }
         long initial = delays.getFirst().toMillis();
         long cap = maximum.toMillis();
-        if (attempt == 1)
+        if (attempt == 1) {
             return delays.getFirst();
+        }
         double value = initial * Math.pow(multiplier, (double) (attempt - 1));
         return Duration.ofMillis(value >= cap ? cap : Math.min(cap, (long) Math.ceil(value)));
     }

@@ -31,8 +31,9 @@ public final class CompatibilityResolver {
                                 || aMaximum == null
                                 || bMaximum == null
                                 || (CompatibilityRule.compareVersions(aMinimum, bMaximum) < 0
-                                        && CompatibilityRule.compareVersions(bMinimum, aMaximum) < 0)))
+                                        && CompatibilityRule.compareVersions(bMinimum, aMaximum) < 0))) {
                     throw new IllegalArgumentException("兼容矩阵包含重叠规则");
+                }
             }
         }
     }
@@ -53,8 +54,9 @@ public final class CompatibilityResolver {
             @NotNull ClientVersion client,
             @NotNull String capability,
             @Nullable Integer routeContract) {
-        if (routeContract != null && client.contract() != null && !routeContract.equals(client.contract()))
+        if (routeContract != null && client.contract() != null && !routeContract.equals(client.contract())) {
             return new CompatibilityDecision(CompatibilityStatus.BLOCKED, null, "contract-conflict");
+        }
         Integer selected = routeContract == null ? client.contract() : routeContract;
         var matches = rules.stream()
                 .filter(rule -> rule.matches(client, capability))

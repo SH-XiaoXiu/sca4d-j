@@ -56,6 +56,7 @@ public class ApiResponseAdvice implements ResponseBodyAdvice<Object> {
                                         .setETag(ETag.create(version.toString()).formattedTag()));
                 if (response.getHeaders().getFirst(HttpHeaders.ETAG) != null) {
                     apiResponse.omitDynamicMetadata();
+
                     // ETag 只用于 If-Match；不让浏览器把它当缓存校验值，否则 304 会让客户端沿用已变化的旧正文。
                     if (response.getHeaders().getCacheControl() == null) {
                         response.getHeaders().setCacheControl(CacheControl.noStore());

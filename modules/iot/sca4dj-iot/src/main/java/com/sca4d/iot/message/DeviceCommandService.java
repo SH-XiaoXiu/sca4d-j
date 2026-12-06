@@ -198,6 +198,7 @@ public class DeviceCommandService {
         if (message.status().terminal()) {
             return false;
         }
+
         // 条件更新与 ACK 竞争终态；取消事务提交后才对其他消费者可见。
         Instant now = clock.instant();
         boolean changed = completion.complete(message, DeviceDownlinkStatus.CANCELLED, null, now);

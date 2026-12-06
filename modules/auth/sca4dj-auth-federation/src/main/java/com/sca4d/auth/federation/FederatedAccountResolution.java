@@ -15,8 +15,9 @@ public class FederatedAccountResolution {
     /** 创建解析结果。 */
     public FederatedAccountResolution(Account account, long identityId, long identityVersion) {
         this.account = Objects.requireNonNull(account, "Account 不能为空");
-        if (identityId <= 0 || identityVersion < 0)
+        if (identityId <= 0 || identityVersion < 0) {
             throw new IllegalArgumentException("外部身份版本无效");
+        }
         this.identityId = identityId;
         this.identityVersion = identityVersion;
     }

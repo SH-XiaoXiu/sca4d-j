@@ -194,8 +194,9 @@ public class AliyunSmsProviderClient implements SmsProviderClient {
 
     private static String required(String value, String name) {
         String checked = Objects.requireNonNull(value, name + "不能为空").strip();
-        if (checked.isEmpty())
+        if (checked.isEmpty()) {
             throw new IllegalStateException(name + "不能为空");
+        }
         return checked;
     }
 }

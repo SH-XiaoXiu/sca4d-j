@@ -14,8 +14,9 @@ public class SmsCodeChallengeId {
     /** @param value Challenge UUID 文本 */
     public SmsCodeChallengeId(@NotNull String value) {
         String checked = TextUtils.requireText(value, "SMS Code Challenge 标识");
-        if (checked.length() > 64)
+        if (checked.length() > 64) {
             throw new IllegalArgumentException("SMS Code Challenge 标识过长");
+        }
         this.value = checked;
     }
 
@@ -27,7 +28,7 @@ public class SmsCodeChallengeId {
 
     @Override
     public boolean equals(@Nullable Object other) {
-        return this == other || other instanceof SmsCodeChallengeId id && value.equals(id.value);
+        return this == other || (other instanceof SmsCodeChallengeId id && value.equals(id.value));
     }
 
     @Override

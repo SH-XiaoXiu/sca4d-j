@@ -75,8 +75,9 @@ public final class FileSettingStore implements SettingReader<JsonNode>, SettingW
     public @NotNull SettingValue<JsonNode> read(@NotNull TreeCode setting, @NotNull SettingOwner owner) {
         Path path = path(setting, owner);
         try {
-            if (!Files.exists(path))
+            if (!Files.exists(path)) {
                 return SettingValue.read(code(), setting, owner, null, 0, new Version(0), false);
+            }
             JsonNode document = format.decode(FileSettingReader.readBytes(path));
             JsonNode metadata = document.path("_setting");
             if (!metadata.path("code").asText().equals(setting.format(NameFormat.COLON))
@@ -93,8 +94,9 @@ public final class FileSettingStore implements SettingReader<JsonNode>, SettingW
             if (metadata.path("present").booleanValue()) {
                 value = document.get("value");
                 if (metadata.path("secret").asBoolean()) {
-                    if (keyring == null)
+                    if (keyring == null) {
                         throw new IllegalStateException("敏感设置文件缺少密钥环");
+                    }
                     String keyId = metadata.path("keyId").asText();
                     var cipher = keyring.findCipher(keyId).orElseThrow(() -> new IllegalStateException("设置文件密钥不存在"));
                     var codecs = new SettingSecretCodecCatalog(cipher, owner, setting.format(NameFormat.COLON));
@@ -102,8 +104,9 @@ public final class FileSettingStore implements SettingReader<JsonNode>, SettingW
                             codecs.select(metadata.path("encryptionContextVersion").asInt())
                                     .decode(new EncryptedSecret(keyId, document.path("ciphertext").binaryValue())));
                 }
-                if (value == null)
+                if (value == null) {
                     throw new IllegalStateException("设置文件缺少内容");
+                }
             }
             LOG.trace("设置文件已读取 | settingCode={} revision={}", setting, revision);
             return SettingValue.read(code(), setting, owner, value, codecVersion, new Version(revision), false);
@@ -168,14 +171,16 @@ public final class FileSettingStore implements SettingReader<JsonNode>, SettingW
             int codecVersion,
             boolean secret,
             Version expected) {
-        if (codecVersion < 1)
+        if (codecVersion < 1) {
             throw new IllegalArgumentException("写入 Codec 版本必须为正数");
+        }
         lock.execute(
                 lockKey(setting, owner),
                 Duration.ofSeconds(10),
                 () -> {
-                    if (!read(setting, owner).revision().orElseThrow().equals(expected))
+                    if (!read(setting, owner).revision().orElseThrow().equals(expected)) {
                         throw new OptimisticLockException("设置文件 " + setting);
+                    }
                     Path target = path(setting, owner);
                     Path parent = Objects.requireNonNull(target.getParent(), "设置文件必须位于声明根目录内");
                     Path temporary = null;
@@ -190,8 +195,9 @@ public final class FileSettingStore implements SettingReader<JsonNode>, SettingW
                         metadata.put("present", value != null);
                         metadata.put("secret", secret);
                         if (value != null && secret) {
-                            if (keyring == null)
+                            if (keyring == null) {
                                 throw new IllegalStateException("敏感文件设置缺少 SecretKeyring");
+                            }
                             var codecs = new SettingSecretCodecCatalog(
                                     keyring.activeCipher(),
                                     owner,
@@ -200,11 +206,14 @@ public final class FileSettingStore implements SettingReader<JsonNode>, SettingW
                             metadata.put("keyId", encrypted.keyId());
                             metadata.put("encryptionContextVersion", codecs.current().version());
                             document.put("ciphertext", encrypted.ciphertext());
-                        } else if (value != null)
+                        } else if (value != null) {
                             document.set("value", value.deepCopy());
+                        }
                         byte[] encoded = format.encode(document);
-                        if (encoded.length > 1_048_576)
+                        if (encoded.length > 1_048_576) {
                             throw new IllegalArgumentException("设置文件超过 1 MiB");
+                        }
+
                         // 文件系统不支持原子替换时直接失败，不退回可能留下半份文件的覆盖写入。
                         Files.createDirectories(parent);
                         FileSettingReader.checkedPath(root, target);
@@ -220,12 +229,13 @@ public final class FileSettingStore implements SettingReader<JsonNode>, SettingW
                     } catch (IOException failure) {
                         throw new CoreSpringException("设置文件原子保存失败", failure);
                     } finally {
-                        if (temporary != null)
+                        if (temporary != null) {
                             try {
                                 Files.deleteIfExists(temporary);
                             } catch (IOException failure) {
                                 LOG.warn("设置临时文件清理失败 | settingCode={}", setting, failure);
                             }
+                        }
                     }
                 });
     }

@@ -62,6 +62,7 @@ public class CallInvoker {
         registerAfterCommit(checkedExecution, active);
         checkedExecution.beginExecution();
         Objects.requireNonNull(target);
+
         // 环绕处理和目标方法返回后，依次执行结果阶段并保存最终结果。
         CallOutcome outcome = complete(execution, active, invoke(execution, target, active, 0));
         checkedExecution.recordOutcome(outcome);

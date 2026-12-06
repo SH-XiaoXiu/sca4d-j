@@ -112,14 +112,16 @@ public class HttpCallFilter extends OncePerRequestFilter {
                 request.getHeader(HttpHeaders.USER_AGENT));
         DataValues.Builder inputs = DataValues.builder().put(HttpCall.KEY, http);
         String idempotencyKey = request.getHeader(HttpConstants.IDEMPOTENCY_KEY_HEADER);
-        if (idempotencyKey != null)
+        if (idempotencyKey != null) {
             inputs.put(IdempotencyKey.INPUT, idempotencyKey);
+        }
         Call call = new Call(invoker, callId, clock.instant(), inputs.build(), null);
         RequestTiming timing = new RequestTiming(call, callId, http.method(), http.path(), startedNanos, response);
         response.setHeader(HttpConstants.CALL_ID_HEADER, callId);
         try {
             CallHolder.set(call);
             MDC.put(CALL_ID_MDC, callId);
+
             // 在 startAsync 返回给调用方前登记监听，覆盖链内直接 complete 的请求。
             filterChain.doFilter(new TimedRequest(request, timing), response);
         } catch (IOException | ServletException | RuntimeException | Error failure) {
@@ -127,8 +129,9 @@ public class HttpCallFilter extends OncePerRequestFilter {
             throw failure;
         } finally {
             try {
-                if (!timing.asyncStarted)
+                if (!timing.asyncStarted) {
                     timing.complete(response);
+                }
             } finally {
                 MDC.remove("sessionId");
                 MDC.remove("principalId");
@@ -202,8 +205,9 @@ public class HttpCallFilter extends OncePerRequestFilter {
         }
 
         private void startedAsync(AsyncContext context) {
-            if (asyncStarted)
+            if (asyncStarted) {
                 return;
+            }
             Map<String, String> captured = MDC.getCopyOfContextMap();
             loggingContext = captured == null ? Map.of() : Map.copyOf(captured);
             asyncStarted = true;
@@ -220,19 +224,23 @@ public class HttpCallFilter extends OncePerRequestFilter {
         }
 
         private void complete(HttpServletResponse response) {
-            if (!completed.compareAndSet(false, true))
+            if (!completed.compareAndSet(false, true)) {
                 return;
+            }
             long durationNanos = nanoTime.getAsLong() - startedNanos;
             String contentType = response.getContentType();
+
             // SSE 连接和已升级的 WebSocket 连接会长期保持，不输出普通 HTTP 访问日志。
             if (response.getStatus() == 101
                     || (contentType != null
-                            && contentType.split(";", 2)[0].trim().equalsIgnoreCase("text/event-stream")))
+                            && contentType.split(";", 2)[0].trim().equalsIgnoreCase("text/event-stream"))) {
                 return;
+            }
             Map<String, String> previousContext = MDC.getCopyOfContextMap();
             try {
-                if (asyncStarted)
+                if (asyncStarted) {
                     MDC.setContextMap(loggingContext);
+                }
                 restoreIdentityMdc();
                 MDC.put(CALL_ID_MDC, callId);
                 long durationMs = TimeUnit.NANOSECONDS.toMillis(durationNanos);
@@ -257,10 +265,11 @@ public class HttpCallFilter extends OncePerRequestFilter {
                             failed);
                 }
             } finally {
-                if (previousContext == null)
+                if (previousContext == null) {
                     MDC.clear();
-                else
+                } else {
                     MDC.setContextMap(previousContext);
+                }
             }
         }
 

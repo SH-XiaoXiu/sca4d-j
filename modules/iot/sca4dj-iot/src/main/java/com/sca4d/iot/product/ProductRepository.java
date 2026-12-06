@@ -226,6 +226,7 @@ public class ProductRepository {
             protocols.computeIfAbsent(state.productId(), ignored -> new ArrayList<>())
                     .add(state.protocolCode());
         }
+
         // 按标量查询的原顺序组装 Product，缺少关联行时使用空集合。
         return checked.stream()
                 .map(

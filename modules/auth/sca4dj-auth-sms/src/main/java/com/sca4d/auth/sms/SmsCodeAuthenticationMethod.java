@@ -102,7 +102,8 @@ public class SmsCodeAuthenticationMethod implements AuthenticationMethod<SmsCode
 
     @Override
     public void eraseAccount(long accountId) {
-        if (accountId <= 0)
+        if (accountId <= 0) {
             throw new IllegalArgumentException("Account 标识必须为正数");
+        }
     }
 }

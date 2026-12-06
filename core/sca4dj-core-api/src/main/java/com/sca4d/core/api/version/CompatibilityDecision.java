@@ -38,8 +38,9 @@ public final class CompatibilityDecision {
 
     /** @return 调用方必须使用的契约；没有选中规则时抛出异常 */
     public int contract() {
-        if (rule == null || status == CompatibilityStatus.BLOCKED)
+        if (rule == null || status == CompatibilityStatus.BLOCKED) {
             throw new IllegalStateException("没有可执行的契约");
+        }
         return rule.contract();
     }
 }

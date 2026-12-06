@@ -293,10 +293,10 @@ public class OpenApiRouteCatalog implements SmartInitializingSingleton {
         @Override
         public boolean equals(Object other) {
             return this == other
-                    || other instanceof MethodKey key
+                    || (other instanceof MethodKey key
                             && type.equals(key.type)
                             && name.equals(key.name)
-                            && parameterTypes.equals(key.parameterTypes);
+                            && parameterTypes.equals(key.parameterTypes));
         }
 
         @Override

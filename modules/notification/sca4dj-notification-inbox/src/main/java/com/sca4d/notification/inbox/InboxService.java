@@ -81,16 +81,18 @@ public class InboxService {
             long inboxMessageId,
             @NotNull Version version) {
         boolean changed = repository.markRead(accountId, inboxMessageId, clock.instant(), version);
-        if (changed)
+        if (changed) {
             publish(accountId);
+        }
     }
 
     /** 把当前 Account 全部站内信标记已读，并在状态变化后提示在线客户端刷新。 */
     @Transactional
     public void markAllRead(long accountId) {
         int changed = repository.markAllRead(accountId, clock.instant());
-        if (changed > 0)
+        if (changed > 0) {
             publish(accountId);
+        }
     }
 
     /** 在事务提交后提示当前 Account 的在线客户端重新读取收件箱。 */

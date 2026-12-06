@@ -13,6 +13,7 @@ class TotpProvisioningUri {
     static String create(String issuer, String accountLabel, String secret) {
         String checkedIssuer = requireText(issuer, "TOTP issuer");
         String checkedLabel = requireText(accountLabel, "TOTP account label");
+
         // label 的 issuer 与 account 分段分别编码，保留中间结构冒号；查询参数使用同一 issuer 值。
         // algorithm、digits、period 必须与 TotpCodeVerifier 的 Google Authenticator 配置完全一致。
         String encodedIssuer = encode(checkedIssuer);

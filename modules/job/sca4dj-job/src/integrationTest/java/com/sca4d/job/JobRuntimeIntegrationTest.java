@@ -1233,6 +1233,7 @@ class JobRuntimeIntegrationTest {
                                     nodeId))
                             .toInstant())
                     .isEqualTo(now.plus(rule.backoff().delayAfter(2)));
+
             // 模拟下一次进程失联；恢复从原租约截止时间计算，不从每次扫描时间重新计时。
             Instant expiredAt = now.minusSeconds(1);
             jdbc.update(

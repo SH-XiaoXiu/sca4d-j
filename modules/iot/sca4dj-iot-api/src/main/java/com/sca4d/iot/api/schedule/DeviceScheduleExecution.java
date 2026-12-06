@@ -35,7 +35,7 @@ public class DeviceScheduleExecution {
             @NotNull DeviceScheduleExecutionStatus status,
             @Nullable Long messageId,
             @Nullable String failureCode) {
-        if (executionId <= 0 || scheduleId <= 0 || messageId != null && messageId <= 0) {
+        if (executionId <= 0 || scheduleId <= 0 || (messageId != null && messageId <= 0)) {
             throw new IllegalArgumentException("设备定时执行标识不合法");
         }
         this.executionId = executionId;

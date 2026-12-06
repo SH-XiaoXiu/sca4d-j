@@ -29,6 +29,7 @@ public class AclResourceTypes {
                 if (Operation.RESOURCE_TYPE.equals(type)) {
                     throw new IllegalStateException("ACL 资源类型非法或与 Operation 冲突: " + type);
                 }
+
                 // PermissionAssessment 要求每种资源恰好由一个策略处理，因此启动时拒绝跨领域重复认领。
                 DomainScope previous = values.putIfAbsent(type, repository.scope());
                 if (previous != null) {

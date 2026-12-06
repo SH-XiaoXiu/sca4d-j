@@ -32,8 +32,9 @@ public class SmsProvider {
             int priority,
             boolean enabled,
             @NotNull Version version) {
-        if (providerId <= 0)
+        if (providerId <= 0) {
             throw new IllegalArgumentException("SMS Provider 标识必须为正数");
+        }
         this.providerId = providerId;
         this.code = required(code, "Provider 编码");
         this.type = required(type, "Provider 类型");
@@ -90,8 +91,9 @@ public class SmsProvider {
 
     private static @NotNull String required(@NotNull String value, @NotNull String name) {
         String checked = Objects.requireNonNull(value, name + "不能为空").strip();
-        if (checked.isEmpty() || checked.length() > 128)
+        if (checked.isEmpty() || checked.length() > 128) {
             throw new IllegalArgumentException(name + "不合法");
+        }
         return checked;
     }
 }

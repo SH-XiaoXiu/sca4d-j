@@ -56,8 +56,9 @@ public class TransferTokenService implements StorageTransferSigner {
     public long verify(@NotNull String expectedAction, @NotNull String token) {
         try {
             String[] encoded = token.split("\\.", 2);
-            if (encoded.length != 2)
+            if (encoded.length != 2) {
                 throw new IllegalArgumentException("token shape");
+            }
             SecretCipher cipher = keyring.findCipher(decodeText(encoded[0]))
                     .orElseThrow(() -> new IllegalArgumentException("unknown key"));
             byte[] ciphertext = Base64.getUrlDecoder().decode(encoded[1]);
@@ -65,8 +66,9 @@ public class TransferTokenService implements StorageTransferSigner {
                     cipher.decrypt(purpose.format(COLON), new EncryptedSecret(cipher.keyId(), ciphertext)),
                     StandardCharsets.UTF_8)
                     .split("\\|", 3);
-            if (claims.length != 3 || !expectedAction.equals(claims[0]))
+            if (claims.length != 3 || !expectedAction.equals(claims[0])) {
                 throw new IllegalArgumentException("action");
+            }
             Instant expiresAt = Instant.ofEpochSecond(Long.parseLong(claims[2]));
             if (!clock.instant().isBefore(expiresAt)) {
                 FileErrorCode errorCode = "PUT".equals(expectedAction)
@@ -75,8 +77,9 @@ public class TransferTokenService implements StorageTransferSigner {
                 throw new BusinessException(errorCode);
             }
             long fileId = Long.parseLong(claims[1]);
-            if (fileId <= 0)
+            if (fileId <= 0) {
                 throw new IllegalArgumentException("file id");
+            }
             return fileId;
         } catch (BusinessException exception) {
             throw exception;
@@ -87,8 +90,9 @@ public class TransferTokenService implements StorageTransferSigner {
 
     /** 加密传输动作、文件标识和到期秒数，并返回包含 key ID 的 URL-safe token。 */
     private @NotNull String token(@NotNull String action, long fileId, @NotNull Instant expiresAt) {
-        if (fileId <= 0)
+        if (fileId <= 0) {
             throw new IllegalArgumentException("文件标识必须为正数");
+        }
         String claims = action + "|" + fileId + "|" + expiresAt.getEpochSecond();
         EncryptedSecret encrypted = keyring.activeCipher()
                 .encrypt(purpose.format(COLON), claims.getBytes(StandardCharsets.UTF_8));

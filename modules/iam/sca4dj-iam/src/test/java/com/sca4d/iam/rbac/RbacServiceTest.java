@@ -266,10 +266,12 @@ class RbacServiceTest {
 
         OperationCode read = new OperationCode("TEST:ITEMS:READ");
         OperationCode manage = new OperationCode("TEST:ITEMS:MANAGE");
+
         // 两个角色贡献的 Operation 在同一 Principal 上合并后才满足 allOf。
         assertThat(rbac.findPrincipalIdsHoldingAll(PLATFORM, read, manage)).containsExactly(PRINCIPAL_ID);
         assertThat(rbac.findPrincipalIdsHoldingAny(PLATFORM, read))
                 .containsExactly(PRINCIPAL_ID, SECOND_PRINCIPAL_ID);
+
         // 停用角色不读取使用者，也不贡献 Operation。
         verify(repository, never()).findRolePrincipalIds(PLATFORM, 33L);
         verify(repository, never()).findPermissionSelectors(PLATFORM, 33L);

@@ -106,8 +106,9 @@ public class StandardClimateDeviceSimulator extends MqttDeviceSimulator {
             String reason) {
         ObjectNode data = objectMapper.createObjectNode();
         data.put("targetCode", targetCode);
-        if (reason != null)
+        if (reason != null) {
             data.put("reason", reason);
+        }
         ObjectNode root = objectMapper.createObjectNode();
         root.put("schemaVersion", 1);
         root.put("messageId", messageId);
@@ -131,8 +132,9 @@ public class StandardClimateDeviceSimulator extends MqttDeviceSimulator {
     private @NotNull JsonNode readObject(byte @NotNull [] payload) {
         try {
             JsonNode root = objectMapper.readTree(payload);
-            if (root == null || !root.isObject())
+            if (root == null || !root.isObject()) {
                 throw new IllegalArgumentException("下行 payload 必须是 JSON object");
+            }
             return root;
         } catch (IOException exception) {
             throw new IllegalArgumentException("下行 payload 不是合法 JSON", exception);
@@ -142,8 +144,9 @@ public class StandardClimateDeviceSimulator extends MqttDeviceSimulator {
     /** 读取必须存在的 object 字段。 */
     private static @NotNull JsonNode requiredObject(@NotNull JsonNode node, @NotNull String field) {
         JsonNode value = node.get(field);
-        if (value == null || !value.isObject())
+        if (value == null || !value.isObject()) {
             throw new IllegalArgumentException("JSON 字段必须是 object: " + field);
+        }
         return value;
     }
 
@@ -159,24 +162,27 @@ public class StandardClimateDeviceSimulator extends MqttDeviceSimulator {
     /** 读取必须存在的 boolean 字段。 */
     private static boolean requiredBoolean(@NotNull JsonNode node, @NotNull String field) {
         JsonNode value = node.get(field);
-        if (value == null || !value.isBoolean())
+        if (value == null || !value.isBoolean()) {
             throw new IllegalArgumentException("JSON 字段必须是 boolean: " + field);
+        }
         return value.booleanValue();
     }
 
     /** 读取必须存在且可以精确表示为 int 的字段。 */
     private static int requiredInteger(@NotNull JsonNode node, @NotNull String field) {
         JsonNode value = node.get(field);
-        if (value == null || !value.canConvertToInt())
+        if (value == null || !value.canConvertToInt()) {
             throw new IllegalArgumentException("JSON 字段必须是 int: " + field);
+        }
         return value.intValue();
     }
 
     /** 读取必须存在且可以精确表示为 long 的字段。 */
     private static long requiredLong(@NotNull JsonNode node, @NotNull String field) {
         JsonNode value = node.get(field);
-        if (value == null || !value.canConvertToLong())
+        if (value == null || !value.canConvertToLong()) {
             throw new IllegalArgumentException("JSON 字段必须是 long: " + field);
+        }
         return value.longValue();
     }
 

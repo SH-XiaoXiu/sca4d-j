@@ -25,8 +25,9 @@ public class FederatedProfile {
             @Nullable String email,
             boolean emailVerified,
             @Nullable String avatarUrl) {
-        if (subject == null || subject.isBlank())
+        if (subject == null || subject.isBlank()) {
             throw new IllegalArgumentException("外部 subject 不能为空");
+        }
         this.issuer = issuer == null || issuer.isBlank() ? null : issuer.strip();
         this.subject = subject.strip();
         this.displayName = clean(displayName);

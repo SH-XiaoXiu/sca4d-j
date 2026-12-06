@@ -197,6 +197,7 @@ public class PlatformOperations implements OperationModule {
                                 OperationAxes.Risk.PRIVILEGE_ESCALATION,
                                 OperationAxes.Visibility.UNLISTED,
                                 PLATFORM_GRANTABLE)
+
                                 // 授权编辑器中分配角色时需要选择账号和角色，因此依赖二者的读取权限。
                                 .requires(ACCOUNTS_READ, ROLES_READ)));
     }

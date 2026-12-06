@@ -57,8 +57,9 @@ public class FileUse {
         String checked = Objects.requireNonNull(value, name + "不能为空").trim();
         if (checked.isEmpty()
                 || checked.length() > maxLength
-                || checked.chars().anyMatch(Character::isISOControl))
+                || checked.chars().anyMatch(Character::isISOControl)) {
             throw new IllegalArgumentException(name + "长度必须在 1 到 " + maxLength + " 之间");
+        }
         return checked;
     }
 }

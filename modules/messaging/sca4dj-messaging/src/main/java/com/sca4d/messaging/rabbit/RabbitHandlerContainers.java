@@ -151,12 +151,14 @@ public class RabbitHandlerContainers implements SmartLifecycle {
         Id id;
         RetryRule rule;
         String messageId = rabbitMessage.getMessageProperties().getMessageId();
+
         // 信封与重试元数据先校验，不能把损坏次数重置为首次执行。
         try {
             attempt = attempt(rabbitMessage);
             id = codec.messageId(rabbitMessage.getBody(), handler.messageCode());
-            if (!id.toString().equals(messageId))
+            if (!id.toString().equals(messageId)) {
                 throw new IllegalArgumentException("AMQP 消息标识与信封不一致");
+            }
             Object snapshot = rabbitMessage.getMessageProperties()
                     .getHeaders()
                     .get(RabbitPublisher.RETRY_RULE.format(COLON));
@@ -165,6 +167,7 @@ public class RabbitHandlerContainers implements SmartLifecycle {
             reject(channel, deliveryTag, handler, messageId, 0, "INVALID_ENVELOPE_OR_RETRY_METADATA");
             return;
         }
+
         // 已提交的交接记录可确认原消息；数据库不可用时保留 Broker 消息。
         try {
             if (attempt < Long.MAX_VALUE
@@ -386,12 +389,14 @@ public class RabbitHandlerContainers implements SmartLifecycle {
 
     private static long attempt(Message message) {
         Object value = message.getMessageProperties().getHeaders().get(RabbitPublisher.ATTEMPT.format(COLON));
-        if (value == null)
+        if (value == null) {
             return 1;
+        }
         if (value instanceof Byte || value instanceof Short || value instanceof Integer || value instanceof Long) {
             long attempt = ((Number) value).longValue();
-            if (attempt > 0)
+            if (attempt > 0) {
                 return attempt;
+            }
         }
         throw new IllegalArgumentException("Handler 尝试序号必须为正整数");
     }

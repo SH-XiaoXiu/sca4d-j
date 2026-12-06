@@ -61,11 +61,13 @@ public abstract class MqttDeviceSimulator implements AutoCloseable {
                 .serverPort(config.port())
                 .automaticReconnectWithDefaultConfig()
                 .addConnectedListener(context -> {
-                    if (started)
+                    if (started) {
                         subscribe();
+                    }
                 });
-        if (config.tls())
+        if (config.tls()) {
             builder.sslWithDefaultConfig();
+        }
         builder.simpleAuth()
                 .username("mqtt-shared-secret")
                 .password(requireText(secret, "Device Secret").getBytes(StandardCharsets.UTF_8))
@@ -75,8 +77,9 @@ public abstract class MqttDeviceSimulator implements AutoCloseable {
 
     /** 连接 EMQX、订阅设备自己的下行 Topic，并开始周期上报。 */
     public final synchronized void start() {
-        if (started)
+        if (started) {
             return;
+        }
         started = true;
         try {
             await(client.connectWith().cleanStart(true).sessionExpiryInterval(0).send());
@@ -95,8 +98,9 @@ public abstract class MqttDeviceSimulator implements AutoCloseable {
     /** 停止周期上报并断开当前模拟设备连接。 */
     @Override
     public final synchronized void close() {
-        if (!started)
+        if (!started) {
             return;
+        }
         started = false;
         scheduler.shutdownNow();
         if (client.getState().isConnectedOrReconnect()) {
@@ -181,8 +185,9 @@ public abstract class MqttDeviceSimulator implements AutoCloseable {
             future.orTimeout(OPERATION_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS).join();
         } catch (CompletionException exception) {
             Throwable cause = exception.getCause();
-            if (cause instanceof RuntimeException runtimeException)
+            if (cause instanceof RuntimeException runtimeException) {
                 throw runtimeException;
+            }
             throw exception;
         }
     }
@@ -190,8 +195,9 @@ public abstract class MqttDeviceSimulator implements AutoCloseable {
     /** 要求连接标识和认证材料为非空文本。 */
     private static @NotNull String requireText(@NotNull String value, @NotNull String name) {
         String checked = Objects.requireNonNull(value, name + "不能为空").trim();
-        if (checked.isEmpty())
+        if (checked.isEmpty()) {
             throw new IllegalArgumentException(name + "不能为空");
+        }
         return checked;
     }
 }

@@ -48,7 +48,8 @@ public class Name implements AppIsolation<Name> {
 
     @Override
     public boolean equals(@Nullable Object other) {
-        return this == other || other instanceof Name name && getClass() == name.getClass() && value.equals(name.value);
+        return this == other
+                || (other instanceof Name name && getClass() == name.getClass() && value.equals(name.value));
     }
 
     @Override

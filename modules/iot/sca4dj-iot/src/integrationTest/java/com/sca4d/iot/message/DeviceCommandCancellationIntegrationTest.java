@@ -162,8 +162,9 @@ class DeviceCommandCancellationIntegrationTest {
     /** 使用 Spring 的销毁入口结束模板生命周期，避免调用不受支持的 close。 */
     @AfterEach
     void destroySessions() throws Exception {
-        if (sessions != null)
+        if (sessions != null) {
             sessions.destroy();
+        }
     }
 
     @Test
@@ -200,8 +201,9 @@ class DeviceCommandCancellationIntegrationTest {
         DeviceTransportRouter router = mock(DeviceTransportRouter.class);
         doAnswer(invocation -> {
             transactions.executeWithoutResult(status -> assertThat(commands.cancel(11L)).isTrue());
-            if (failPublish)
+            if (failPublish) {
                 throw new IllegalStateException("测试协议发布失败");
+            }
             return null;
         }).when(router).publish(any());
         DistributedLock lock = new DistributedLock() {

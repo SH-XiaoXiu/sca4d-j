@@ -26,7 +26,7 @@ public class EmailCodeChallengeId {
     @Override
     @Contract(value = "null -> false", pure = true)
     public boolean equals(@Nullable Object other) {
-        return this == other || other instanceof EmailCodeChallengeId id && value.equals(id.value);
+        return this == other || (other instanceof EmailCodeChallengeId id && value.equals(id.value));
     }
 
     @Override

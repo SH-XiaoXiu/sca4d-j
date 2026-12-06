@@ -35,10 +35,12 @@ public final class ClientVersionResolver {
                     build,
                     contract == null ? null : Integer.valueOf(contract));
             if (!client.unspecified()) {
-                if (name == null || version == null)
+                if (name == null || version == null) {
                     throw new IllegalArgumentException("缺少客户端名称或版本");
-                if (contract != null && !contract.matches("[1-9][0-9]*"))
+                }
+                if (contract != null && !contract.matches("[1-9][0-9]*")) {
                     throw new IllegalArgumentException("无效契约");
+                }
             }
             return client;
         } catch (IllegalArgumentException exception) {
@@ -56,11 +58,13 @@ public final class ClientVersionResolver {
      */
     private static @Nullable String header(HttpServletRequest request, String name) {
         var values = Collections.list(request.getHeaders(name));
-        if (values.isEmpty())
+        if (values.isEmpty()) {
             return null;
+        }
         String value = values.getFirst();
-        if (values.size() != 1 || !value.matches("[A-Za-z0-9._-]{1,240}"))
+        if (values.size() != 1 || !value.matches("[A-Za-z0-9._-]{1,240}")) {
             throw new IllegalArgumentException("无效版本头");
+        }
         return value;
     }
 }

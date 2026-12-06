@@ -31,7 +31,7 @@ public class AuthenticationAttemptId {
 
     @Override
     public boolean equals(Object other) {
-        return this == other || other instanceof AuthenticationAttemptId id && value.equals(id.value);
+        return this == other || (other instanceof AuthenticationAttemptId id && value.equals(id.value));
     }
 
     @Override

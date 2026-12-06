@@ -159,6 +159,7 @@ class StompRuntimeIntegrationTest {
                         new TextMessage("CONNECT\naccept-version:1.2\nhost:/\nheart-beat:0,0\n\n\0"));
                 String connected = frames.poll(10, TimeUnit.SECONDS);
                 assertThat(connected).startsWith("CONNECTED\n");
+
                 // simple broker 按默认 10 秒双向声明心跳；relay 模式的心跳由 RabbitMQ 决定，不在这里断言。
                 if (mode == StompBrokerMode.NODE_ROUTED) {
                     assertThat(connected).contains("heart-beat:10000,10000");
@@ -167,6 +168,7 @@ class StompRuntimeIntegrationTest {
                         socket,
                         new TextMessage(
                                 "SUBSCRIBE\nid:events\ndestination:/user/queue/events\nprincipal-id:31\nreceipt:subscribed\n\n\0"));
+
                 // Relay 用 receipt 确认远端订阅；simple broker 的订阅与后续 SEND 由同一连接队列排序。
                 if (mode == StompBrokerMode.BROKER_RELAY) {
                     assertThat(frames.poll(10, TimeUnit.SECONDS)).startsWith("RECEIPT\n");

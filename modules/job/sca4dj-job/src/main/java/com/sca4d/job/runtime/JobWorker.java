@@ -252,6 +252,7 @@ public class JobWorker implements SmartLifecycle {
                     properties.getLeaseRenewInterval().toMillis(),
                     properties.getLeaseRenewInterval().toMillis(),
                     TimeUnit.MILLISECONDS);
+
             // 只能按投递记录中的 Job 版本执行无记录 DirectJob；定义类型或 runRecording 不符时抛出异常，并在下面按失败结束投递。
             Job<?, ?> job = catalog.loadByKeyAndVersion(delivery.jobKey(), delivery.jobDefinitionVersion());
             if (!(job instanceof DirectJob<?, ?> directJob)
@@ -273,10 +274,11 @@ public class JobWorker implements SmartLifecycle {
                                     job.requiredCapability(),
                                     principal),
                             input));
-            if (output == null && !Void.class.equals(directJob.outputType())
-                    || output != null && !directJob.outputType().isInstance(output)) {
+            if ((output == null && !Void.class.equals(directJob.outputType()))
+                    || (output != null && !directJob.outputType().isInstance(output))) {
                 throw new IllegalStateException("无记录 Job 输出类型不一致: " + job.key());
             }
+
             // 成功结果只更新投递记录，不生成 Job Run；返回 false 表示投递的执行所有权已转移，业务动作已经执行但结果不被当前实例写回。
             if (!runs.completeDelivery(delivery, generationId, true, null)) {
                 log.warn("无记录 Job 已执行，但投递所有权已失效 | deliveryId={}", delivery.id());
@@ -352,6 +354,7 @@ public class JobWorker implements SmartLifecycle {
     private void executeClaim(@NotNull NodeClaim claim) {
         ScheduledFuture<?> heartbeat = null;
         Instant startedAt = clock.instant();
+
         // 节点开始只记录 DEBUG，成功或失败结果由下面的 INFO、WARN 或 ERROR 记录，避免每个节点产生重复 INFO。
         log.debug(
                 "Job 节点开始执行 | applicationId={} jobKey={} runId={} nodeKey={} attempt={} workerId={}",
@@ -368,6 +371,7 @@ public class JobWorker implements SmartLifecycle {
                     properties.getLeaseRenewInterval().toMillis(),
                     properties.getLeaseRenewInterval().toMillis(),
                     TimeUnit.MILLISECONDS);
+
             // 根据持久化 key 和定义版本恢复定义，执行完整 DirectJob 或 Pipeline 节点后写回结果。
             // 业务动作返回后才序列化输出并写回成功；序列化或写回抛出的异常会进入下面的失败分支。
             Object output = executeWithSystemCall(claim, startedAt);

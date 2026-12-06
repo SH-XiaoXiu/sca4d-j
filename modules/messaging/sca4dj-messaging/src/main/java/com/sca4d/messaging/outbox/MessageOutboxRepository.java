@@ -60,8 +60,9 @@ public class MessageOutboxRepository {
             long handlerAttempt,
             @NotNull RetryRule rule,
             @NotNull Instant availableAt) {
-        if (handlerAttempt < 2)
+        if (handlerAttempt < 2) {
             throw new IllegalArgumentException("再次消费序号必须至少为 2");
+        }
         mapper.insertHandlerRetry(
                 outboxId.value(),
                 messageId.value(),
@@ -86,10 +87,12 @@ public class MessageOutboxRepository {
             long handlerAttempt,
             byte @NotNull [] envelope) {
         var stored = mapper.selectHandlerRetry(handlerCode, messageId.value(), handlerAttempt);
-        if (stored == null)
+        if (stored == null) {
             return false;
-        if (!Arrays.equals(stored.envelope(), envelope))
+        }
+        if (!Arrays.equals(stored.envelope(), envelope)) {
             throw new IllegalArgumentException("相同消息标识对应不同重试信封");
+        }
         return true;
     }
 

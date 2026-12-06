@@ -70,8 +70,9 @@ public class RedisSmsCodeChallengeStore {
     public void create(@NotNull SmsCodeChallengeState state) {
         SmsCodeChallengeState checked = Objects.requireNonNull(state, "Challenge 状态不能为空");
         Key key = key(checked.challengeId());
-        if (TRUE.equals(redis.hasKey(key)))
+        if (TRUE.equals(redis.hasKey(key))) {
             throw new BusinessException(SmsCodeErrorCode.CHALLENGE_ID_CONFLICT);
+        }
         Map<String, String> fields = new LinkedHashMap<>();
         fields.put("accountId", Long.toString(checked.accountId()));
         fields.put("codeHash", checked.codeHash());
@@ -99,8 +100,9 @@ public class RedisSmsCodeChallengeStore {
      */
     public @Nullable SmsCodeChallengeState find(@NotNull SmsCodeChallengeId challengeId) {
         Map<Object, Object> fields = redis.opsForHash().entries(key(challengeId));
-        if (fields.isEmpty())
+        if (fields.isEmpty()) {
             return null;
+        }
         try {
             return new SmsCodeChallengeState(
                     challengeId,
@@ -135,8 +137,9 @@ public class RedisSmsCodeChallengeStore {
 
     private static String field(Map<Object, Object> values, String name) {
         Object value = values.get(name);
-        if (!(value instanceof String text) || text.isBlank())
+        if (!(value instanceof String text) || text.isBlank()) {
             throw new IllegalStateException("Challenge 缺少字段: " + name);
+        }
         return text;
     }
 

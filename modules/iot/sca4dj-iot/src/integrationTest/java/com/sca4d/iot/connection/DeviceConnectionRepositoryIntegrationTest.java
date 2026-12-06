@@ -143,9 +143,11 @@ class DeviceConnectionRepositoryIntegrationTest {
         assertThat(changed.changes()).containsOnlyKeys("power", "mode");
         assertThat(changed.changes().get("power").previous()).isEqualTo(1);
         assertThat(changed.changes().get("power").current()).isEqualTo(2);
+
         // 快照覆盖移除的属性：旧值保留，新值缺失。
         assertThat(changed.changes().get("mode").previous()).isEqualTo("AUTO");
         assertThat(changed.changes().get("mode").current()).isNull();
+
         // 写入后的完整值与 version 对应：快照覆盖移除的属性不再出现。
         assertThat(created.values()).isEqualTo(Map.of("power", 1, "mode", "AUTO"));
         assertThat(changed.values()).isEqualTo(Map.of("power", 2));

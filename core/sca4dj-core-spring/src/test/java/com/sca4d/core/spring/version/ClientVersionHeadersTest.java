@@ -33,6 +33,7 @@ class ClientVersionHeadersTest {
         request.addHeader("X-App-Name", "mobile");
         request.addHeader("X-App-Version", "dev-abc123");
         request.addHeader("X-App-Contract", "2");
+
         // 原来的默认头不能覆盖 App 已选择的协议。
         request.addHeader("X-Client-Name", "wrong");
         request.addHeader("X-Client-Release-Version", "invalid");
@@ -80,21 +81,24 @@ class ClientVersionHeadersTest {
             if (!name.startsWith("com.sca4d.core.api.setting.ConfiguredConstants")
                     && !name.equals("com.sca4d.core.api.gateway.GatewayConstants")
                     && !name.equals("com.sca4d.core.spring.web.HttpConstants")
-                    && !name.equals(ClientVersionResolver.class.getName()))
+                    && !name.equals(ClientVersionResolver.class.getName())) {
                 return super.loadClass(name, resolve);
+            }
             Class<?> type = findLoadedClass(name);
             if (type == null) {
                 try (var source = getParent().getResourceAsStream(name.replace('.', '/') + ".class")) {
-                    if (source == null)
+                    if (source == null) {
                         throw new ClassNotFoundException(name);
+                    }
                     byte[] bytes = source.readAllBytes();
                     type = defineClass(name, bytes, 0, bytes.length);
                 } catch (IOException exception) {
                     throw new ClassNotFoundException(name, exception);
                 }
             }
-            if (resolve)
+            if (resolve) {
                 resolveClass(type);
+            }
             return type;
         }
     }

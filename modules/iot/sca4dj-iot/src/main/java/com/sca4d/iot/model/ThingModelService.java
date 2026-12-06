@@ -101,6 +101,7 @@ public class ThingModelService {
             } catch (IllegalArgumentException exception) {
                 throw new BusinessException(IotErrorCode.PROTOCOL_CONFLICT, exception);
             }
+
             // 相同版本、相同技术内容按幂等结果返回；不同版本必须严格连续且内容不能重复。
             String hash = DigestUtil.sha256Hex(codec.encode(checked));
             List<ThingModelPresentation> published = models.findPublished(checked.productCode());

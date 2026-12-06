@@ -77,6 +77,7 @@ public class PrincipalSelectionInvoker {
         } catch (BeansException exception) {
             throw new BusinessException(HttpErrorCode.BAD_REQUEST, exception);
         }
+
         // 只报告失败字段名，不把绑定结果中的请求原值带入异常文本。
         if (binder.getBindingResult().hasErrors()) {
             throw new BusinessException(

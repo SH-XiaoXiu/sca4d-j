@@ -74,7 +74,7 @@ public class Operation implements Resource {
 
     @Override
     public boolean equals(Object other) {
-        return this == other || other instanceof Operation operation && code.equals(operation.code);
+        return this == other || (other instanceof Operation operation && code.equals(operation.code));
     }
 
     @Override

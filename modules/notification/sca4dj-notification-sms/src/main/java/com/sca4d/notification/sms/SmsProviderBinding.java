@@ -48,8 +48,9 @@ public class SmsProviderBinding {
             @NotNull Map<@NotNull String, @NotNull String> parameterMapping,
             boolean enabled,
             @NotNull Version version) {
-        if (bindingId <= 0 || providerId <= 0)
+        if (bindingId <= 0 || providerId <= 0) {
             throw new IllegalArgumentException("SMS 绑定标识必须为正数");
+        }
         this.bindingId = bindingId;
         this.providerId = providerId;
         this.code = Objects.requireNonNull(code, "通知编码不能为空");
@@ -144,8 +145,9 @@ public class SmsProviderBinding {
 
     private static @NotNull String required(@NotNull String value, @NotNull String name) {
         String checked = Objects.requireNonNull(value, name + "不能为空").strip();
-        if (checked.isEmpty() || checked.length() > 128)
+        if (checked.isEmpty() || checked.length() > 128) {
             throw new IllegalArgumentException(name + "不合法");
+        }
         return checked;
     }
 }

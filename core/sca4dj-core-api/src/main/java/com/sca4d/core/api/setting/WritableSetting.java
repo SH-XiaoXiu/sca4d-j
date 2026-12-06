@@ -29,8 +29,9 @@ public class WritableSetting<T> extends Setting<T> {
             @NotNull SettingWriter<W> writer,
             @NotNull Function<D, W> format) {
         super(builder);
-        if (reader != writer && !reader.code().equals(writer.code()))
+        if (reader != writer && !reader.code().equals(writer.code())) {
             throw new IllegalArgumentException("写入目标与版本读取器不一致");
+        }
         target = owner -> reader.read(code(), owner);
         replace = (owner, value) -> {
             Version expected = targetVersion(owner);
@@ -85,8 +86,9 @@ public class WritableSetting<T> extends Setting<T> {
     /** 明确要求目标支持条件版本，并在同步锁定时拒绝写入。 */
     private Version targetVersion(SettingOwner owner) {
         SettingValue<?> current = target.apply(owner);
-        if (current.locked())
+        if (current.locked()) {
             throw new SettingReadOnlyException(code().toString());
+        }
         return current.revision().orElseThrow(() -> new IllegalStateException("写入目标缺少条件版本"));
     }
 }

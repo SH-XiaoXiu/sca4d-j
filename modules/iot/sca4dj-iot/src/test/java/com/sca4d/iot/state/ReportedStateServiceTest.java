@@ -232,6 +232,7 @@ class ReportedStateServiceTest {
                 .orElseThrow()
                 .payload();
         assertThat(payload.changes()).containsOnlyKeys("power");
+
         // 完整值与 version 对应：保留未变化的非遥测属性，排除遥测属性 voltage。
         assertThat(payload.values()).containsOnlyKeys("power", "mode").containsEntry("power", true);
         assertThat(payload.changes().get("power").previous()).isEqualTo(false);

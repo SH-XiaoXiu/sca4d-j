@@ -80,7 +80,7 @@ public class Sort {
 
     @Override
     public boolean equals(Object other) {
-        return this == other || other instanceof Sort sort && name.equals(sort.name);
+        return this == other || (other instanceof Sort sort && name.equals(sort.name));
     }
 
     @Override

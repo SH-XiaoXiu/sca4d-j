@@ -34,8 +34,9 @@ public final class EnvSettingReader implements SettingReader<String> {
      */
     @Override
     public @NotNull SettingValue<String> read(@NotNull TreeCode setting, @NotNull SettingOwner owner) {
-        if (!SettingOwner.system().equals(owner))
+        if (!SettingOwner.system().equals(owner)) {
             throw new IllegalArgumentException("ENV Source 必须读取 System owner，其他 owner 应明确声明继承");
+        }
         return SettingValue
                 .read(code(), setting, owner, environment.getProperty(variable.apply(setting)), 0, null, false);
     }

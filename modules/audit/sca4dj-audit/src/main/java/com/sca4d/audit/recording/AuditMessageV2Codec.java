@@ -92,6 +92,7 @@ public class AuditMessageV2Codec implements MessageCodec<AuditMessage> {
             if (!w.isObject()) {
                 throw new IllegalArgumentException("审计消息必须是 JSON 对象");
             }
+
             // accountId 为 null 表示没有账号上下文；非 null 时必须是正数。
             Long account = w.required("accountId").isNull() ? null : positive(w, "accountId");
             Integer payloadVersion = w.required("payloadVersion").isNull()
@@ -104,6 +105,7 @@ public class AuditMessageV2Codec implements MessageCodec<AuditMessage> {
             String httpMethod = text(w, "httpMethod");
             String httpPath = text(w, "httpPath");
             String ip = text(w, "clientIp");
+
             // 目标对象、负载和 HTTP 请求上下文各自要么全部存在，要么全部缺失；只存在一部分说明写入端数据不完整，直接拒绝。
             if ((targetType == null) != (targetId == null)
                     || (payloadType == null) != (payloadVersion == null)
@@ -112,10 +114,12 @@ public class AuditMessageV2Codec implements MessageCodec<AuditMessage> {
                     || (httpMethod == null) != (ip == null)) {
                 throw new IllegalArgumentException("审计消息可选字段组合不完整");
             }
+
             // payloadJson 只校验是否为合法 JSON，不转换为业务对象，原文保留在审计记录中。
             if (payloadJson != null) {
                 json.readTree(payloadJson);
             }
+
             // 关联资源缺少 type 或 id 时 requireNonNull 抛出 NullPointerException，
             // 外层统一转换为 IllegalArgumentException，解析整体失败。
             List<Resource.Ref> resources = new ArrayList<>();

@@ -41,18 +41,22 @@ public final class JarSettingReader implements SettingReader<byte[]> {
      */
     @Override
     public @NotNull SettingValue<byte[]> read(@NotNull TreeCode setting, @NotNull SettingOwner requested) {
-        if (!owner.equals(requested))
+        if (!owner.equals(requested)) {
             throw new IllegalArgumentException("JAR 配置 owner 不一致");
+        }
         try (JarFile jar = new JarFile(artifact.toFile())) {
             var entry = jar.getJarEntry(resource);
-            if (entry == null)
+            if (entry == null) {
                 return SettingValue.read(code(), setting, owner, null, 0, null, false);
-            if (entry.getSize() > 1_048_576)
+            }
+            if (entry.getSize() > 1_048_576) {
                 throw new IllegalArgumentException("配置资源超过 1 MiB");
+            }
             try (var input = jar.getInputStream(entry)) {
                 byte[] bytes = input.readNBytes(1_048_577);
-                if (bytes.length > 1_048_576)
+                if (bytes.length > 1_048_576) {
                     throw new IllegalArgumentException("配置资源超过 1 MiB");
+                }
                 return SettingValue.read(code(), setting, owner, bytes, 0, null, false);
             }
         } catch (IOException failure) {

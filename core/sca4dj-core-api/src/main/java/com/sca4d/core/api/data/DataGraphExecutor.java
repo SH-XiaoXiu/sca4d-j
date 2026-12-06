@@ -86,6 +86,7 @@ public class DataGraphExecutor {
         Map<DataKey<?>, CompletableFuture<?>> values = new LinkedHashMap<>();
         inputs.asMap().forEach((key, value) -> values.put(key, CompletableFuture.completedFuture(value)));
         List<CompletableFuture<?>> tasks = new ArrayList<>();
+
         // 先登记每个输出的 Future；各节点只捕获自己的依赖，不并发写入结果集合。
         for (DataOperation<?> operation : graph.operations()) {
             Map<DataKey<?>, CompletableFuture<?>> dependencies = new LinkedHashMap<>();
@@ -131,6 +132,7 @@ public class DataGraphExecutor {
                 }
             });
         }
+
         // 结果顺序仅由图决定，与完成先后和线程调度无关。
         CompletableFuture.allOf(tasks.toArray(CompletableFuture[]::new)).whenComplete((ignored, failure) -> {
             if (failure == null) {

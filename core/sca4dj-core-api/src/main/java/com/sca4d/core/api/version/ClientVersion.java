@@ -34,8 +34,9 @@ public final class ClientVersion {
         this.releaseId = releaseId;
         this.build = build;
         this.contract = contract;
-        if (contract != null && contract <= 0)
+        if (contract != null && contract <= 0) {
             throw new IllegalArgumentException("客户端契约版本必须为正数");
+        }
     }
 
     /** @return 客户端名称 */

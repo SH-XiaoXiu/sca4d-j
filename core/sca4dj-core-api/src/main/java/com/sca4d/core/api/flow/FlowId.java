@@ -27,7 +27,7 @@ public class FlowId {
 
     @Override
     public boolean equals(Object other) {
-        return this == other || other instanceof FlowId flowId && value.equals(flowId.value);
+        return this == other || (other instanceof FlowId flowId && value.equals(flowId.value));
     }
 
     @Override

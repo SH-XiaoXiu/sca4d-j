@@ -61,8 +61,9 @@ public class HttpEmqxManagementClient implements EmqxManagementClient {
                     .retrieve()
                     .toBodilessEntity();
         } catch (RestClientResponseException exception) {
-            if (exception.getStatusCode().value() != 404)
+            if (exception.getStatusCode().value() != 404) {
                 throw exception;
+            }
         }
     }
 
@@ -84,10 +85,12 @@ public class HttpEmqxManagementClient implements EmqxManagementClient {
             if (data == null || !data.isArray()) {
                 throw new IotEmqxException("EMQX clients 响应缺少 data 数组");
             }
-            for (JsonNode value : data)
+            for (JsonNode value : data) {
                 result.add(client(value));
-            if (data.size() < pageSize)
+            }
+            if (data.size() < pageSize) {
                 return List.copyOf(result);
+            }
         }
     }
 

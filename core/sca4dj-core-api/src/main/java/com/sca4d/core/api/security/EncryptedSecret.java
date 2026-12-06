@@ -45,9 +45,9 @@ public class EncryptedSecret {
     @Override
     public boolean equals(Object other) {
         return this == other
-                || other instanceof EncryptedSecret secret
+                || (other instanceof EncryptedSecret secret
                         && keyId.equals(secret.keyId)
-                        && Arrays.equals(ciphertext, secret.ciphertext);
+                        && Arrays.equals(ciphertext, secret.ciphertext));
     }
 
     @Override

@@ -225,7 +225,7 @@ public class SettingRepository {
      */
     public @NotNull Optional<StoredSetting> findCanonical(@NotNull SettingOwner owner, @NotNull String code) {
         List<StoredSetting> values = mapper.selectCanonicalOrLegacy(owner.type(), owner.id(), code);
-        if (values.size() > 1 || !values.isEmpty() && !values.getFirst().key().equals(code)) {
+        if (values.size() > 1 || (!values.isEmpty() && !values.getFirst().key().equals(code))) {
             throw new IllegalStateException("设置编码需要显式迁移或处理冲突: " + code);
         }
         return values.stream().findFirst();

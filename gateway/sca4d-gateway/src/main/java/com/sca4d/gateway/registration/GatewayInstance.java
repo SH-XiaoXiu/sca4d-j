@@ -127,9 +127,9 @@ public class GatewayInstance {
     @Contract(value = "null -> false", pure = true)
     public boolean equals(@Nullable Object other) {
         return this == other
-                || other instanceof GatewayInstance instance
+                || (other instanceof GatewayInstance instance
                         && instanceId.equals(instance.instanceId)
-                        && leaseId.equals(instance.leaseId);
+                        && leaseId.equals(instance.leaseId));
     }
 
     @Override

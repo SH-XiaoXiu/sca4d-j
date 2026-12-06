@@ -82,14 +82,18 @@ public class LegacyFreezerDeviceSimulator extends MqttDeviceSimulator {
                 power = switch (value) {
                     case 0x0F -> true;
                     case 0xF0 -> false;
-                    default -> throw new IllegalArgumentException("旧冷柜电源寄存器值未知");
+                    default -> {
+                        throw new IllegalArgumentException("旧冷柜电源寄存器值未知");
+                    }
                 };
             } else if (operation == OP_SET_MODE) {
                 mode = switch (value) {
                     case 7 -> "cool";
                     case 3 -> "fan";
                     case 12 -> "defrost";
-                    default -> throw new IllegalArgumentException("旧冷柜 mode 命令值未知");
+                    default -> {
+                        throw new IllegalArgumentException("旧冷柜 mode 命令值未知");
+                    }
                 };
             } else {
                 throw new IllegalArgumentException("旧冷柜操作码未知");
@@ -114,12 +118,15 @@ public class LegacyFreezerDeviceSimulator extends MqttDeviceSimulator {
         ByteArrayOutputStream body = new ByteArrayOutputStream();
 
         // 固件故意使用不稳定字段顺序，并在部分报文里加入平台不认识的厂商诊断 tag。
-        if (shape == 0 || shape == 2)
+        if (shape == 0 || shape == 2) {
             appendTlv(body, 0x77, new byte[] {(byte) sequence});
-        if (shape == 0 || shape == 2)
+        }
+        if (shape == 0 || shape == 2) {
             appendTlv(body, TAG_MODE, new byte[] {(byte) encodeReportedMode(mode)});
-        if (shape == 0 || shape == 3)
+        }
+        if (shape == 0 || shape == 3) {
             appendTlv(body, TAG_POWER, new byte[] {(byte) (power ? 0xA5 : 0x5A)});
+        }
         if (shape == 0 || shape == 1 || shape == 3) {
             short temperature = (short) (-185 + sequence % 9 - 4);
             byte[] raw = ByteBuffer.allocate(2)
@@ -179,7 +186,9 @@ public class LegacyFreezerDeviceSimulator extends MqttDeviceSimulator {
             case "cool" -> 0x02;
             case "fan" -> 0x08;
             case "defrost" -> 0x20;
-            default -> throw new IllegalStateException("旧冷柜内部 mode 非法");
+            default -> {
+                throw new IllegalStateException("旧冷柜内部 mode 非法");
+            }
         };
     }
 

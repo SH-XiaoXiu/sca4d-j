@@ -55,6 +55,7 @@ public class IdentityService {
         this.idGenerator = Objects.requireNonNull(idGenerator, "ID 生成器不能为空");
         this.principalTypes = Objects.requireNonNull(principalTypes, "Principal 类型不能为空");
         LinkedHashMap<AccountIdentifierType, AccountIdentifierNormalizer> values = new LinkedHashMap<>();
+
         // 标识类型是开放扩展点，但每种类型只能有一个规范化规则，否则登录结果会依赖 Bean 顺序。
         for (AccountIdentifierNormalizer normalizer : Objects.requireNonNull(normalizers, "登录标识规范化器不能为空")) {
             AccountIdentifierNormalizer checked = Objects.requireNonNull(normalizer, "登录标识规范化器不能为空");

@@ -150,6 +150,7 @@ public class RedisIdempotencyStore implements IdempotencyStore {
         succeeded.put("fingerprint", requireText(fingerprint, "请求指纹"));
         succeeded.put("responseType", javaType.toCanonical());
         succeeded.set("response", objectMapper.valueToTree(result));
+
         // HTTP 元数据只进入 Redis 记录，不混入对外响应 JSON。
         if (result instanceof ApiResponse<?> response) {
             HttpStatus status = response.responseStatus();

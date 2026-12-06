@@ -15,8 +15,9 @@ public class RetryContext<F> {
     private final long attempt;
 
     private RetryContext(long attempt, F failure) {
-        if (attempt < 1)
+        if (attempt < 1) {
             throw new IllegalArgumentException("失败尝试次数必须为正数");
+        }
         this.attempt = attempt;
         this.failure = Objects.requireNonNull(failure, "失败事实不能为空");
     }

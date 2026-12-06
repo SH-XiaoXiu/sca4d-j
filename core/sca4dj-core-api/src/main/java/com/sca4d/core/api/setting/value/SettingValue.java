@@ -26,8 +26,9 @@ public final class SettingValue<T> {
         this.code = Objects.requireNonNull(code);
         this.owner = Objects.requireNonNull(owner);
         this.value = value;
-        if (codecVersion < 0)
+        if (codecVersion < 0) {
             throw new IllegalArgumentException("Codec 版本不能为负数");
+        }
         this.codecVersion = codecVersion;
         this.origins = List.copyOf(origins);
     }

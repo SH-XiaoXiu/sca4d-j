@@ -98,9 +98,9 @@ public class IotFailureCode {
     @Override
     public boolean equals(Object other) {
         return this == other
-                || other instanceof IotFailureCode that
+                || (other instanceof IotFailureCode that
                         && code.equals(that.code)
-                        && messageKey.equals(that.messageKey);
+                        && messageKey.equals(that.messageKey));
     }
 
     @Override

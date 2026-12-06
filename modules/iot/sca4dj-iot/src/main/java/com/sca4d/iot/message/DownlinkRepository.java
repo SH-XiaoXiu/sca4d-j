@@ -68,10 +68,12 @@ public class DownlinkRepository {
         List<Long> ids = List.copyOf(new LinkedHashSet<>(deviceIds));
         Map<Long, List<DeviceDownlink>> result = new LinkedHashMap<>();
         for (Long id : ids) {
-            if (id <= 0)
+            if (id <= 0) {
                 throw new IllegalArgumentException("历史查询标识必须为正数");
+            }
             result.put(id, new ArrayList<>());
         }
+
         // 限制每批最多 500 个标识，并继续遵守配置的 SQL 参数上限。
         for (int offset = 0; offset < ids.size(); offset += 500) {
             List<Long> chunk = ids.subList(offset, Math.min(offset + 500, ids.size()));
@@ -99,10 +101,12 @@ public class DownlinkRepository {
         List<Long> ids = List.copyOf(new LinkedHashSet<>(messageIds));
         Map<Long, List<DeviceAcknowledgement>> result = new LinkedHashMap<>();
         for (Long id : ids) {
-            if (id <= 0)
+            if (id <= 0) {
                 throw new IllegalArgumentException("历史查询标识必须为正数");
+            }
             result.put(id, new ArrayList<>());
         }
+
         // 限制每批最多 500 个标识，并继续遵守配置的 SQL 参数上限。
         for (int offset = 0; offset < ids.size(); offset += 500) {
             List<Long> chunk = ids.subList(offset, Math.min(offset + 500, ids.size()));

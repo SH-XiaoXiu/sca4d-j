@@ -120,8 +120,9 @@ public class SmsCodeChallengeService {
     @Transactional
     public @NotNull SmsCodeChallenge issue(@NotNull Account account) {
         Account active = accounts.activeById(Objects.requireNonNull(account, "Account 不能为空").accountId());
-        if (!available(active))
+        if (!available(active)) {
             throw new BusinessException(SmsCodeErrorCode.CHALLENGE_UNAVAILABLE);
+        }
         return issue(active, "***", DigestUtil.sha256Hex("account:" + active.accountId()));
     }
 
@@ -154,8 +155,9 @@ public class SmsCodeChallengeService {
         SmsCodeChallengeState state = store.find(checked.challengeId());
         String hash = state == null ? dummyHash : state.codeHash();
         boolean matches = hasher.matches(checked.code(), hash);
-        if (state == null)
+        if (state == null) {
             throw new BusinessException(SmsCodeErrorCode.CODE_REJECTED);
+        }
         Instant now = clock.instant();
         boolean valid = state.status() == PENDING
                 && now.isBefore(state.expiresAt())
@@ -163,8 +165,9 @@ public class SmsCodeChallengeService {
                 && CODE.matcher(checked.code()).matches()
                 && matches;
         Version consumed = store.verify(state, valid, settings.MAXIMUM_ATTEMPTS.get());
-        if (!valid || consumed == null)
+        if (!valid || consumed == null) {
             throw new BusinessException(SmsCodeErrorCode.CODE_REJECTED);
+        }
 
         // Redis 已原子消费验证码后，再复核 Account 仍然有效并返回认证所需的引用和版本。
         try {
@@ -212,8 +215,9 @@ public class SmsCodeChallengeService {
     private SmsCodeChallenge issue(Account account, String maskedRecipient, String targetHash) {
         Duration ttl = settings.CHALLENGE_TTL.get();
         Duration resend = settings.RESEND_INTERVAL.get();
-        if (!store.reserveCooldown(targetHash, resend))
+        if (!store.reserveCooldown(targetHash, resend)) {
             throw new BusinessException(SmsCodeErrorCode.RESEND_TOO_SOON);
+        }
         Instant now = clock.instant();
         String code = generateCode();
         SmsCodeChallengeState state = new SmsCodeChallengeState(

@@ -159,20 +159,27 @@ public final class CallLifecycleConfiguration {
     /** 接口类型直接确定阶段；不接受一个对象实现多个不同阶段。 */
     private static CallLifecycle lifecycle(CallLifecycle.Participant participant) {
         CallLifecycle selected = null;
-        if (participant instanceof CallLifecycle.Around)
+        if (participant instanceof CallLifecycle.Around) {
             selected = CallLifecycle.AROUND;
-        if (participant instanceof CallLifecycle.Before)
+        }
+        if (participant instanceof CallLifecycle.Before) {
             selected = single(selected, CallLifecycle.BEFORE);
-        if (participant instanceof CallLifecycle.AfterReturning)
+        }
+        if (participant instanceof CallLifecycle.AfterReturning) {
             selected = single(selected, CallLifecycle.AFTER_RETURNING);
-        if (participant instanceof CallLifecycle.AfterThrowing)
+        }
+        if (participant instanceof CallLifecycle.AfterThrowing) {
             selected = single(selected, CallLifecycle.AFTER_THROWING);
-        if (participant instanceof CallLifecycle.After)
+        }
+        if (participant instanceof CallLifecycle.After) {
             selected = single(selected, CallLifecycle.AFTER);
-        if (participant instanceof CallLifecycle.AfterCommit)
+        }
+        if (participant instanceof CallLifecycle.AfterCommit) {
             selected = single(selected, CallLifecycle.AFTER_COMMIT);
-        if (participant instanceof CallLifecycle.Completion)
+        }
+        if (participant instanceof CallLifecycle.Completion) {
             selected = single(selected, CallLifecycle.COMPLETION);
+        }
         if (selected == null) {
             throw new IllegalArgumentException("调用参与者没有阶段回调: " + participant.code());
         }

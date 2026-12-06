@@ -45,15 +45,18 @@ public interface RetryPolicy<F> {
         Objects.requireNonNull(retryable, "失败判断不能为空");
         return context -> {
             Objects.requireNonNull(context, "重试上下文不能为空");
-            if (rule.isOnce())
+            if (rule.isOnce()) {
                 return RetryDecision.stop(RetryStopReason.DISABLED);
-            if (!retryable.test(context.failure()))
+            }
+            if (!retryable.test(context.failure())) {
                 return RetryDecision.stop(RetryStopReason.NOT_RETRYABLE);
+            }
             if (rule.maximumAttempts().isPresent() && context.attempt() >= rule.maximumAttempts().getAsLong()) {
                 return RetryDecision.stop(RetryStopReason.ATTEMPTS_EXHAUSTED);
             }
-            if (context.attempt() == Long.MAX_VALUE)
+            if (context.attempt() == Long.MAX_VALUE) {
                 throw new ArithmeticException("重试计数超过 long 表示范围");
+            }
             return RetryDecision.retryAfter(rule.backoff().delayAfter(context.attempt()));
         };
     }

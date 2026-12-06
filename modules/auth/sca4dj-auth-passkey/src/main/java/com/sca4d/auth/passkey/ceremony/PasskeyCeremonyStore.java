@@ -123,8 +123,9 @@ public class PasskeyCeremonyStore {
                 if (TRUE.equals(created)) {
                     return new StoredCeremony(id, expiresAt);
                 }
-                if (!retry.evaluate(RetryContext.failed(attempt, false)).retrying())
+                if (!retry.evaluate(RetryContext.failed(attempt, false)).retrying()) {
                     break;
+                }
             } catch (JsonProcessingException exception) {
                 throw new AuthPasskeyException("Passkey ceremony 编码失败", exception);
             }

@@ -129,10 +129,10 @@ public class DeviceDispatchHandler implements MessageHandler<DeviceDispatchMessa
         if (current == null
                 || current.status().terminal()
                 || current.status() == DeviceDownlinkStatus.WAITING_ACK
-                || current.status() == DeviceDownlinkStatus.PENDING
-                        && dispatch.attempt() != Math.incrementExact(current.attemptCount())
-                || current.status() == DeviceDownlinkStatus.SENDING
-                        && dispatch.attempt() != current.attemptCount()) {
+                || (current.status() == DeviceDownlinkStatus.PENDING
+                        && dispatch.attempt() != Math.incrementExact(current.attemptCount()))
+                || (current.status() == DeviceDownlinkStatus.SENDING
+                        && dispatch.attempt() != current.attemptCount())) {
             LOG.trace(
                     "忽略已经失效的 Device 下行发送消息 | messageId={} attempt={}",
                     dispatch.messageId(),

@@ -16,8 +16,9 @@ public class DesiredStateResult {
 
     /** @param desiredSequence Device 当前 desired sequence @param messages 本次实际变化生成的消息 */
     public DesiredStateResult(long desiredSequence, @NotNull List<DeviceDownlink> messages) {
-        if (desiredSequence < 0)
+        if (desiredSequence < 0) {
             throw new IllegalArgumentException("desired sequence 不能为负数");
+        }
         this.desiredSequence = desiredSequence;
         this.messages = List.copyOf(Objects.requireNonNull(messages, "desired messages 不能为空"));
     }

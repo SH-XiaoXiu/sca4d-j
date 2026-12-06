@@ -636,8 +636,9 @@ public class DefaultFileService implements FileService {
                 transactions.execute(status -> repository.findAll(ids)),
                 "文件批量读取事务没有返回结果");
         Map<Long, FileRecord> records = new LinkedHashMap<>();
-        for (FileRecord record : found)
+        for (FileRecord record : found) {
             records.put(record.id(), record);
+        }
         if (records.size() != ids.size()) {
             LOG.trace(
                     "文件读取地址存在缺失记录 | requestedCount={} distinctCount={} foundCount={}",
@@ -900,8 +901,9 @@ public class DefaultFileService implements FileService {
      */
     private static @NotNull StorageObject object(@NotNull FileRecord record) {
         String objectKey = record.objectKey();
-        if (objectKey == null)
+        if (objectKey == null) {
             throw new BusinessException(FileErrorCode.STATE_CONFLICT);
+        }
         return new StorageObject(record.containerName(), objectKey);
     }
 

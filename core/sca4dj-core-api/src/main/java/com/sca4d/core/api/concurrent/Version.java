@@ -37,7 +37,7 @@ public class Version {
 
     @Override
     public boolean equals(Object other) {
-        return this == other || other instanceof Version version && value == version.value;
+        return this == other || (other instanceof Version version && value == version.value);
     }
 
     @Override

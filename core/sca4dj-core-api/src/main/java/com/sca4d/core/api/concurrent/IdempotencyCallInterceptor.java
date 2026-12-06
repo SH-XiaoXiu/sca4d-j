@@ -143,6 +143,7 @@ public class IdempotencyCallInterceptor implements CallLifecycle.Around {
                 checked.resultType(),
                 processingTtl,
                 retryAfter);
+
         // 已有完成结果时直接重放，不再执行业务方法；处理中或指纹冲突时拒绝本次调用，避免重复执行或覆盖已有请求。
         if (begin.status() == IdempotencyBeginStatus.REPLAY) {
             LOG.trace(
@@ -171,6 +172,7 @@ public class IdempotencyCallInterceptor implements CallLifecycle.Around {
             release(key, token, failure, checked);
             throw failure;
         }
+
         // 内层以 CallOutcome 返回的失败同样释放处理权且不保存结果，之后相同请求会重新执行。
         Throwable executionFailure = outcome.error();
         if (executionFailure != null) {

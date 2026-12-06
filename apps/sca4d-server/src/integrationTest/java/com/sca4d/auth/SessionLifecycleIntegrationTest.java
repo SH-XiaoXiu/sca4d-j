@@ -1403,6 +1403,7 @@ class SessionLifecycleIntegrationTest {
     private static String decodeQr(byte[] png) throws Exception {
         var image = ImageIO.read(new ByteArrayInputStream(png));
         var bitmap = new BinaryBitmap(new HybridBinarizer(new BufferedImageLuminanceSource(image)));
+
         // 服务端输出的是无旋转、无噪点的标准二维码；按普通图片检测探测图形时，个别 Secret 会因为定位失败而随机失败。
         return new MultiFormatReader().decode(bitmap, Map.of(DecodeHintType.PURE_BARCODE, Boolean.TRUE)).getText();
     }

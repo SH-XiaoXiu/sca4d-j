@@ -40,8 +40,9 @@ class SpringRetryExecutorTest {
             evaluations.incrementAndGet();
             return rule.evaluate(context);
         }, () -> {
-            if (calls.incrementAndGet() < 4)
+            if (calls.incrementAndGet() < 4) {
                 throw new IllegalStateException("temporary");
+            }
             return "done";
         });
         assertThat(value).isEqualTo("done");
@@ -106,8 +107,9 @@ class SpringRetryExecutorTest {
         }).execute(
                 RetryPolicy.always(RetryRule.atMost(2, Backoff.fixed(Duration.ZERO))),
                 () -> {
-                    if (attempts.incrementAndGet() == 1)
+                    if (attempts.incrementAndGet() == 1) {
                         throw new IllegalStateException();
+                    }
                     return "ok";
                 },
                 new RetryListener() {
@@ -143,8 +145,9 @@ class SpringRetryExecutorTest {
         AtomicInteger attempts = new AtomicInteger();
         return Objects.requireNonNull(executor.execute(policy, () -> {
             int attempt = attempts.incrementAndGet();
-            if (attempt < 3)
+            if (attempt < 3) {
                 throw new IllegalStateException();
+            }
             return attempt;
         }));
     }

@@ -101,8 +101,9 @@ public class RabbitPublisher {
             byte @NotNull [] envelope,
             long attempt,
             @NotNull RetryRule retryRule) {
-        if (attempt < 2)
+        if (attempt < 2) {
             throw new IllegalArgumentException("再次消费序号必须至少为 2");
+        }
         Message message = MessageBuilder.withBody(envelope)
                 .setContentType("application/json")
                 .setContentEncoding("UTF-8")

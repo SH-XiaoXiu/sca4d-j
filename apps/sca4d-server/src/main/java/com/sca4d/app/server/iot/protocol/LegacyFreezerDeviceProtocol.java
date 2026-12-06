@@ -304,7 +304,9 @@ public class LegacyFreezerDeviceProtocol {
         return switch (value) {
             case 0xA5 -> Boolean.TRUE;
             case 0x5A -> Boolean.FALSE;
-            default -> throw new IllegalArgumentException("旧冷柜电源字节未知");
+            default -> {
+                throw new IllegalArgumentException("旧冷柜电源字节未知");
+            }
         };
     }
 
@@ -328,7 +330,9 @@ public class LegacyFreezerDeviceProtocol {
             case "cool" -> 7;
             case "fan" -> 3;
             case "defrost" -> 12;
-            default -> throw new IllegalArgumentException("旧冷柜不支持 mode: " + mode);
+            default -> {
+                throw new IllegalArgumentException("旧冷柜不支持 mode: " + mode);
+            }
         };
     }
 

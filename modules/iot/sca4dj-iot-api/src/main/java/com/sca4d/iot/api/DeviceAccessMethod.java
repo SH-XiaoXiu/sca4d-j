@@ -139,7 +139,7 @@ public class DeviceAccessMethod {
 
     @Override
     public boolean equals(Object other) {
-        return this == other || other instanceof DeviceAccessMethod method && code.equals(method.code);
+        return this == other || (other instanceof DeviceAccessMethod method && code.equals(method.code));
     }
 
     @Override

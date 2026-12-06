@@ -201,6 +201,7 @@ class Sca4dApplicationStartupIntegrationTest {
         assertThat(historyFlyway.info().applied()).hasSize(1);
         assertThat(historyFlyway.info().current().getVersion().getVersion()).isEqualTo("1");
         assertThat(settingMapper.select(TreeCode.of("SYSTEM"), "1", List.of("startup.integration.missing"))).isEmpty();
+
         // 直接调用 Mapper 时显式选择历史库，生产代码由 @DS 在服务边界选择。
         DynamicDataSourceContextHolder.push(IotTimescale.DATASOURCE);
         try {

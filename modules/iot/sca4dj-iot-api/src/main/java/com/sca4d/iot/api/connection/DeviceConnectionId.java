@@ -35,7 +35,7 @@ public class DeviceConnectionId {
     @Override
     @Contract(value = "null -> false", pure = true)
     public boolean equals(@Nullable Object other) {
-        return this == other || other instanceof DeviceConnectionId that && value.equals(that.value);
+        return this == other || (other instanceof DeviceConnectionId that && value.equals(that.value));
     }
 
     /** @return 完整标识的哈希值 */

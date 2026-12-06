@@ -65,6 +65,7 @@ public class SystemIdentityRepository {
             throw new IllegalStateException("系统身份登记必须在事务内完成");
         }
         Subject requestedSubject = new Subject(systemSubjectId, SubjectType.SYSTEM);
+
         // 复用身份 Mapper 创建保留 Subject，已有记录只校验，禁止覆盖其类型和状态。
         try {
             AffectedRowCounts.requireSingle(

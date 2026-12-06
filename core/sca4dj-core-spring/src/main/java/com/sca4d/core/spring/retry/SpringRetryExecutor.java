@@ -54,6 +54,7 @@ public class SpringRetryExecutor implements RetryExecutor {
         Objects.requireNonNull(policy, "重试策略不能为空");
         Objects.requireNonNull(operation, "重试操作不能为空");
         Objects.requireNonNull(listener, "重试监听器不能为空");
+
         // 每次执行独立创建 Spring 上下文，规则对象可在调用间共享。
         RetryTemplate template = new RetryTemplate();
         template.setRetryPolicy(new org.springframework.retry.RetryPolicy() {
@@ -61,7 +62,7 @@ public class SpringRetryExecutor implements RetryExecutor {
             public boolean canRetry(org.springframework.retry.RetryContext context) {
                 Attempt state = (Attempt) context;
                 RetryDecision decision = state.decision;
-                return state.attempt == 0 || decision != null && decision.retrying();
+                return state.attempt == 0 || (decision != null && decision.retrying());
             }
 
             @Override
@@ -90,6 +91,7 @@ public class SpringRetryExecutor implements RetryExecutor {
                     Thread.currentThread().interrupt();
                     return;
                 }
+
                 // Spring 会反复询问 canRetry，每次失败只在此处计算一次决定。
                 RetryDecision decision = Objects.requireNonNull(policy.evaluate(failure), "重试策略不能返回 null");
                 state.decision = decision;

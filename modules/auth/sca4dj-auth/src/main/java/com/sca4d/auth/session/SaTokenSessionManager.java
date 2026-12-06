@@ -324,6 +324,7 @@ public class SaTokenSessionManager {
             Session refreshed = refresh.refresh(session);
             tokenSession.set(SESSION_ATTRIBUTE, codec.encode(refreshed));
             tokenSession.set(LOADED_GENERATION_ATTRIBUTE, invalidationGeneration);
+
             // 指纹最后写入；前面的 Session 或代次保存失败时，下次请求必须继续尝试刷新。
             tokenSession.set(OPERATION_CATALOG_FINGERPRINT_ATTRIBUTE, operationCatalogFingerprint);
             LOG.info(

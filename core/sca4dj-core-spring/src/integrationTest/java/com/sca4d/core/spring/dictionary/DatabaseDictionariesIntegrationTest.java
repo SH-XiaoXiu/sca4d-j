@@ -218,6 +218,7 @@ class DatabaseDictionariesIntegrationTest {
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> repository.moveOption("test.move", a, a, 0))
                 .isInstanceOf(IllegalArgumentException.class);
+
         // A 子树深 3 层，放到 B 下后第 4 层，超过 maxLevel。
         assertThatThrownBy(() -> repository.moveOption("test.move", a, b, 0))
                 .isInstanceOf(IllegalArgumentException.class);
@@ -347,6 +348,7 @@ class DatabaseDictionariesIntegrationTest {
         assertThat(dictionaries.contains("fixture.open", "other")).isFalse();
         assertThat(dictionaries.option("fixture.open", "BUILT_IN").orElseThrow().codeDefined()).isTrue();
         assertThat(dictionaries.option("fixture.open", "EXTRA").orElseThrow().id()).isEqualTo(extra);
+
         // 代码项排序值为 10，数据库项 EXTRA 的排序值为 0，按排序值在前。
         assertThat(values(dictionaries.children("fixture.open", null, false, 0, 10)))
                 .containsExactly("EXTRA", "BUILT_IN");

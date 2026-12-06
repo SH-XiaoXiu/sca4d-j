@@ -102,6 +102,7 @@ public class MessageOutboxDispatcher {
                 sentCount++;
             } catch (RuntimeException exception) {
                 failedCount++;
+
                 // 发布或 SENT 写回失败时按尝试次数计算下一次退避时间，并把失败摘要写入记录，供后续派发和排查使用。
                 Instant failedAt = clock.instant();
                 Instant availableAt = failedAt.plus(
@@ -118,6 +119,7 @@ public class MessageOutboxDispatcher {
                                 .retryDelay()
                                 .orElseThrow());
                 String error = errorSummary(exception);
+
                 // 失败结果在独立事务中写回；写回失败时保留当前租约，租约到期后由任一实例重新领取该消息。
                 try {
                     transactions.executeWithoutResult(

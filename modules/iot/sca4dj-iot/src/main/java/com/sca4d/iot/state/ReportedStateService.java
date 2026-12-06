@@ -326,6 +326,7 @@ public class ReportedStateService {
         if (changes.isEmpty()) {
             return;
         }
+
         // 完整值与变化使用同一个遥测过滤，遥测属性只通过 Telemetry 样本发布。
         Map<String, Object> values = write.values()
                 .entrySet()

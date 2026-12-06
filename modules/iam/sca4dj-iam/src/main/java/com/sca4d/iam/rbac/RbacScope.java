@@ -82,9 +82,9 @@ public class RbacScope {
     @Contract(value = "null -> false", pure = true)
     public boolean equals(@Nullable Object other) {
         return this == other
-                || other instanceof RbacScope scope
+                || (other instanceof RbacScope scope
                         && domain.equals(scope.domain)
-                        && Objects.equals(id, scope.id);
+                        && Objects.equals(id, scope.id));
     }
 
     /** {@inheritDoc} */

@@ -152,8 +152,9 @@ public class RedisFederatedAuthorizationStore implements FederatedAuthorizationS
     /** 校验一次性标识格式，并拼接到对应内部键前缀。 */
     private static Key key(Key prefix, String id) {
         String checked = Objects.requireNonNull(id, "授权标识不能为空");
-        if (!checked.matches("[A-Za-z0-9_-]{20,128}"))
+        if (!checked.matches("[A-Za-z0-9_-]{20,128}")) {
             throw new IllegalArgumentException("授权标识格式无效");
+        }
         return prefix.part(checked);
     }
 

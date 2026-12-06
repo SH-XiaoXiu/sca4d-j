@@ -46,8 +46,9 @@ public class ApplicationVersionAutoConfiguration {
         List<CompatibilityRule> rules = Binder.get(environment)
                 .bind("sca4dj.versioning.clients", Bindable.listOf(CompatibilityRule.class))
                 .orElseThrow(() -> new IllegalStateException("缺少兼容矩阵配置"));
-        if (rules.isEmpty())
+        if (rules.isEmpty()) {
             throw new IllegalStateException("兼容矩阵不能为空");
+        }
         return new CompatibilityResolver(rules);
     }
 }

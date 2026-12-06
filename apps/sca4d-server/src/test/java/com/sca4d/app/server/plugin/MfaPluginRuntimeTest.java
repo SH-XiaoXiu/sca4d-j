@@ -256,8 +256,9 @@ class MfaPluginRuntimeTest {
         try (InputStream input = Sca4dServerPlugin.class.getClassLoader()
                 .getResourceAsStream(description.getProperty("api.shared-index"));
                 Scanner scanner = new Scanner(input, StandardCharsets.UTF_8)) {
-            while (scanner.hasNextLine())
+            while (scanner.hasNextLine()) {
                 shared.add(scanner.nextLine());
+            }
         } catch (Exception failure) {
             throw new IllegalStateException(failure);
         }

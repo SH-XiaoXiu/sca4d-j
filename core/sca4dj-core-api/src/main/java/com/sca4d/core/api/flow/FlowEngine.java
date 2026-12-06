@@ -93,6 +93,7 @@ public class FlowEngine {
         if (definition.graph().node(current.currentNodeId()).type() == FlowNodeType.TERMINAL) {
             throw new BusinessException(CoreErrorCode.CONFLICT, new IllegalStateException("终态流程不能继续推进: " + flowId));
         }
+
         // 先选择唯一转换，再以当前版本作为条件写入下一节点，冲突时不返回伪造的成功结果。
         FlowTransition transition = definition.graph().selectTransition(current, event);
         FlowInstance next = current.moveTo(transition.to());

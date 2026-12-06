@@ -144,7 +144,9 @@ public class SettingBootstrap {
         return switch (value.trim().toLowerCase(Locale.ROOT)) {
             case "true" -> BootstrapFlag.ENABLED;
             case "false" -> BootstrapFlag.DISABLED;
-            default -> throw new IllegalStateException("Settings ENV 标记只接受 true 或 false: " + name);
+            default -> {
+                throw new IllegalStateException("Settings ENV 标记只接受 true 或 false: " + name);
+            }
         };
     }
 

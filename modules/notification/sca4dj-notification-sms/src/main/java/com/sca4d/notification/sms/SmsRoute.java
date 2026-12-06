@@ -35,7 +35,7 @@ public class SmsRoute {
     @Override
     @Contract(value = "null -> false", pure = true)
     public boolean equals(@Nullable Object other) {
-        return this == other || other instanceof SmsRoute route && value.equals(route.value);
+        return this == other || (other instanceof SmsRoute route && value.equals(route.value));
     }
 
     @Override

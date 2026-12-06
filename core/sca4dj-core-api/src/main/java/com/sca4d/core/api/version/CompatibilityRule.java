@@ -111,10 +111,12 @@ public final class CompatibilityRule {
     public boolean matches(@NotNull ClientVersion version, String capability) {
         if (!client.equals(version.name())
                 || !this.capability.equals(capability)
-                || version.releaseVersion() == null)
+                || version.releaseVersion() == null) {
             return false;
-        if (minimumVersion == null)
+        }
+        if (minimumVersion == null) {
             return true;
+        }
         String releaseVersion = version.comparableReleaseVersion();
         String maximum = Objects.requireNonNull(maximumVersion);
         return releaseVersion != null
@@ -128,15 +130,17 @@ public final class CompatibilityRule {
         var b = numbers(right);
         for (int index = 0; index < 3; index++) {
             int result = Long.compare(a[index], b[index]);
-            if (result != 0)
+            if (result != 0) {
                 return result;
+            }
         }
         return 0;
     }
 
     private static long[] numbers(String value) {
-        if (!value.matches("(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)"))
+        if (!value.matches("(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)")) {
             throw new IllegalArgumentException("产品版本必须为三段非负整数");
+        }
         var parts = value.split("\\.");
         return new long[] {Long.parseLong(parts[0]), Long.parseLong(parts[1]), Long.parseLong(parts[2])};
     }

@@ -124,12 +124,16 @@ public class VersionWebConfiguration implements WebMvcConfigurer {
                                 HttpConstants.SERVER_API_CONTRACT_HEADER,
                                 HttpConstants.COMPATIBILITY_STATUS_HEADER,
                                 HttpConstants.API_CONTRACT_HEADER));
+
                 // 非 Controller 处理器，以及标注 VersionDiscovery 的版本发现接口，不解析客户端版本，也不计算兼容结果。
-                if (!(handler instanceof HandlerMethod method))
+                if (!(handler instanceof HandlerMethod method)) {
                     return true;
+                }
                 if (AnnotatedElementUtils.hasAnnotation(method.getMethod(), VersionDiscovery.class)
-                        || AnnotatedElementUtils.hasAnnotation(method.getBeanType(), VersionDiscovery.class))
+                        || AnnotatedElementUtils.hasAnnotation(method.getBeanType(), VersionDiscovery.class)) {
                     return true;
+                }
+
                 // 客户端版本头格式非法时不中断请求：异常保存到请求属性中，客户端信息置为空，后续兼容结果固定为 BLOCKED。
                 ClientVersion client;
                 try {
@@ -140,27 +144,35 @@ public class VersionWebConfiguration implements WebMvcConfigurer {
                 }
                 request.setAttribute(CLIENT, client);
                 MDC.put("serverBuild", version.componentBuildId());
-                if (client.name() != null)
+                if (client.name() != null) {
                     MDC.put("clientName", client.name());
-                if (client.releaseVersion() != null)
+                }
+                if (client.releaseVersion() != null) {
                     MDC.put("clientVersion", client.releaseVersion());
-                if (client.build() != null)
+                }
+                if (client.build() != null) {
                     MDC.put("clientBuild", client.build());
+                }
+
                 // 接口优先使用方法上的 ApiCapability，其次使用类上的声明，都没有时归入默认归属。
                 // 未指定版本的客户端在 allow-unspecified 开启且接口未声明时直接返回 UNKNOWN，不查询兼容矩阵。
                 ApiCapability api = AnnotatedElementUtils.findMergedAnnotation(method.getMethod(), ApiCapability.class);
-                if (api == null)
+                if (api == null) {
                     api = AnnotatedElementUtils.findMergedAnnotation(method.getBeanType(), ApiCapability.class);
+                }
                 CompatibilityDecision decision = client.unspecified() && allowUnspecified && api == null
                         ? new CompatibilityDecision(CompatibilityStatus.UNKNOWN, null, "unspecified-client")
                         : compatibility.resolve(
                                 client,
                                 api == null ? defaultCapability : api.value(),
                                 api == null || api.contract() == 0 ? null : api.contract());
+
                 // 版本头非法时覆盖矩阵结果，无论接口归属如何都拒绝请求，并把结果交给 Controller 参数解析器。
-                if (request.getAttribute(VersionCompatibilityException.class.getName()) != null)
+                if (request.getAttribute(VersionCompatibilityException.class.getName()) != null) {
                     decision = new CompatibilityDecision(CompatibilityStatus.BLOCKED, null, "invalid-client");
+                }
                 request.setAttribute(DECISION, decision);
+
                 // 兼容状态每次都写入响应头；只有未被拒绝且命中规则时才返回接口契约版本，避免客户端按被拒绝的契约继续调用。
                 response.setHeader(HttpConstants.COMPATIBILITY_STATUS_HEADER, decision.status().value());
                 response.addHeader(
@@ -171,8 +183,9 @@ public class VersionWebConfiguration implements WebMvcConfigurer {
                                 HttpConstants.CLIENT_RELEASE_VERSION_HEADER,
                                 HttpConstants.CLIENT_API_CONTRACT_HEADER));
 
-                if (decision.rule() != null && decision.status() != CompatibilityStatus.BLOCKED)
+                if (decision.rule() != null && decision.status() != CompatibilityStatus.BLOCKED) {
                     response.setHeader(HttpConstants.API_CONTRACT_HEADER, Integer.toString(decision.contract()));
+                }
                 return true;
             }
         });

@@ -720,8 +720,9 @@ class FileServiceIntegrationTest {
             }
             ByteArrayOutputStream output = new ByteArrayOutputStream();
             content.transferTo(output);
-            if (output.size() != sizeBytes)
+            if (output.size() != sizeBytes) {
                 throw new IllegalArgumentException("内容大小不匹配");
+            }
             objects.put(key(object), new StoredObject(contentType, output.toByteArray()));
         }
 
@@ -781,8 +782,9 @@ class FileServiceIntegrationTest {
 
         private StoredObject loadObject(StorageObject object) {
             StoredObject stored = objects.get(key(object));
-            if (stored == null)
+            if (stored == null) {
                 throw new IllegalStateException("对象不存在");
+            }
             return stored;
         }
 

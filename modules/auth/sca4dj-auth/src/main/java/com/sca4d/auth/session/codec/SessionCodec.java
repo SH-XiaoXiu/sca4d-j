@@ -182,6 +182,7 @@ public class SessionCodec implements VersionedCodec<Session, String> {
             SessionData data = objectMapper.readValue(
                     Objects.requireNonNull(encoded, "Session wire 不能为空"),
                     SessionData.class);
+
             // 只接受当前 FORMAT_VERSION 的 wire，旧版本和未知版本都直接拒绝，不尝试兼容解析。
             if (data.formatVersion != FORMAT_VERSION) {
                 throw new IllegalArgumentException("未知 Session wire 版本: " + data.formatVersion);
@@ -195,6 +196,7 @@ public class SessionCodec implements VersionedCodec<Session, String> {
                     accountData.accountId,
                     accountData.subjectId,
                     new RealmKey(accountData.realmKey));
+
             // Principal 列表是资源和 ID 集合的归属依据，缺失时整个 Session 解码失败。
             List<Principal> principals = Objects.requireNonNull(data.principals, "Principal 列表不能为空")
                     .stream()
@@ -227,6 +229,7 @@ public class SessionCodec implements VersionedCodec<Session, String> {
                 Collection<Resource> mutableValues = (Collection<Resource>) values;
                 mutableValues.add(decodeResource(checkedResource.resource));
             }
+
             // 数字资源标识集合按 principalId 分组；wire 中缺少该字段时视为没有数字资源标识，结果为空列表。
             LinkedHashMap<Long, Collection<ResourceIdSet>> resourceIdSets = new LinkedHashMap<>();
             if (data.resourceIdSets != null) {
@@ -522,9 +525,9 @@ public class SessionCodec implements VersionedCodec<Session, String> {
         @Override
         public boolean equals(Object other) {
             return this == other
-                    || other instanceof CodecKey key
+                    || (other instanceof CodecKey key
                             && version == key.version
-                            && type.equals(key.type);
+                            && type.equals(key.type));
         }
 
         @Override

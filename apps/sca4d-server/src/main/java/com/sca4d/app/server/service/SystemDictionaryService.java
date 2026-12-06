@@ -227,7 +227,9 @@ public class SystemDictionaryService {
         switch (repository.deleteOption(checkedKey, current.id(), version(version))) {
             case DELETED -> {
             }
-            case HAS_CHILDREN -> throw new BusinessException(CoreErrorCode.CONFLICT);
+            case HAS_CHILDREN -> {
+                throw new BusinessException(CoreErrorCode.CONFLICT);
+            }
             case MISSING_OR_STALE -> conflictOrMissingOption(checkedKey, checkedValue);
         }
         LOG.info("数据库字典项已删除 | dictionaryKey={} optionValue={}", checkedKey, checkedValue);

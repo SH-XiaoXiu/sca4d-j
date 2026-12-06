@@ -194,8 +194,9 @@ public class DesiredStateService {
             }
             long desiredSequence = currentDesiredSequence + 1;
             if (!downlinks.advanceDesiredSequence(device.id(), currentDesiredSequence, desiredSequence)) {
-                if (!DESIRED_RETRY.evaluate(RetryContext.failed(attempt, false)).retrying())
+                if (!DESIRED_RETRY.evaluate(RetryContext.failed(attempt, false)).retrying()) {
                     break;
+                }
                 continue;
             }
 

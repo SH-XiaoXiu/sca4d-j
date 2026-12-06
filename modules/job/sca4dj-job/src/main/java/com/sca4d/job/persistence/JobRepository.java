@@ -514,6 +514,7 @@ public class JobRepository {
         for (int index = 0; index < nodes.size(); index++) {
             nodeIds.put(nodes.get(index).key(), generatedNodeIds.get(index));
         }
+
         // 所有节点标识已属于本次根运行，依赖写入直接使用已知关系，不再逐边联表确认。
         Map<Long, Map<Integer, Long>> dependencies = new LinkedHashMap<>();
         int edgeCount = 0;

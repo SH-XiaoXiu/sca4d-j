@@ -37,15 +37,18 @@ public final class VersionCallInterceptor implements CallLifecycle.Before {
      */
     @Override
     public void before(@NotNull CallExecution execution) {
-        if (!(RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attributes))
+        if (!(RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attributes)) {
             return;
+        }
         var request = attributes.getRequest();
         var invalid = request.getAttribute(VersionCompatibilityException.class.getName());
-        if (invalid instanceof VersionCompatibilityException failure)
+        if (invalid instanceof VersionCompatibilityException failure) {
             throw failure;
+        }
         var value = request.getAttribute(VersionWebConfiguration.DECISION);
-        if (value instanceof CompatibilityDecision decision && decision.status() == CompatibilityStatus.BLOCKED)
+        if (value instanceof CompatibilityDecision decision && decision.status() == CompatibilityStatus.BLOCKED) {
             throw new VersionCompatibilityException(decision);
+        }
     }
 
     /**

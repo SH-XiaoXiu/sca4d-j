@@ -94,6 +94,7 @@ public final class StompChannelDispatcher implements ChannelInterceptor, TaskExe
         if (sessionId == null) {
             throw new MessageDeliveryException("STOMP 通道消息缺少 Session ID");
         }
+
         // Transport 关闭后的 DISCONNECT 必须同步交给 broker，不能因业务队列已满而遗漏清理。
         boolean cleanup = SimpMessageHeaderAccessor.getMessageType(message.getHeaders()) == SimpMessageType.DISCONNECT
                 && !sockets.accepts(sessionId);
@@ -104,6 +105,7 @@ public final class StompChannelDispatcher implements ChannelInterceptor, TaskExe
                 submitting.set(new Submission(null, 0, submitting.get()));
                 return message;
             }
+
             // 关闭后到达的 broker ACK 和事件已经没有接收者，不再入队或重复触发关闭。
             if (stopped || !sockets.accepts(sessionId)) {
                 return null;
@@ -111,9 +113,9 @@ public final class StompChannelDispatcher implements ChannelInterceptor, TaskExe
             if (pending < capacity
                     && bytes <= maxBytes - pendingBytes
                     && (queue == null
-                            || !queue.closed
+                            || (!queue.closed
                                     && queue.pending < connectionCapacity
-                                    && bytes <= connectionMaxBytes - queue.bytes)
+                                    && bytes <= connectionMaxBytes - queue.bytes))
                     && bytes <= connectionMaxBytes) {
                 if (queue == null) {
                     queue = new SessionQueue(sessionId);
@@ -136,6 +138,7 @@ public final class StompChannelDispatcher implements ChannelInterceptor, TaskExe
                     pendingBytes);
         }
         sockets.overloaded(sessionId);
+
         // 不抛 RejectedExecutionException，避免 ExecutorSubscribableChannel 回退到调用线程执行。
         throw new MessageDeliveryException("STOMP 通道拒绝消息，连接已关闭");
     }
@@ -280,13 +283,19 @@ public final class StompChannelDispatcher implements ChannelInterceptor, TaskExe
             return;
         }
         queue.closed = true;
+
         // 已断开的连接不能继续占用线程池的待调度槽，否则反复重连可耗尽线程池队列。
         if (queue.scheduled != null && workers.remove(queue.scheduled)) {
             queue.scheduled = null;
             queue.running = false;
         }
         Submission submission;
-        while ((submission = queue.messages.poll()) != null) {
+        while (true) {
+            submission = queue.messages.poll();
+            if (submission == null) {
+                break;
+            }
+
             // 尚在发送线程收集任务的列表由 afterSendCompletion 清理，避免并发修改 ArrayList。
             if (!submission.ready) {
                 submission.released = true;

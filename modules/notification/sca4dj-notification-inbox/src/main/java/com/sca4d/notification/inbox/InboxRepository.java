@@ -47,8 +47,9 @@ public class InboxRepository {
 
     /** @return 指定 Account 的未读数量 */
     public long unreadCount(long accountId) {
-        if (accountId <= 0)
+        if (accountId <= 0) {
             throw new IllegalArgumentException("Account 标识必须为正数");
+        }
         return mapper.countUnread(accountId);
     }
 

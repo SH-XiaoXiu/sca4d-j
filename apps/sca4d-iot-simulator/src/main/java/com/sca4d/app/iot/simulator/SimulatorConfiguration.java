@@ -130,8 +130,9 @@ public class SimulatorConfiguration {
             @NotNull Map<String, String> environment,
             @NotNull String key) {
         String value = environment.get(key);
-        if (value == null || value.isBlank())
+        if (value == null || value.isBlank()) {
             throw new IllegalArgumentException(key + " 必须显式配置");
+        }
         return value.trim();
     }
 

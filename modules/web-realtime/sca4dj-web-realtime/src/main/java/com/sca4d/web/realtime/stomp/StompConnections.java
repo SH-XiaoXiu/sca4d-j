@@ -70,6 +70,7 @@ public class StompConnections {
         // 只接受由一次性票据握手创建且包含可写 Session 属性的 Spring STOMP 连接。
         SimpMessageHeaderAccessor headers = SimpMessageHeaderAccessor.wrap(event.getMessage());
         String simpSessionId = headers.getSessionId();
+
         // 延迟到达的 CONNECTED 不能让已断开的 WebSocket 重新登记本机和 Redis 连接。
         Map<String, Object> attributes = simpSessionId == null ? null : sockets.attributes(simpSessionId);
         Object sessionValue = attributes == null

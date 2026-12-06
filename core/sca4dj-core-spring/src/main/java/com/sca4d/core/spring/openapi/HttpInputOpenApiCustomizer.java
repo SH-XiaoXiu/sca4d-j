@@ -465,7 +465,7 @@ public class HttpInputOpenApiCustomizer
     /** @return Schema 是否声明了指定的 OpenAPI 类型 */
     private boolean hasType(@NotNull Schema<?> schema, @NotNull String type) {
         return type.equals(schema.getType())
-                || schema.getTypes() != null && schema.getTypes().contains(type);
+                || (schema.getTypes() != null && schema.getTypes().contains(type));
     }
 
     /** 清理组件和接口内所有可到达 Schema 上的内部标记。 */

@@ -37,6 +37,7 @@ final class PluginHost {
     PluginHost(PluginProperties properties, ClassLoader classLoader, PluginConfiguration<?> configuration)
             throws Exception {
         TreeCode api = TreeCode.of(Objects.requireNonNull(properties.getApi(), "插件 App API 不能为空"));
+
         // 只选择配置指定的 App API；同编码的重复描述会使共享类来源不确定，必须拒绝。
         Properties selected = null;
         Enumeration<URL> descriptions = classLoader.getResources("META-INF/sca4dj/api.properties");
@@ -46,28 +47,36 @@ final class PluginHost {
                 candidate.load(input);
             }
             if (api.equals(TreeCode.of(candidate.getProperty("api.id")))) {
-                if (selected != null)
+                if (selected != null) {
                     throw new IllegalStateException("App API 描述重复: " + api);
+                }
                 selected = candidate;
             }
         }
-        if (selected == null)
+        if (selected == null) {
             throw new IllegalStateException("App API 描述不存在: " + api);
+        }
+
         // 读取生成的精确清单，不从宿主完整 classpath 推断插件可见类型。
         Set<String> shared = new HashSet<>();
         Enumeration<URL> indices = classLoader.getResources(selected.getProperty("api.shared-index"));
         int indexCount = 0;
         while (indices.hasMoreElements()) {
-            if (++indexCount > 1)
+            indexCount++;
+            if (indexCount > 1) {
                 throw new IllegalStateException("App API 共享清单重复");
+            }
             try (InputStream input = indices.nextElement().openStream();
                     Scanner scanner = new Scanner(input, StandardCharsets.UTF_8)) {
-                while (scanner.hasNextLine())
+                while (scanner.hasNextLine()) {
                     shared.add(scanner.nextLine());
+                }
             }
         }
-        if (indexCount != 1)
+        if (indexCount != 1) {
             throw new IllegalStateException("App API 共享清单不存在");
+        }
+
         // 配置类型由 App API 声明，App 提供者必须返回宿主加载的同一份类型。
         Class<?> configurationType = Class.forName(
                 Objects.requireNonNull(selected.getProperty("api.configuration-type"), "App API 缺少公开配置类型"),
@@ -76,6 +85,7 @@ final class PluginHost {
         if (configuration.type() != configurationType || !shared.contains(configurationType.getName())) {
             throw new IllegalStateException("App 插件配置提供者与公开配置类型不一致");
         }
+
         // 先登记生成契约，实际宿主 Bean 在单例创建完成后的回调中绑定。
         Class<? extends PluginEntrypoint> entry = Class.forName(selected.getProperty("api.entry"), false, classLoader)
                 .asSubclass(PluginEntrypoint.class);
@@ -114,8 +124,9 @@ final class PluginHost {
     @NotNull
     ApiContract<?> contract(TreeCode code) {
         ApiContract<?> contract = contracts.get(code);
-        if (contract == null)
+        if (contract == null) {
             throw new IllegalArgumentException("契约未公开: " + code);
+        }
         return contract;
     }
 }

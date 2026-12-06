@@ -34,9 +34,9 @@ public class DeviceConnectionDefinition {
     @Override
     public boolean equals(@Nullable Object other) {
         return this == other
-                || other instanceof DeviceConnectionDefinition definition
+                || (other instanceof DeviceConnectionDefinition definition
                         && protocol.equals(definition.protocol)
-                        && identifierType.equals(definition.identifierType);
+                        && identifierType.equals(definition.identifierType));
     }
 
     @Override

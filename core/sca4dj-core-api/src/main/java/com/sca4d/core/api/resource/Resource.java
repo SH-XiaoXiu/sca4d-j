@@ -176,9 +176,9 @@ public interface Resource {
         @Override
         public boolean equals(Object other) {
             return this == other
-                    || other instanceof Ref reference
+                    || (other instanceof Ref reference
                             && type.equals(reference.type)
-                            && id.equals(reference.id);
+                            && id.equals(reference.id));
         }
 
         @Override

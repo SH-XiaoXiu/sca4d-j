@@ -65,8 +65,9 @@ public class StoredFile implements Resource {
         this.use = Objects.requireNonNull(use, "文件用途不能为空");
         this.filename = Objects.requireNonNull(filename, "文件名不能为空");
         this.contentType = Objects.requireNonNull(contentType, "文件媒体类型不能为空");
-        if (sizeBytes <= 0)
+        if (sizeBytes <= 0) {
             throw new IllegalArgumentException("文件字节数必须为正数");
+        }
         this.sizeBytes = sizeBytes;
         this.status = Objects.requireNonNull(status, "文件状态不能为空");
     }

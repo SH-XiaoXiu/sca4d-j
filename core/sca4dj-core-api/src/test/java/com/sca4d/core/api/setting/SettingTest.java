@@ -101,8 +101,9 @@ class SettingTest {
 
             @Override
             public @NotNull String decode(@NotNull String wire) {
-                if (!wire.startsWith("v2:"))
+                if (!wire.startsWith("v2:")) {
                     throw new IllegalArgumentException("缺少 V2 前缀");
+                }
                 return wire.substring(3);
             }
         };

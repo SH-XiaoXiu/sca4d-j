@@ -46,8 +46,9 @@ public final class MfaSettings {
         }
         var codes = new HashSet<TreeCode>();
         for (AuthenticationMethodSettings method : methods) {
-            if (!codes.add(method.methodCode()))
+            if (!codes.add(method.methodCode())) {
                 throw new IllegalArgumentException("认证方法开关重复");
+            }
         }
         this.loginFactorCount = loginFactorCount;
         this.sensitiveActionFactorCount = sensitiveActionFactorCount;

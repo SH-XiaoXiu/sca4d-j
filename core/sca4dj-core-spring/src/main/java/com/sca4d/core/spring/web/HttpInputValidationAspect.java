@@ -226,10 +226,7 @@ public class HttpInputValidationAspect {
             }
         }
         if (value.getClass().isArray()) {
-            if (value instanceof byte[] || value instanceof char[]) {
-                return;
-            }
-            if (!visited.add(value)) {
+            if (value instanceof byte[] || value instanceof char[] || !visited.add(value)) {
                 return;
             }
             int length = Array.getLength(value);

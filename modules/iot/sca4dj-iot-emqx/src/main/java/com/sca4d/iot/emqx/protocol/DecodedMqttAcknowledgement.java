@@ -36,8 +36,9 @@ public class DecodedMqttAcknowledgement {
             @NotNull Map<String, Object> data,
             @Nullable String sourceAcknowledgementId,
             @Nullable Instant acknowledgedAt) {
-        if (messageId <= 0)
+        if (messageId <= 0) {
             throw new IllegalArgumentException("ACK messageId 必须为正数");
+        }
         this.messageId = messageId;
         this.ackCode = TextUtils.requireText(ackCode, "ACK code");
         this.data = Map.copyOf(Objects.requireNonNull(data, "ACK 数据不能为空"));

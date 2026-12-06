@@ -43,7 +43,7 @@ public class RealmKey {
 
     @Override
     public boolean equals(Object other) {
-        return this == other || other instanceof RealmKey realmKey && value.equals(realmKey.value);
+        return this == other || (other instanceof RealmKey realmKey && value.equals(realmKey.value));
     }
 
     @Override

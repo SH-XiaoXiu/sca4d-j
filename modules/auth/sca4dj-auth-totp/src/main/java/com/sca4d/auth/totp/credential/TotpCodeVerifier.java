@@ -65,6 +65,7 @@ public class TotpCodeVerifier {
         int submitted = Integer.parseInt(checkedCode);
         long currentStep = checkedNow.toEpochMilli() / STEP_MILLIS;
         OptionalLong matched = OptionalLong.empty();
+
         // Google Authenticator 库负责 HOTP 计算；这里显式遍历当前时间步前后各一步，以便返回命中步数。
         // 极低概率下同一验证码可能命中多个时间步，保留最新步可让数据库时间步下限单调前进得更远。
         for (long step = currentStep - WINDOW_STEPS; step <= currentStep + WINDOW_STEPS; step++) {

@@ -78,6 +78,7 @@ public class OpenClientRepository {
                 .stream()
                 .map(operation -> Objects.requireNonNull(operation, "Operation 不能为空"))
                 .toList();
+
         // 对同一 Client 的关系替换串行提交，避免并发删除和插入产生混合授权。
         Optional.ofNullable(mapper.selectClient(checkedClientId, null, true))
                 .orElseThrow(() -> new IllegalArgumentException("Open Client 不存在"));

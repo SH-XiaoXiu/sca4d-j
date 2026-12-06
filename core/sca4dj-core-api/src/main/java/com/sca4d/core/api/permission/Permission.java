@@ -49,10 +49,10 @@ public class Permission {
     @Override
     public boolean equals(Object other) {
         return this == other
-                || other instanceof Permission permission
+                || (other instanceof Permission permission
                         && resource.type().equals(permission.resource.type())
                         && resource.id().equals(permission.resource.id())
-                        && action.equals(permission.action);
+                        && action.equals(permission.action));
     }
 
     @Override

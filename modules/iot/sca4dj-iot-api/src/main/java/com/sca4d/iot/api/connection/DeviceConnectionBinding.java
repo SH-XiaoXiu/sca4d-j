@@ -42,9 +42,9 @@ public class DeviceConnectionBinding {
     @Override
     public boolean equals(@Nullable Object other) {
         return this == other
-                || other instanceof DeviceConnectionBinding binding
+                || (other instanceof DeviceConnectionBinding binding
                         && definition.equals(binding.definition)
-                        && identifierValue.equals(binding.identifierValue);
+                        && identifierValue.equals(binding.identifierValue));
     }
 
     @Override

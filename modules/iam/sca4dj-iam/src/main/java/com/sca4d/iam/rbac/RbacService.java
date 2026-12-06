@@ -440,6 +440,7 @@ public class RbacService {
             throw new IllegalArgumentException("Principal 授权反查至少需要一个 Operation");
         }
         PermissionSelections selections = permissionSelections.selection(checkedScope.domain());
+
         // 与 findPrincipalIds 使用同一套领域校验，并展开 Operation 的依赖。
         Set<Operation> required = new LinkedHashSet<>(
                 selections.expand(

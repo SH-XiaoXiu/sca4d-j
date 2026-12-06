@@ -185,7 +185,7 @@ public class WebRealtimeTarget {
     /** 种类、限定类型和标识都相同的目标相等，可作为集合元素去重。 */
     @Override
     public boolean equals(@Nullable Object other) {
-        return this == other || other instanceof WebRealtimeTarget that && key().equals(that.key());
+        return this == other || (other instanceof WebRealtimeTarget that && key().equals(that.key()));
     }
 
     @Override

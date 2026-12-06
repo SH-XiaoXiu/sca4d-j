@@ -97,8 +97,9 @@ class DefaultPluginRuntimeTest {
         }
         assertEquals(List.of("1:artifact-a", "2:artifact-a"), provider.unloaded);
         assertEquals(2, loader.closed.get());
-        for (Path path : provider.copies)
+        for (Path path : provider.copies) {
             assertFalse(Files.exists(path));
+        }
     }
 
     @Test
@@ -204,14 +205,16 @@ class DefaultPluginRuntimeTest {
         public void onLoad(@NotNull PluginContext context) {
             this.context = context;
             context.register(QUERY, () -> context.configuration(String.class), null);
-            if (failInitialization)
+            if (failInitialization) {
                 throw new IllegalStateException("候选初始化失败");
+            }
         }
 
         @Override
         public void onUnload() {
-            if (failUnload)
+            if (failUnload) {
                 throw new IllegalStateException("插件卸载失败");
+            }
         }
     }
 
@@ -252,16 +255,18 @@ class DefaultPluginRuntimeTest {
         @Override
         public @NotNull PluginConfigurationSnapshot<String> reload(@NotNull Path artifact) throws Exception {
             reloads.incrementAndGet();
-            if (failReload)
+            if (failReload) {
                 throw new IllegalArgumentException("App 配置读取失败");
+            }
             return load(artifact);
         }
 
         @Override
         public void unload(@NotNull PluginConfigurationSnapshot<String> snapshot) {
             unloaded.add(snapshot.values());
-            if (failUnload)
+            if (failUnload) {
                 throw new IllegalArgumentException("App 配置卸载失败");
+            }
         }
     }
 

@@ -41,7 +41,7 @@ public final class GoogleProviderDriver implements FederatedProviderDriver {
         if (requiredDomain != null) {
             // gmail.com 等个人账号没有 hd claim；配置了域名限制时它们同样被拒绝。
             String domain = claims.text("hd");
-            if (domain == null || !"*".equals(requiredDomain) && !domain.equalsIgnoreCase(requiredDomain)) {
+            if (domain == null || (!"*".equals(requiredDomain) && !domain.equalsIgnoreCase(requiredDomain))) {
                 LOG.debug("Google 资料不属于允许的域 | hostedDomainPresent={}", domain != null);
                 throw new BusinessException(FederatedErrorCode.PROFILE_DOMAIN_REJECTED);
             }

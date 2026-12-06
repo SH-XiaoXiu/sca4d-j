@@ -247,8 +247,9 @@ public class PasskeyRegistrationService {
                 if (reservation == ACCOUNT_MISSING) {
                     throw new BusinessException(PasskeyErrorCode.ACCOUNT_ANCHOR_NOT_FOUND);
                 }
-                if (!retry.evaluate(RetryContext.failed(attempt, reservation)).retrying())
+                if (!retry.evaluate(RetryContext.failed(attempt, reservation)).retrying()) {
                     break;
+                }
             }
             if (!reserved) {
                 throw new OptimisticLockException("Passkey Credential 名额");

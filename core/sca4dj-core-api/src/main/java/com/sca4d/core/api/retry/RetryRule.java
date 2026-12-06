@@ -38,8 +38,9 @@ public class RetryRule {
     @CheckReturnValue
     @Contract(pure = true)
     public static @NotNull RetryRule atMost(long maximumAttempts, @NotNull Backoff backoff) {
-        if (maximumAttempts < 1)
+        if (maximumAttempts < 1) {
             throw new IllegalArgumentException("最大尝试次数必须为正数");
+        }
         return new RetryRule(maximumAttempts, backoff);
     }
 

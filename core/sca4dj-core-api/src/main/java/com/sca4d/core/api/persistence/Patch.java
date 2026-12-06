@@ -163,9 +163,9 @@ public class Patch<T> {
     @Override
     public boolean equals(Object other) {
         return this == other
-                || other instanceof Patch<?> patch
+                || (other instanceof Patch<?> patch
                         && state == patch.state
-                        && Objects.equals(value, patch.value);
+                        && Objects.equals(value, patch.value));
     }
 
     @Override

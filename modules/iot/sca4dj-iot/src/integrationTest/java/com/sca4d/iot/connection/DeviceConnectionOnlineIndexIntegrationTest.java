@@ -273,6 +273,7 @@ class DeviceConnectionOnlineIndexIntegrationTest {
                 repository.connected(connection(deviceId, "c" + deviceId));
             }
         }
+
         // 预热 JIT 和连接。
         exactOnline(ids);
         repository.onlineDeviceIds(ids);
@@ -301,6 +302,7 @@ class DeviceConnectionOnlineIndexIntegrationTest {
         assertThat(exact).hasSize(5_220);
         assertThat(byScore).isEqualTo(exact);
         assertThat(all).isEqualTo(exact);
+
         // 精确路径已按每 200 个设备合并为一次脚本调用，5800 个设备约 29 次。
         assertThat(exactEvalCalls).isGreaterThanOrEqualTo(5_800 / 200);
     }

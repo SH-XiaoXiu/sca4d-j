@@ -82,7 +82,7 @@ public class PermissionSelector {
     @Override
     @Contract(value = "null -> false", pure = true)
     public boolean equals(@Nullable Object other) {
-        return this == other || other instanceof PermissionSelector selector && Objects.equals(code, selector.code);
+        return this == other || (other instanceof PermissionSelector selector && Objects.equals(code, selector.code));
     }
 
     /**

@@ -128,6 +128,7 @@ class CallTest {
     @Test
     @DisplayName("Binds A Runtime Principal Only After Compact Session Validation")
     @SuppressWarnings("ExtractMethodRecommender")
+
     // Session 准备、选择和拒绝结果共同表达一个公开行为。
     void bindsARuntimePrincipalOnlyAfterCompactSessionValidation() {
         Subject subject = new Subject(10, SubjectType.HUMAN);

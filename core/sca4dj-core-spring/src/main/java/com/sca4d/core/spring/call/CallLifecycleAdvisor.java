@@ -127,6 +127,7 @@ public class CallLifecycleAdvisor extends AbstractPointcutAdvisor {
         Method method = CallBindingRegistry.concreteMethod(invocation.getMethod(), targetType);
         List<CallBindingRegistry.Binding> matchedBindings = this.bindings.resolve(invocation.getMethod(), targetType);
         CallInvoker invoker = invokerSource.get();
+
         // 外层已经存在 Call 时复用它，只有最外层入口创建新 Call 并在 finally 中清理线程上下文。
         boolean ownsCall = CallHolder.currentOrNull() == null;
         if (ownsCall) {
@@ -157,6 +158,7 @@ public class CallLifecycleAdvisor extends AbstractPointcutAdvisor {
                 binding.attach(execution);
             }
             CallPreCommitTransactionListener.track(execution);
+
             // 返回 CompletionStage 的方法通过 invokeAsync 执行，完成时才结束 Call；其他方法在当前线程同步执行。
             if (CompletionStage.class.isAssignableFrom(method.getReturnType())) {
                 return CallHolder.current().invokeAsync(execution, () -> {

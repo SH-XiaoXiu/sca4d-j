@@ -105,8 +105,9 @@ public final class EmqxMqttRuntime implements SmartLifecycle {
                                             failure);
                                     return null;
                                 }));
-        if (properties.isTls())
+        if (properties.isTls()) {
             builder = builder.sslWithDefaultConfig();
+        }
         String username = properties.getUsername();
         if (username != null) {
             var simpleAuth = builder.simpleAuth().username(username);
@@ -122,8 +123,9 @@ public final class EmqxMqttRuntime implements SmartLifecycle {
     /** 连接 EMQX；Connected Listener 会安装业务和连接事件共享订阅。 */
     @Override
     public synchronized void start() {
-        if (running)
+        if (running) {
             return;
+        }
         MqttInboundProcessor processor = new MqttInboundProcessor(
                 router::dispatch,
                 observers,
@@ -161,16 +163,18 @@ public final class EmqxMqttRuntime implements SmartLifecycle {
     /** 停止接收新消息并正常断开当前实例 MQTT 客户端。 */
     @Override
     public synchronized void stop() {
-        if (!running)
+        if (!running) {
             return;
+        }
         running = false;
         MqttInboundProcessor processor = inbound;
         try {
             if (processor != null) {
                 processor.close();
             }
-            if (client.getState().isConnectedOrReconnect())
+            if (client.getState().isConnectedOrReconnect()) {
                 await(client.disconnect());
+            }
         } finally {
             inbound = null;
         }
@@ -202,8 +206,9 @@ public final class EmqxMqttRuntime implements SmartLifecycle {
 
     /** 订阅完成且运行时仍由 Spring 启动时执行首次 Connection 对账。 */
     private synchronized void reconcileAfterSubscribe() {
-        if (!running)
+        if (!running) {
             return;
+        }
         try {
             if (connectionReconciler.runOnce()) {
                 LOG.debug("EMQX MQTT 订阅完成后已更新 Connection 投影 | projection=updated");
@@ -283,6 +288,7 @@ public final class EmqxMqttRuntime implements SmartLifecycle {
         try {
             byte[] payload = publish.getPayloadAsBytes();
             String clientId = DataOps.j(new String(payload, StandardCharsets.UTF_8)).requiredText("clientid");
+
             // 先记录实际收到的事件；即使随后刷新失败，观察器也能保存事件证据。
             String topic = publish.getTopic().toString();
             MqttConnectionEvent event = new MqttConnectionEvent(
@@ -325,8 +331,9 @@ public final class EmqxMqttRuntime implements SmartLifecycle {
             future.orTimeout(properties.getOperationTimeout().toMillis(), TimeUnit.MILLISECONDS).join();
         } catch (CompletionException exception) {
             Throwable cause = exception.getCause();
-            if (cause instanceof RuntimeException runtime)
+            if (cause instanceof RuntimeException runtime) {
                 throw runtime;
+            }
             throw exception;
         }
     }

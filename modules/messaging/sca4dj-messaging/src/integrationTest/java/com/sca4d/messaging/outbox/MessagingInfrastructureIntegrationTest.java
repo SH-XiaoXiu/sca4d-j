@@ -196,14 +196,16 @@ class MessagingInfrastructureIntegrationTest {
                 : HandlingDecision.acknowledge();
         copy = new TestHandler("TEST/COPY", RetryRule.once());
         for (Declarable declaration : topology.declarables(List.of(primary, copy), List.of()).getDeclarables()) {
-            if (declaration instanceof Exchange exchange)
+            if (declaration instanceof Exchange exchange) {
                 admin.declareExchange(exchange);
+            }
             if (declaration instanceof Queue queue) {
                 admin.declareQueue(queue);
                 admin.purgeQueue(queue.getName());
             }
-            if (declaration instanceof Binding binding)
+            if (declaration instanceof Binding binding) {
                 admin.declareBinding(binding);
+            }
         }
         MessagingProperties properties = new MessagingProperties();
         codec = new RabbitMessageEnvelopeCodec(mapper, List.of());
@@ -234,10 +236,12 @@ class MessagingInfrastructureIntegrationTest {
 
     @AfterEach
     void close() {
-        if (consumers != null)
+        if (consumers != null) {
             consumers.stop();
-        if (connection != null)
+        }
+        if (connection != null) {
             connection.destroy();
+        }
     }
 
     @Test
@@ -552,12 +556,14 @@ class MessagingInfrastructureIntegrationTest {
                 return;
             }
             Runnable before = beforeCommit.getAndSet(null);
-            if (before != null)
+            if (before != null) {
                 before.run();
+            }
             super.doCommit(status);
             Runnable after = afterCommit.getAndSet(null);
-            if (after != null)
+            if (after != null) {
                 after.run();
+            }
         }
     }
 

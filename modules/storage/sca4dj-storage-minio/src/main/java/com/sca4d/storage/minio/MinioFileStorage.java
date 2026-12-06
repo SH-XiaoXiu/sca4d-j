@@ -93,13 +93,15 @@ public class MinioFileStorage implements FileStorage {
                 } catch (Exception createFailure) {
                     exists = client.bucketExists(
                             BucketExistsArgs.builder().bucket(properties.getBucket()).build());
-                    if (!exists)
+                    if (!exists) {
                         throw createFailure;
+                    }
                 }
                 exists = true;
             }
-            if (!exists)
+            if (!exists) {
                 throw new StorageMinioException("MinIO Bucket 不存在: " + properties.getBucket());
+            }
         } catch (Exception exception) {
             throw new StorageMinioException("MinIO Bucket 不可用", exception);
         }
@@ -172,8 +174,9 @@ public class MinioFileStorage implements FileStorage {
                 recoveryFailure.addSuppressed(copyFailure);
                 throw recoveryFailure;
             }
-            if (!sourceExists && targetExists)
+            if (!sourceExists && targetExists) {
                 return;
+            }
             throw new StorageMinioException("无法转正 MinIO 对象", copyFailure);
         }
         try {
@@ -237,7 +240,7 @@ public class MinioFileStorage implements FileStorage {
                             .contentType(contentType)
                             .build());
             if (checkedContent.bytesRead > sizeBytes
-                    || checkedContent.bytesRead == sizeBytes && checkedContent.read() != -1) {
+                    || (checkedContent.bytesRead == sizeBytes && checkedContent.read() != -1)) {
                 throw new IllegalArgumentException("上传内容字节数与申请不一致");
             }
         } catch (InsufficientDataException exception) {
@@ -296,8 +299,9 @@ public class MinioFileStorage implements FileStorage {
     /** 把签名到期时间转换成 MinIO 接受的正整数秒。 */
     private int expirySeconds(@NotNull Instant expiresAt) {
         long seconds = Duration.between(clock.instant(), expiresAt).toSeconds();
-        if (seconds <= 0 || seconds > 604800)
+        if (seconds <= 0 || seconds > 604800) {
             throw new IllegalArgumentException("MinIO 签名到期时间超出范围");
+        }
         return Math.toIntExact(seconds);
     }
 

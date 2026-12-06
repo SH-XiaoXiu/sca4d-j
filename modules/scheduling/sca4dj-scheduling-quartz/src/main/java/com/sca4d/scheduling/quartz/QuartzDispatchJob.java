@@ -110,6 +110,7 @@ public class QuartzDispatchJob implements Job {
                 }
                 return;
             }
+
             // 使用 Quartz 原定触发时间去重；禁止重叠时空结果表示本次触发按计划跳过。
             Optional<Id> runId = submit(executor, schedule, scheduledAt);
             if (runId.isPresent()) {
@@ -227,8 +228,8 @@ public class QuartzDispatchJob implements Job {
                 Object output = CallHolder.run(
                         Call.system(executionId.toString(), startedAt, principal),
                         () -> ((DirectJob<I, O>) directJob).run(execution, schedule.input()));
-                if (output == null && !Void.class.equals(schedule.job().outputType())
-                        || output != null && !schedule.job().outputType().isInstance(output)) {
+                if ((output == null && !Void.class.equals(schedule.job().outputType()))
+                        || (output != null && !schedule.job().outputType().isInstance(output))) {
                     throw new IllegalStateException("无记录 Job 输出类型不一致: " + schedule.job().key());
                 }
             } catch (RuntimeException exception) {

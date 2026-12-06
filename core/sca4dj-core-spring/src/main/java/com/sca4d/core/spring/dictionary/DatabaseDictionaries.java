@@ -100,6 +100,7 @@ public class DatabaseDictionaries implements Dictionaries {
             if (registry.options(checked).stream().anyMatch(option -> option.value().equalsIgnoreCase(checkedValue))) {
                 return true;
             }
+
             // 封闭代码字典没有数据库选项，不需要访问数据库。
             if (!registry.allowsDatabaseOptions(checked)) {
                 return false;
@@ -143,6 +144,7 @@ public class DatabaseDictionaries implements Dictionaries {
             if (parentId != null) {
                 return List.of();
             }
+
             // 代码选项都是启用的，enabledOnly 不改变结果。
             List<DictionaryOption> all = options(checked);
             int from = (int) Math.min(offset, all.size());
@@ -173,6 +175,7 @@ public class DatabaseDictionaries implements Dictionaries {
                     .map(DatabaseDictionaryOption::toOption)
                     .toList();
         }
+
         // 代码字典选项数量由枚举限定，直接在内存中匹配；代码选项只有消息键，没有可匹配的名称。
         String lower = text.toLowerCase(Locale.ROOT);
         return options(checked)

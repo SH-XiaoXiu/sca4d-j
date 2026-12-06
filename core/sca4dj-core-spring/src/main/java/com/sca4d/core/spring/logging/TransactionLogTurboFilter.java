@@ -46,6 +46,7 @@ public class TransactionLogTurboFilter extends TurboFilter {
         if (!LogMark.AFTER_COMMIT.equals(marker) || marker.hasReferences()) {
             throw new IllegalArgumentException("提交后日志不能同时使用其他 Marker");
         }
+
         // 级别探测没有消息，此时还不能登记提交后动作。
         if (format == null) {
             return FilterReply.NEUTRAL;

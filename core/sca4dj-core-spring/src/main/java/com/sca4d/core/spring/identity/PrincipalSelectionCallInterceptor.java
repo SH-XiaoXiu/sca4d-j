@@ -71,6 +71,7 @@ public class PrincipalSelectionCallInterceptor
     @Override
     public @NotNull CallOutcome around(@NotNull CallExecution execution, @NotNull CallLifecycle.Next next) {
         selectPrincipal(execution);
+
         // Principal 已写入 Call 后才继续 Controller，权限判断不会重新选择业务身份。
         return next.proceed();
     }

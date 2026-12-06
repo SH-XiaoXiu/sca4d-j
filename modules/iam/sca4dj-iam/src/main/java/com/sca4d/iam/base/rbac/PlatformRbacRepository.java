@@ -225,6 +225,7 @@ public class PlatformRbacRepository implements RbacRepository {
             boolean protectedRelation) {
         validatePlatformScope(scope);
         Long checkedPrincipalId = Objects.requireNonNull(principalId, "PlatformPrincipal 标识不能为空");
+
         // 与删除角色及批量分配使用相同锁序，防止检查后角色被删除。
         PlatformRoleState checkedRole = mapper.selectPlatformRoles(List.of(Objects.requireNonNull(roleId)), null, true)
                 .stream()

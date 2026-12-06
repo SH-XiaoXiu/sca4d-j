@@ -101,10 +101,12 @@ public class FederatedProviderService {
     public @NotNull FederatedProvider activeByCode(@NotNull String code) {
         FederatedProvider provider = repository.findByCode(code)
                 .orElseThrow(() -> new BusinessException(FederatedErrorCode.PROVIDER_UNAVAILABLE));
-        if (provider.status() != FederatedProviderStatus.ACTIVE)
+        if (provider.status() != FederatedProviderStatus.ACTIVE) {
             throw new BusinessException(FederatedErrorCode.PROVIDER_UNAVAILABLE);
-        if (repository.configuration(provider) == null)
+        }
+        if (repository.configuration(provider) == null) {
             throw new BusinessException(FederatedErrorCode.PROVIDER_UNAVAILABLE);
+        }
         return provider;
     }
 
@@ -166,8 +168,9 @@ public class FederatedProviderService {
         String checkedCode = Objects.requireNonNull(code, "Provider 编码不能为空");
         FederatedProvider current = repository.findByCode(checkedCode)
                 .orElseThrow(() -> new BusinessException(FederatedErrorCode.PROVIDER_UNAVAILABLE));
-        if (current.status() == FederatedProviderStatus.ACTIVE)
+        if (current.status() == FederatedProviderStatus.ACTIVE) {
             throw new BusinessException(FederatedErrorCode.CONFIGURATION_INVALID);
+        }
         FederatedProvider updated = repository.replace(
                 checkedCode,
                 loginPageVisible,
@@ -192,8 +195,9 @@ public class FederatedProviderService {
             @NotNull FederatedProviderConfiguration configuration) {
         FederatedProvider provider = repository.findByCode(code)
                 .orElseThrow(() -> new BusinessException(FederatedErrorCode.PROVIDER_UNAVAILABLE));
-        if (provider.status() == FederatedProviderStatus.ACTIVE)
+        if (provider.status() == FederatedProviderStatus.ACTIVE) {
             throw new BusinessException(FederatedErrorCode.CONFIGURATION_INVALID);
+        }
         validate(configuration);
         FederatedProvider updated = repository.saveConfiguration(provider.code(), configuration);
         boolean clientSecretConfigured = configuration.clientSecret() != null
@@ -214,8 +218,9 @@ public class FederatedProviderService {
                 .orElseThrow(() -> new BusinessException(FederatedErrorCode.PROVIDER_UNAVAILABLE));
         if (status == FederatedProviderStatus.ACTIVE) {
             FederatedProviderConfiguration configuration = repository.configuration(provider);
-            if (configuration == null)
+            if (configuration == null) {
                 throw new BusinessException(FederatedErrorCode.CONFIGURATION_INVALID);
+            }
             validate(configuration);
             if (configuration.clientAuthentication() != FederatedClientAuthentication.ONE
                     && !configuration.clientSecretConfigured()) {
@@ -274,32 +279,38 @@ public class FederatedProviderService {
         requireUrl(checked.issuer(), checked.protocol() == FederatedProviderProtocol.OIDC);
         requireText(checked.clientId());
         if (checked.protocol() == FederatedProviderProtocol.OIDC) {
-            if (checked.scopes().stream().noneMatch("openid"::equals))
+            if (checked.scopes().stream().noneMatch("openid"::equals)) {
                 throw new BusinessException(FederatedErrorCode.CONFIGURATION_INVALID);
+            }
         } else {
             requireUrl(checked.authorizationEndpoint(), true);
             requireUrl(checked.tokenEndpoint(), true);
             requireUrl(checked.userInfoEndpoint(), true);
-            if (checked.driver() == null && checked.profileMapping().get("subject") == null)
+            if (checked.driver() == null && checked.profileMapping().get("subject") == null) {
                 throw new BusinessException(FederatedErrorCode.CONFIGURATION_INVALID);
+            }
             checked.profileMapping().forEach((key, path) -> {
                 if (!Set.of("subject", "displayName", "email", "emailVerified", "avatar").contains(key)
                         || path == null
-                        || !path.startsWith("$"))
+                        || !path.startsWith("$")) {
                     throw new BusinessException(FederatedErrorCode.CONFIGURATION_INVALID);
+                }
             });
         }
-        if (checked.driver() != null && !drivers.contains(checked.driver()))
+        if (checked.driver() != null && !drivers.contains(checked.driver())) {
             throw new BusinessException(FederatedErrorCode.CONFIGURATION_INVALID);
+        }
         if (checked.clientAuthentication() == FederatedClientAuthentication.CLIENT_SECRET_SIGNED_JWT
-                && checked.driver() == null)
+                && checked.driver() == null) {
             throw new BusinessException(FederatedErrorCode.CONFIGURATION_INVALID);
+        }
         checked.authorizationParameters().forEach((key, value) -> {
             if (!ALLOWED_AUTHORIZATION_PARAMETERS.contains(key)
                     || RESERVED_AUTHORIZATION_PARAMETERS.contains(key)
                     || value == null
-                    || value.isBlank())
+                    || value.isBlank()) {
                 throw new BusinessException(FederatedErrorCode.CONFIGURATION_INVALID);
+            }
         });
     }
 
@@ -319,20 +330,24 @@ public class FederatedProviderService {
 
     /** 要求文本存在，避免将空值写入上游请求或数据库。 */
     private static void requireText(String value) {
-        if (value == null || value.isBlank())
+        if (value == null || value.isBlank()) {
             throw new BusinessException(FederatedErrorCode.CONFIGURATION_INVALID);
+        }
     }
 
     /** 校验协议端点必须是 HTTPS URL；OAuth2 可省略不使用的 issuer。 */
     private static void requireUrl(String value, boolean required) {
-        if ((value == null || value.isBlank()) && !required)
+        if ((value == null || value.isBlank()) && !required) {
             return;
-        if (value == null || value.isBlank())
+        }
+        if (value == null || value.isBlank()) {
             throw new BusinessException(FederatedErrorCode.CONFIGURATION_INVALID);
+        }
         try {
             URI uri = URI.create(value);
-            if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null)
+            if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null) {
                 throw new IllegalArgumentException();
+            }
         } catch (IllegalArgumentException exception) {
             throw new BusinessException(FederatedErrorCode.CONFIGURATION_INVALID, exception);
         }

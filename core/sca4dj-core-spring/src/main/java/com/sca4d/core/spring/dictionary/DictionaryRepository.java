@@ -145,6 +145,7 @@ public class DictionaryRepository {
         if (text.isEmpty() || limit <= 0) {
             throw new IllegalArgumentException("搜索文本不能为空白，limit 必须为正数");
         }
+
         // LIKE 通配符在搜索文本里按普通字符匹配，所以先用反斜杠转义。
         String escaped = text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
         return List.copyOf(
@@ -260,6 +261,7 @@ public class DictionaryRepository {
         String checked = Objects.requireNonNull(key, "Dictionary 键不能为空");
         LocalizedFields checkedName = NAME_SCHEMA.validate(Objects.requireNonNull(i18n, "Dictionary 多语言名称不能为空"));
         requireMaxLevel(maxLevel);
+
         // 先锁字典行再读取最深层级，避免与并发的选项写入交错；字典不存在时没有可修改的行。
         if (mapper.lockMaxLevel(checked, true) == null) {
             return false;
@@ -327,6 +329,7 @@ public class DictionaryRepository {
             int sortOrder) {
         String checkedKey = Objects.requireNonNull(key, "Dictionary 键不能为空");
         long id = ids.nextId().value();
+
         // 共享锁与移动、删除的排他锁互斥，保证读取父选项后它的位置不会在写入前变化。
         Integer maxLevel = mapper.lockMaxLevel(checkedKey, false);
         int level = 1;
@@ -339,6 +342,7 @@ public class DictionaryRepository {
             }
             path = parent.path() + id + "/";
         }
+
         // 经过 DictionaryOption 校验 label、i18n 和层级字段的组合是否合法。
         DictionaryOption checked = DictionaryOption.database(
                 value,
@@ -412,6 +416,7 @@ public class DictionaryRepository {
     @Transactional
     public boolean moveOption(@NotNull String key, long id, @Nullable Long newParentId, long version) {
         String checkedKey = Objects.requireNonNull(key, "Dictionary 键不能为空");
+
         // 排他锁使同一字典上的移动、创建和删除串行，两次并发移动不会各自通过环检查后互相成为对方的后代。
         Integer maxLevel = mapper.lockMaxLevel(checkedKey, true);
         DatabaseDictionaryOption node = mapper.selectOptionById(checkedKey, id);
@@ -422,6 +427,7 @@ public class DictionaryRepository {
         String newPath = "/" + id + "/";
         if (newParentId != null) {
             DatabaseDictionaryOption parent = requireParent(checkedKey, maxLevel, newParentId);
+
             // 新父选项的 path 以被移动选项的 path 开头，说明它是选项自身或后代。
             if (parent.path().startsWith(node.path())) {
                 throw new IllegalArgumentException("选项不能移到自身或它的后代之下");

@@ -34,12 +34,14 @@ public class PlatformSmsRecipientResolver implements SmsRecipientResolver {
     @Transactional(readOnly = true)
     public @NotNull Optional<String> resolve(@NotNull NotificationRecipient recipient) {
         NotificationRecipient checked = Objects.requireNonNull(recipient, "通知接收人不能为空");
-        if (!Account.RESOURCE_TYPE.equals(checked.type()))
+        if (!Account.RESOURCE_TYPE.equals(checked.type())) {
             return Optional.empty();
+        }
         try {
             var account = accounts.loadById(Long.parseLong(checked.id()));
-            if (account.status() != IdentityStatus.ACTIVE)
+            if (account.status() != IdentityStatus.ACTIVE) {
                 return Optional.empty();
+            }
             return profiles.find(account.principalId()).map(PlatformUserProfile::phoneNumber);
         } catch (BusinessException | IllegalArgumentException exception) {
             return Optional.empty();

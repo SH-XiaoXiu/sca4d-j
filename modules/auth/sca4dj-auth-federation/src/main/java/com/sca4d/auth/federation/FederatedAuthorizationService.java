@@ -117,8 +117,9 @@ public class FederatedAuthorizationService {
                 .queryParam("state", state)
                 .queryParam("code_challenge", challenge)
                 .queryParam("code_challenge_method", "S256");
-        if (provider.protocol() == FederatedProviderProtocol.OIDC)
+        if (provider.protocol() == FederatedProviderProtocol.OIDC) {
             builder.queryParam("nonce", nonce);
+        }
         configured.authorizationParameters().forEach(builder::queryParam);
         LOG.debug(
                 "联邦授权地址已创建 | providerCode={} purpose={} ttlSeconds={}",
@@ -152,8 +153,9 @@ public class FederatedAuthorizationService {
         if (authorization == null) {
             throw new BusinessException(FederatedErrorCode.AUTHORIZATION_UNAVAILABLE);
         }
-        if (error != null || code == null || code.isBlank())
+        if (error != null || code == null || code.isBlank()) {
             throw new BusinessException(FederatedErrorCode.AUTHORIZATION_REJECTED);
+        }
         if (!authorization.redirectUri().equals(redirectUri.toString())) {
             throw new BusinessException(FederatedErrorCode.AUTHORIZATION_REJECTED);
         }
@@ -191,10 +193,12 @@ public class FederatedAuthorizationService {
      */
     private FederatedProviderConfiguration authorizationConfiguration(FederatedProvider provider) {
         FederatedProviderConfiguration config = providers.authorizationConfiguration(provider);
-        if (config == null)
+        if (config == null) {
             throw new BusinessException(FederatedErrorCode.PROVIDER_UNAVAILABLE);
-        if (config.driver() != null)
+        }
+        if (config.driver() != null) {
             drivers.require(config.driver());
+        }
         return config;
     }
 
@@ -240,12 +244,15 @@ public class FederatedAuthorizationService {
         form.add("client_id", config.clientId());
         form.add("code_verifier", verifier);
         if (config.clientAuthentication() == FederatedClientAuthentication.CLIENT_SECRET_POST
-                && config.clientSecret() != null)
+                && config.clientSecret() != null) {
             form.add("client_secret", config.clientSecret());
+        }
+
         // 签名凭据由 Driver 即时签发；Provider 没有选择 Driver 时无法签发，按配置无效处理。
         if (config.clientAuthentication() == FederatedClientAuthentication.CLIENT_SECRET_SIGNED_JWT) {
-            if (config.driver() == null)
+            if (config.driver() == null) {
                 throw new BusinessException(FederatedErrorCode.CONFIGURATION_INVALID);
+            }
             LOG.trace("使用 Driver 签发 client_secret | driver={}", config.driver());
             form.add("client_secret", drivers.require(config.driver()).clientSecret(config));
         }
@@ -261,11 +268,13 @@ public class FederatedAuthorizationService {
         }
         try {
             String body = request.body(form).retrieve().body(String.class);
-            if (body == null || body.length() > MAX_RESPONSE_BYTES)
+            if (body == null || body.length() > MAX_RESPONSE_BYTES) {
                 throw new IllegalStateException("Token 响应过大");
+            }
             JsonNode json = mapper.readTree(body);
-            if (json.path("error").isTextual() || !json.path("access_token").isTextual())
+            if (json.path("error").isTextual() || !json.path("access_token").isTextual()) {
                 throw new BusinessException(FederatedErrorCode.AUTHORIZATION_REJECTED);
+            }
             return json;
         } catch (BusinessException exception) {
             throw exception;
@@ -291,8 +300,9 @@ public class FederatedAuthorizationService {
             JsonNode profile = mapper.valueToTree(claims.toJSONObject());
             if (discovery.userInfoEndpoint != null) {
                 JsonNode userInfo = readUserInfo(discovery.userInfoEndpoint, token.path("access_token").asText());
-                if (!claims.getSubject().getValue().equals(userInfo.path("sub").asText()))
+                if (!claims.getSubject().getValue().equals(userInfo.path("sub").asText())) {
                     throw new BusinessException(FederatedErrorCode.PROFILE_INVALID);
+                }
                 profile = mergeProfile(claims.toJSONObject(), userInfo);
             }
             return config.driver() == null ? oidcProfile(config.issuer(), profile) : driverProfile(config, profile);
@@ -308,12 +318,14 @@ public class FederatedAuthorizationService {
     /** 使用配置的字段映射读取 OAuth2 UserInfo，并转换为统一外部资料。 */
     private FederatedProfile oauth2Profile(FederatedProviderConfiguration config, JsonNode token) {
         JsonNode profile = readUserInfo(config.userInfoEndpoint(), token.path("access_token").asText());
-        if (config.driver() != null)
+        if (config.driver() != null) {
             return driverProfile(config, profile);
+        }
         String subjectPath = config.profileMapping().get("subject");
         String subject = scalar(profile, subjectPath);
-        if (subject == null)
+        if (subject == null) {
             throw new BusinessException(FederatedErrorCode.PROFILE_INVALID);
+        }
         return new FederatedProfile(
                 null,
                 subject,
@@ -332,8 +344,9 @@ public class FederatedAuthorizationService {
     /** 从已经验证签名、受众和 nonce 的 OIDC Claims 转换统一外部资料。 */
     private FederatedProfile oidcProfile(String issuer, JsonNode json) {
         String subject = scalar(json, "$.sub");
-        if (subject == null)
+        if (subject == null) {
             throw new BusinessException(FederatedErrorCode.PROFILE_INVALID);
+        }
         String email = scalar(json, "$.email");
         return new FederatedProfile(
                 issuer,
@@ -352,8 +365,9 @@ public class FederatedAuthorizationService {
                     .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
                     .retrieve()
                     .body(String.class);
-            if (body == null || body.length() > MAX_RESPONSE_BYTES)
+            if (body == null || body.length() > MAX_RESPONSE_BYTES) {
                 throw new IllegalStateException("Profile 响应过大");
+            }
             return mapper.readTree(body);
         } catch (Exception exception) {
             throw new BusinessException(FederatedErrorCode.UPSTREAM_FAILED, exception);
@@ -364,8 +378,9 @@ public class FederatedAuthorizationService {
     private String get(String endpoint) {
         try {
             String body = restClient.get().uri(URI.create(endpoint)).retrieve().body(String.class);
-            if (body == null || body.length() > MAX_RESPONSE_BYTES)
+            if (body == null || body.length() > MAX_RESPONSE_BYTES) {
                 throw new IllegalStateException("上游响应过大");
+            }
             return body;
         } catch (BusinessException exception) {
             throw exception;
@@ -388,8 +403,9 @@ public class FederatedAuthorizationService {
     /** 读取 Discovery 必填文本字段，缺失时中止当前上游请求。 */
     private static String required(JsonNode node, String field) {
         String value = text(node, field);
-        if (value == null)
+        if (value == null) {
             throw new IllegalArgumentException("Discovery 缺少 " + field);
+        }
         return value;
     }
 
@@ -401,15 +417,17 @@ public class FederatedAuthorizationService {
 
     /** 按受限点分路径读取 JSON 标量，不执行表达式或数组访问。 */
     private static String scalar(JsonNode root, String path) {
-        if (path == null)
+        if (path == null) {
             return null;
+        }
         String current = path.startsWith("$.") ? path.substring(2) : path;
         JsonNode node = root;
         for (String part : current.split("\\.")) {
             node = node == null ? null : node.get(part);
         }
-        if (node == null || node.isNull() || !node.isValueNode())
+        if (node == null || node.isNull() || !node.isValueNode()) {
             return null;
+        }
         return node.asText();
     }
 

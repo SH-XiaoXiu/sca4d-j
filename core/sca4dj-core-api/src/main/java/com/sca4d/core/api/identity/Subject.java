@@ -30,8 +30,9 @@ public final class Subject {
      * @param id 数据库已确认的 SYSTEM Subject ID
      */
     public static void configureSystemId(long id) {
-        if (id <= 0)
+        if (id <= 0) {
             throw new IllegalArgumentException("SYSTEM Subject ID 必须为正数");
+        }
         synchronized (SYSTEM_ID_LOCK) {
             if (SYSTEM.id != 1 && SYSTEM.id != id) {
                 throw new IllegalStateException("SYSTEM Subject ID 不能在运行中改变");

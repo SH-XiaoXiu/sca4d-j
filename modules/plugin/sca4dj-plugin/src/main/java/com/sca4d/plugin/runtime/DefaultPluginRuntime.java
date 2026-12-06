@@ -155,6 +155,7 @@ public class DefaultPluginRuntime<C> implements PluginRuntime {
             } finally {
                 lock.unlock();
             }
+
             // 固定活动构件后再复制，管理锁阻止它在重载读取期间被其他更新释放。
             return installGeneration(artifact, drainTimeout, id);
         } finally {
@@ -192,6 +193,7 @@ public class DefaultPluginRuntime<C> implements PluginRuntime {
                         digest.update(buffer, 0, count);
                     }
                 }
+
                 // App 解释资源字段并提供独立配置；框架不规定 YAML 路径或元信息的键。
                 PluginConfigurationSnapshot<C> configured = Objects.requireNonNull(
                         reloadedId == null ? configuration.load(copy) : configuration.reload(copy),
@@ -209,6 +211,7 @@ public class DefaultPluginRuntime<C> implements PluginRuntime {
                     throw new IllegalArgumentException("App 插件配置类型与声明不一致");
                 }
                 checkSharedValue(configured.values(), Collections.newSetFromMap(new IdentityHashMap<>()));
+
                 // 在创建加载器前核对插件身份和 API 版本，避免不兼容入口执行初始化。
                 if (!loader.supportsVersion(descriptor.version(), "*")
                         || !api.equals(descriptor.api())
@@ -216,6 +219,7 @@ public class DefaultPluginRuntime<C> implements PluginRuntime {
                     throw new IllegalArgumentException("插件 App API 或版本不兼容");
                 }
                 LOG.trace("App 插件配置已读取 | plugin={} reload={}", descriptor.id(), reloadedId != null);
+
                 // 候选在独立加载器中登记实现；此时调用目录仍使用旧代次。
                 LoadedPlugin loaded = loader.load(copy, descriptor, entryBase, sharedClasses);
                 candidate.loaded = loaded;
@@ -258,6 +262,7 @@ public class DefaultPluginRuntime<C> implements PluginRuntime {
                         descriptor.id(),
                         descriptor.version(),
                         candidate.number);
+
                 // 新调用已经使用候选；等待旧租用结束不会阻塞新调用，也不会撤销发布结果。
                 if (previous != null) {
                     drain(previous, drainTimeout);
@@ -324,6 +329,7 @@ public class DefaultPluginRuntime<C> implements PluginRuntime {
             if (closed) {
                 throw new PluginUnavailableException("插件运行机制已关闭");
             }
+
             // 在同一把锁下保存目录并增加使用计数，旧代次不能在快照建立期间被释放。
             Frame frame = new Frame(snapshot(null), Thread.currentThread());
             frame.generations.forEach(generation -> generation.uses++);
@@ -359,6 +365,7 @@ public class DefaultPluginRuntime<C> implements PluginRuntime {
                         signature.nullableParameters().get(index));
                 checkSharedValue(arguments[index], Collections.newSetFromMap(new IdentityHashMap<>()));
             }
+
             // 在原线程调用目标对象，临时切换 TCCL；异常和正常返回都恢复宿主线程状态。
             ClassLoader before = Thread.currentThread().getContextClassLoader();
             try {
@@ -369,6 +376,7 @@ public class DefaultPluginRuntime<C> implements PluginRuntime {
                 }
                 LOG.trace("公开操作开始调用 | target={} operation={}", target, operation);
                 Object result = owned.binding.operations().get(operation).invoke(arguments);
+
                 // 返回前检查类型来源，防止插件私有对象被宿主保存并阻止旧加载器释放。
                 if (signature.resultType() != void.class) {
                     checkValue(signature.resultType(), result, signature.nullableResult());
@@ -508,6 +516,7 @@ public class DefaultPluginRuntime<C> implements PluginRuntime {
         } finally {
             lock.unlock();
         }
+
         // 任一卸载回调失败仍继续释放其余资源，最后只保留不持有实现对象的失败状态。
         Throwable exception = releaseResources(generation);
         String failure = exception == null ? null : exception.getClass().getName();
@@ -561,28 +570,31 @@ public class DefaultPluginRuntime<C> implements PluginRuntime {
         try {
             configuration.unload(Objects.requireNonNull(generation.configuration));
         } catch (Throwable exception) {
-            if (failure == null)
+            if (failure == null) {
                 failure = exception;
-            else if (failure != exception)
+            } else if (failure != exception) {
                 failure.addSuppressed(exception);
+            }
         }
         if (loaded != null) {
             try {
                 loaded.close();
             } catch (Throwable exception) {
-                if (failure == null)
+                if (failure == null) {
                     failure = exception;
-                else if (failure != exception)
+                } else if (failure != exception) {
                     failure.addSuppressed(exception);
+                }
             }
         }
         try {
             Files.deleteIfExists(generation.artifact);
         } catch (Throwable exception) {
-            if (failure == null)
+            if (failure == null) {
                 failure = exception;
-            else if (failure != exception)
+            } else if (failure != exception) {
                 failure.addSuppressed(exception);
+            }
         }
         generation.bindings.clear();
         generation.loaded = null;
@@ -633,17 +645,21 @@ public class DefaultPluginRuntime<C> implements PluginRuntime {
     /** 禁止私有实现对象逃出调用范围，容器元素也必须属于平台或共享类型。 */
     private void checkSharedValue(Object value, Set<Object> visited) {
         // 用对象身份去重，允许循环容器；检查容器中的实际值，而不只检查擦除后的签名。
-        if (value == null || !visited.add(value))
+        if (value == null || !visited.add(value)) {
             return;
+        }
         Class<?> type = value.getClass();
         if (type.isArray()) {
-            if (type.getComponentType().isPrimitive())
+            if (type.getComponentType().isPrimitive()) {
                 return;
-            for (int index = 0; index < Array.getLength(value); index++)
+            }
+            for (int index = 0; index < Array.getLength(value); index++) {
                 checkSharedValue(Array.get(value, index), visited);
+            }
             return;
         }
         ClassLoader defining = type.getClassLoader();
+
         // 类名相同不代表 Java 类型相同，共享类型必须是宿主加载器提供的同一个 Class。
         if (defining != null && defining != ClassLoader.getPlatformClassLoader()) {
             if (!sharedClasses.contains(type.getName())) {
@@ -657,15 +673,18 @@ public class DefaultPluginRuntime<C> implements PluginRuntime {
                 throw new IllegalArgumentException("共享类型不存在", failure);
             }
         }
-        if (value instanceof Collection<?> collection)
+        if (value instanceof Collection<?> collection) {
             collection.forEach(item -> checkSharedValue(item, visited));
-        if (value instanceof Map<?, ?> map)
+        }
+        if (value instanceof Map<?, ?> map) {
             map.forEach((key, item) -> {
                 checkSharedValue(key, visited);
                 checkSharedValue(item, visited);
             });
-        if (value instanceof Optional<?> optional)
+        }
+        if (value instanceof Optional<?> optional) {
             optional.ifPresent(item -> checkSharedValue(item, visited));
+        }
         if (value instanceof Class<?> represented
                 && represented.getClassLoader() != null
                 && represented.getClassLoader() != ClassLoader.getPlatformClassLoader()
@@ -741,6 +760,7 @@ public class DefaultPluginRuntime<C> implements PluginRuntime {
                 }
                 ApiBinding binding = contract.bind(implementation, key);
                 validateBinding(binding, ApiKind.EXTENSION);
+
                 // 在发布前发现旧 API 编译出的缺失方法，避免业务首次调用才出现链接错误。
                 for (var method : contract.type().getMethods()) {
                     try {
@@ -775,8 +795,9 @@ public class DefaultPluginRuntime<C> implements PluginRuntime {
         private Frame(Map<ApiTarget, OwnedBinding> bindings, Thread thread) {
             this.bindings = Map.copyOf(bindings);
             bindings.values().forEach(binding -> {
-                if (binding.owner != null)
+                if (binding.owner != null) {
                     generations.add(binding.owner);
+                }
             });
             this.thread = thread;
         }
@@ -797,12 +818,15 @@ public class DefaultPluginRuntime<C> implements PluginRuntime {
             if (Thread.currentThread() != frame.thread) {
                 throw new IllegalStateException("插件作用域必须在原线程关闭");
             }
-            if (released)
+            if (released) {
                 return;
+            }
             released = true;
-            if (--frame.depth != 0)
+            if (--frame.depth != 0) {
                 return;
+            }
             scope.remove();
+
             // 先解除线程和快照引用，再减少租用计数；旧代次清理不会留下当前范围的强引用。
             List<Generation> owners = List.copyOf(frame.generations);
             lock.lock();

@@ -35,13 +35,15 @@ public class MqttUplinkRoute {
         int found = -1;
         for (int index = 0; index < levels.length; index++) {
             if ("+".equals(levels[index])) {
-                if (found >= 0)
+                if (found >= 0) {
                     throw new IllegalArgumentException("存在多个 + 时必须明确设备身份 level");
+                }
                 found = index;
             }
         }
-        if (found < 0)
+        if (found < 0) {
             throw new IllegalArgumentException("上行 Topic Filter 必须包含设备身份的 + level");
+        }
         return new MqttUplinkRoute(checked, found);
     }
 

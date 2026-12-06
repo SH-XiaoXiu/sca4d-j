@@ -40,9 +40,9 @@ public class SystemPrincipal implements Principal {
     @Override
     public boolean equals(Object other) {
         return this == other
-                || other instanceof SystemPrincipal principal
+                || (other instanceof SystemPrincipal principal
                         && id == principal.id
-                        && code.equals(principal.code);
+                        && code.equals(principal.code));
     }
 
     @Override

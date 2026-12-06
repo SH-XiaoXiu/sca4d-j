@@ -70,7 +70,7 @@ public class LogMark {
 
         @Override
         public boolean equals(Object other) {
-            return this == other || other instanceof Marker marker && name.equals(marker.getName());
+            return this == other || (other instanceof Marker marker && name.equals(marker.getName()));
         }
 
         @Override

@@ -111,8 +111,9 @@ class AclServiceTest {
                 @NotNull TreeCode t,
                 @NotNull String id,
                 @NotNull Action a) {
-            if (!allows(p, t, id, a))
+            if (!allows(p, t, id, a)) {
                 entries.add(new AclEntry(p, t, id, a));
+            }
         }
 
         @Override
