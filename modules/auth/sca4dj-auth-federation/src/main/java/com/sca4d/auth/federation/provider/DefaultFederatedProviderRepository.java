@@ -1,5 +1,6 @@
 package com.sca4d.auth.federation.provider;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sca4d.auth.federation.FederatedErrorCode;
@@ -8,13 +9,16 @@ import com.sca4d.auth.federation.FederatedProviderConfiguration;
 import com.sca4d.auth.federation.FederatedProviderStatus;
 import com.sca4d.auth.federation.FederatedSecretCryptography;
 import com.sca4d.auth.federation.FederatedUnlinkedIdentityAction;
+import com.sca4d.auth.federation.exception.AuthFederationException;
 import com.sca4d.auth.federation.provider.mapper.ProviderMapper;
 import com.sca4d.auth.federation.provider.mapper.ProviderSettingsState;
 import com.sca4d.auth.federation.provider.mapper.ProviderState;
 import com.sca4d.core.api.concurrent.VersionCondition;
 import com.sca4d.core.api.concurrent.VersionConditions;
 import com.sca4d.core.api.data.DataOps;
-import com.sca4d.core.api.error.BusinessException;
+import com.sca4d.core.api.error.exception.BusinessException;
+import com.sca4d.core.api.name.NameFormat;
+import com.sca4d.core.api.name.code.TreeCode;
 import com.sca4d.core.api.persistence.AffectedRowCounts;
 import com.sca4d.core.api.persistence.AffectedRows;
 import com.sca4d.core.api.persistence.Patch;
@@ -81,11 +85,11 @@ public class DefaultFederatedProviderRepository implements FederatedProviderRepo
         try {
             mapper.insert(
                     checked.code(),
-                    checked.protocol().name(),
-                    checked.status().name(),
+                    checked.protocol(),
+                    checked.status(),
                     checked.loginPageVisible(),
                     checked.displayOrder(),
-                    checked.unlinkedIdentityAction().name(),
+                    checked.unlinkedIdentityAction(),
                     checked.autoLinkVerifiedEmail(),
                     json(checked.i18n()),
                     checked.iconReference());
@@ -185,6 +189,8 @@ public class DefaultFederatedProviderRepository implements FederatedProviderRepo
                 mapper.updateConfigurationVersion(current.id(), condition.expected()),
                 condition.whenZero(),
                 "联邦 Provider");
+
+        // 未提交新的 Client Secret 时沿用已保存的 Secret，并用当前密钥重新加密；之后删除旧协议配置行，再写入新配置行。
         FederatedProviderConfiguration old = checked.clientSecret() == null
                 ? authorizationConfiguration(current)
                 : null;
@@ -210,10 +216,11 @@ public class DefaultFederatedProviderRepository implements FederatedProviderRepo
                         checked.tokenEndpoint(),
                         checked.userInfoEndpoint(),
                         checked.jwksEndpoint(),
-                        checked.clientAuthentication().name(),
+                        checked.clientAuthentication(),
                         json(checked.scopes()),
                         json(checked.profileMapping()),
-                        json(checked.authorizationParameters())),
+                        json(checked.authorizationParameters()),
+                        checked.driver() == null ? null : checked.driver().format(NameFormat.COLON)),
                 ZeroRowPolicy.ERROR,
                 "保存联邦 Provider 协议配置");
         return findByCode(checkedCode)
@@ -248,6 +255,7 @@ public class DefaultFederatedProviderRepository implements FederatedProviderRepo
                 readList(state.scopes()),
                 readMap(state.profileMapping()),
                 readMap(state.authorizationParameters()),
+                readDriver(state.driver()),
                 ciphertext != null);
     }
 
@@ -266,8 +274,8 @@ public class DefaultFederatedProviderRepository implements FederatedProviderRepo
                     readI18n(state.i18n()),
                     state.iconReference(),
                     state.version());
-        } catch (Exception exception) {
-            throw new IllegalStateException("联邦 Provider 多语言字段损坏", exception);
+        } catch (RuntimeException exception) {
+            throw new AuthFederationException("联邦 Provider 多语言字段损坏", exception);
         }
     }
 
@@ -280,13 +288,25 @@ public class DefaultFederatedProviderRepository implements FederatedProviderRepo
         }
     }
 
+    /** 读取冒号文本形式的 Driver 编码；空值表示没有 Driver。 */
+    private @Nullable TreeCode readDriver(@Nullable String value) {
+        if (value == null) {
+            return null;
+        }
+        try {
+            return TreeCode.ofColon(value);
+        } catch (IllegalArgumentException exception) {
+            throw new AuthFederationException("联邦 Provider 的 Driver 编码损坏", exception);
+        }
+    }
+
     /** 读取 JSON 数组形式的 OAuth2 scope 列表。 */
     private @NotNull List<String> readList(String value) {
         try {
             return objectMapper.readValue(value, new TypeReference<>() {
             });
-        } catch (Exception exception) {
-            throw new IllegalStateException("联邦 Provider 作用域数据损坏", exception);
+        } catch (JsonProcessingException exception) {
+            throw new AuthFederationException("联邦 Provider 作用域数据损坏", exception);
         }
     }
 

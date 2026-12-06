@@ -4,12 +4,14 @@ import com.sca4d.core.api.concurrent.Version;
 import com.sca4d.core.api.id.Id;
 import com.sca4d.core.api.name.code.TreeCode;
 import com.sca4d.notification.inbox.InboxMessage;
+import com.sca4d.notification.inbox.InboxReceipt;
 import org.apache.ibatis.annotations.Param;
 import org.jetbrains.annotations.CheckReturnValue;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -26,6 +28,10 @@ public interface InboxMessageMapper {
             @Param("accountId") long accountId,
             @Param("beforeId") @Nullable Long beforeId,
             @Param("limit") int limit);
+
+    /** @return 给定消息的收件时间与已读时间，不返回消息内容 */
+    @NotNull
+    List<InboxReceipt> selectReceipts(@Param("ids") @NotNull Collection<Long> ids);
 
     /**
      * @return 指定 Account 的未读数量

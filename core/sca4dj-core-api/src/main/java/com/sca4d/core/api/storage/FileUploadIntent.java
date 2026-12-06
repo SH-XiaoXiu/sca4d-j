@@ -38,8 +38,9 @@ public class FileUploadIntent {
             throw new IllegalArgumentException("文件媒体类型格式无效");
         }
         this.contentType = checkedContentType.toLowerCase(Locale.ROOT);
-        if (sizeBytes <= 0)
+        if (sizeBytes <= 0) {
             throw new IllegalArgumentException("文件字节数必须为正数");
+        }
         this.sizeBytes = sizeBytes;
     }
 
@@ -82,8 +83,9 @@ public class FileUploadIntent {
     /** 校验并返回去除首尾空白后的必填文本。 */
     private static @NotNull String required(@NotNull String value, int maxLength, @NotNull String name) {
         String checked = Objects.requireNonNull(value, name + "不能为空").trim();
-        if (checked.isEmpty() || checked.length() > maxLength)
+        if (checked.isEmpty() || checked.length() > maxLength) {
             throw new IllegalArgumentException(name + "长度必须在 1 到 " + maxLength + " 之间");
+        }
         return checked;
     }
 }

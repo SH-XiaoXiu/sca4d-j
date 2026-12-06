@@ -196,11 +196,12 @@ class Sca4dApplicationStartupIntegrationTest {
         assertThat(defaultSqlSessionFactory).isNotSameAs(historySqlSessionFactory);
         assertThat(defaultSqlSessionTemplate).isNotSameAs(historySqlSessionTemplate);
 
-        assertThat(defaultFlyway.info().applied()).hasSize(2);
-        assertThat(defaultFlyway.info().current().getVersion().getVersion()).isEqualTo("2");
+        assertThat(defaultFlyway.info().applied()).hasSize(7);
+        assertThat(defaultFlyway.info().current().getVersion().getVersion()).isEqualTo("7");
         assertThat(historyFlyway.info().applied()).hasSize(1);
         assertThat(historyFlyway.info().current().getVersion().getVersion()).isEqualTo("1");
         assertThat(settingMapper.select(TreeCode.of("SYSTEM"), "1", List.of("startup.integration.missing"))).isEmpty();
+
         // 直接调用 Mapper 时显式选择历史库，生产代码由 @DS 在服务边界选择。
         DynamicDataSourceContextHolder.push(IotTimescale.DATASOURCE);
         try {
@@ -292,13 +293,27 @@ class Sca4dApplicationStartupIntegrationTest {
         String dictionaryKey = "startup.integration.dictionary";
         LocalizedFields dictionaryI18n = LocalizedFields.of(
                 Map.of(Locale.SIMPLIFIED_CHINESE, Map.of("label", "就绪")));
-        assertThat(dictionaryMapper.insertDictionary(dictionaryKey, "Startup dictionary", true, 10)).isOne();
+        assertThat(
+                dictionaryMapper.insertDictionary(
+                        9_300_001L,
+                        dictionaryKey,
+                        "Startup dictionary",
+                        LocalizedFields.of(Map.of()),
+                        1,
+                        true,
+                        10))
+                .isOne();
         assertThat(
                 dictionaryMapper.insertOption(
                         dictionaryKey,
+                        9_300_002L,
                         "ready",
                         "Ready",
                         dictionaryI18n,
+                        null,
+                        1,
+                        "/9300002/",
+                        false,
                         true,
                         20))
                 .isOne();

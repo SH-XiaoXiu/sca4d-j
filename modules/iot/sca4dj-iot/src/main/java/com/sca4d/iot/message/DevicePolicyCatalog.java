@@ -34,8 +34,9 @@ public class DevicePolicyCatalog {
     /** @param code 规范化策略 code @return 匹配 ACK 策略 @throws IllegalArgumentException 没有登记时抛出 */
     public @NotNull AcknowledgementPolicy acknowledgement(@NotNull TreeCode code) {
         AcknowledgementPolicy policy = acknowledgements.get(code);
-        if (policy == null)
+        if (policy == null) {
             throw new IllegalArgumentException("ACK 策略未登记: " + code);
+        }
         return policy;
     }
 
@@ -47,8 +48,9 @@ public class DevicePolicyCatalog {
     /** @param code 规范化策略 code @return 匹配 retry 策略 @throws IllegalArgumentException 没有登记时抛出 */
     public @NotNull RetryPolicy retry(@NotNull TreeCode code) {
         RetryPolicy policy = retries.get(code);
-        if (policy == null)
+        if (policy == null) {
             throw new IllegalArgumentException("retry 策略未登记: " + code);
+        }
         return policy;
     }
 

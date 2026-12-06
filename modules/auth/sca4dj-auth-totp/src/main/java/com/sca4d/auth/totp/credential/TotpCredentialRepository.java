@@ -4,7 +4,7 @@ import com.sca4d.auth.totp.TotpErrorCode;
 import com.sca4d.auth.totp.credential.mapper.TotpCredentialMapper;
 import com.sca4d.auth.totp.credential.mapper.TotpCredentialState;
 import com.sca4d.core.api.concurrent.Version;
-import com.sca4d.core.api.error.BusinessException;
+import com.sca4d.core.api.error.exception.BusinessException;
 import com.sca4d.core.api.persistence.AffectedRowCounts;
 import com.sca4d.core.api.persistence.AffectedRows;
 import com.sca4d.core.api.persistence.ZeroRowPolicy;
@@ -54,6 +54,7 @@ public class TotpCredentialRepository {
      * @param secret 加密后的 TOTP 共享密钥
      * @param acceptedStep 激活时接受的验证码时间步
      * @return 新建的 TOTP 凭据
+     * @throws BusinessException 账号已经存在 TOTP 凭据时抛出 CREDENTIAL_EXISTS
      */
     @Transactional
     public @NotNull TotpCredential create(

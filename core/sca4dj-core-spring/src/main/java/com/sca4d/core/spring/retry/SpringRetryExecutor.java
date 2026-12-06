@@ -3,10 +3,10 @@ package com.sca4d.core.spring.retry;
 import com.sca4d.core.api.retry.RetryContext;
 import com.sca4d.core.api.retry.RetryDecision;
 import com.sca4d.core.api.retry.RetryExecutor;
-import com.sca4d.core.api.retry.RetryInterruptedException;
 import com.sca4d.core.api.retry.RetryListener;
 import com.sca4d.core.api.retry.RetryOperation;
 import com.sca4d.core.api.retry.RetryPolicy;
+import com.sca4d.core.api.retry.exception.RetryInterruptedException;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -23,7 +23,7 @@ import java.util.Objects;
 import java.util.concurrent.CancellationException;
 
 /**
- * 使用 Spring Retry 执行同步重试，共同策略是次数和退避判断的唯一来源。
+ * 使用 Spring Retry 的重试循环执行同步操作；是否重试和等待时间由每次失败后的 `RetryPolicy` 决定。
  */
 public class SpringRetryExecutor implements RetryExecutor {
     private static final Logger LOG = LoggerFactory.getLogger(SpringRetryExecutor.class);
@@ -37,6 +37,11 @@ public class SpringRetryExecutor implements RetryExecutor {
         this(Thread::sleep);
     }
 
+    /**
+     * 创建使用指定等待实现的执行器，默认构造器传入 `Thread.sleep`。
+     *
+     * @param sleeper 等待退避时间的实现，不能为空
+     */
     SpringRetryExecutor(Sleeper sleeper) {
         this.sleeper = Objects.requireNonNull(sleeper);
     }
@@ -49,6 +54,7 @@ public class SpringRetryExecutor implements RetryExecutor {
         Objects.requireNonNull(policy, "重试策略不能为空");
         Objects.requireNonNull(operation, "重试操作不能为空");
         Objects.requireNonNull(listener, "重试监听器不能为空");
+
         // 每次执行独立创建 Spring 上下文，规则对象可在调用间共享。
         RetryTemplate template = new RetryTemplate();
         template.setRetryPolicy(new org.springframework.retry.RetryPolicy() {
@@ -56,7 +62,7 @@ public class SpringRetryExecutor implements RetryExecutor {
             public boolean canRetry(org.springframework.retry.RetryContext context) {
                 Attempt state = (Attempt) context;
                 RetryDecision decision = state.decision;
-                return state.attempt == 0 || decision != null && decision.retrying();
+                return state.attempt == 0 || (decision != null && decision.retrying());
             }
 
             @Override
@@ -78,12 +84,14 @@ public class SpringRetryExecutor implements RetryExecutor {
                 if (throwable instanceof Error
                         || throwable instanceof CancellationException
                         || throwable instanceof RetryInterruptedException
-                        || Thread.currentThread().isInterrupted())
+                        || Thread.currentThread().isInterrupted()) {
                     return;
+                }
                 if (throwable instanceof InterruptedException) {
                     Thread.currentThread().interrupt();
                     return;
                 }
+
                 // Spring 会反复询问 canRetry，每次失败只在此处计算一次决定。
                 RetryDecision decision = Objects.requireNonNull(policy.evaluate(failure), "重试策略不能返回 null");
                 state.decision = decision;

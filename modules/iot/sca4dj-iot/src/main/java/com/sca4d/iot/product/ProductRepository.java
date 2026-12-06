@@ -3,8 +3,8 @@ package com.sca4d.iot.product;
 import com.sca4d.core.api.name.code.TreeCode;
 import com.sca4d.core.api.persistence.AffectedRowCounts;
 import com.sca4d.core.api.persistence.AffectedRows;
-import com.sca4d.core.api.persistence.AffectedRowsMismatchException;
 import com.sca4d.core.api.persistence.ZeroRowPolicy;
+import com.sca4d.core.api.persistence.exception.AffectedRowsMismatchException;
 import com.sca4d.core.api.query.Page;
 import com.sca4d.core.api.query.PageRequest;
 import com.sca4d.core.spring.persistence.batch.SqlBatches;
@@ -226,6 +226,7 @@ public class ProductRepository {
             protocols.computeIfAbsent(state.productId(), ignored -> new ArrayList<>())
                     .add(state.protocolCode());
         }
+
         // 按标量查询的原顺序组装 Product，缺少关联行时使用空集合。
         return checked.stream()
                 .map(

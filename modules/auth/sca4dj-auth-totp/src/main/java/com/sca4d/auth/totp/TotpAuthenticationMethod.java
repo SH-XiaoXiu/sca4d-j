@@ -9,7 +9,7 @@ import com.sca4d.core.api.authentication.Authentication;
 import com.sca4d.core.api.authentication.AuthenticationFactorKind;
 import com.sca4d.core.api.authentication.AuthenticationMethod;
 import com.sca4d.core.api.authentication.VerifiedAuthentication;
-import com.sca4d.core.api.error.BusinessException;
+import com.sca4d.core.api.error.exception.BusinessException;
 import com.sca4d.core.api.identity.Account;
 import com.sca4d.core.api.name.code.TreeCode;
 import com.sca4d.core.api.security.SecretKeyring;
@@ -108,10 +108,12 @@ public class TotpAuthenticationMethod implements AuthenticationMethod<TotpProof>
         if (credential == null) {
             throw new BusinessException(TotpErrorCode.CODE_REJECTED);
         }
+
         // Secret 只在本次调用的内存中解密；日志、验证结果和认证尝试都不保存明文。
         String secret = secrets.decrypt(credentialPurpose(account.accountId()), credential.secret());
         Instant authenticatedAt = clock.instant();
         OptionalLong matched = verifier.matchStep(secret, proof.code(), authenticatedAt);
+
         // 同一条 SQL 同时检查凭据版本和 lastAcceptedStep。当前时间步可重复使用，更旧时间步被跨实例拒绝。
         // 对验证码错误、过时验证码和并发替换返回相同业务错误，避免泄露凭据状态。
         if (matched.isEmpty()
@@ -130,6 +132,7 @@ public class TotpAuthenticationMethod implements AuthenticationMethod<TotpProof>
     @Override
     public void verifyCurrent(@NotNull Account account, @NotNull VerifiedAuthentication authentication) {
         TotpCredential credential = credentials.findByAccountId(account.accountId());
+
         // 验证结果只引用 Account 与版本；凭据替换或删除会使尚未消费的认证尝试立即失效。
         if (credential == null
                 || !Long.toString(account.accountId()).equals(authentication.reference())

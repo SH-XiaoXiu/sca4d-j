@@ -91,7 +91,9 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public class </span><span class="element-name type-name-label">InboxService</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">查询和修改 Account 站内信，并在提交后提示在线客户端刷新。</div>
+<div class="block">查询和修改 Account 站内信，并在提交后提示在线客户端刷新。
+
+ <p>应用未装配实时推送时，站内信和已读状态仍然保存，客户端可重新读取收件箱。</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -121,7 +123,7 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.sca4d.notification.inbox.InboxRepository,com.sca4d.core.api.webrealtime.WebRealtimePublisher,java.time.Clock)" class="member-name-link">InboxService</a><wbr>(@NotNull <a href="InboxRepository.html" title="class in com.sca4d.notification.inbox">InboxRepository</a>&nbsp;repository,
- @NotNull com.sca4d.core.api.webrealtime.WebRealtimePublisher&nbsp;realtime,
+ @Nullable com.sca4d.core.api.webrealtime.WebRealtimePublisher&nbsp;realtime,
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Clock.html" title="class or interface in java.time" class="external-link">Clock</a>&nbsp;clock)</code></div>
 <div class="col-last even-row-color">
 <div class="block">创建站内信查询和已读服务。</div>
@@ -157,9 +159,14 @@ loadScripts(document, 'script');</script>
  <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&nbsp;beforeId,
  int&nbsp;limit)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>long</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#unreadCount(long)" class="member-name-link">unreadCount</a><wbr>(long&nbsp;accountId)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="InboxReceipt.html" title="class in com.sca4d.notification.inbox">InboxReceipt</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#receipts(java.util.Collection)" class="member-name-link">receipts</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&gt;&nbsp;messageIds)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">按调用方持有的通知消息标识查询已写入收件箱的记录；无需加载标题、正文及模板。</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>long</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#unreadCount(long)" class="member-name-link">unreadCount</a><wbr>(long&nbsp;accountId)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -198,8 +205,8 @@ loadScripts(document, 'script');</script>
 <h3>InboxService</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">InboxService</span><wbr><span class="parameters">(@NotNull
  @NotNull <a href="InboxRepository.html" title="class in com.sca4d.notification.inbox">InboxRepository</a>&nbsp;repository,
- @NotNull
- @NotNull com.sca4d.core.api.webrealtime.WebRealtimePublisher&nbsp;realtime,
+ @Nullable
+ @Nullable com.sca4d.core.api.webrealtime.WebRealtimePublisher&nbsp;realtime,
  @NotNull
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Clock.html" title="class or interface in java.time" class="external-link">Clock</a>&nbsp;clock)</span></div>
 <div class="block">创建站内信查询和已读服务。</div>
@@ -224,6 +231,22 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>指定 Account 的站内信页</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="receipts(java.util.Collection)">
+<h3>receipts</h3>
+<div class="member-signature"><span class="annotations">@Transactional(readOnly=true)
+@NotNull
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type">@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="InboxReceipt.html" title="class in com.sca4d.notification.inbox">InboxReceipt</a>&gt;</span>&nbsp;<span class="element-name">receipts</span><wbr><span class="parameters">(@NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&gt;&nbsp;messageIds)</span></div>
+<div class="block">按调用方持有的通知消息标识查询已写入收件箱的记录；无需加载标题、正文及模板。</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>messageIds</code> - 原始通知消息标识，调用方须先按其业务范围限制</dd>
+<dt>Returns:</dt>
+<dd>已写入的回执，同一个原始消息若分别写入多个账号则分别返回</dd>
 </dl>
 </section>
 </li>

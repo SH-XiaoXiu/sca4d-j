@@ -7,7 +7,7 @@ import com.sca4d.auth.sharedsecret.IssuedSharedSecret;
 import com.sca4d.auth.sharedsecret.SharedSecretAuthenticationMethod;
 import com.sca4d.auth.x509.X509AuthenticationMethod;
 import com.sca4d.auth.x509.X509CredentialRegistration;
-import com.sca4d.core.api.error.BusinessException;
+import com.sca4d.core.api.error.exception.BusinessException;
 import com.sca4d.core.api.identity.Account;
 import com.sca4d.core.api.identity.RealmKey;
 import com.sca4d.iam.identity.IdentityService;
@@ -31,7 +31,7 @@ import java.util.Set;
 public class DeviceCredentialService {
 
     /** Sca4d Server 的 Device Account 固定认证域。 */
-    public static final @NotNull RealmKey DEVICE_REALM = new RealmKey("iot-device");
+    public static final @NotNull RealmKey DEVICE_REALM = new RealmKey("DEVICE");
 
     /** 不需要 Device Account 的匿名接入方式。 */
     public static final @NotNull DeviceAccessMethod ANONYMOUS = DeviceAccessMethod.anonymous();

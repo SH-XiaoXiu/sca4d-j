@@ -22,6 +22,8 @@ import com.sca4d.iot.api.connection.DeviceConnectionQueryService;
 import com.sca4d.iot.api.connection.DeviceOnlinePolicy;
 import com.sca4d.iot.api.history.DeviceHistoryStore;
 import com.sca4d.iot.api.message.AcknowledgementPolicy;
+import com.sca4d.iot.api.message.DeviceDispatchAdmission;
+import com.sca4d.iot.api.message.DeviceDispatchDecision;
 import com.sca4d.iot.api.message.DeviceUplinkReceiver;
 import com.sca4d.iot.api.message.RetryPolicy;
 import com.sca4d.iot.api.model.ThingModel;
@@ -44,6 +46,7 @@ import com.sca4d.iot.message.DeviceAcknowledgementService;
 import com.sca4d.iot.message.DeviceCommandService;
 import com.sca4d.iot.message.DeviceDeliveryScheduler;
 import com.sca4d.iot.message.DevicePolicyCatalog;
+import com.sca4d.iot.message.DownlinkCompletion;
 import com.sca4d.iot.message.DownlinkRepository;
 import com.sca4d.iot.message.StandardDeviceUplinkReceiver;
 import com.sca4d.iot.model.CompositeThingModelRepository;
@@ -76,8 +79,10 @@ import com.sca4d.iot.state.ReportedStateService;
 import org.apache.ibatis.type.JdbcType;
 import org.mybatis.spring.annotation.MapperScan;
 import org.mybatis.spring.boot.autoconfigure.ConfigurationCustomizer;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.SmartInitializingSingleton;
+import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -126,7 +131,8 @@ public class IotAutoConfiguration {
     /** @return 事务提交后调用 App 可选发布器的 Device 失效通知入口 */
     @Bean
     DeviceChangeNotifier deviceChangeNotifier(ObjectProvider<DeviceChangePublisher> publishers) {
-        return new DeviceChangeNotifier(publishers.orderedStream().toList());
+        // 发布器延迟到发布时解析，避免构造期实例化依赖 Iot 连接服务的业务发布器形成循环依赖。
+        return new DeviceChangeNotifier(() -> publishers.orderedStream().toList());
     }
 
     /** @return Product 持久化入口 */
@@ -335,14 +341,29 @@ public class IotAutoConfiguration {
             Clock clock,
             IotProperties properties,
             DeviceChangeNotifier changes,
-            RedisBatches redisBatches) {
+            RedisBatches redisBatches,
+            MessageBus messages,
+            DeviceOnlinePolicy onlinePolicy) {
         properties.validate();
         return new DeviceConnectionRepository(
                 redis,
                 clock,
                 properties.getConnectionTtl(),
                 changes,
-                redisBatches);
+                redisBatches,
+                messages,
+                onlinePolicy,
+                properties.getConnection().getOnlineIndex().isEnabled());
+    }
+
+    /** @return 启用在线设备索引读取时，在启动阶段按当前连接幂等重建一次索引 */
+    @Bean
+    @ConditionalOnProperty(prefix = "sca4dj.iot.connection.online-index", name = "enabled", havingValue = "true")
+    ApplicationRunner onlineDeviceIndexRebuild(DeviceConnectionRepository connections) {
+        return arguments -> {
+            long devices = connections.rebuildOnlineIndex();
+            LoggerFactory.getLogger(IotAutoConfiguration.class).info("在线设备索引已重建 | devices={}", devices);
+        };
     }
 
     /** @return 连接投影非空时判定在线的默认策略 */
@@ -401,6 +422,7 @@ public class IotAutoConfiguration {
             IdGenerator ids,
             Clock clock,
             DeviceChangeNotifier changes,
+            DownlinkCompletion completion,
             ThingDataJsonCodec json,
             DeviceDeliveryScheduler messagePublisher,
             IotProperties properties) {
@@ -414,9 +436,24 @@ public class IotAutoConfiguration {
                 ids,
                 clock,
                 changes,
+                completion,
                 json,
                 messagePublisher,
                 properties.getMaxDesiredProperties());
+    }
+
+    /** @return 写入下行终态并在同一事务内登记终态事件的入口 */
+    @Bean
+    DownlinkCompletion downlinkCompletion(
+            DownlinkRepository downlinks,
+            MessageBus messages,
+            DeviceDeliveryScheduler scheduler,
+            ObjectProvider<DeviceDispatchAdmission> admission) {
+        return new DownlinkCompletion(
+                downlinks,
+                messages,
+                scheduler,
+                () -> admission.getIfAvailable(() -> (message, attempt, now) -> DeviceDispatchDecision.allow()));
     }
 
     /** @return 校验 command 并创建可靠下行消息的服务 */
@@ -430,6 +467,7 @@ public class IotAutoConfiguration {
             IdGenerator ids,
             Clock clock,
             DeviceChangeNotifier changes,
+            DownlinkCompletion completion,
             DeviceDeliveryScheduler messagePublisher) {
         return new DeviceCommandService(
                 devices,
@@ -440,6 +478,7 @@ public class IotAutoConfiguration {
                 ids,
                 clock,
                 changes,
+                completion,
                 messagePublisher);
     }
 
@@ -449,6 +488,7 @@ public class IotAutoConfiguration {
             DownlinkRepository downlinks,
             Clock clock,
             DeviceChangeNotifier changes,
+            DownlinkCompletion completion,
             DeviceDeliveryScheduler downlinkMessages,
             MessageBus messages,
             DistributedLock distributedLock,
@@ -457,6 +497,7 @@ public class IotAutoConfiguration {
                 downlinks,
                 clock,
                 changes,
+                completion,
                 downlinkMessages,
                 messages,
                 distributedLock,

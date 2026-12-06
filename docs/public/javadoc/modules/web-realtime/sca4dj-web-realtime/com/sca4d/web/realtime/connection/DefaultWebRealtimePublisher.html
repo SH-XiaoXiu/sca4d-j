@@ -96,7 +96,11 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="modifiers">public class </span><span class="element-name type-name-label">DefaultWebRealtimePublisher</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>
 implements com.sca4d.core.api.webrealtime.WebRealtimePublisher, com.sca4d.core.api.authentication.SessionInvalidationListener</span></div>
-<div class="block">把应用实时事件转换成 WebRealtimeMessage 并交给固定 MessageBus。</div>
+<div class="block">把应用实时事件交给固定 MessageBus，并在 Session 或权限变化时撤销依据旧授权建立的连接。
+
+ <p>撤销先同步删除 Redis 连接索引，之后的发布查不到这些连接，投递立即停止；再向持有节点发送
+ <code>AUTHENTICATION/SESSION/CHANGED</code> 并关闭连接，让浏览器重新读取 Session 并重新建连。关闭通知只走节点路由，
+ 允许丢失，丢失时连接在下一次租约续期时发现索引已删除并自行关闭。</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -108,7 +112,9 @@ implements com.sca4d.core.api.webrealtime.WebRealtimePublisher, com.sca4d.core.a
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
-<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.sca4d.core.api.messaging.MessageBus,com.sca4d.web.realtime.config.WebRealtimeProperties,java.time.Clock)" class="member-name-link">DefaultWebRealtimePublisher</a><wbr>(@NotNull com.sca4d.core.api.messaging.MessageBus&nbsp;messages,
+<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.sca4d.core.api.messaging.MessageBus,com.sca4d.web.realtime.connection.RedisConnectionRegistry,com.sca4d.web.realtime.connection.NodeRouter,com.sca4d.web.realtime.config.WebRealtimeProperties,java.time.Clock)" class="member-name-link">DefaultWebRealtimePublisher</a><wbr>(@NotNull com.sca4d.core.api.messaging.MessageBus&nbsp;messages,
+ @NotNull <a href="RedisConnectionRegistry.html" title="class in com.sca4d.web.realtime.connection">RedisConnectionRegistry</a>&nbsp;registry,
+ @NotNull <a href="NodeRouter.html" title="interface in com.sca4d.web.realtime.connection">NodeRouter</a>&nbsp;nodeRouter,
  @NotNull <a href="../config/WebRealtimeProperties.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties</a>&nbsp;properties,
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Clock.html" title="class or interface in java.time" class="external-link">Clock</a>&nbsp;clock)</code></div>
 <div class="col-last even-row-color">&nbsp;</div>
@@ -129,11 +135,20 @@ implements com.sca4d.core.api.webrealtime.WebRealtimePublisher, com.sca4d.core.a
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#invalidated(long)" class="member-name-link">invalidated</a><wbr>(long&nbsp;accountId)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull com.sca4d.core.api.messaging.DispatchReceipt</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#publish(com.sca4d.core.api.webrealtime.WebRealtimeTarget,com.sca4d.core.api.event.Event,com.sca4d.core.api.messaging.DispatchPolicy)" class="member-name-link">publish</a><wbr>(@NotNull com.sca4d.core.api.webrealtime.WebRealtimeTarget&nbsp;target,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#permissionsChanged(java.util.Collection)" class="member-name-link">permissionsChanged</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&gt;&nbsp;principalIds)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull com.sca4d.core.api.messaging.DispatchReceipt</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#publish(com.sca4d.core.api.webrealtime.WebRealtimeTarget,com.sca4d.core.api.event.Event,com.sca4d.core.api.messaging.DispatchPolicy)" class="member-name-link">publish</a><wbr>(@NotNull com.sca4d.core.api.webrealtime.WebRealtimeTarget&nbsp;target,
  @NotNull com.sca4d.core.api.event.Event&lt;?&gt;&nbsp;event,
  @NotNull com.sca4d.core.api.messaging.DispatchPolicy&nbsp;policy)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#revoke(com.sca4d.core.api.webrealtime.WebRealtimeTarget)" class="member-name-link">revoke</a><wbr>(@NotNull com.sca4d.core.api.webrealtime.WebRealtimeTarget&nbsp;target)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#terminated(com.sca4d.core.api.authentication.SessionId)" class="member-name-link">terminated</a><wbr>(@NotNull com.sca4d.core.api.authentication.SessionId&nbsp;sessionId)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -152,10 +167,14 @@ implements com.sca4d.core.api.webrealtime.WebRealtimePublisher, com.sca4d.core.a
 <h2>Constructor Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="&lt;init&gt;(com.sca4d.core.api.messaging.MessageBus,com.sca4d.web.realtime.config.WebRealtimeProperties,java.time.Clock)">
+<section class="detail" id="&lt;init&gt;(com.sca4d.core.api.messaging.MessageBus,com.sca4d.web.realtime.connection.RedisConnectionRegistry,com.sca4d.web.realtime.connection.NodeRouter,com.sca4d.web.realtime.config.WebRealtimeProperties,java.time.Clock)">
 <h3>DefaultWebRealtimePublisher</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">DefaultWebRealtimePublisher</span><wbr><span class="parameters">(@NotNull
  @NotNull com.sca4d.core.api.messaging.MessageBus&nbsp;messages,
+ @NotNull
+ @NotNull <a href="RedisConnectionRegistry.html" title="class in com.sca4d.web.realtime.connection">RedisConnectionRegistry</a>&nbsp;registry,
+ @NotNull
+ @NotNull <a href="NodeRouter.html" title="interface in com.sca4d.web.realtime.connection">NodeRouter</a>&nbsp;nodeRouter,
  @NotNull
  @NotNull <a href="../config/WebRealtimeProperties.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties</a>&nbsp;properties,
  @NotNull
@@ -163,6 +182,8 @@ implements com.sca4d.core.api.webrealtime.WebRealtimePublisher, com.sca4d.core.a
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>messages</code> - Web Realtime 消息总线</dd>
+<dd><code>registry</code> - Redis 连接索引，撤销时同步删除</dd>
+<dd><code>nodeRouter</code> - 向持有连接的节点发送关闭通知</dd>
 <dd><code>properties</code> - Web Realtime 配置</dd>
 <dd><code>clock</code> - Session 变化事件的时间来源</dd>
 </dl>
@@ -193,12 +214,45 @@ implements com.sca4d.core.api.webrealtime.WebRealtimePublisher, com.sca4d.core.a
 </section>
 </li>
 <li>
+<section class="detail" id="revoke(com.sca4d.core.api.webrealtime.WebRealtimeTarget)">
+<h3>revoke</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">revoke</span><wbr><span class="parameters">(@NotNull
+ @NotNull com.sca4d.core.api.webrealtime.WebRealtimeTarget&nbsp;target)</span></div>
+<dl class="notes">
+<dt>Specified by:</dt>
+<dd><code>revoke</code>&nbsp;in interface&nbsp;<code>com.sca4d.core.api.webrealtime.WebRealtimePublisher</code></dd>
+</dl>
+</section>
+</li>
+<li>
 <section class="detail" id="invalidated(long)">
 <h3>invalidated</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">invalidated</span><wbr><span class="parameters">(long&nbsp;accountId)</span></div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code>invalidated</code>&nbsp;in interface&nbsp;<code>com.sca4d.core.api.authentication.SessionInvalidationListener</code></dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="terminated(com.sca4d.core.api.authentication.SessionId)">
+<h3>terminated</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">terminated</span><wbr><span class="parameters">(@NotNull
+ @NotNull com.sca4d.core.api.authentication.SessionId&nbsp;sessionId)</span></div>
+<dl class="notes">
+<dt>Specified by:</dt>
+<dd><code>terminated</code>&nbsp;in interface&nbsp;<code>com.sca4d.core.api.authentication.SessionInvalidationListener</code></dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="permissionsChanged(java.util.Collection)">
+<h3>permissionsChanged</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">permissionsChanged</span><wbr><span class="parameters">(@NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&gt;&nbsp;principalIds)</span></div>
+<dl class="notes">
+<dt>Specified by:</dt>
+<dd><code>permissionsChanged</code>&nbsp;in interface&nbsp;<code>com.sca4d.core.api.authentication.SessionInvalidationListener</code></dd>
 </dl>
 </section>
 </li>

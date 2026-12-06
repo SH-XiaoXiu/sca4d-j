@@ -14,7 +14,7 @@ import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.openid.connect.sdk.Nonce;
 import com.nimbusds.openid.connect.sdk.claims.IDTokenClaimsSet;
 import com.nimbusds.openid.connect.sdk.validators.IDTokenValidator;
-import com.sca4d.core.api.error.BusinessException;
+import com.sca4d.core.api.error.exception.BusinessException;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -50,6 +50,8 @@ public class FederatedAuthorizationService {
 
     private final RestClient restClient;
 
+    private final FederatedProviderDriverRegistry drivers;
+
     private final Clock clock;
 
     private final FederatedAuthorizationStore store;
@@ -58,18 +60,29 @@ public class FederatedAuthorizationService {
 
     public FederatedAuthorizationService(
             FederatedProviderService providers,
+            FederatedProviderDriverRegistry drivers,
             FederatedAuthorizationStore store,
             ObjectMapper mapper,
             RestClient restClient,
             Clock clock) {
         this.providers = Objects.requireNonNull(providers, "Provider 服务不能为空");
+        this.drivers = Objects.requireNonNull(drivers, "Driver 目录不能为空");
         this.store = Objects.requireNonNull(store, "授权状态存储不能为空");
         this.mapper = Objects.requireNonNull(mapper, "ObjectMapper 不能为空");
         this.restClient = Objects.requireNonNull(restClient, "RestClient 不能为空");
         this.clock = Objects.requireNonNull(clock, "Clock 不能为空");
     }
 
-    /** 创建授权地址；redirectUri 必须是应用固定的 HTTPS callback。 */
+    /**
+     * 创建授权地址并保存等待 callback 的授权状态；redirectUri 必须是应用固定的 HTTPS callback。
+     *
+     * @param providerCode 已启用 Provider 的编码
+     * @param purpose 授权用途，决定 callback 完成后可被哪个认证或绑定流程消费
+     * @param browserBinding 发起授权的浏览器绑定值，callback 必须携带同一值
+     * @param redirectUri 应用固定的 callback 地址，之后 callback 和 Token 交换必须使用同一地址
+     * @return Provider 授权页地址，包含 state、PKCE 和 nonce（OIDC）参数
+     * @throws BusinessException Provider 没有可用的协议配置时抛出 PROVIDER_UNAVAILABLE；读取 Discovery 失败时抛出 UPSTREAM_FAILED
+     */
     public @NotNull String start(
             @NotNull String providerCode,
             @NotNull FederatedAuthorizationPurpose purpose,
@@ -104,8 +117,9 @@ public class FederatedAuthorizationService {
                 .queryParam("state", state)
                 .queryParam("code_challenge", challenge)
                 .queryParam("code_challenge_method", "S256");
-        if (provider.protocol() == FederatedProviderProtocol.OIDC)
+        if (provider.protocol() == FederatedProviderProtocol.OIDC) {
             builder.queryParam("nonce", nonce);
+        }
         configured.authorizationParameters().forEach(builder::queryParam);
         LOG.debug(
                 "联邦授权地址已创建 | providerCode={} purpose={} ttlSeconds={}",
@@ -115,7 +129,19 @@ public class FederatedAuthorizationService {
         return builder.build(true).toUriString();
     }
 
-    /** 处理 Provider callback 并保存不包含 Token 的完成资料。 */
+    /**
+     * 处理 Provider callback，消费授权状态并保存不包含 Token 的完成资料。
+     *
+     * @param state 授权请求中生成的 state，只能消费一次
+     * @param code Provider 返回的授权码，error 存在时可为空
+     * @param error Provider 返回的错误码，存在时直接拒绝
+     * @param browserBinding 当前浏览器绑定值，必须与授权开始时一致
+     * @param redirectUri 当前 callback 地址，必须与授权开始时保存的地址一致
+     * @return 完成资料的标识，之后由认证或绑定流程消费一次
+     * @throws BusinessException 授权状态不存在或已消费时抛出 AUTHORIZATION_UNAVAILABLE；Provider 返回错误、缺少授权码或 redirectUri 不一致时抛出 AUTHORIZATION_REJECTED；
+     *                           Token 交换或资料读取失败时抛出 UPSTREAM_FAILED；资料缺少 subject 或校验失败时抛出 PROFILE_INVALID；
+     *                           Provider 配置的 Driver 没有登记时抛出 CONFIGURATION_INVALID，Driver 拒绝资料时抛出 Driver 指定的错误码
+     */
     public @NotNull String callback(
             @NotNull String state,
             @Nullable String code,
@@ -127,8 +153,9 @@ public class FederatedAuthorizationService {
         if (authorization == null) {
             throw new BusinessException(FederatedErrorCode.AUTHORIZATION_UNAVAILABLE);
         }
-        if (error != null || code == null || code.isBlank())
+        if (error != null || code == null || code.isBlank()) {
             throw new BusinessException(FederatedErrorCode.AUTHORIZATION_REJECTED);
+        }
         if (!authorization.redirectUri().equals(redirectUri.toString())) {
             throw new BusinessException(FederatedErrorCode.AUTHORIZATION_REJECTED);
         }
@@ -160,11 +187,18 @@ public class FederatedAuthorizationService {
         return completionId;
     }
 
-    /** 读取已启用 Provider 的协议配置；没有配置时返回统一不可用错误。 */
+    /**
+     * 读取已启用 Provider 的协议配置；没有配置时返回统一不可用错误。
+     * 配置选择的 Driver 没有登记时在授权开始前失败，避免用户完成外部登录后才发现无法转换资料。
+     */
     private FederatedProviderConfiguration authorizationConfiguration(FederatedProvider provider) {
         FederatedProviderConfiguration config = providers.authorizationConfiguration(provider);
-        if (config == null)
+        if (config == null) {
             throw new BusinessException(FederatedErrorCode.PROVIDER_UNAVAILABLE);
+        }
+        if (config.driver() != null) {
+            drivers.require(config.driver());
+        }
         return config;
     }
 
@@ -210,8 +244,18 @@ public class FederatedAuthorizationService {
         form.add("client_id", config.clientId());
         form.add("code_verifier", verifier);
         if (config.clientAuthentication() == FederatedClientAuthentication.CLIENT_SECRET_POST
-                && config.clientSecret() != null)
+                && config.clientSecret() != null) {
             form.add("client_secret", config.clientSecret());
+        }
+
+        // 签名凭据由 Driver 即时签发；Provider 没有选择 Driver 时无法签发，按配置无效处理。
+        if (config.clientAuthentication() == FederatedClientAuthentication.CLIENT_SECRET_SIGNED_JWT) {
+            if (config.driver() == null) {
+                throw new BusinessException(FederatedErrorCode.CONFIGURATION_INVALID);
+            }
+            LOG.trace("使用 Driver 签发 client_secret | driver={}", config.driver());
+            form.add("client_secret", drivers.require(config.driver()).clientSecret(config));
+        }
         RestClient.RequestBodySpec request = restClient.post()
                 .uri(URI.create(tokenEndpoint))
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED);
@@ -224,11 +268,13 @@ public class FederatedAuthorizationService {
         }
         try {
             String body = request.body(form).retrieve().body(String.class);
-            if (body == null || body.length() > MAX_RESPONSE_BYTES)
+            if (body == null || body.length() > MAX_RESPONSE_BYTES) {
                 throw new IllegalStateException("Token 响应过大");
+            }
             JsonNode json = mapper.readTree(body);
-            if (json.path("error").isTextual() || !json.path("access_token").isTextual())
+            if (json.path("error").isTextual() || !json.path("access_token").isTextual()) {
                 throw new BusinessException(FederatedErrorCode.AUTHORIZATION_REJECTED);
+            }
             return json;
         } catch (BusinessException exception) {
             throw exception;
@@ -254,11 +300,12 @@ public class FederatedAuthorizationService {
             JsonNode profile = mapper.valueToTree(claims.toJSONObject());
             if (discovery.userInfoEndpoint != null) {
                 JsonNode userInfo = readUserInfo(discovery.userInfoEndpoint, token.path("access_token").asText());
-                if (!claims.getSubject().getValue().equals(userInfo.path("sub").asText()))
+                if (!claims.getSubject().getValue().equals(userInfo.path("sub").asText())) {
                     throw new BusinessException(FederatedErrorCode.PROFILE_INVALID);
+                }
                 profile = mergeProfile(claims.toJSONObject(), userInfo);
             }
-            return oidcProfile(config.issuer(), profile);
+            return config.driver() == null ? oidcProfile(config.issuer(), profile) : driverProfile(config, profile);
         } catch (BusinessException exception) {
             throw exception;
         } catch (ParseException | BadJOSEException | JOSEException exception) {
@@ -271,10 +318,14 @@ public class FederatedAuthorizationService {
     /** 使用配置的字段映射读取 OAuth2 UserInfo，并转换为统一外部资料。 */
     private FederatedProfile oauth2Profile(FederatedProviderConfiguration config, JsonNode token) {
         JsonNode profile = readUserInfo(config.userInfoEndpoint(), token.path("access_token").asText());
+        if (config.driver() != null) {
+            return driverProfile(config, profile);
+        }
         String subjectPath = config.profileMapping().get("subject");
         String subject = scalar(profile, subjectPath);
-        if (subject == null)
+        if (subject == null) {
             throw new BusinessException(FederatedErrorCode.PROFILE_INVALID);
+        }
         return new FederatedProfile(
                 null,
                 subject,
@@ -284,11 +335,18 @@ public class FederatedAuthorizationService {
                 scalar(profile, config.profileMapping().get("avatar")));
     }
 
+    /** 使用 Provider 配置选择的 Driver 转换已经完成协议校验的 claims。 */
+    private FederatedProfile driverProfile(FederatedProviderConfiguration config, JsonNode claims) {
+        LOG.trace("使用 Driver 转换外部资料 | driver={}", config.driver());
+        return drivers.require(config.driver()).profile(new FederatedClaims(claims), config);
+    }
+
     /** 从已经验证签名、受众和 nonce 的 OIDC Claims 转换统一外部资料。 */
     private FederatedProfile oidcProfile(String issuer, JsonNode json) {
         String subject = scalar(json, "$.sub");
-        if (subject == null)
+        if (subject == null) {
             throw new BusinessException(FederatedErrorCode.PROFILE_INVALID);
+        }
         String email = scalar(json, "$.email");
         return new FederatedProfile(
                 issuer,
@@ -307,8 +365,9 @@ public class FederatedAuthorizationService {
                     .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
                     .retrieve()
                     .body(String.class);
-            if (body == null || body.length() > MAX_RESPONSE_BYTES)
+            if (body == null || body.length() > MAX_RESPONSE_BYTES) {
                 throw new IllegalStateException("Profile 响应过大");
+            }
             return mapper.readTree(body);
         } catch (Exception exception) {
             throw new BusinessException(FederatedErrorCode.UPSTREAM_FAILED, exception);
@@ -319,8 +378,9 @@ public class FederatedAuthorizationService {
     private String get(String endpoint) {
         try {
             String body = restClient.get().uri(URI.create(endpoint)).retrieve().body(String.class);
-            if (body == null || body.length() > MAX_RESPONSE_BYTES)
+            if (body == null || body.length() > MAX_RESPONSE_BYTES) {
                 throw new IllegalStateException("上游响应过大");
+            }
             return body;
         } catch (BusinessException exception) {
             throw exception;
@@ -343,8 +403,9 @@ public class FederatedAuthorizationService {
     /** 读取 Discovery 必填文本字段，缺失时中止当前上游请求。 */
     private static String required(JsonNode node, String field) {
         String value = text(node, field);
-        if (value == null)
+        if (value == null) {
             throw new IllegalArgumentException("Discovery 缺少 " + field);
+        }
         return value;
     }
 
@@ -356,15 +417,17 @@ public class FederatedAuthorizationService {
 
     /** 按受限点分路径读取 JSON 标量，不执行表达式或数组访问。 */
     private static String scalar(JsonNode root, String path) {
-        if (path == null)
+        if (path == null) {
             return null;
+        }
         String current = path.startsWith("$.") ? path.substring(2) : path;
         JsonNode node = root;
         for (String part : current.split("\\.")) {
             node = node == null ? null : node.get(part);
         }
-        if (node == null || node.isNull() || !node.isValueNode())
+        if (node == null || node.isNull() || !node.isValueNode()) {
             return null;
+        }
         return node.asText();
     }
 

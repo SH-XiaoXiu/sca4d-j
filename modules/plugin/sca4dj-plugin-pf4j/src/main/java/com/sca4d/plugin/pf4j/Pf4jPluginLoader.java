@@ -43,6 +43,7 @@ public final class Pf4jPluginLoader implements PluginLoader {
         if (!shared.contains(entryBase.getName()) || !shared.contains(PluginEntrypoint.class.getName())) {
             throw new IllegalArgumentException("共享类清单缺少 App 或运行入口契约");
         }
+
         // 在入口类加载前拒绝重复共享类型及嵌套构件，避免同名类由不同加载器定义。
         try (JarFile jar = new JarFile(artifact.toFile())) {
             var entries = jar.entries();
@@ -59,6 +60,7 @@ public final class Pf4jPluginLoader implements PluginLoader {
                 }
             }
         }
+
         // 每个代次创建独立加载器，私有依赖只从本插件读取，共享类使用宿主定义。
         ClassLoader host = entryBase.getClassLoader();
         DefaultPluginDescriptor pf4jDescriptor = new DefaultPluginDescriptor(
@@ -76,6 +78,7 @@ public final class Pf4jPluginLoader implements PluginLoader {
                 shared);
         try {
             classLoader.addURL(artifact.toUri().toURL());
+
             // 入口必须继承 App 生成的基类，并通过公开无参构造方法实例化。
             Class<? extends PluginEntrypoint> entry = classLoader.loadClass(descriptor.entry())
                     .asSubclass(entryBase);
@@ -161,8 +164,9 @@ public final class Pf4jPluginLoader implements PluginLoader {
 
         @Override
         public @NotNull PluginEntrypoint entrypoint() {
-            if (entry == null)
+            if (entry == null) {
                 throw new IllegalStateException("加载资源已经关闭");
+            }
             return entry;
         }
 

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.sca4d.auth.exception.AuthException;
 import com.sca4d.auth.testing.SessionTestFixture;
 import com.sca4d.core.api.authentication.AuthenticationFactorKind;
 import com.sca4d.core.api.authentication.Session;
@@ -20,17 +21,18 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
+/** 验证 Session wire 的格式版本、Codec 选择、紧凑标识集合和损坏数据统一转换为 AuthException。 */
 class SessionCodecTest {
 
     private static final String LEGACY_SESSION_WIRE = """
-            {"formatVersion":2,"id":"session-1","subject":{"subjectId":11,"type":"HUMAN"},"account":{"accountId":22,"subjectId":11,"realmKey":"test"},"principals":[{"type":"test.principal","payload":"eyJpZCI6MzMsImZpZWxkIjoicHJpbmNpcGFsLWZpZWxkIn0="}],"authentications":[{"accountId":22,"methodCode":"password","factorKinds":["KNOWLEDGE","POSSESSION"],"authenticatedAt":"2026-07-22T00:00:00Z"}],"resources":[{"principalId":33,"resource":{"type":"test.resource","payload":"eyJ0eXBlIjoib3BlcmF0aW9uIiwiaWQiOiJwbGF0Zm9ybS5hY2NvdW50LnJlYWQiLCJmaWVsZCI6InJlc291cmNlLWZpZWxkIn0="}}],"issuedAt":"2026-07-22T00:00:00Z","expiresAt":"2026-07-22T01:00:00Z"}
+            {"formatVersion":2,"id":"session-1","subject":{"subjectId":11,"type":"HUMAN"},"account":{"accountId":22,"subjectId":11,"realmKey":"TEST"},"principals":[{"type":"test.principal","payload":"eyJpZCI6MzMsImZpZWxkIjoicHJpbmNpcGFsLWZpZWxkIn0="}],"authentications":[{"accountId":22,"methodCode":"password","factorKinds":["KNOWLEDGE","POSSESSION"],"authenticatedAt":"2026-07-22T00:00:00Z"}],"resources":[{"principalId":33,"resource":{"type":"test.resource","payload":"eyJ0eXBlIjoib3BlcmF0aW9uIiwiaWQiOiJwbGF0Zm9ybS5hY2NvdW50LnJlYWQiLCJmaWVsZCI6InJlc291cmNlLWZpZWxkIn0="}}],"issuedAt":"2026-07-22T00:00:00Z","expiresAt":"2026-07-22T01:00:00Z"}
             """;
 
     @Test
     @DisplayName("Rejects Former Session Wire Version")
     void rejectsFormerSessionWireVersion() {
         assertThatThrownBy(() -> SessionTestFixture.codec().decode(LEGACY_SESSION_WIRE))
-                .isInstanceOf(IllegalStateException.class)
+                .isInstanceOf(AuthException.class)
                 .hasRootCauseMessage("未知 Session wire 版本: 2");
     }
 
@@ -163,7 +165,7 @@ class SessionCodecTest {
         ((ObjectNode) corrupt.get("account")).put("accountId", 0);
         assertDecodeFails(codec, corrupt);
 
-        assertThatThrownBy(() -> codec.decode("{broken")).isInstanceOf(IllegalStateException.class)
+        assertThatThrownBy(() -> codec.decode("{broken")).isInstanceOf(AuthException.class)
                 .hasMessage("Session 解码失败");
     }
 
@@ -209,9 +211,10 @@ class SessionCodecTest {
         return wire;
     }
 
+    /** 断言修改后的 wire 解码失败，并统一以 AuthException 报告。 */
     private static void assertDecodeFails(SessionCodec codec, ObjectNode wire) throws Exception {
         String encoded = SessionTestFixture.OBJECT_MAPPER.writeValueAsString(wire);
-        assertThatThrownBy(() -> codec.decode(encoded)).isInstanceOf(IllegalStateException.class)
+        assertThatThrownBy(() -> codec.decode(encoded)).isInstanceOf(AuthException.class)
                 .hasMessage("Session 解码失败");
     }
 

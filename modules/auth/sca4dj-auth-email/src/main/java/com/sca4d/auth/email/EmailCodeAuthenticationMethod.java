@@ -6,7 +6,7 @@ import com.sca4d.core.api.authentication.Authentication;
 import com.sca4d.core.api.authentication.AuthenticationFactorKind;
 import com.sca4d.core.api.authentication.AuthenticationMethod;
 import com.sca4d.core.api.authentication.VerifiedAuthentication;
-import com.sca4d.core.api.error.BusinessException;
+import com.sca4d.core.api.error.exception.BusinessException;
 import com.sca4d.core.api.identity.Account;
 import com.sca4d.core.api.identity.AccountIdentifierType;
 import com.sca4d.core.api.name.code.TreeCode;
@@ -39,7 +39,8 @@ public class EmailCodeAuthenticationMethod implements AuthenticationMethod<Email
     private final @NotNull Clock clock;
 
     /**
-     * @param challenges Challenge 签发、消费和复核服务 @param clock 认证时间来源
+     * @param challenges Challenge 签发、消费和复核服务
+     * @param clock 认证时间来源
      */
     public EmailCodeAuthenticationMethod(
             @NotNull EmailCodeChallengeService challenges,

@@ -1,6 +1,6 @@
 package com.sca4d.iot.message;
 
-import com.sca4d.core.api.error.BusinessException;
+import com.sca4d.core.api.error.exception.BusinessException;
 import com.sca4d.core.api.id.IdGenerator;
 import com.sca4d.core.api.retry.Backoff;
 import com.sca4d.core.api.retry.RetryContext;
@@ -64,6 +64,8 @@ public class DesiredStateService {
 
     private final @NotNull DeviceDeliveryScheduler messagePublisher;
 
+    private final @NotNull DownlinkCompletion completion;
+
     private final @NotNull IdGenerator ids;
 
     private final @NotNull ProductDefinitionCatalog products;
@@ -82,6 +84,7 @@ public class DesiredStateService {
             @NotNull IdGenerator ids,
             @NotNull Clock clock,
             @NotNull DeviceChangeNotifier changes,
+            @NotNull DownlinkCompletion completion,
             @NotNull ThingDataJsonCodec json,
             @NotNull DeviceDeliveryScheduler messagePublisher,
             int maxProperties) {
@@ -93,6 +96,7 @@ public class DesiredStateService {
         this.ids = Objects.requireNonNull(ids, "ID 生成器不能为空");
         this.clock = Objects.requireNonNull(clock, "desired 时钟不能为空");
         this.changes = Objects.requireNonNull(changes, "Device 变化通知器不能为空");
+        this.completion = Objects.requireNonNull(completion, "下行完成服务不能为空");
         this.json = Objects.requireNonNull(json, "Thing data JSON 编解码器不能为空");
         this.messagePublisher = Objects.requireNonNull(messagePublisher, "下行消息发布器不能为空");
         if (maxProperties < 1) {
@@ -102,6 +106,12 @@ public class DesiredStateService {
     }
 
     /**
+     * 原子修改 Device 的 desired property，并只为实际变化的 set 创建新的可靠下行消息。
+     *
+     * <p>必须在调用方事务中执行。任一值校验失败、属性不存在或不可写时抛出 {@link BusinessException}，
+     * 且不修改数据库。没有实际变化时不推进 desiredSequence。并发修改冲突时最多重试 8 次，仍失败则抛出
+     * {@link BusinessException}（{@link IotErrorCode#STATE_CONFLICT}）。
+     *
      * @param deviceId Device 标识
      * @param change 本次明确 set 与 clear 的属性
      * @param acknowledgementTimeout 本次生成消息发送成功后等待 Device 业务 ACK 的时间
@@ -131,7 +141,7 @@ public class DesiredStateService {
                 .map(ThingModelPresentation::model)
                 .orElseThrow(() -> new BusinessException(IotErrorCode.THING_MODEL_NOT_FOUND));
 
-        // 按 ThingModel 规范校验并规范化全部 set/clear；任一值失败时不修改数据库。
+        // 按 ThingModel 的类型定义校验并转换全部 set/clear；任一值失败时不修改数据库。
         LinkedHashMap<String, Object> normalized = new LinkedHashMap<>();
         try {
             input.setValues().forEach((code, value) -> {
@@ -161,7 +171,7 @@ public class DesiredStateService {
         for (long attempt = 1;; attempt++) {
             Long currentDesiredSequence = downlinks.findDesiredSequence(device.id());
             if (currentDesiredSequence == null) {
-                throw new IllegalStateException("修改 desired state 时 Device 不存在");
+                throw new BusinessException(IotErrorCode.DEVICE_NOT_FOUND);
             }
             Map<String, Optional<DesiredPropertyState>> existing = downlinks.findDesiredProperties(
                     device.id(),
@@ -184,8 +194,9 @@ public class DesiredStateService {
             }
             long desiredSequence = currentDesiredSequence + 1;
             if (!downlinks.advanceDesiredSequence(device.id(), currentDesiredSequence, desiredSequence)) {
-                if (!DESIRED_RETRY.evaluate(RetryContext.failed(attempt, false)).retrying())
+                if (!DESIRED_RETRY.evaluate(RetryContext.failed(attempt, false)).retrying()) {
                     break;
+                }
                 continue;
             }
 
@@ -194,12 +205,14 @@ public class DesiredStateService {
             for (Map.Entry<String, Object> changeEntry : changedSet.entrySet()) {
                 String code = changeEntry.getKey();
                 ThingProperty property = Objects.requireNonNull(properties.get(code), "desired 属性定义不存在: " + code);
-                downlinks.finishPreviousDesiredMessages(
+                for (DeviceDownlink previous : downlinks.finishPreviousDesiredMessages(
                         device.id(),
                         device.bindingGeneration(),
                         code,
                         DeviceDownlinkStatus.SUPERSEDED,
-                        changedAt);
+                        changedAt)) {
+                    completion.publishFinished(previous, DeviceDownlinkStatus.SUPERSEDED, null, changedAt);
+                }
                 downlinks.saveDesiredProperty(
                         device.id(),
                         device.bindingGeneration(),
@@ -228,19 +241,21 @@ public class DesiredStateService {
                 messages.add(message);
             }
             for (String code : changedClear) {
-                downlinks.finishPreviousDesiredMessages(
+                for (DeviceDownlink previous : downlinks.finishPreviousDesiredMessages(
                         device.id(),
                         device.bindingGeneration(),
                         code,
                         DeviceDownlinkStatus.CANCELLED,
-                        changedAt);
+                        changedAt)) {
+                    completion.publishFinished(previous, DeviceDownlinkStatus.CANCELLED, null, changedAt);
+                }
                 downlinks.deleteDesiredProperty(device.id(), device.bindingGeneration(), code);
             }
             result = new DesiredStateResult(desiredSequence, messages);
             break;
         }
         if (result == null) {
-            throw new IllegalStateException("desired state 并发修改持续发生，请重试请求");
+            throw new BusinessException(IotErrorCode.STATE_CONFLICT);
         }
 
         // 在同一事务中登记 Device 变化；事务提交后再由通知器发布可见变化。
@@ -248,8 +263,8 @@ public class DesiredStateService {
                 deviceId,
                 List.of(DeviceChangeArea.DESIRED, DeviceChangeArea.DOWNLINK),
                 clock.instant());
-        LOG.info(
-                "Device desired 已修改 | deviceId={} desiredSequence={} setCount={} clearCount={}",
+        LOG.debug(
+                "Device desired 已写入事务 | deviceId={} desiredSequence={} setCount={} clearCount={}",
                 deviceId,
                 result.desiredSequence(),
                 result.messages().size(),
@@ -261,7 +276,9 @@ public class DesiredStateService {
     private static ThingProperty writableProperty(ThingModel model, String code) {
         ThingProperty property = model.properties().get(code);
         if (property == null || property.access() != ThingPropertyAccess.READ_WRITE) {
-            throw new IllegalArgumentException("属性不存在或不可写: " + code);
+            throw new BusinessException(
+                    IotErrorCode.INVALID_INPUT,
+                    new IllegalArgumentException("属性不存在或不可写: " + code));
         }
         return property;
     }

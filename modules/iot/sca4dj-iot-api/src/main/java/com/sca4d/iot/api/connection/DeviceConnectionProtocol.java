@@ -45,7 +45,7 @@ public class DeviceConnectionProtocol {
     @Contract(value = "null -> false", pure = true)
     public boolean equals(@Nullable Object other) {
         return this == other
-                || other instanceof DeviceConnectionProtocol protocol && code.equals(protocol.code);
+                || (other instanceof DeviceConnectionProtocol protocol && code.equals(protocol.code));
     }
 
     /** @return 协议 code 的哈希值 */

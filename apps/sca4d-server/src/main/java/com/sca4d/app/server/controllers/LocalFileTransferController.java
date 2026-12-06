@@ -1,7 +1,8 @@
 package com.sca4d.app.server.controllers;
 
 import com.sca4d.core.api.annotation.AnonymousAccess;
-import com.sca4d.core.api.error.BusinessException;
+import com.sca4d.core.api.error.exception.BusinessException;
+import com.sca4d.core.api.storage.ContentDispositionHeader;
 import com.sca4d.core.api.storage.FileContent;
 import com.sca4d.core.api.storage.FileErrorCode;
 import com.sca4d.core.api.storage.FileService;
@@ -12,6 +13,7 @@ import jakarta.validation.constraints.Size;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.CacheControl;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -72,7 +74,7 @@ public class LocalFileTransferController {
      * 返回本地目录存储中由短期 GET Token 授权的文件内容。
      *
      * @param token 短期 GET Token
-     * @return 带精确媒体类型和字节数的文件流
+     * @return 带原始文件名、媒体类型和字节数的文件流
     */
     @GetMapping("/objects")
     @SuppressWarnings("resource") // Spring 在响应写出完成后关闭 InputStreamResource 持有的文件流。
@@ -87,6 +89,7 @@ public class LocalFileTransferController {
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(content.contentType()))
                 .contentLength(content.sizeBytes())
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDispositionHeader.inline(content.filename()))
                 .cacheControl(CacheControl.noStore())
                 .body(new InputStreamResource(content.stream()));
     }

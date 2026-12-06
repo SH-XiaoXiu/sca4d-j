@@ -91,7 +91,7 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public class </span><span class="element-name type-name-label">ReportedStateWriteResult</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">返回 reported 更新是否改变 latest 投影以及更新后的版本。</div>
+<div class="block">返回 reported 更新是否改变 latest 投影、更新后的版本，以及被接受时各属性的值变化。</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -123,7 +123,15 @@ loadScripts(document, 'script');</script>
 <div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.sca4d.iot.api.state.ReportedStateWriteResult.Outcome,long)" class="member-name-link">ReportedStateWriteResult</a><wbr>(@NotNull <a href="ReportedStateWriteResult.Outcome.html" title="enum class in com.sca4d.iot.api.state">ReportedStateWriteResult.Outcome</a>&nbsp;outcome,
  long&nbsp;version)</code></div>
 <div class="col-last even-row-color">
-<div class="block">创建包含当前投影版本的写入结果。</div>
+<div class="block">创建没有值变化的写入结果，用于重复或较旧的报文。</div>
+</div>
+<div class="col-constructor-name odd-row-color"><code><a href="#%3Cinit%3E(com.sca4d.iot.api.state.ReportedStateWriteResult.Outcome,long,long,java.util.Map,java.util.Map)" class="member-name-link">ReportedStateWriteResult</a><wbr>(@NotNull <a href="ReportedStateWriteResult.Outcome.html" title="enum class in com.sca4d.iot.api.state">ReportedStateWriteResult.Outcome</a>&nbsp;outcome,
+ long&nbsp;version,
+ long&nbsp;previousVersion,
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="ReportedValueChange.html" title="class in com.sca4d.iot.api.state">ReportedValueChange</a>&gt;&nbsp;changes,
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;&nbsp;values)</code></div>
+<div class="col-last odd-row-color">
+<div class="block">创建被接受报文的写入结果。</div>
 </div>
 </div>
 </section>
@@ -139,12 +147,21 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="ReportedStateWriteResult.Outcome.html" title="enum class in com.sca4d.iot.api.state">ReportedStateWriteResult.Outcome</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#outcome()" class="member-name-link">outcome</a>()</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="ReportedValueChange.html" title="class in com.sca4d.iot.api.state">ReportedValueChange</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#changes()" class="member-name-link">changes</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>long</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#version()" class="member-name-link">version</a>()</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="ReportedStateWriteResult.Outcome.html" title="enum class in com.sca4d.iot.api.state">ReportedStateWriteResult.Outcome</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#outcome()" class="member-name-link">outcome</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>long</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#previousVersion()" class="member-name-link">previousVersion</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#values()" class="member-name-link">values</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>long</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#version()" class="member-name-link">version</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -168,7 +185,29 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">ReportedStateWriteResult</span><wbr><span class="parameters">(@NotNull
  @NotNull <a href="ReportedStateWriteResult.Outcome.html" title="enum class in com.sca4d.iot.api.state">ReportedStateWriteResult.Outcome</a>&nbsp;outcome,
  long&nbsp;version)</span></div>
-<div class="block">创建包含当前投影版本的写入结果。</div>
+<div class="block">创建没有值变化的写入结果，用于重复或较旧的报文。</div>
+</section>
+</li>
+<li>
+<section class="detail" id="&lt;init&gt;(com.sca4d.iot.api.state.ReportedStateWriteResult.Outcome,long,long,java.util.Map,java.util.Map)">
+<h3>ReportedStateWriteResult</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">ReportedStateWriteResult</span><wbr><span class="parameters">(@NotNull
+ @NotNull <a href="ReportedStateWriteResult.Outcome.html" title="enum class in com.sca4d.iot.api.state">ReportedStateWriteResult.Outcome</a>&nbsp;outcome,
+ long&nbsp;version,
+ long&nbsp;previousVersion,
+ @NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="ReportedValueChange.html" title="class in com.sca4d.iot.api.state">ReportedValueChange</a>&gt;&nbsp;changes,
+ @NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;&nbsp;values)</span></div>
+<div class="block">创建被接受报文的写入结果。</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>outcome</code> - 顺序和内容比较结果</dd>
+<dd><code>version</code> - 写入后的 latest version</dd>
+<dd><code>previousVersion</code> - 写入前的 latest version；字段组此前不存在时为 0</dd>
+<dd><code>changes</code> - 值与写入前不同的属性；字段组此前不存在时包含全部写入的属性</dd>
+<dd><code>values</code> - 写入后该字段组的完整属性值，包含遥测属性</dd>
+</dl>
 </section>
 </li>
 </ul>
@@ -197,6 +236,38 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>当前 latest version</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="previousVersion()">
+<h3>previousVersion</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">long</span>&nbsp;<span class="element-name">previousVersion</span>()</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>写入前的 latest version；字段组此前不存在、报文重复或较旧时为 0</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="changes()">
+<h3>changes</h3>
+<div class="member-signature"><span class="annotations">@NotNull
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type">@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="ReportedValueChange.html" title="class in com.sca4d.iot.api.state">ReportedValueChange</a>&gt;</span>&nbsp;<span class="element-name">changes</span>()</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>值与写入前不同的属性；只有被接受的报文才可能非空，不可修改</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="values()">
+<h3>values</h3>
+<div class="member-signature"><span class="annotations">@NotNull
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type">@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;</span>&nbsp;<span class="element-name">values</span>()</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>写入后该字段组的完整属性值，包含遥测属性；只有被接受的报文才非空，不可修改</dd>
 </dl>
 </section>
 </li>

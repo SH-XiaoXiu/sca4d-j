@@ -103,9 +103,10 @@ loadScripts(document, 'script');</script>
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
-<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.sca4d.iot.message.DownlinkRepository,java.time.Clock,com.sca4d.iot.change.DeviceChangeNotifier,com.sca4d.iot.message.DeviceDeliveryScheduler,com.sca4d.core.api.messaging.MessageBus,com.sca4d.core.api.concurrent.DistributedLock,org.springframework.transaction.support.TransactionTemplate)" class="member-name-link">DeviceAcknowledgementService</a><wbr>(@NotNull <a href="DownlinkRepository.html" title="class in com.sca4d.iot.message">DownlinkRepository</a>&nbsp;downlinks,
+<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.sca4d.iot.message.DownlinkRepository,java.time.Clock,com.sca4d.iot.change.DeviceChangeNotifier,com.sca4d.iot.message.DownlinkCompletion,com.sca4d.iot.message.DeviceDeliveryScheduler,com.sca4d.core.api.messaging.MessageBus,com.sca4d.core.api.concurrent.DistributedLock,org.springframework.transaction.support.TransactionTemplate)" class="member-name-link">DeviceAcknowledgementService</a><wbr>(@NotNull <a href="DownlinkRepository.html" title="class in com.sca4d.iot.message">DownlinkRepository</a>&nbsp;downlinks,
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Clock.html" title="class or interface in java.time" class="external-link">Clock</a>&nbsp;clock,
  @NotNull <a href="../change/DeviceChangeNotifier.html" title="class in com.sca4d.iot.change">DeviceChangeNotifier</a>&nbsp;changes,
+ @NotNull <a href="DownlinkCompletion.html" title="class in com.sca4d.iot.message">DownlinkCompletion</a>&nbsp;completion,
  @NotNull <a href="DeviceDeliveryScheduler.html" title="class in com.sca4d.iot.message">DeviceDeliveryScheduler</a>&nbsp;downlinkMessages,
  @NotNull com.sca4d.core.api.messaging.MessageBus&nbsp;messages,
  @NotNull com.sca4d.core.api.concurrent.DistributedLock&nbsp;distributedLock,
@@ -156,7 +157,7 @@ loadScripts(document, 'script');</script>
 <h2>Constructor Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="&lt;init&gt;(com.sca4d.iot.message.DownlinkRepository,java.time.Clock,com.sca4d.iot.change.DeviceChangeNotifier,com.sca4d.iot.message.DeviceDeliveryScheduler,com.sca4d.core.api.messaging.MessageBus,com.sca4d.core.api.concurrent.DistributedLock,org.springframework.transaction.support.TransactionTemplate)">
+<section class="detail" id="&lt;init&gt;(com.sca4d.iot.message.DownlinkRepository,java.time.Clock,com.sca4d.iot.change.DeviceChangeNotifier,com.sca4d.iot.message.DownlinkCompletion,com.sca4d.iot.message.DeviceDeliveryScheduler,com.sca4d.core.api.messaging.MessageBus,com.sca4d.core.api.concurrent.DistributedLock,org.springframework.transaction.support.TransactionTemplate)">
 <h3>DeviceAcknowledgementService</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">DeviceAcknowledgementService</span><wbr><span class="parameters">(@NotNull
  @NotNull <a href="DownlinkRepository.html" title="class in com.sca4d.iot.message">DownlinkRepository</a>&nbsp;downlinks,
@@ -164,6 +165,8 @@ loadScripts(document, 'script');</script>
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Clock.html" title="class or interface in java.time" class="external-link">Clock</a>&nbsp;clock,
  @NotNull
  @NotNull <a href="../change/DeviceChangeNotifier.html" title="class in com.sca4d.iot.change">DeviceChangeNotifier</a>&nbsp;changes,
+ @NotNull
+ @NotNull <a href="DownlinkCompletion.html" title="class in com.sca4d.iot.message">DownlinkCompletion</a>&nbsp;completion,
  @NotNull
  @NotNull <a href="DeviceDeliveryScheduler.html" title="class in com.sca4d.iot.message">DeviceDeliveryScheduler</a>&nbsp;downlinkMessages,
  @NotNull

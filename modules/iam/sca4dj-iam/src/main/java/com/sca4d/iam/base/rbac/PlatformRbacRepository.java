@@ -3,7 +3,7 @@ package com.sca4d.iam.base.rbac;
 import com.sca4d.core.api.concurrent.Version;
 import com.sca4d.core.api.concurrent.VersionCondition;
 import com.sca4d.core.api.concurrent.VersionConditions;
-import com.sca4d.core.api.error.BusinessException;
+import com.sca4d.core.api.error.exception.BusinessException;
 import com.sca4d.core.api.i18n.LocaleCatalog;
 import com.sca4d.core.api.i18n.LocalizedFields;
 import com.sca4d.core.api.persistence.AffectedRowCounts;
@@ -14,6 +14,7 @@ import com.sca4d.iam.base.mapper.PlatformPrincipalPermission;
 import com.sca4d.iam.base.mapper.PlatformPrincipalRole;
 import com.sca4d.iam.base.mapper.PlatformRbacMapper;
 import com.sca4d.iam.base.mapper.PlatformRoleState;
+import com.sca4d.iam.identity.IamErrorCode;
 import com.sca4d.iam.identity.PrincipalType;
 import com.sca4d.iam.rbac.PermissionSelector;
 import com.sca4d.iam.rbac.PrincipalRoles;
@@ -178,7 +179,7 @@ public class PlatformRbacRepository implements RbacRepository {
      * @param i18n 已按 Platform 角色 schema 校验的完整多语言字段
      * @param status 初始状态
      * @param builtIn 是否为内置角色
-     * @param permissionSelectors 初始具体 ACTION 编码或内部全量选择符
+     * @param permissionSelectors 初始具体叶子编码或内部全量选择符
      * @return 写入后的 Platform 角色详情
      */
     @CheckReturnValue
@@ -224,6 +225,7 @@ public class PlatformRbacRepository implements RbacRepository {
             boolean protectedRelation) {
         validatePlatformScope(scope);
         Long checkedPrincipalId = Objects.requireNonNull(principalId, "PlatformPrincipal 标识不能为空");
+
         // 与删除角色及批量分配使用相同锁序，防止检查后角色被删除。
         PlatformRoleState checkedRole = mapper.selectPlatformRoles(List.of(Objects.requireNonNull(roleId)), null, true)
                 .stream()
@@ -312,7 +314,7 @@ public class PlatformRbacRepository implements RbacRepository {
     public void deleteAllPrincipalRoles(@NotNull Long principalId) {
         Long checkedPrincipalId = Objects.requireNonNull(principalId, "PlatformPrincipal 标识不能为空");
         if (mapper.lockPlatformPrincipals(List.of(checkedPrincipalId), principalType).isEmpty()) {
-            throw new IllegalStateException("PlatformPrincipal 不存在或已删除");
+            throw new BusinessException(IamErrorCode.PRINCIPAL_UNAVAILABLE);
         }
         mapper.deletePlatformPrincipalRoles(checkedPrincipalId, null);
     }
@@ -382,7 +384,7 @@ public class PlatformRbacRepository implements RbacRepository {
                 .map(PlatformPrincipalRole::principalId)
                 .collect(Collectors.toCollection(LinkedHashSet::new));
         if (!returnedPrincipalIds.equals(unique)) {
-            throw new IllegalStateException("PlatformPrincipal 不存在或已删除");
+            throw new BusinessException(IamErrorCode.PRINCIPAL_UNAVAILABLE);
         }
         LinkedHashSet<Long> roleIds = principalRoles.stream()
                 .map(PlatformPrincipalRole::roleId)

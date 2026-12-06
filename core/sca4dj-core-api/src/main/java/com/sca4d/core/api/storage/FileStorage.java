@@ -73,13 +73,18 @@ public interface FileStorage {
     /**
      * 创建短期读取地址。
      *
+     * <p>读取响应的 {@code Content-Disposition} 必须是 {@link ContentDispositionHeader#inline(String)} 生成的值，
+     * 浏览器预览或下载时显示原文件名而不是对象键；{@code Content-Type} 保持对象保存的媒体类型。
+     * 对象存储实现把该值写进签名地址，由对象存储直接返回；经 App 传输的实现在自己的读取路由返回。
+     *
      * @param fileId 正数文件标识；本地传输签名需要把它写入 Token
      * @param object 正式对象位置
+     * @param filename 上传时保存的原始文件名，读取响应用它作为展示和下载文件名
      * @param expiresAt 读取地址失效时间
      * @return 客户端可以访问的绝对地址
      */
     @NotNull
-    URI prepareAccess(long fileId, @NotNull StorageObject object, @NotNull Instant expiresAt);
+    URI prepareAccess(long fileId, @NotNull StorageObject object, @NotNull String filename, @NotNull Instant expiresAt);
 
     /**
      * 把服务端持有的内容流写入指定临时对象。

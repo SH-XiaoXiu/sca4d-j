@@ -34,8 +34,9 @@ final class PluginScopedBeans implements BeanPostProcessor, Ordered {
             return bean;
         }
         ProxyFactory proxy = new ProxyFactory(bean);
-        if (bean.getClass().getInterfaces().length == 0)
+        if (bean.getClass().getInterfaces().length == 0) {
             proxy.setProxyTargetClass(true);
+        }
         proxy.addAdvice(
                 (MethodInterceptor) invocation -> PluginScopeInvocation
                         .invoke(runtime.getObject(), invocation::proceed));

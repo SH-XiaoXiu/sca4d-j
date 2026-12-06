@@ -3,6 +3,7 @@ package com.sca4d.auth.session.codec;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.sca4d.auth.exception.AuthException;
 import com.sca4d.core.api.authentication.principalsession.ResourceLoader;
 import com.sca4d.core.api.identity.Principal;
 import com.sca4d.core.api.name.code.TreeCode;
@@ -17,6 +18,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/** 验证静态资源 Loader 的合并顺序、重复资源与输入外 Principal 的拒绝，以及 Loader 失败的包装结果。 */
 @SuppressWarnings("ClassCanBeRecord")
 class ResourceLoadersTest {
 
@@ -103,7 +105,7 @@ class ResourceLoadersTest {
         assertThatThrownBy(
                 () -> new ResourceLoaders(List.of(failed), Runnable::run)
                         .load(List.of(PRINCIPAL)))
-                .isInstanceOf(IllegalStateException.class)
+                .isInstanceOf(AuthException.class)
                 .hasMessage("Session 静态资源装载失败")
                 .hasRootCauseMessage("loader failed");
     }

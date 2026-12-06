@@ -25,8 +25,9 @@ public class FederatedProfile {
             @Nullable String email,
             boolean emailVerified,
             @Nullable String avatarUrl) {
-        if (subject == null || subject.isBlank())
+        if (subject == null || subject.isBlank()) {
             throw new IllegalArgumentException("外部 subject 不能为空");
+        }
         this.issuer = issuer == null || issuer.isBlank() ? null : issuer.strip();
         this.subject = subject.strip();
         this.displayName = clean(displayName);
@@ -55,7 +56,7 @@ public class FederatedProfile {
         return email;
     }
 
-    /** @return Provider 明确声明邮箱已验证 */
+    /** @return Provider 明确声明邮箱已验证，且 Driver 认为它可用于自动关联；Apple 隐藏邮箱为 false */
     public boolean emailVerified() {
         return emailVerified;
     }

@@ -17,8 +17,10 @@ import com.sca4d.core.spring.persistence.mybatis.AdditionalMyBatisSessionFactory
 import com.sca4d.iot.api.IotCapabilities;
 import com.sca4d.iot.api.history.DeviceHistoryStore;
 import com.sca4d.iot.telemetry.TimescaleDeviceHistoryStore;
+import com.sca4d.iot.telemetry.TimescaleDownlinkAcknowledgementConsumer;
 import com.sca4d.iot.telemetry.TimescaleEventConsumer;
 import com.sca4d.iot.telemetry.TimescaleRetentionTask;
+import com.sca4d.iot.telemetry.TimescaleScheduleExecutionConsumer;
 import com.sca4d.iot.telemetry.TimescaleTelemetryConsumer;
 import com.sca4d.iot.timescale.persistence.TimescaleMapper;
 import com.sca4d.iot.timescale.persistence.TimescaleRepository;
@@ -106,11 +108,26 @@ public class TimescaleIotAutoConfiguration {
         return new TimescaleTelemetryConsumer(repository);
     }
 
-    /** @return 消费物模型和 IoT 状态机事件并直接写入 TimescaleDB 的 Consumer */
+    /** @return 消费 Device 事件和 IoT 状态机事件并直接写入 TimescaleDB 的 Consumer */
     @Bean
     @ConditionalOnCapability(IotCapabilities.TRANSPORT)
     TimescaleEventConsumer timescaleEventConsumer(@NotNull TimescaleRepository repository) {
         return new TimescaleEventConsumer(repository);
+    }
+
+    /** @return 消费下行 ACK 事件并以 `$downlink.ack` 格式写入 TimescaleDB 的 Consumer */
+    @Bean
+    @ConditionalOnCapability(IotCapabilities.TRANSPORT)
+    TimescaleDownlinkAcknowledgementConsumer timescaleDownlinkAcknowledgementConsumer(
+            @NotNull TimescaleRepository repository) {
+        return new TimescaleDownlinkAcknowledgementConsumer(repository);
+    }
+
+    /** @return 消费定时执行事件并以 `$schedule.execution` 格式写入 TimescaleDB 的 Consumer */
+    @Bean
+    @ConditionalOnCapability(IotCapabilities.TRANSPORT)
+    TimescaleScheduleExecutionConsumer timescaleScheduleExecutionConsumer(@NotNull TimescaleRepository repository) {
+        return new TimescaleScheduleExecutionConsumer(repository);
     }
 
     /** @return 默认 Device 历史查询存储；应用提供其他存储 Bean 时保留应用 Bean */
@@ -149,6 +166,7 @@ public class TimescaleIotAutoConfiguration {
                 OverlapPolicy.SKIP_IF_RUNNING);
     }
 
+    /** @return 由 timescaleRetentionSchedule 引用的直接任务，不记录任务执行历史，清理动作由 TimescaleRetentionTask 负责 */
     @Bean
     DirectJob<Void, Void> timescaleRetentionJob(@NotNull TimescaleRetentionTask task) {
         return DirectJob.unrecorded(

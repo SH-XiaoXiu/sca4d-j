@@ -1,6 +1,5 @@
 package com.sca4d.notification;
 
-import static com.sca4d.core.api.name.NameFormat.COLON;
 import static com.sca4d.core.api.name.NameFormat.SLASH;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -15,6 +14,7 @@ import com.sca4d.core.api.name.code.TreeCode;
 import com.sca4d.core.api.notification.Notification;
 import com.sca4d.core.api.notification.NotificationRecipient;
 import com.sca4d.core.api.region.Region;
+import com.sca4d.notification.exception.NotificationException;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
@@ -29,7 +29,7 @@ import java.util.Set;
 import java.util.stream.StreamSupport;
 
 /**
- * 把 NotificationMessage 编解码为 RabbitMQ 与 Outbox 使用的稳定 JSON payload。
+ * 把 NotificationMessage 编解码为 RabbitMQ 消息和 Outbox 记录使用的 JSON payload。
  */
 public class NotificationMessageCodec implements MessageCodec<NotificationMessage> {
 
@@ -62,7 +62,7 @@ public class NotificationMessageCodec implements MessageCodec<NotificationMessag
         Notification notification = Objects.requireNonNull(value, "NotificationMessage 不能为空").notification();
         ObjectNode root = json.createObjectNode();
         root.put("notificationCode", notification.code().format(SLASH));
-        root.put("recipientType", notification.recipient().type().format(COLON));
+        root.put("recipientType", notification.recipient().type().format(SLASH));
         root.put("recipientId", notification.recipient().id());
         root.put("languageTag", notification.locale().toLanguageTag());
         Region region = notification.region();
@@ -85,7 +85,7 @@ public class NotificationMessageCodec implements MessageCodec<NotificationMessag
         try {
             return json.writeValueAsBytes(root);
         } catch (JsonProcessingException exception) {
-            throw new IllegalStateException("NotificationMessage 无法编码", exception);
+            throw new NotificationException("NotificationMessage 无法编码", exception);
         }
     }
 
@@ -117,7 +117,7 @@ public class NotificationMessageCodec implements MessageCodec<NotificationMessag
             Notification notification = new Notification(
                     TreeCode.of(root.required("notificationCode").textValue()),
                     new NotificationRecipient(
-                            TreeCode.ofSegment(root.required("recipientType").textValue()),
+                            TreeCode.ofSlash(root.required("recipientType").textValue()),
                             root.required("recipientId").textValue()),
                     Locale.forLanguageTag(root.required("languageTag").textValue()),
                     Map.copyOf(variables),

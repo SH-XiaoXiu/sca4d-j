@@ -30,9 +30,11 @@ spring:
     redis:
       host: ${SCA4DJ_REDIS_HOST:localhost}
       port: ${SCA4DJ_REDIS_PORT:6379}
+      database: ${SCA4DJ_REDIS_DATABASE:0}
   rabbitmq:
     host: ${SCA4DJ_RABBITMQ_HOST:localhost}
     port: ${SCA4DJ_RABBITMQ_PORT:5672}
+    virtual-host: ${SCA4DJ_RABBITMQ_VHOST:/}
     username: ${SCA4DJ_RABBITMQ_USERNAME:sca4dj}
     password: ${SCA4DJ_RABBITMQ_PASSWORD:sca4dj}
     publisher-confirm-type: correlated
@@ -195,7 +197,7 @@ sca4dj:
         client-passcode: ${SCA4DJ_WEB_REALTIME_STOMP_RELAY_CLIENT_PASSCODE:${SCA4DJ_RABBITMQ_PASSWORD:sca4dj}}
         system-login: ${SCA4DJ_WEB_REALTIME_STOMP_RELAY_SYSTEM_LOGIN:${SCA4DJ_RABBITMQ_USERNAME:sca4dj}}
         system-passcode: ${SCA4DJ_WEB_REALTIME_STOMP_RELAY_SYSTEM_PASSCODE:${SCA4DJ_RABBITMQ_PASSWORD:sca4dj}}
-        virtual-host: ${SCA4DJ_WEB_REALTIME_STOMP_RELAY_VIRTUAL_HOST:/}
+        virtual-host: ${SCA4DJ_WEB_REALTIME_STOMP_RELAY_VIRTUAL_HOST:${SCA4DJ_RABBITMQ_VHOST:/}}
         startup-connect-timeout: ${SCA4DJ_WEB_REALTIME_STOMP_RELAY_STARTUP_CONNECT_TIMEOUT:PT3S}
   iot:
     connection-ttl: ${SCA4DJ_IOT_CONNECTION_TTL:PT30M}
@@ -276,7 +278,7 @@ sca4dj:
       failure-window: ${SCA4DJ_AUTH_HMAC_FAILURE_WINDOW:PT1M}
       failure-limit: ${SCA4DJ_AUTH_HMAC_FAILURE_LIMIT:10}
     email-code:
-      account-realm: ${SCA4DJ_AUTH_EMAIL_CODE_ACCOUNT_REALM:platform}
+      account-realm: ${SCA4DJ_AUTH_EMAIL_CODE_ACCOUNT_REALM:PLATFORM}
     password:
       bootstrap:
         enabled: ${SCA4DJ_AUTH_PASSWORD_BOOTSTRAP_ENABLED:true}
@@ -294,16 +296,21 @@ sca4dj:
       issuer: ${SCA4DJ_AUTH_JWT_ISSUER:${spring.application.name}}
       audience: ${SCA4DJ_AUTH_JWT_AUDIENCE:${spring.application.name}}
       max-token-length: ${SCA4DJ_AUTH_JWT_MAX_TOKEN_LENGTH:6144}
-  openapi:
+  open:
     jwt:
-      enabled: ${SCA4DJ_OPENAPI_JWT_ENABLED:false}
-      active-key-id: ${SCA4DJ_OPENAPI_JWT_ACTIVE_KEY_ID:primary}
+      enabled: ${SCA4DJ_OPEN_JWT_ENABLED:false}
+      active-key-id: ${SCA4DJ_OPEN_JWT_ACTIVE_KEY_ID:primary}
       keys:
-        primary: ${SCA4DJ_OPENAPI_JWT_PRIMARY_KEY:}
-      issuer: ${SCA4DJ_OPENAPI_JWT_ISSUER:${spring.application.name}-openapi}
-      audience: ${SCA4DJ_OPENAPI_JWT_AUDIENCE:${spring.application.name}-openapi}
-      access-ttl: ${SCA4DJ_OPENAPI_JWT_ACCESS_TTL:PT5M}
-      max-token-length: ${SCA4DJ_OPENAPI_JWT_MAX_TOKEN_LENGTH:6144}
+        primary: ${SCA4DJ_OPEN_JWT_PRIMARY_KEY:}
+      issuer: ${SCA4DJ_OPEN_JWT_ISSUER:${spring.application.name}-open}
+      audience: ${SCA4DJ_OPEN_JWT_AUDIENCE:${spring.application.name}-open}
+      access-ttl: ${SCA4DJ_OPEN_JWT_ACCESS_TTL:PT5M}
+      max-token-length: ${SCA4DJ_OPEN_JWT_MAX_TOKEN_LENGTH:6144}
+    graphql:
+      enabled: ${SCA4DJ_OPEN_GRAPHQL_ENABLED:true}
+      introspection-enabled: ${SCA4DJ_OPEN_GRAPHQL_INTROSPECTION_ENABLED:false}
+      max-depth: ${SCA4DJ_OPEN_GRAPHQL_MAX_DEPTH:8}
+      max-complexity: ${SCA4DJ_OPEN_GRAPHQL_MAX_COMPLEXITY:1000}
 sa-token:
   token-name: ${SCA4DJ_AUTH_TOKEN_NAME:Authorization}
   timeout: ${SCA4DJ_SA_TOKEN_TIMEOUT:2592000}

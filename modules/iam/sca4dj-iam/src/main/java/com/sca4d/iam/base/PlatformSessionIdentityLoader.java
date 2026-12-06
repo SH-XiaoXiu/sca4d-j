@@ -2,8 +2,8 @@ package com.sca4d.iam.base;
 
 import com.sca4d.core.api.authentication.SessionIdentity;
 import com.sca4d.core.api.authentication.SessionIdentityLoader;
-import com.sca4d.core.api.authentication.SessionIdentityUnavailableException;
-import com.sca4d.core.api.error.BusinessException;
+import com.sca4d.core.api.authentication.exception.SessionIdentityUnavailableException;
+import com.sca4d.core.api.error.exception.BusinessException;
 import com.sca4d.core.api.identity.Account;
 import org.jetbrains.annotations.CheckReturnValue;
 import org.jetbrains.annotations.NotNull;
@@ -32,7 +32,7 @@ public class PlatformSessionIdentityLoader implements SessionIdentityLoader {
     }
 
     /**
-     * 重新读取可用 platform realm Account 和 Subject。
+     * 重新读取可用 PLATFORM realm Account 和 Subject。
      *
      * @throws SessionIdentityUnavailableException Account 或 Subject 已停用时抛出
      */
@@ -41,7 +41,7 @@ public class PlatformSessionIdentityLoader implements SessionIdentityLoader {
     public @NotNull SessionIdentity load(@NotNull Account account) {
         Account checked = Objects.requireNonNull(account, "Account 不能为空");
         if (!supports(checked)) {
-            throw new IllegalArgumentException("Platform Session Loader 收到非 platform realm Account");
+            throw new IllegalArgumentException("Platform Session Loader 收到非 PLATFORM realm Account");
         }
         try {
             Account current = identities.activeAccountById(checked.accountId());

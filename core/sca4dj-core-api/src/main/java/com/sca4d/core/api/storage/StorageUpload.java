@@ -22,8 +22,9 @@ public class StorageUpload {
      */
     public StorageUpload(@NotNull URI url, @NotNull Map<@NotNull String, @NotNull String> headers) {
         URI checkedUrl = Objects.requireNonNull(url, "上传地址不能为空");
-        if (!checkedUrl.isAbsolute())
+        if (!checkedUrl.isAbsolute()) {
             throw new IllegalArgumentException("上传地址必须是绝对地址");
+        }
         this.url = checkedUrl;
         this.headers = Map.copyOf(Objects.requireNonNull(headers, "上传请求头不能为空"));
     }

@@ -15,8 +15,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.lang.annotation.Annotation;
-import java.math.BigDecimal;
-import java.math.BigInteger;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -286,35 +284,7 @@ public class AuditCallInterceptor implements CallLifecycle.Around {
             @Nullable Object value,
             @NotNull String resourceType,
             @NotNull String idPrefix) {
-        if (value == null) {
-            return null;
-        }
-        if (value instanceof Resource resource) {
-            if (!resourceType.isBlank() && !TreeCode.of(resourceType).equals(resource.type())) {
-                throw new IllegalStateException("资源值与声明的 resourceType 不一致");
-            }
-            return Resource.Ref.of(resource);
-        }
-        if (resourceType.isBlank()) {
-            throw new IllegalStateException("审计目标必须声明 resourceType");
-        }
-        String id;
-        if (value instanceof Number number) {
-            try {
-                BigInteger integer = new BigDecimal(number.toString()).toBigIntegerExact();
-                if (integer.signum() <= 0) {
-                    throw new IllegalStateException("审计资源标识必须是正整数");
-                }
-                id = integer.toString();
-            } catch (ArithmeticException | NumberFormatException exception) {
-                throw new IllegalStateException("审计资源标识必须是正整数", exception);
-            }
-        } else if (value instanceof String text && !text.isBlank()) {
-            id = text.trim();
-        } else {
-            throw new IllegalStateException("审计目标必须是 Resource、正整数或非空文本标识");
-        }
-        return new Resource.Ref(resourceType, Objects.requireNonNull(idPrefix, "审计标识前缀不能为空") + id);
+        return value == null ? null : Resource.Ref.of(Resource.Ref.declared(value, resourceType, idPrefix));
     }
 
 }

@@ -53,8 +53,9 @@ public class NotificationSettingsService {
     @Transactional
     public void replaceLanguage(long accountId, @NotNull String languageTag) {
         Locale locale = Locale.forLanguageTag(Objects.requireNonNull(languageTag, "语言标签不能为空"));
-        if (locale.getLanguage().isBlank())
+        if (locale.getLanguage().isBlank()) {
             throw new IllegalArgumentException("语言标签必须包含语言");
+        }
         settings.LANGUAGE.replace(owner(accountId), locale.toLanguageTag());
     }
 
@@ -70,8 +71,9 @@ public class NotificationSettingsService {
     @Transactional
     public void replaceChannels(long accountId, @NotNull JsonNode preferences) {
         JsonNode checked = Objects.requireNonNull(preferences, "通知渠道偏好不能为空");
-        if (!checked.isObject())
+        if (!checked.isObject()) {
             throw new IllegalArgumentException("通知渠道偏好必须是 JSON object");
+        }
         checked.properties().forEach(typeEntry -> {
             TreeCode typeCode = TreeCode.of(typeEntry.getKey());
             var type = types.types()
@@ -79,8 +81,9 @@ public class NotificationSettingsService {
                     .filter(candidate -> candidate.code().equals(typeCode))
                     .findFirst()
                     .orElseThrow(() -> new IllegalArgumentException("未知通知类型: " + typeEntry.getKey()));
-            if (!typeEntry.getValue().isObject())
+            if (!typeEntry.getValue().isObject()) {
                 throw new IllegalArgumentException("通知类型偏好必须是 object");
+            }
             typeEntry.getValue().properties().forEach(channelEntry -> {
                 TreeCode channel = TreeCode.ofSegment(channelEntry.getKey());
                 if (!channelEntry.getValue().isBoolean()
@@ -93,8 +96,9 @@ public class NotificationSettingsService {
     }
 
     private static SettingOwner owner(long accountId) {
-        if (accountId <= 0)
+        if (accountId <= 0) {
             throw new IllegalArgumentException("Account 标识必须为正数");
+        }
         return new SettingOwner(Account.RESOURCE_TYPE, Long.toString(accountId));
     }
 }

@@ -12,7 +12,7 @@ public class EmailCodeNotice {
 
     /** Email Code 使用 Email 必发渠道的类型化通知定义。 */
     public static final @NotNull NotificationType<EmailCodeNotice> TYPE = NotificationType.define(
-            "AUTHENTICATION/EMAIL_CODE",
+            "AUTHENTICATION/EMAIL/CODE",
             EmailCodeNotice.class,
             definition -> {
                 definition.required(EmailChannels.EMAIL);

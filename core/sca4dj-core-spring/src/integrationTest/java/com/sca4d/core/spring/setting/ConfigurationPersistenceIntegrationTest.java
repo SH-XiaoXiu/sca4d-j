@@ -4,18 +4,19 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.sca4d.core.api.concurrent.OptimisticLockException;
 import com.sca4d.core.api.concurrent.Version;
 import com.sca4d.core.api.concurrent.VersionCondition;
-import com.sca4d.core.api.dictionary.DictionaryOption;
+import com.sca4d.core.api.concurrent.exception.OptimisticLockException;
 import com.sca4d.core.api.i18n.LocalizedFields;
 import com.sca4d.core.api.name.code.TreeCode;
 import com.sca4d.core.api.setting.value.SettingOwner;
 import com.sca4d.core.spring.dictionary.DictionaryMapper;
 import com.sca4d.core.spring.dictionary.DictionaryRepository;
+import com.sca4d.core.spring.id.SnowflakeIdGenerator;
 import com.sca4d.core.spring.persistence.batch.SqlBatchProperties;
 import com.sca4d.core.spring.persistence.batch.SqlBatches;
 import com.sca4d.core.spring.persistence.mybatis.LocalizedFieldsTypeHandler;
+import com.sca4d.core.spring.persistence.mybatis.TreeCodeTypeHandler;
 import org.apache.ibatis.session.Configuration;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.apache.ibatis.type.JdbcType;
@@ -66,7 +67,9 @@ class ConfigurationPersistenceIntegrationTest {
     }
 
     /**
-     * 加载正式表结构和 Mapper，设置保留行内的版本字段为 long。
+     * 用 `dictionary-settings.sql` 创建表，注册 `DictionaryMapper.xml` 与 `SettingMapper.xml`，
+     * 并与 `CoreMyBatisAutoConfiguration` 一致地通过 `LocalizedFieldsTypeHandler` 处理 `LocalizedFields` 字段、
+     * 通过 `TreeCodeTypeHandler` 处理设置归属者类型。
      */
     @BeforeAll
     static void initialize() throws Exception {
@@ -85,6 +88,7 @@ class ConfigurationPersistenceIntegrationTest {
         configuration.setMapUnderscoreToCamelCase(true);
         configuration.getTypeHandlerRegistry()
                 .register(LocalizedFields.class, JdbcType.OTHER, new LocalizedFieldsTypeHandler(new ObjectMapper()));
+        configuration.getTypeHandlerRegistry().register(TreeCode.class, JdbcType.VARCHAR, new TreeCodeTypeHandler());
         factory.setConfiguration(configuration);
         factory.setMapperLocations(
                 new ClassPathResource("mapper/core/DictionaryMapper.xml"),
@@ -96,7 +100,9 @@ class ConfigurationPersistenceIntegrationTest {
         context.registerBean(DataSourceTransactionManager.class, () -> new DataSourceTransactionManager(source));
         context.registerBean(
                 DictionaryRepository.class,
-                () -> new DictionaryRepository(template.getMapper(DictionaryMapper.class)));
+                () -> new DictionaryRepository(
+                        template.getMapper(DictionaryMapper.class),
+                        new SnowflakeIdGenerator(1)));
         context.registerBean(
                 SettingRepository.class,
                 () -> new SettingRepository(
@@ -118,7 +124,7 @@ class ConfigurationPersistenceIntegrationTest {
     }
 
     /**
-     * 每例使用独立配置记录。
+     * 每例开始前清空字典、字典选项和设置三张表，避免测试之间共享数据。
      */
     @BeforeEach
     void reset() {
@@ -128,20 +134,16 @@ class ConfigurationPersistenceIntegrationTest {
     @Test
     @DisplayName("字典版本冲突保留全部选项，合法删除完整清理，选项删除失败恢复字典")
     void dictionaryDeletionIsAnAtomicAggregateOperation() {
-        assertThat(dictionaries.createDictionary("test", "测试", true, 5)).isTrue();
-        DictionaryOption option = new DictionaryOption(
-                "first",
-                null,
-                "首项",
-                LocalizedFields.of(Map.of()),
-                false,
-                true,
-                5);
-        assertThat(dictionaries.createOption("test", option)).isTrue();
-        assertThat(dictionaries.updateDictionary("test", "修改", false, 0, 0)).isTrue();
+        LocalizedFields noTranslations = LocalizedFields.of(Map.of());
+        assertThat(dictionaries.createDictionary("test", "测试", noTranslations, 1, true, 5)).isTrue();
+        assertThat(dictionaries.createOption("test", "first", "首项", noTranslations, null, false, true, 5))
+                .isPresent();
+        assertThat(dictionaries.updateDictionary("test", "修改", noTranslations, 1, false, 0, 0)).isTrue();
         assertThat(dictionaries.deleteDictionary("test", 0)).isFalse();
         assertThat(dictionaries.findOptions("test")).hasSize(1);
         assertThat(dictionaries.findDictionary("test").orElseThrow().enabled()).isFalse();
+
+        // 在选项表上注入删除失败的触发器，使字典删除在删除选项时报错，验证字典记录被同一事务回滚。
         jdbc.execute(
                 "CREATE OR REPLACE FUNCTION reject_option_delete() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'test rollback'; END $$");
         jdbc.execute(
@@ -161,6 +163,8 @@ class ConfigurationPersistenceIntegrationTest {
     @DisplayName("设置从明文切换密文、恢复默认和再次覆盖时保持版本与 ENV 写保护")
     void settingReplacementPreservesOwnerAndTombstoneSemantics() {
         SettingOwner owner = new SettingOwner(TreeCode.ofSegment("TEST"), "one");
+
+        // 修订号从 0 开始，每次成功写入后递增；后续调用必须传入上一次写入后的修订号。
         settings.replace(owner, "value", 1, "plain", null, null, null, VersionCondition.optimistic(new Version(0)));
         settings.replace(
                 owner,
@@ -181,6 +185,8 @@ class ConfigurationPersistenceIntegrationTest {
         assertThat(tombstone.valueCiphertext()).isNull();
         settings.replace(owner, "value", 1, "", null, null, null, VersionCondition.optimistic(new Version(3)));
         assertThat(settings.find(owner, "value").orElseThrow().valueText()).isEmpty();
+
+        // 系统设置被 SYNC 同步后，即使传入的修订号匹配，普通 reset 也必须被拒绝；释放同步后才允许再次 replace。
         settings.initializeSystem("env", 1, "initial", null, null, null);
         settings.synchronizeSystem("env", 1, "environment", null, null, null);
         assertThatThrownBy(

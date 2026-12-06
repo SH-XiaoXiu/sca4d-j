@@ -1,9 +1,10 @@
 package com.sca4d.iam.rbac;
 
-import com.sca4d.core.api.error.BusinessException;
+import com.sca4d.core.api.authentication.SessionInvalidationListener;
+import com.sca4d.core.api.error.exception.BusinessException;
 import com.sca4d.core.api.id.IdGenerator;
-import com.sca4d.core.api.name.code.TreeCode;
 import com.sca4d.core.api.permission.Operation;
+import com.sca4d.core.api.permission.OperationCode;
 import com.sca4d.core.api.utils.TextUtils;
 import com.sca4d.core.spring.transaction.TransactionCallbacks;
 import org.jetbrains.annotations.CheckReturnValue;
@@ -13,6 +14,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
@@ -22,6 +24,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeSet;
+import java.util.function.Supplier;
 
 /**
  * 校验并修改具体 {@link RbacScope} 中的角色、权限和 Principal 角色关系。
@@ -42,6 +46,8 @@ public class RbacService {
 
     private final @NotNull RbacPermissionCache permissionCache;
 
+    private final @NotNull Supplier<@NotNull List<@NotNull SessionInvalidationListener>> sessionListeners;
+
     /**
      * 创建通用 RBAC 服务。
      *
@@ -50,18 +56,21 @@ public class RbacService {
      * @param permissionSelections 按 RBAC 领域登记的权限选择规则
      * @param permissionCache      Principal 有效权限选择符缓存
      * @param idGenerator          角色标识生成器
+     * @param sessionListeners     权限变化提交后读取当前已安装的监听器的来源
      */
     public RbacService(
             @NotNull RbacRepositoryRegistry repositories,
             @NotNull RbacSessionInvalidationRegistry invalidations,
             @NotNull PermissionSelectionRegistry permissionSelections,
             @NotNull RbacPermissionCache permissionCache,
-            @NotNull IdGenerator idGenerator) {
+            @NotNull IdGenerator idGenerator,
+            @NotNull Supplier<@NotNull List<@NotNull SessionInvalidationListener>> sessionListeners) {
         this.repositories = Objects.requireNonNull(repositories, "RbacRepository 注册表不能为空");
         this.invalidations = Objects.requireNonNull(invalidations, "Session 失效实现注册表不能为空");
         this.permissionSelections = Objects.requireNonNull(permissionSelections, "权限选择规则注册表不能为空");
         this.permissionCache = Objects.requireNonNull(permissionCache, "RBAC 权限缓存不能为空");
         this.idGenerator = Objects.requireNonNull(idGenerator, "ID 生成器不能为空");
+        this.sessionListeners = Objects.requireNonNull(sessionListeners, "Session 失效监听器来源不能为空");
     }
 
     /**
@@ -100,7 +109,7 @@ public class RbacService {
     public @NotNull RolePermissions createRole(
             @NotNull RbacScope scope,
             @NotNull String code,
-            @NotNull Collection<@NotNull TreeCode> permissionCodes) {
+            @NotNull Collection<@NotNull OperationCode> permissionCodes) {
         RbacScope checkedScope = Objects.requireNonNull(scope, "RBAC 范围不能为空");
         String checkedCode = validateRoleCode(code);
         PermissionSelections selections = permissionSelections.selection(checkedScope.domain());
@@ -187,7 +196,7 @@ public class RbacService {
     public @NotNull RolePermissions replaceRolePermissions(
             @NotNull RbacScope scope,
             @NotNull Long roleId,
-            @NotNull Collection<@NotNull TreeCode> permissionCodes) {
+            @NotNull Collection<@NotNull OperationCode> permissionCodes) {
         RbacScope checkedScope = Objects.requireNonNull(scope, "RBAC 范围不能为空");
         RbacRepository repository = repository(checkedScope);
         Role current = loadRoleById(checkedScope, roleId);
@@ -381,6 +390,94 @@ public class RbacService {
     }
 
     /**
+     * 反查在同一角色空间中通过启用角色获得全部指定 Operation 的 Principal。
+     *
+     * <p>调用方没有可枚举的候选 Principal 时使用本方法；已有候选时仍使用
+     * {@link #findPrincipalIds(RbacScope, PrincipalGrantQuery)}，它复用授权缓存。
+     * 多个角色贡献的 Operation 会在 Principal 上合并后再判断。
+     *
+     * @param scope         角色空间
+     * @param operationCodes 需要同时获得的 Operation 常量；至少包含一个编码
+     * @return 按标识排序的 Principal；没有匹配者时为空
+     * @throws BusinessException 任一 Operation 不属于当前 RBAC 领域时抛出
+     */
+    @CheckReturnValue
+    @Transactional(readOnly = true)
+    public @NotNull @Unmodifiable Set<@NotNull Long> findPrincipalIdsHoldingAll(
+            @NotNull RbacScope scope,
+            @NotNull OperationCode... operationCodes) {
+        return findPrincipalIdsHolding(scope, true, operationCodes);
+    }
+
+    /**
+     * 反查在同一角色空间中通过启用角色获得任一指定 Operation 的 Principal。
+     *
+     * @param scope         角色空间
+     * @param operationCodes 至少获得其中一个的 Operation 常量；至少包含一个编码
+     * @return 按标识排序的 Principal；没有匹配者时为空
+     * @throws BusinessException 任一 Operation 不属于当前 RBAC 领域时抛出
+     * @see #findPrincipalIdsHoldingAll(RbacScope, OperationCode...)
+     */
+    @CheckReturnValue
+    @Transactional(readOnly = true)
+    public @NotNull @Unmodifiable Set<@NotNull Long> findPrincipalIdsHoldingAny(
+            @NotNull RbacScope scope,
+            @NotNull OperationCode... operationCodes) {
+        return findPrincipalIdsHolding(scope, false, operationCodes);
+    }
+
+    /**
+     * 先找出贡献了所需 Operation 的启用角色，再合并这些角色的使用者所得的 Operation 判断匹配。
+     * 读取量只与角色数和命中角色的使用者数相关，不随空间内全部 Principal 增长。
+     */
+    private @NotNull Set<Long> findPrincipalIdsHolding(
+            @NotNull RbacScope scope,
+            boolean matchAll,
+            @NotNull OperationCode... operationCodes) {
+        RbacScope checkedScope = Objects.requireNonNull(scope, "RBAC 范围不能为空");
+        OperationCode[] checkedCodes = Objects.requireNonNull(operationCodes, "Operation 编码不能为空");
+        if (checkedCodes.length == 0) {
+            throw new IllegalArgumentException("Principal 授权反查至少需要一个 Operation");
+        }
+        PermissionSelections selections = permissionSelections.selection(checkedScope.domain());
+
+        // 与 findPrincipalIds 使用同一套领域校验，并展开 Operation 的依赖。
+        Set<Operation> required = new LinkedHashSet<>(
+                selections.expand(
+                        selections.validateGrantableOperations(
+                                Arrays.stream(checkedCodes).map(Operation::new).toList())));
+        RbacRepository repository = repository(checkedScope);
+        Map<Long, Set<Operation>> heldByPrincipal = new LinkedHashMap<>();
+        for (Role role : repository.findRoles(checkedScope)) {
+            if (role.status() != RoleStatus.ACTIVE) {
+                continue;
+            }
+            Set<Operation> contributed = new HashSet<>(
+                    selections.expand(repository.findPermissionSelectors(checkedScope, role.roleId())));
+            contributed.retainAll(required);
+            if (contributed.isEmpty()) {
+                continue;
+            }
+            for (Long principalId : repository.findRolePrincipalIds(checkedScope, role.roleId())) {
+                heldByPrincipal.computeIfAbsent(principalId, ignored -> new HashSet<>()).addAll(contributed);
+            }
+        }
+        TreeSet<Long> matched = new TreeSet<>();
+        heldByPrincipal.forEach((principalId, held) -> {
+            if (matchAll ? held.containsAll(required) : !held.isEmpty()) {
+                matched.add(principalId);
+            }
+        });
+        LOG.debug(
+                "Principal 授权反查完成 | scope={} operationCount={} matchAll={} matchedCount={}",
+                checkedScope,
+                required.size(),
+                matchAll,
+                matched.size());
+        return Collections.unmodifiableSet(matched);
+    }
+
+    /**
      * 批量读取多个 RBAC 范围中 Principal 通过启用角色得到的具体 Operation。
      *
      * <p>缓存使用一次 {@code multiGet}；每个 RBAC 领域的全部缺失范围由对应 Repository 一次回源。
@@ -515,7 +612,7 @@ public class RbacService {
     }
 
     /**
-     * 在当前事务提交后精确清除指定 Principal 的授权缓存和可选 Session。
+     * 在当前事务提交后精确清除指定 Principal 的授权缓存和可选 Session；事务外调用时立即执行。
      */
     public void invalidatePermissions(
             @NotNull RbacScope scope,
@@ -554,8 +651,27 @@ public class RbacService {
         Runnable action = () -> {
             permissionCache.evict(Map.of(scope, checkedIds));
             invalidations.invalidate(scope, checkedIds);
+            notifyPermissionsChanged(checkedIds);
         };
         TransactionCallbacks.afterCommitOrNow(action);
+    }
+
+    /**
+     * 通知已安装的监听器这些 Principal 的权限已变化，例如撤销依据旧权限建立的实时连接。
+     * 权限变化已经提交，监听器失败只记录警告，不影响其他监听器和调用方。
+     */
+    private void notifyPermissionsChanged(@NotNull List<@NotNull Long> principalIds) {
+        for (SessionInvalidationListener listener : List.copyOf(sessionListeners.get())) {
+            try {
+                listener.permissionsChanged(principalIds);
+            } catch (RuntimeException exception) {
+                LOG.warn(
+                        "权限变化通知失败 | principalCount={} listener={}",
+                        principalIds.size(),
+                        listener.getClass().getName(),
+                        exception);
+            }
+        }
     }
 
     /**

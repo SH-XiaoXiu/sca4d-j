@@ -8,7 +8,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-import com.sca4d.core.api.concurrent.OptimisticLockException;
+import com.sca4d.core.api.concurrent.exception.OptimisticLockException;
 import com.sca4d.core.spring.persistence.batch.SqlBatchProperties;
 import com.sca4d.core.spring.persistence.batch.SqlBatches;
 import com.sca4d.iot.api.message.AcknowledgementPolicy;
@@ -71,7 +71,8 @@ class DownlinkRepositoryTest {
                 DeviceDownlinkStatus.PENDING,
                 0,
                 null,
-                Instant.EPOCH);
+                Instant.EPOCH,
+                null);
         AcknowledgementPolicy acknowledgement = mock(AcknowledgementPolicy.class);
         RetryPolicy retry = mock(RetryPolicy.class);
         when(messages.selectDownlinkMessages(List.of(12L, 11L))).thenReturn(List.of(row));
@@ -105,7 +106,8 @@ class DownlinkRepositoryTest {
                 DeviceDownlinkStatus.CANCELLED,
                 1,
                 null,
-                Instant.EPOCH);
+                Instant.EPOCH,
+                null);
         when(messages.selectDownlinkMessages(List.of(11L))).thenReturn(List.of(cancelled));
         when(json.decodeMap("{}")).thenReturn(Map.of());
         when(policies.acknowledgement(NoAcknowledgementPolicy.CODE.format(SLASH)))

@@ -31,6 +31,8 @@ import org.springframework.amqp.rabbit.listener.api.ChannelAwareMessageListener;
 import org.springframework.context.SmartLifecycle;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.TransactionStatus;
+import org.springframework.transaction.support.DefaultTransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.io.IOException;
@@ -39,6 +41,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.Callable;
 
 /** 为每个 MessageHandler 启动手动确认的竞争消费容器。 */
 @ApiStatus.Internal
@@ -53,6 +56,8 @@ public class RabbitHandlerContainers implements SmartLifecycle {
     private final Codec<RetryRule, String> rules;
 
     private final @NotNull IdGenerator ids;
+
+    private final @NotNull PlatformTransactionManager transactionManager;
 
     private final @NotNull RabbitMessageEnvelopeCodec codec;
 
@@ -69,7 +74,7 @@ public class RabbitHandlerContainers implements SmartLifecycle {
      * @param codec 消息信封 Codec
      * @param outbox 定向重试交接入口
      * @param ids 投递记录标识生成器
-     * @param transactionManager 独立交接事务管理器
+     * @param transactionManager 交接事务和 Handler 执行事务使用的事务管理器
      * @param clock 下次投递时间使用的时钟
      * @param rules 由脚手架 JSON 装配提供的重试规则 Codec
      * @param eventHandlers 已安装的 EventHandler
@@ -94,7 +99,8 @@ public class RabbitHandlerContainers implements SmartLifecycle {
         this.ids = Objects.requireNonNull(ids);
         this.clock = Objects.requireNonNull(clock);
         this.rules = Objects.requireNonNull(rules);
-        this.transactions = new TransactionTemplate(Objects.requireNonNull(transactionManager));
+        this.transactionManager = Objects.requireNonNull(transactionManager);
+        this.transactions = new TransactionTemplate(transactionManager);
         this.transactions.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         List<SimpleMessageListenerContainer> result = new ArrayList<>();
         for (RabbitHandlerDescriptor handler : checkedTopology.descriptors(eventHandlers, messageHandlers)) {
@@ -145,12 +151,14 @@ public class RabbitHandlerContainers implements SmartLifecycle {
         Id id;
         RetryRule rule;
         String messageId = rabbitMessage.getMessageProperties().getMessageId();
+
         // 信封与重试元数据先校验，不能把损坏次数重置为首次执行。
         try {
             attempt = attempt(rabbitMessage);
             id = codec.messageId(rabbitMessage.getBody(), handler.messageCode());
-            if (!id.toString().equals(messageId))
+            if (!id.toString().equals(messageId)) {
                 throw new IllegalArgumentException("AMQP 消息标识与信封不一致");
+            }
             Object snapshot = rabbitMessage.getMessageProperties()
                     .getHeaders()
                     .get(RabbitPublisher.RETRY_RULE.format(COLON));
@@ -159,6 +167,7 @@ public class RabbitHandlerContainers implements SmartLifecycle {
             reject(channel, deliveryTag, handler, messageId, 0, "INVALID_ENVELOPE_OR_RETRY_METADATA");
             return;
         }
+
         // 已提交的交接记录可确认原消息；数据库不可用时保留 Broker 消息。
         try {
             if (attempt < Long.MAX_VALUE
@@ -218,7 +227,9 @@ public class RabbitHandlerContainers implements SmartLifecycle {
         } catch (IllegalArgumentException failure) {
             return HandlingDecision.reject("INVALID_MESSAGE");
         }
-        return Objects.requireNonNull(eventHandler.handle(incoming), "EventHandler 不能返回 null");
+        return Objects.requireNonNull(
+                inHandlerTransaction(() -> eventHandler.handle(incoming)),
+                "EventHandler 不能返回 null");
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
@@ -237,7 +248,30 @@ public class RabbitHandlerContainers implements SmartLifecycle {
         } catch (IllegalArgumentException failure) {
             return HandlingDecision.reject("INVALID_MESSAGE");
         }
-        return Objects.requireNonNull(messageHandler.handle(incoming), "MessageHandler 不能返回 null");
+        return Objects.requireNonNull(
+                inHandlerTransaction(() -> messageHandler.handle(incoming)),
+                "MessageHandler 不能返回 null");
+    }
+
+    /**
+     * 在一个事务内执行 Handler，使 Handler 内的数据库写入和 Outbox 登记一起提交。
+     *
+     * <p>EventHandler 的默认 `handle()` 通过 `this` 调用 `handleEvent()`，不经过 Spring 代理，
+     * 写在 `handleEvent()` 上的 `@Transactional` 不会生效，所以事务由容器统一开启。
+     * Handler 已有 `@Transactional` 时加入这个事务。正常返回即提交，包括返回重试决定；
+     * 抛出异常则回滚后继续抛出，由调用方按重试规则处理。
+     */
+    private HandlingDecision inHandlerTransaction(@NotNull Callable<HandlingDecision> handler) throws Exception {
+        TransactionStatus status = transactionManager.getTransaction(new DefaultTransactionDefinition());
+        HandlingDecision decision;
+        try {
+            decision = handler.call();
+        } catch (Exception | Error failure) {
+            transactionManager.rollback(status);
+            throw failure;
+        }
+        transactionManager.commit(status);
+        return decision;
     }
 
     private void acknowledge(
@@ -355,12 +389,14 @@ public class RabbitHandlerContainers implements SmartLifecycle {
 
     private static long attempt(Message message) {
         Object value = message.getMessageProperties().getHeaders().get(RabbitPublisher.ATTEMPT.format(COLON));
-        if (value == null)
+        if (value == null) {
             return 1;
+        }
         if (value instanceof Byte || value instanceof Short || value instanceof Integer || value instanceof Long) {
             long attempt = ((Number) value).longValue();
-            if (attempt > 0)
+            if (attempt > 0) {
                 return attempt;
+            }
         }
         throw new IllegalArgumentException("Handler 尝试序号必须为正整数");
     }

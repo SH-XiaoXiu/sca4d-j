@@ -2,7 +2,8 @@ package com.sca4d.app.server.notification;
 
 import com.sca4d.app.server.entity.PlatformUserProfile;
 import com.sca4d.app.server.service.PlatformUserProfileService;
-import com.sca4d.core.api.error.BusinessException;
+import com.sca4d.core.api.error.exception.BusinessException;
+import com.sca4d.core.api.identity.Account;
 import com.sca4d.core.api.notification.NotificationRecipient;
 import com.sca4d.iam.base.PlatformAccountDirectory;
 import com.sca4d.iam.identity.IdentityStatus;
@@ -33,12 +34,14 @@ public class PlatformSmsRecipientResolver implements SmsRecipientResolver {
     @Transactional(readOnly = true)
     public @NotNull Optional<String> resolve(@NotNull NotificationRecipient recipient) {
         NotificationRecipient checked = Objects.requireNonNull(recipient, "通知接收人不能为空");
-        if (!NotificationRecipient.ACCOUNT_TYPE.equals(checked.type()))
+        if (!Account.RESOURCE_TYPE.equals(checked.type())) {
             return Optional.empty();
+        }
         try {
             var account = accounts.loadById(Long.parseLong(checked.id()));
-            if (account.status() != IdentityStatus.ACTIVE)
+            if (account.status() != IdentityStatus.ACTIVE) {
                 return Optional.empty();
+            }
             return profiles.find(account.principalId()).map(PlatformUserProfile::phoneNumber);
         } catch (BusinessException | IllegalArgumentException exception) {
             return Optional.empty();

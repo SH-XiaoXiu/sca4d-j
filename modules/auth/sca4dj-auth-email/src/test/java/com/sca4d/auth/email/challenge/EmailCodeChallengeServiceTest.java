@@ -16,7 +16,7 @@ import com.sca4d.auth.email.EmailCodeChallengeId;
 import com.sca4d.auth.email.EmailCodeErrorCode;
 import com.sca4d.auth.email.config.EmailCodeSettings;
 import com.sca4d.core.api.concurrent.Version;
-import com.sca4d.core.api.error.BusinessException;
+import com.sca4d.core.api.error.exception.BusinessException;
 import com.sca4d.core.api.id.Id;
 import com.sca4d.core.api.identity.Account;
 import com.sca4d.core.api.identity.AccountDirectory;
@@ -43,7 +43,7 @@ class EmailCodeChallengeServiceTest {
 
     @Test
     void sharesCooldownAcrossEmailVariantsResolvedToSameAccount() {
-        RealmKey realm = new RealmKey("platform");
+        RealmKey realm = new RealmKey("PLATFORM");
         Account account = new Account(42, 52, realm);
         AccountDirectory accounts = mock(AccountDirectory.class);
         when(
@@ -131,7 +131,7 @@ class EmailCodeChallengeServiceTest {
         when(hasher.hash(anyString())).thenReturn("dummy-hash");
         EmailCodeChallengeService service = new EmailCodeChallengeService(
                 accounts,
-                new RealmKey("platform"),
+                new RealmKey("PLATFORM"),
                 mock(Notifications.class),
                 store,
                 hasher,
@@ -140,8 +140,9 @@ class EmailCodeChallengeServiceTest {
                 mock(SecureRandom.class));
 
         assertThatThrownBy(() -> service.verifyConsumedChallenge(challengeId, accountId, version))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessage("Email Code Challenge 已变化或不可用")
+                .isInstanceOfSatisfying(
+                        BusinessException.class,
+                        exception -> assertThat(exception.errorCode()).isEqualTo(EmailCodeErrorCode.CHALLENGE_CHANGED))
                 .hasCauseInstanceOf(BusinessException.class);
         verify(accounts).activeById(accountId);
     }

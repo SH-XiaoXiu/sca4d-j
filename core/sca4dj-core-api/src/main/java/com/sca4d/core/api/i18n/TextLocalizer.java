@@ -28,7 +28,7 @@ public class TextLocalizer {
      * 本地化静态消息或动态翻译。
      *
      * @param text 待本地化文本
-     * @param requestedLocale 当前请求 Locale
+     * @param requestedLocale 当前请求 Locale；不含语言时（例如 `Accept-Language: *`）按应用默认 Locale 处理
      * @return 最终字符串；静态消息完全缺失时返回消息键
      */
     @CheckReturnValue
@@ -62,7 +62,7 @@ public class TextLocalizer {
      *
      * @param fields 当前业务行保存的完整多语言字段
      * @param key View 声明的字段键
-     * @param requestedLocale 当前请求 Locale
+     * @param requestedLocale 当前请求 Locale；不含语言时（例如 `Accept-Language: *`）按应用默认 Locale 处理
      * @return 请求 Locale 或默认 Locale 中保存的文本
      * @throws IllegalArgumentException 请求和默认 Locale 都缺少该字段时抛出
      */
@@ -79,12 +79,9 @@ public class TextLocalizer {
                 .orElseThrow(() -> new IllegalArgumentException("动态国际化字段缺少默认文本: " + checkedKey));
     }
 
-    /** 把请求 Locale 规范为动态字段 JSON key 使用的 BCP 47 形式。 */
-    private static @NotNull Locale normalize(@NotNull Locale locale) {
+    /** 把请求 Locale 规范为动态字段 JSON key 使用的 BCP 47 形式；不含语言时返回应用默认 Locale。 */
+    private @NotNull Locale normalize(@NotNull Locale locale) {
         Locale normalized = Locale.forLanguageTag(locale.toLanguageTag());
-        if (normalized.getLanguage().isBlank()) {
-            throw new IllegalArgumentException("请求 Locale 必须包含语言");
-        }
-        return normalized;
+        return normalized.getLanguage().isBlank() ? locales.defaultLocale() : normalized;
     }
 }

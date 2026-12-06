@@ -4,8 +4,8 @@ import com.sca4d.app.server.system.ManagedDictionary;
 import com.sca4d.app.server.system.ManagedDictionaryOption;
 import com.sca4d.app.server.system.SystemDictionaryErrorCode;
 import com.sca4d.core.api.dictionary.DictionaryOption;
-import com.sca4d.core.api.error.BusinessException;
 import com.sca4d.core.api.error.CoreErrorCode;
+import com.sca4d.core.api.error.exception.BusinessException;
 import com.sca4d.core.api.i18n.LocalizedFields;
 import com.sca4d.core.api.utils.TextUtils;
 import com.sca4d.core.spring.dictionary.DatabaseDictionaryOption;
@@ -80,7 +80,8 @@ public class SystemDictionaryService {
         if (registry.contains(checkedKey)) {
             throw new BusinessException(SystemDictionaryErrorCode.DICTIONARY_KEY_EXISTS);
         }
-        if (!repository.createDictionary(checkedKey, checkedLabel, enabled, sortOrder)) {
+        if (!repository
+                .createDictionary(checkedKey, checkedLabel, LocalizedFields.of(Map.of()), 1, enabled, sortOrder)) {
             throw new BusinessException(SystemDictionaryErrorCode.DICTIONARY_KEY_EXISTS);
         }
         LOG.info("动态字典已创建 | dictionaryKey={} enabled={}", checkedKey, enabled);
@@ -96,7 +97,16 @@ public class SystemDictionaryService {
             long version) {
         String checkedKey = dictionaryKey(key);
         validateDynamicDictionary(checkedKey);
-        if (!repository.updateDictionary(checkedKey, label(label), enabled, sortOrder, version(version))) {
+        DynamicDictionary current = repository.findDictionary(checkedKey)
+                .orElseThrow(() -> new BusinessException(CoreErrorCode.NOT_FOUND));
+        if (!repository.updateDictionary(
+                checkedKey,
+                label(label),
+                current.i18n(),
+                current.maxLevel(),
+                enabled,
+                sortOrder,
+                version(version))) {
             conflictOrMissingDictionary(checkedKey);
         }
         LOG.info("动态字典已修改 | dictionaryKey={} enabled={}", checkedKey, enabled);
@@ -142,15 +152,16 @@ public class SystemDictionaryService {
                         .anyMatch(option -> option.value().equalsIgnoreCase(checkedValue))) {
             throw new BusinessException(SystemDictionaryErrorCode.OPTION_VALUE_EXISTS);
         }
-        DictionaryOption option = new DictionaryOption(
+        if (repository.createOption(
+                checkedKey,
                 checkedValue,
-                null,
                 label(label),
                 Objects.requireNonNull(i18n, "Dictionary 多语言标签不能为空"),
+                null,
                 false,
                 enabled,
-                sortOrder);
-        if (!repository.createOption(checkedKey, option)) {
+                sortOrder)
+                .isEmpty()) {
             throw new BusinessException(SystemDictionaryErrorCode.OPTION_VALUE_EXISTS);
         }
         LOG.info(
@@ -185,13 +196,16 @@ public class SystemDictionaryService {
         String checkedKey = dictionaryKey(key);
         String checkedValue = optionValue(value);
         validateEditableOptions(checkedKey);
-        DictionaryOption option = new DictionaryOption(
+        DatabaseDictionaryOption current = requireOption(checkedKey, checkedValue);
+        DictionaryOption option = DictionaryOption.database(
                 checkedValue,
-                null,
                 label(label),
                 Objects.requireNonNull(i18n, "Dictionary 多语言标签不能为空"),
-                false,
+                current.id(),
+                current.parentId(),
+                current.level(),
                 enabled,
+                current.featured(),
                 sortOrder);
         if (!repository.updateOption(checkedKey, option, version(version))) {
             conflictOrMissingOption(checkedKey, checkedValue);
@@ -209,8 +223,14 @@ public class SystemDictionaryService {
         String checkedKey = dictionaryKey(key);
         String checkedValue = optionValue(value);
         validateEditableOptions(checkedKey);
-        if (!repository.deleteOption(checkedKey, checkedValue, version(version))) {
-            conflictOrMissingOption(checkedKey, checkedValue);
+        DatabaseDictionaryOption current = requireOption(checkedKey, checkedValue);
+        switch (repository.deleteOption(checkedKey, current.id(), version(version))) {
+            case DELETED -> {
+            }
+            case HAS_CHILDREN -> {
+                throw new BusinessException(CoreErrorCode.CONFLICT);
+            }
+            case MISSING_OR_STALE -> conflictOrMissingOption(checkedKey, checkedValue);
         }
         LOG.info("数据库字典项已删除 | dictionaryKey={} optionValue={}", checkedKey, checkedValue);
     }
@@ -232,14 +252,7 @@ public class SystemDictionaryService {
             }
         }
         for (DatabaseDictionaryOption optionState : stored) {
-            DictionaryOption option = new DictionaryOption(
-                    optionState.value(),
-                    null,
-                    optionState.label(),
-                    optionState.i18n(),
-                    false,
-                    optionState.enabled(),
-                    optionState.sortOrder());
+            DictionaryOption option = optionState.toOption();
             if (options.putIfAbsent(
                     optionState.value().toUpperCase(Locale.ROOT),
                     new ManagedDictionaryOption(option, optionState.version())) != null) {
@@ -307,6 +320,12 @@ public class SystemDictionaryService {
             throw new BusinessException(CoreErrorCode.NOT_FOUND);
         }
         throw new BusinessException(CoreErrorCode.CONFLICT);
+    }
+
+    /** 按选项值读取数据库选项，不存在时返回 404。 */
+    private @NotNull DatabaseDictionaryOption requireOption(@NotNull String key, @NotNull String value) {
+        return repository.findOptionByValue(key, value)
+                .orElseThrow(() -> new BusinessException(CoreErrorCode.NOT_FOUND));
     }
 
     /** 区分数据库字典项已删除和乐观版本冲突。 */

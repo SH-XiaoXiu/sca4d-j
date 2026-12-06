@@ -111,14 +111,15 @@ implements org.springframework.web.socket.config.annotation.WebSocketMessageBrok
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
-<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.sca4d.web.realtime.config.WebRealtimeProperties,com.sca4d.web.realtime.ticket.TicketHandshakeInterceptor,com.sca4d.web.realtime.stomp.WebSocketSessions,com.sca4d.web.realtime.stomp.StompInboundInterceptor,com.sca4d.web.realtime.stomp.StompOutboundInterceptor,com.fasterxml.jackson.databind.ObjectMapper,com.sca4d.web.realtime.stomp.StompChannelDispatcher,com.sca4d.web.realtime.stomp.StompChannelDispatcher)" class="member-name-link">StompConfiguration</a><wbr>(@NotNull <a href="../config/WebRealtimeProperties.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties</a>&nbsp;properties,
+<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.sca4d.web.realtime.config.WebRealtimeProperties,com.sca4d.web.realtime.ticket.TicketHandshakeInterceptor,com.sca4d.web.realtime.stomp.WebSocketSessions,com.sca4d.web.realtime.stomp.StompInboundInterceptor,com.sca4d.web.realtime.stomp.StompOutboundInterceptor,com.fasterxml.jackson.databind.ObjectMapper,com.sca4d.web.realtime.stomp.StompChannelDispatcher,com.sca4d.web.realtime.stomp.StompChannelDispatcher,org.springframework.scheduling.TaskScheduler)" class="member-name-link">StompConfiguration</a><wbr>(@NotNull <a href="../config/WebRealtimeProperties.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties</a>&nbsp;properties,
  @NotNull <a href="../ticket/TicketHandshakeInterceptor.html" title="class in com.sca4d.web.realtime.ticket">TicketHandshakeInterceptor</a>&nbsp;handshakeInterceptor,
  @NotNull <a href="WebSocketSessions.html" title="class in com.sca4d.web.realtime.stomp">WebSocketSessions</a>&nbsp;sockets,
  @NotNull <a href="StompInboundInterceptor.html" title="class in com.sca4d.web.realtime.stomp">StompInboundInterceptor</a>&nbsp;inboundInterceptor,
  @NotNull <a href="StompOutboundInterceptor.html" title="class in com.sca4d.web.realtime.stomp">StompOutboundInterceptor</a>&nbsp;outboundInterceptor,
  @NotNull com.fasterxml.jackson.databind.ObjectMapper&nbsp;objectMapper,
  @NotNull <a href="StompChannelDispatcher.html" title="class in com.sca4d.web.realtime.stomp">StompChannelDispatcher</a>&nbsp;inboundDispatcher,
- @NotNull <a href="StompChannelDispatcher.html" title="class in com.sca4d.web.realtime.stomp">StompChannelDispatcher</a>&nbsp;outboundDispatcher)</code></div>
+ @NotNull <a href="StompChannelDispatcher.html" title="class in com.sca4d.web.realtime.stomp">StompChannelDispatcher</a>&nbsp;outboundDispatcher,
+ @NotNull org.springframework.scheduling.TaskScheduler&nbsp;heartbeatScheduler)</code></div>
 <div class="col-last even-row-color">
 <div class="block">创建 Spring STOMP 基础设施配置。</div>
 </div>
@@ -149,7 +150,8 @@ implements org.springframework.web.socket.config.annotation.WebSocketMessageBrok
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#configureMessageBroker(org.springframework.messaging.simp.config.MessageBrokerRegistry)" class="member-name-link">configureMessageBroker</a><wbr>(@NotNull org.springframework.messaging.simp.config.MessageBrokerRegistry&nbsp;registry)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">配置本地 simple broker 或 RabbitMQ STOMP relay，并固定应用和用户 destination 前缀。</div>
+<div class="block">配置本地 simple broker 或 RabbitMQ STOMP relay，并固定应用和用户 destination 前缀。
+ simple broker 按配置间隔双向心跳，客户端超过约三个间隔没有任何帧时由 Spring 关闭连接；relay 模式的心跳由 RabbitMQ 负责。</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#configureMessageConverters(java.util.List)" class="member-name-link">configureMessageConverters</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;org.springframework.messaging.converter.MessageConverter&gt;&nbsp;converters)</code></div>
@@ -187,7 +189,7 @@ implements org.springframework.web.socket.config.annotation.WebSocketMessageBrok
 <h2>Constructor Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="&lt;init&gt;(com.sca4d.web.realtime.config.WebRealtimeProperties,com.sca4d.web.realtime.ticket.TicketHandshakeInterceptor,com.sca4d.web.realtime.stomp.WebSocketSessions,com.sca4d.web.realtime.stomp.StompInboundInterceptor,com.sca4d.web.realtime.stomp.StompOutboundInterceptor,com.fasterxml.jackson.databind.ObjectMapper,com.sca4d.web.realtime.stomp.StompChannelDispatcher,com.sca4d.web.realtime.stomp.StompChannelDispatcher)">
+<section class="detail" id="&lt;init&gt;(com.sca4d.web.realtime.config.WebRealtimeProperties,com.sca4d.web.realtime.ticket.TicketHandshakeInterceptor,com.sca4d.web.realtime.stomp.WebSocketSessions,com.sca4d.web.realtime.stomp.StompInboundInterceptor,com.sca4d.web.realtime.stomp.StompOutboundInterceptor,com.fasterxml.jackson.databind.ObjectMapper,com.sca4d.web.realtime.stomp.StompChannelDispatcher,com.sca4d.web.realtime.stomp.StompChannelDispatcher,org.springframework.scheduling.TaskScheduler)">
 <h3>StompConfiguration</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">StompConfiguration</span><wbr><span class="parameters">(@NotNull
  @NotNull <a href="../config/WebRealtimeProperties.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties</a>&nbsp;properties,
@@ -204,8 +206,14 @@ implements org.springframework.web.socket.config.annotation.WebSocketMessageBrok
  @Qualifier("stompInboundDispatcher") @NotNull
  @NotNull <a href="StompChannelDispatcher.html" title="class in com.sca4d.web.realtime.stomp">StompChannelDispatcher</a>&nbsp;inboundDispatcher,
  @Qualifier("stompOutboundDispatcher") @NotNull
- @NotNull <a href="StompChannelDispatcher.html" title="class in com.sca4d.web.realtime.stomp">StompChannelDispatcher</a>&nbsp;outboundDispatcher)</span></div>
+ @NotNull <a href="StompChannelDispatcher.html" title="class in com.sca4d.web.realtime.stomp">StompChannelDispatcher</a>&nbsp;outboundDispatcher,
+ @Qualifier("webRealtimeHeartbeatScheduler") @NotNull
+ @NotNull org.springframework.scheduling.TaskScheduler&nbsp;heartbeatScheduler)</span></div>
 <div class="block">创建 Spring STOMP 基础设施配置。</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>heartbeatScheduler</code> - 只用于 simple broker 发送和检查 STOMP 心跳的调度器</dd>
+</dl>
 </section>
 </li>
 </ul>
@@ -269,7 +277,8 @@ implements org.springframework.web.socket.config.annotation.WebSocketMessageBrok
 <h3>configureMessageBroker</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">configureMessageBroker</span><wbr><span class="parameters">(@NotNull
  @NotNull org.springframework.messaging.simp.config.MessageBrokerRegistry&nbsp;registry)</span></div>
-<div class="block">配置本地 simple broker 或 RabbitMQ STOMP relay，并固定应用和用户 destination 前缀。</div>
+<div class="block">配置本地 simple broker 或 RabbitMQ STOMP relay，并固定应用和用户 destination 前缀。
+ simple broker 按配置间隔双向心跳，客户端超过约三个间隔没有任何帧时由 Spring 关闭连接；relay 模式的心跳由 RabbitMQ 负责。</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code>configureMessageBroker</code>&nbsp;in interface&nbsp;<code>org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer</code></dd>

@@ -19,6 +19,7 @@ import com.sca4d.iot.api.message.IotFailureCode;
 import com.sca4d.iot.api.message.RetryDecision;
 import com.sca4d.iot.change.DeviceChangeNotifier;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -49,6 +50,8 @@ public class DeviceDispatchHandler implements MessageHandler<DeviceDispatchMessa
 
     private final @NotNull DistributedLock distributedLock;
 
+    private final @NotNull DownlinkCompletion completion;
+
     private final @NotNull MessageCodec<DeviceDispatchMessage> codec;
 
     private final @NotNull TransactionTemplate transactions;
@@ -60,6 +63,7 @@ public class DeviceDispatchHandler implements MessageHandler<DeviceDispatchMessa
             @NotNull DeviceDeliveryScheduler messages,
             @NotNull Clock clock,
             @NotNull DeviceChangeNotifier changes,
+            @NotNull DownlinkCompletion completion,
             @NotNull DistributedLock distributedLock,
             @NotNull TransactionTemplate transactions,
             @NotNull MessageCodec<DeviceDispatchMessage> codec,
@@ -69,6 +73,7 @@ public class DeviceDispatchHandler implements MessageHandler<DeviceDispatchMessa
         this.messages = Objects.requireNonNull(messages, "下行消息发布器不能为空");
         this.clock = Objects.requireNonNull(clock, "下行 Consumer 时钟不能为空");
         this.changes = Objects.requireNonNull(changes, "Device 变化通知器不能为空");
+        this.completion = Objects.requireNonNull(completion, "下行完成服务不能为空");
         this.distributedLock = Objects.requireNonNull(distributedLock, "下行分布式锁不能为空");
         this.codec = Objects.requireNonNull(codec, "下行消息 Codec 不能为空");
         this.transactions = Objects.requireNonNull(transactions, "下行事务模板不能为空");
@@ -92,7 +97,7 @@ public class DeviceDispatchHandler implements MessageHandler<DeviceDispatchMessa
         DeviceDispatchMessage dispatch = Objects.requireNonNull(delivery, "下行消息投递不能为空")
                 .message();
         distributedLock.execute(
-                downlinkLock(dispatch.messageId()),
+                downlinkLockKey(dispatch.messageId()),
                 LOCK_WAIT,
                 () -> {
                     dispatchLocked(dispatch);
@@ -119,15 +124,15 @@ public class DeviceDispatchHandler implements MessageHandler<DeviceDispatchMessa
     }
 
     /** 在短事务中确认发送消息仍有效，并把当前尝试推进到 SENDING。 */
-    private DeviceDownlink beginDispatch(@NotNull DeviceDispatchMessage dispatch) {
+    private @Nullable DeviceDownlink beginDispatch(@NotNull DeviceDispatchMessage dispatch) {
         DeviceDownlink current = downlinks.find(dispatch.messageId()).orElse(null);
         if (current == null
                 || current.status().terminal()
                 || current.status() == DeviceDownlinkStatus.WAITING_ACK
-                || current.status() == DeviceDownlinkStatus.PENDING
-                        && dispatch.attempt() != Math.incrementExact(current.attemptCount())
-                || current.status() == DeviceDownlinkStatus.SENDING
-                        && dispatch.attempt() != current.attemptCount()) {
+                || (current.status() == DeviceDownlinkStatus.PENDING
+                        && dispatch.attempt() != Math.incrementExact(current.attemptCount()))
+                || (current.status() == DeviceDownlinkStatus.SENDING
+                        && dispatch.attempt() != current.attemptCount())) {
             LOG.trace(
                     "忽略已经失效的 Device 下行发送消息 | messageId={} attempt={}",
                     dispatch.messageId(),
@@ -136,14 +141,14 @@ public class DeviceDispatchHandler implements MessageHandler<DeviceDispatchMessa
         }
         Instant now = clock.instant();
         if (current.expiresAt().filter(expiry -> !expiry.isAfter(now)).isPresent()) {
-            downlinks.complete(current.messageId(), DeviceDownlinkStatus.EXPIRED, null, now);
+            completion.complete(current, DeviceDownlinkStatus.EXPIRED, null, now);
             changes.changed(current.deviceId(), DeviceChangeArea.DOWNLINK, now);
             return null;
         }
         DeviceDispatchDecision decision = admission.admit(current, dispatch.attempt(), now);
         if (decision.failure().isPresent()) {
-            downlinks.complete(
-                    current.messageId(),
+            completion.complete(
+                    current,
                     DeviceDownlinkStatus.FAILED,
                     decision.failure().orElseThrow().code(),
                     now);
@@ -193,6 +198,8 @@ public class DeviceDispatchHandler implements MessageHandler<DeviceDispatchMessa
                     publishedAt)) {
                 return;
             }
+            completion.publishFinished(sending, DeviceDownlinkStatus.SUCCEEDED, null, publishedAt);
+            completion.released(sending.messageId(), publishedAt);
         }
         changes.changed(sending.deviceId(), DeviceChangeArea.DOWNLINK, publishedAt);
         LOG.debug(
@@ -213,6 +220,7 @@ public class DeviceDispatchHandler implements MessageHandler<DeviceDispatchMessa
                 return;
             }
             messages.publishDispatch(message.messageId(), Math.incrementExact(message.attemptCount()), retryAt);
+            completion.released(message.messageId(), now);
             LOG.warn(
                     "Device 下行等待重试 | messageId={} failure={} attempt={} retryAt={}",
                     message.messageId(),
@@ -220,8 +228,8 @@ public class DeviceDispatchHandler implements MessageHandler<DeviceDispatchMessa
                     message.attemptCount(),
                     retryAt);
         } else {
-            downlinks.complete(
-                    message.messageId(),
+            completion.complete(
+                    message,
                     DeviceDownlinkStatus.FAILED,
                     decision.stopFailure().orElse(failure).code(),
                     now);
@@ -235,7 +243,7 @@ public class DeviceDispatchHandler implements MessageHandler<DeviceDispatchMessa
     }
 
     /** @return 指定下行消息在全部应用实例间共用的锁键 */
-    private static @NotNull LockKey downlinkLock(long messageId) {
+    private static @NotNull LockKey downlinkLockKey(long messageId) {
         return new LockKey(TreeCode.of("IOT:DOWNLINK"), messageId);
     }
 }

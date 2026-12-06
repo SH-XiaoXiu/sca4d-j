@@ -11,11 +11,11 @@ com.sca4d.app.server.entity
 com.sca4d.app.server.files
 com.sca4d.app.server.files.request
 com.sca4d.app.server.files.view
+com.sca4d.app.server.graphql.iot
 com.sca4d.app.server.iot
 com.sca4d.app.server.iot.protocol
 com.sca4d.app.server.iot.request
 com.sca4d.app.server.iot.view
-com.sca4d.app.server.logging
 com.sca4d.app.server.mapper
 com.sca4d.app.server.notification
 com.sca4d.app.server.notification.request

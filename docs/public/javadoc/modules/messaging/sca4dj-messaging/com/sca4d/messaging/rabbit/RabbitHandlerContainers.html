@@ -205,7 +205,7 @@ implements org.springframework.context.SmartLifecycle</span></div>
 <dd><code>codec</code> - 消息信封 Codec</dd>
 <dd><code>outbox</code> - 定向重试交接入口</dd>
 <dd><code>ids</code> - 投递记录标识生成器</dd>
-<dd><code>transactionManager</code> - 独立交接事务管理器</dd>
+<dd><code>transactionManager</code> - 交接事务和 Handler 执行事务使用的事务管理器</dd>
 <dd><code>clock</code> - 下次投递时间使用的时钟</dd>
 <dd><code>rules</code> - 由脚手架 JSON 装配提供的重试规则 Codec</dd>
 <dd><code>eventHandlers</code> - 已安装的 EventHandler</dd>

@@ -103,7 +103,7 @@ public abstract class Code extends Name implements Comparable<Code> {
     @Override
     @Contract(value = "null -> false", pure = true)
     public final boolean equals(@Nullable Object other) {
-        return this == other || other instanceof Code code && getClass() == code.getClass() && sameCode(code);
+        return this == other || (other instanceof Code code && getClass() == code.getClass() && sameCode(code));
     }
 
     @Override

@@ -2,7 +2,7 @@ package com.sca4d.iot.message;
 
 import com.sca4d.core.api.data.DataKey;
 import com.sca4d.core.api.data.DataValues;
-import com.sca4d.core.api.error.BusinessException;
+import com.sca4d.core.api.error.exception.BusinessException;
 import com.sca4d.core.api.id.IdGenerator;
 import com.sca4d.iot.IotErrorCode;
 import com.sca4d.iot.api.Device;
@@ -53,6 +53,8 @@ public class DeviceCommandService {
 
     private final @NotNull DeviceDeliveryScheduler messagePublisher;
 
+    private final @NotNull DownlinkCompletion completion;
+
     private final @NotNull IdGenerator ids;
 
     private final @NotNull ProductDefinitionCatalog products;
@@ -67,6 +69,7 @@ public class DeviceCommandService {
             @NotNull IdGenerator ids,
             @NotNull Clock clock,
             @NotNull DeviceChangeNotifier changes,
+            @NotNull DownlinkCompletion completion,
             @NotNull DeviceDeliveryScheduler messagePublisher) {
         this.devices = Objects.requireNonNull(devices, "Device Repository 不能为空");
         this.products = Objects.requireNonNull(products, "ProductDefinition 目录不能为空");
@@ -76,10 +79,13 @@ public class DeviceCommandService {
         this.ids = Objects.requireNonNull(ids, "ID 生成器不能为空");
         this.clock = Objects.requireNonNull(clock, "command 时钟不能为空");
         this.changes = Objects.requireNonNull(changes, "Device 变化通知器不能为空");
+        this.completion = Objects.requireNonNull(completion, "下行完成服务不能为空");
         this.messagePublisher = Objects.requireNonNull(messagePublisher, "下行消息发布器不能为空");
     }
 
     /**
+     * 按 command code 和原始输入创建即时下行消息；输入键与当前物模型 command 不一致或值不合法时抛出 {@link BusinessException}，且不写入数据库。
+     *
      * @param deviceId Device 标识
      * @param commandCode command code
      * @param inputs 完整输入
@@ -192,9 +198,10 @@ public class DeviceCommandService {
         if (message.status().terminal()) {
             return false;
         }
+
         // 条件更新与 ACK 竞争终态；取消事务提交后才对其他消费者可见。
         Instant now = clock.instant();
-        boolean changed = downlinks.complete(messageId, DeviceDownlinkStatus.CANCELLED, null, now);
+        boolean changed = completion.complete(message, DeviceDownlinkStatus.CANCELLED, null, now);
         if (changed) {
             changes.changed(message.deviceId(), DeviceChangeArea.DOWNLINK, now);
             LOG.debug("Device command 取消已写入事务 | deviceId={} messageId={}", message.deviceId(), messageId);
@@ -248,8 +255,8 @@ public class DeviceCommandService {
         downlinks.add(message);
         messagePublisher.publishDispatch(message.messageId(), 1, null);
         changes.changed(deviceId, DeviceChangeArea.DOWNLINK, now);
-        LOG.info(
-                "Device command 已提交 | deviceId={} messageId={} commandCode={}",
+        LOG.debug(
+                "Device command 已写入事务 | deviceId={} messageId={} commandCode={}",
                 deviceId,
                 message.messageId(),
                 commandCode);

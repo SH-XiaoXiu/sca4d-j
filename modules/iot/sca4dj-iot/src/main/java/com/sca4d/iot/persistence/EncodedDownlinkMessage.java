@@ -29,6 +29,8 @@ public class EncodedDownlinkMessage {
 
     private final @NotNull String dataJson;
 
+    private final @Nullable String failureCode;
+
     private final @NotNull String retryPolicy;
 
     private final @NotNull String targetCode;
@@ -61,7 +63,9 @@ public class EncodedDownlinkMessage {
             @NotNull DeviceDownlinkStatus status,
             int attemptCount,
             @Nullable Instant expiresAt,
-            @NotNull Instant createdAt) {
+            @NotNull Instant createdAt,
+            @Nullable String failureCode) {
+        this.failureCode = failureCode;
         this.messageId = messageId;
         this.deviceId = deviceId;
         this.bindingGeneration = bindingGeneration;
@@ -161,5 +165,10 @@ public class EncodedDownlinkMessage {
     /** @return 创建时间 */
     public @NotNull Instant createdAt() {
         return createdAt;
+    }
+
+    /** @return 最近一次失败、超时或重试等待记录的失败码 */
+    public @Nullable String failureCode() {
+        return failureCode;
     }
 }

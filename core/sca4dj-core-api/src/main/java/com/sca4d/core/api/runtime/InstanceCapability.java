@@ -32,7 +32,7 @@ public class InstanceCapability {
                     || prefix.contains("?")
                     || prefix.contains("#")
                     || prefix.contains("*")
-                    || prefix.length() > 1 && prefix.endsWith("/")) {
+                    || (prefix.length() > 1 && prefix.endsWith("/"))) {
                 throw new IllegalArgumentException("能力路径必须是完整路径前缀: " + prefix);
             }
         }

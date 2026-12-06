@@ -38,7 +38,7 @@ loadScripts(document, 'script');</script>
 <p>Summary:</p>
 <ul>
 <li>Nested</li>
-<li><a href="#field-summary">Field</a></li>
+<li>Field</li>
 <li><a href="#constructor-summary">Constr</a></li>
 <li><a href="#method-summary">Method</a></li>
 </ul>
@@ -46,7 +46,7 @@ loadScripts(document, 'script');</script>
 <li>
 <p>Detail:</p>
 <ul>
-<li><a href="#field-detail">Field</a></li>
+<li>Field</li>
 <li><a href="#constructor-detail">Constr</a></li>
 <li><a href="#method-detail">Method</a></li>
 </ul>
@@ -58,13 +58,13 @@ loadScripts(document, 'script');</script>
 <ul class="sub-nav-list">
 <li>Summary:&nbsp;</li>
 <li>Nested&nbsp;|&nbsp;</li>
-<li><a href="#field-summary">Field</a>&nbsp;|&nbsp;</li>
+<li>Field&nbsp;|&nbsp;</li>
 <li><a href="#constructor-summary">Constr</a>&nbsp;|&nbsp;</li>
 <li><a href="#method-summary">Method</a></li>
 </ul>
 <ul class="sub-nav-list">
 <li>Detail:&nbsp;</li>
-<li><a href="#field-detail">Field</a>&nbsp;|&nbsp;</li>
+<li>Field&nbsp;|&nbsp;</li>
 <li><a href="#constructor-detail">Constr</a>&nbsp;|&nbsp;</li>
 <li><a href="#method-detail">Method</a></li>
 </ul>
@@ -91,27 +91,11 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public class </span><span class="element-name type-name-label">NotificationRecipient</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">保存通知接收人的内部身份类型和稳定标识，不包含渠道地址。</div>
+<div class="block">保存通知接收人的资源类型和稳定标识，不包含渠道地址。接收人是一个被引用的资源，
+ 如 Account 接收人的类型是 <a href="../identity/Account.html#RESOURCE_TYPE"><code>Account.RESOURCE_TYPE</code></a>。</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
-<!-- =========== FIELD SUMMARY =========== -->
-<li>
-<section class="field-summary" id="field-summary">
-<h2>Field Summary</h2>
-<div class="caption"><span>Fields</span></div>
-<div class="summary-table three-column-summary">
-<div class="table-header col-first">Modifier and Type</div>
-<div class="table-header col-second">Field</div>
-<div class="table-header col-last">Description</div>
-<div class="col-first even-row-color"><code>static final @NotNull <a href="../name/code/TreeCode.html" title="class in com.sca4d.core.api.name.code">TreeCode</a></code></div>
-<div class="col-second even-row-color"><code><a href="#ACCOUNT_TYPE" class="member-name-link">ACCOUNT_TYPE</a></code></div>
-<div class="col-last even-row-color">
-<div class="block">Account 接收人使用的稳定类型。</div>
-</div>
-</div>
-</section>
-</li>
 <!-- ======== CONSTRUCTOR SUMMARY ======== -->
 <li>
 <section class="constructor-summary" id="constructor-summary">
@@ -162,22 +146,6 @@ loadScripts(document, 'script');</script>
 </section>
 <section class="details">
 <ul class="details-list">
-<!-- ============ FIELD DETAIL =========== -->
-<li>
-<section class="field-details" id="field-detail">
-<h2>Field Details</h2>
-<ul class="member-list">
-<li>
-<section class="detail" id="ACCOUNT_TYPE">
-<h3>ACCOUNT_TYPE</h3>
-<div class="member-signature"><span class="annotations">@NotNull
-</span><span class="modifiers">public static final</span>&nbsp;<span class="return-type">@NotNull <a href="../name/code/TreeCode.html" title="class in com.sca4d.core.api.name.code">TreeCode</a></span>&nbsp;<span class="element-name">ACCOUNT_TYPE</span></div>
-<div class="block">Account 接收人使用的稳定类型。</div>
-</section>
-</li>
-</ul>
-</section>
-</li>
 <!-- ========= CONSTRUCTOR DETAIL ======== -->
 <li>
 <section class="constructor-details" id="constructor-detail">
@@ -193,8 +161,10 @@ loadScripts(document, 'script');</script>
 <div class="block">创建内部通知接收人。</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>type</code> - 接收人身份类型</dd>
+<dd><code>type</code> - 接收人的资源类型，斜杠格式最长 128 个字符</dd>
 <dd><code>id</code> - 对应类型中的稳定内部标识，最长 256 个字符</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - 类型过长、标识为空白或过长时抛出</dd>
 </dl>
 </section>
 </li>
@@ -217,7 +187,7 @@ loadScripts(document, 'script');</script>
 <dt>Parameters:</dt>
 <dd><code>accountId</code> - 正数 Account 标识</dd>
 <dt>Returns:</dt>
-<dd>Account 接收人</dd>
+<dd>类型为 <a href="../identity/Account.html#RESOURCE_TYPE"><code>Account.RESOURCE_TYPE</code></a> 的接收人</dd>
 </dl>
 </section>
 </li>
@@ -229,7 +199,7 @@ loadScripts(document, 'script');</script>
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">@NotNull <a href="../name/code/TreeCode.html" title="class in com.sca4d.core.api.name.code">TreeCode</a></span>&nbsp;<span class="element-name">type</span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>接收人内部身份类型</dd>
+<dd>接收人的资源类型</dd>
 </dl>
 </section>
 </li>

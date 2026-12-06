@@ -3,6 +3,7 @@ package com.sca4d.plugin.spring;
 import com.sca4d.core.api.plugin.ApiBinding;
 import com.sca4d.core.api.plugin.ApiContract;
 import com.sca4d.core.api.plugin.PluginBinding;
+import com.sca4d.plugin.spring.exception.PluginSpringException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.aop.support.AopUtils;
@@ -37,8 +38,9 @@ final class PluginBindingsLifecycle implements SmartLifecycle {
         try {
             // 绑定 Spring 已完成代理的单例，插件调用仍经过原有事务和权限代理。
             for (String name : factory.getBeanDefinitionNames()) {
-                if (!factory.containsSingleton(name))
+                if (!factory.containsSingleton(name)) {
                     continue;
+                }
                 Object bean = factory.getBean(name);
                 PluginBinding binding = AnnotatedElementUtils
                         .findMergedAnnotation(AopUtils.getTargetClass(bean), PluginBinding.class);
@@ -49,8 +51,9 @@ final class PluginBindingsLifecycle implements SmartLifecycle {
                         binding = AnnotatedElementUtils.findMergedAnnotation(factoryMethod, PluginBinding.class);
                     }
                 }
-                if (binding == null)
+                if (binding == null) {
                     continue;
+                }
                 Class<?> declaration = binding.value();
                 if (declaration.isInterface()) {
                     ApiContract contract = (ApiContract) Class.forName(
@@ -64,6 +67,7 @@ final class PluginBindingsLifecycle implements SmartLifecycle {
                     host.runtime().bind((ApiBinding) bridge.getMethod("bind", declaration).invoke(null, bean));
                 }
             }
+
             // 宿主服务全部绑定后才执行插件初始化；必需扩展缺失时阻止应用启动。
             for (String artifact : properties.getArtifacts()) {
                 host.runtime().replace(Path.of(artifact), properties.getDrainTimeout());
@@ -73,7 +77,7 @@ final class PluginBindingsLifecycle implements SmartLifecycle {
             LOG.info("App 插件已启动 | artifactCount={}", properties.getArtifacts().size());
         } catch (ReflectiveOperationException | RuntimeException failure) {
             host.runtime().close();
-            throw new IllegalStateException("App 必需插件装配失败", failure);
+            throw new PluginSpringException("App 必需插件装配失败", failure);
         }
     }
 

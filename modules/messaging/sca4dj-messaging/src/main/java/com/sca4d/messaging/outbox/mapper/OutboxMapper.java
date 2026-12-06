@@ -26,6 +26,7 @@ public interface OutboxMapper {
     int insert(
             @Param("messageId") long messageId,
             @Param("messageCode") @NotNull TreeCode messageCode,
+            @Param("routeRequired") boolean routeRequired,
             @Param("envelope") byte @NotNull [] envelope,
             @Param("status") @NotNull OutboxStatus status,
             @Param("availableAt") @NotNull Instant availableAt);

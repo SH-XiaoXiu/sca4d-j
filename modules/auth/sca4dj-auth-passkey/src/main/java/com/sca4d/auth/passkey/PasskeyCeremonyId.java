@@ -26,7 +26,7 @@ public class PasskeyCeremonyId {
 
     @Override
     public boolean equals(Object other) {
-        return this == other || other instanceof PasskeyCeremonyId id && value.equals(id.value);
+        return this == other || (other instanceof PasskeyCeremonyId id && value.equals(id.value));
     }
 
     @Override

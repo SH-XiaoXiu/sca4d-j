@@ -19,8 +19,9 @@ final class PluginMountResolver extends ContextAnnotationAutowireCandidateResolv
     @Override
     public Object getLazyResolutionProxyIfNecessary(DependencyDescriptor descriptor, String beanName) {
         PluginMount mount = descriptor.getAnnotation(PluginMount.class);
-        if (mount == null)
+        if (mount == null) {
             return super.getLazyResolutionProxyIfNecessary(descriptor, beanName);
+        }
         PluginHost host = factory.getBean(PluginHost.class);
         ApiContract<?> contract = host.contract(TreeCode.of(mount.value()));
         if (contract.definition().kind() != ApiKind.EXTENSION

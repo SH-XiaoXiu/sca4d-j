@@ -29,8 +29,9 @@ public class FileAccessUrl {
         }
         this.fileId = fileId;
         URI checkedUrl = Objects.requireNonNull(url, "读取地址不能为空");
-        if (!checkedUrl.isAbsolute())
+        if (!checkedUrl.isAbsolute()) {
             throw new IllegalArgumentException("读取地址必须是绝对地址");
+        }
         this.url = checkedUrl;
         this.expiresAt = Objects.requireNonNull(expiresAt, "读取到期时间不能为空");
     }

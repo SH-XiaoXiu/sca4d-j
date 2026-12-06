@@ -20,8 +20,9 @@ public class FederatedProof {
      */
     public FederatedProof(@NotNull String authorizationId, @NotNull String browserBinding) {
         String value = Objects.requireNonNull(authorizationId, "外部授权标识不能为空").strip();
-        if (!value.matches("[A-Za-z0-9_-]{20,128}"))
+        if (!value.matches("[A-Za-z0-9_-]{20,128}")) {
             throw new IllegalArgumentException("外部授权标识格式无效");
+        }
         this.authorizationId = value;
         this.browserBinding = Objects.requireNonNull(browserBinding, "浏览器绑定不能为空");
     }

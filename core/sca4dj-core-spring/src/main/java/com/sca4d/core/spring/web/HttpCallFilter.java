@@ -24,6 +24,7 @@ import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
+import org.springframework.http.HttpHeaders;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
@@ -36,7 +37,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.LongSupplier;
 import java.util.regex.Pattern;
 
-/** 为 HTTP 请求建立和清理 {@link Call}，在同步或异步请求完成时记录慢请求。 */
+/** 为 HTTP 请求建立和清理 {@link Call}，在同步或异步请求完成时记录访问结果。 */
 public class HttpCallFilter extends OncePerRequestFilter {
 
     private static final Logger LOG = LoggerFactory.getLogger(HttpCallFilter.class);
@@ -89,6 +90,11 @@ public class HttpCallFilter extends OncePerRequestFilter {
                 .toNanos();
     }
 
+    /**
+     * 为本次请求建立 Call：请求头 X-Call-Id 符合 {@code [A-Za-z0-9._-]{1,128}} 时沿用，否则生成 UUID；
+     * 随后把 callId 写入响应头和 MDC，并把 CallHolder 绑定到当前线程。
+     * 无论同步还是异步启动，finally 都会清理 CallHolder 与 MDC；未启动异步时在 finally 中记录请求结果，已启动异步时由 AsyncListener 在完成事件中记录。
+     */
     @Override
     protected void doFilterInternal(
             @NonNull HttpServletRequest request,
@@ -103,17 +109,19 @@ public class HttpCallFilter extends OncePerRequestFilter {
                 request.getMethod(),
                 TrustedGatewayRequest.externalPath(request),
                 TrustedGatewayRequest.clientIp(request),
-                request.getHeader("User-Agent"));
+                request.getHeader(HttpHeaders.USER_AGENT));
         DataValues.Builder inputs = DataValues.builder().put(HttpCall.KEY, http);
         String idempotencyKey = request.getHeader(HttpConstants.IDEMPOTENCY_KEY_HEADER);
-        if (idempotencyKey != null)
+        if (idempotencyKey != null) {
             inputs.put(IdempotencyKey.INPUT, idempotencyKey);
+        }
         Call call = new Call(invoker, callId, clock.instant(), inputs.build(), null);
-        RequestTiming timing = new RequestTiming(callId, http.method(), http.path(), startedNanos, response);
+        RequestTiming timing = new RequestTiming(call, callId, http.method(), http.path(), startedNanos, response);
         response.setHeader(HttpConstants.CALL_ID_HEADER, callId);
         try {
             CallHolder.set(call);
             MDC.put(CALL_ID_MDC, callId);
+
             // 在 startAsync 返回给调用方前登记监听，覆盖链内直接 complete 的请求。
             filterChain.doFilter(new TimedRequest(request, timing), response);
         } catch (IOException | ServletException | RuntimeException | Error failure) {
@@ -121,8 +129,9 @@ public class HttpCallFilter extends OncePerRequestFilter {
             throw failure;
         } finally {
             try {
-                if (!timing.asyncStarted)
+                if (!timing.asyncStarted) {
                     timing.complete(response);
+                }
             } finally {
                 MDC.remove("sessionId");
                 MDC.remove("principalId");
@@ -160,6 +169,8 @@ public class HttpCallFilter extends OncePerRequestFilter {
 
     /** 保存一次 HTTP 请求的计时快照，并跨异步周期只输出一次最终慢请求日志。 */
     private class RequestTiming implements AsyncListener {
+        private final @NotNull Call call;
+
         private final @NotNull HttpServletResponse initialResponse;
 
         private final @NotNull String callId;
@@ -179,11 +190,13 @@ public class HttpCallFilter extends OncePerRequestFilter {
         private @NotNull Map<String, String> loggingContext = Map.of();
 
         private RequestTiming(
+                @NotNull Call call,
                 @NotNull String callId,
                 @NotNull String method,
                 @NotNull String path,
                 long startedNanos,
                 @NotNull HttpServletResponse initialResponse) {
+            this.call = Objects.requireNonNull(call, "Call 不能为空");
             this.callId = callId;
             this.method = method;
             this.path = path;
@@ -192,8 +205,9 @@ public class HttpCallFilter extends OncePerRequestFilter {
         }
 
         private void startedAsync(AsyncContext context) {
-            if (asyncStarted)
+            if (asyncStarted) {
                 return;
+            }
             Map<String, String> captured = MDC.getCopyOfContextMap();
             loggingContext = captured == null ? Map.of() : Map.copyOf(captured);
             asyncStarted = true;
@@ -210,36 +224,64 @@ public class HttpCallFilter extends OncePerRequestFilter {
         }
 
         private void complete(HttpServletResponse response) {
-            if (!completed.compareAndSet(false, true))
+            if (!completed.compareAndSet(false, true)) {
                 return;
+            }
             long durationNanos = nanoTime.getAsLong() - startedNanos;
             String contentType = response.getContentType();
-            // SSE 和已升级的 WebSocket 生命周期不属于普通 HTTP 请求处理耗时。
-            if (durationNanos < slowRequestThresholdNanos
-                    || response.getStatus() == 101
+
+            // SSE 连接和已升级的 WebSocket 连接会长期保持，不输出普通 HTTP 访问日志。
+            if (response.getStatus() == 101
                     || (contentType != null
-                            && contentType.split(";", 2)[0].trim().equalsIgnoreCase("text/event-stream")))
+                            && contentType.split(";", 2)[0].trim().equalsIgnoreCase("text/event-stream"))) {
                 return;
+            }
             Map<String, String> previousContext = MDC.getCopyOfContextMap();
             try {
-                if (asyncStarted)
+                if (asyncStarted) {
                     MDC.setContextMap(loggingContext);
+                }
+                restoreIdentityMdc();
                 MDC.put(CALL_ID_MDC, callId);
-                LOG.warn(
-                        "慢 HTTP 请求 | callId={} method={} path={} status={} durationMs={} thresholdMs={} failed={}",
-                        callId,
-                        method,
-                        path,
-                        response.getStatus(),
-                        TimeUnit.NANOSECONDS.toMillis(durationNanos),
-                        TimeUnit.NANOSECONDS.toMillis(slowRequestThresholdNanos),
-                        failed);
+                long durationMs = TimeUnit.NANOSECONDS.toMillis(durationNanos);
+                if (durationNanos >= slowRequestThresholdNanos) {
+                    LOG.warn(
+                            "慢 HTTP 请求 | callId={} method={} path={} status={} durationMs={} thresholdMs={} failed={}",
+                            callId,
+                            method,
+                            path,
+                            response.getStatus(),
+                            durationMs,
+                            TimeUnit.NANOSECONDS.toMillis(slowRequestThresholdNanos),
+                            failed);
+                } else {
+                    LOG.info(
+                            "HTTP 请求完成 | callId={} method={} path={} status={} durationMs={} failed={}",
+                            callId,
+                            method,
+                            path,
+                            response.getStatus(),
+                            durationMs,
+                            failed);
+                }
             } finally {
-                if (previousContext == null)
+                if (previousContext == null) {
                     MDC.clear();
-                else
+                } else {
                     MDC.setContextMap(previousContext);
+                }
             }
+        }
+
+        /**
+         * Controller 完成回调会先清理 IdentityMdcInterceptor 写入的 MDC；完成日志仍需使用本次 Call 的最终身份。
+         * 这里从 Call 恢复上下文，只在输出完成日志期间生效，finally 会恢复调用线程原有上下文。
+         */
+        private void restoreIdentityMdc() {
+            call.session().ifPresent(session -> MDC.put("sessionId", session.id().toString()));
+            call.subject().ifPresent(subject -> MDC.put("subjectId", Long.toString(subject.subjectId())));
+            call.account().ifPresent(account -> MDC.put("accountId", Long.toString(account.accountId())));
+            call.principal().ifPresent(principal -> MDC.put("principalId", Long.toString(principal.principalId())));
         }
 
         @Override

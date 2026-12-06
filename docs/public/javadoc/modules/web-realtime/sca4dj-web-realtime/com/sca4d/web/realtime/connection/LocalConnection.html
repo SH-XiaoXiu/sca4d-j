@@ -116,6 +116,12 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">把一次投递加入有界写出缓冲；缓冲已满时实现关闭连接。</div>
 </div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>@NotNull com.sca4d.core.api.connection.ConnectionProtocol</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#protocol()" class="member-name-link">protocol</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#sessionExpiresAt()" class="member-name-link">sessionExpiresAt</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -138,6 +144,28 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>部署范围内唯一的连接标识</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="protocol()">
+<h3>protocol</h3>
+<div class="member-signature"><span class="annotations">@NotNull
+</span><span class="return-type">@NotNull com.sca4d.core.api.connection.ConnectionProtocol</span>&nbsp;<span class="element-name">protocol</span>()</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>连接使用的协议编码，用于日志区分 SSE 和 STOMP</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="sessionExpiresAt()">
+<h3>sessionExpiresAt</h3>
+<div class="member-signature"><span class="annotations">@NotNull
+</span><span class="return-type">@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a></span>&nbsp;<span class="element-name">sessionExpiresAt</span>()</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>建立连接时 Session 的过期时间；到期后续约循环关闭连接</dd>
 </dl>
 </section>
 </li>

@@ -78,6 +78,7 @@ public class SystemIdentityInitializer implements SmartInitializingSingleton {
                         "系统身份必须配置 sca4dj.iam.system-principal-ids." + capability.systemIdentity());
             }
         }
+
         // execute 返回意味着提交已经成功，失败时不发布任何运行期常量。
         Map<TreeCode, SystemPrincipal> confirmed = Objects.requireNonNull(
                 transaction.execute(status -> repository.register(systemSubjectId, configured)));

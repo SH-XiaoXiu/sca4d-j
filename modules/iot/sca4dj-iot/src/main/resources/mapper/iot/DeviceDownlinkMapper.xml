@@ -6,7 +6,7 @@
         schedule_id, scheduled_at,
         data_json::text AS data_json, acknowledgement_policy,
         acknowledgement_timeout_millis, retry_policy,
-        status, attempt_count, expires_at, created_at
+        status, attempt_count, expires_at, created_at, last_failure_code AS failure_code
     </sql>
 
     <select id="selectRecentDeviceDownlinks" resultType="com.sca4d.iot.persistence.EncodedDownlinkMessage">
@@ -86,6 +86,15 @@
         <foreach collection="messageIds" item="messageId" open="(" separator="," close=")">
             #{messageId}
         </foreach>
+        ORDER BY message_id
+    </select>
+    <select id="selectActiveDesiredMessages" resultType="com.sca4d.iot.persistence.EncodedDownlinkMessage">
+        SELECT <include refid="messageColumns"/>
+        FROM iot_downlink_message
+        WHERE device_id = #{deviceId} AND binding_generation = #{bindingGeneration}
+          AND kind = 'DESIRED' AND target_code = #{targetCode}
+          AND status IN
+        <foreach collection="statuses" item="status" open="(" separator="," close=")">#{status}</foreach>
         ORDER BY message_id
     </select>
     <update id="updateProgress">

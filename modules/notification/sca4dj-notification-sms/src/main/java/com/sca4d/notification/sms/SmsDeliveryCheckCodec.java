@@ -9,6 +9,7 @@ import com.sca4d.core.api.messaging.MessageCodec;
 import com.sca4d.core.api.name.code.TreeCode;
 import com.sca4d.notification.NotificationMessage;
 import com.sca4d.notification.NotificationMessageCodec;
+import com.sca4d.notification.sms.exception.NotificationSmsException;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
@@ -49,14 +50,16 @@ public class SmsDeliveryCheckCodec implements MessageCodec<SmsDeliveryCheck> {
         root.put("providerId", checked.providerId());
         root.put("messageId", checked.messageId().toString());
         root.put("attempt", checked.attempt());
-        if (checked.requestId() == null)
+        if (checked.requestId() == null) {
             root.putNull("requestId");
-        else
+        } else {
             root.put("requestId", checked.requestId());
-        if (checked.bizId() == null)
+        }
+        if (checked.bizId() == null) {
             root.putNull("bizId");
-        else
+        } else {
             root.put("bizId", checked.bizId());
+        }
         root.put(
                 "notification",
                 Base64.getEncoder()
@@ -65,7 +68,7 @@ public class SmsDeliveryCheckCodec implements MessageCodec<SmsDeliveryCheck> {
         try {
             return json.writeValueAsBytes(root);
         } catch (JsonProcessingException exception) {
-            throw new IllegalStateException("SMS 查询消息无法编码", exception);
+            throw new NotificationSmsException("SMS 查询消息无法编码", exception);
         }
     }
 
@@ -85,8 +88,9 @@ public class SmsDeliveryCheckCodec implements MessageCodec<SmsDeliveryCheck> {
                     bizId == null || bizId.isNull() ? null : bizId.textValue(),
                     root.required("attempt").intValue());
         } catch (IOException | RuntimeException exception) {
-            if (exception instanceof IllegalArgumentException illegal)
+            if (exception instanceof IllegalArgumentException illegal) {
                 throw illegal;
+            }
             throw new IllegalArgumentException("SMS 查询消息无法解码", exception);
         }
     }

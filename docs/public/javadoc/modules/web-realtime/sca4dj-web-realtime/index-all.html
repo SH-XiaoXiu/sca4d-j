@@ -49,7 +49,7 @@ loadScripts(document, 'script');</script>
 <div class="header">
 <h1>Index</h1>
 </div>
-<a href="#I:A">A</a>&nbsp;<a href="#I:B">B</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:D">D</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:F">F</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:H">H</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:L">L</a>&nbsp;<a href="#I:N">N</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:P">P</a>&nbsp;<a href="#I:Q">Q</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:T">T</a>&nbsp;<a href="#I:U">U</a>&nbsp;<a href="#I:V">V</a>&nbsp;<a href="#I:W">W</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a><span class="vertical-separator">|</span><a href="constant-values.html">Constant&nbsp;Field&nbsp;Values</a>
+<a href="#I:A">A</a>&nbsp;<a href="#I:B">B</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:D">D</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:F">F</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:H">H</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:L">L</a>&nbsp;<a href="#I:N">N</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:P">P</a>&nbsp;<a href="#I:Q">Q</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:T">T</a>&nbsp;<a href="#I:U">U</a>&nbsp;<a href="#I:V">V</a>&nbsp;<a href="#I:W">W</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a><span class="vertical-separator">|</span><a href="constant-values.html">Constant&nbsp;Field&nbsp;Values</a><span class="vertical-separator">|</span><a href="serialized-form.html">Serialized&nbsp;Form</a>
 <h2 class="title" id="I:A">A</h2>
 <dl class="index">
 <dt><a href="com/sca4d/web/realtime/connection/LocalConnectionRegistry.html#add(com.sca4d.web.realtime.connection.LocalConnection)" class="member-name-link">add(LocalConnection)</a> - Method in class com.sca4d.web.realtime.connection.<a href="com/sca4d/web/realtime/connection/LocalConnectionRegistry.html" title="class in com.sca4d.web.realtime.connection">LocalConnectionRegistry</a></dt>
@@ -84,9 +84,13 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Session 变化后要求浏览器重新读取当前 Session 的事件编码。</div>
 </dd>
-<dt><a href="com/sca4d/web/realtime/stomp/WebRealtimeSubscriptionPolicy.html#authorize(com.sca4d.core.api.call.Call,java.lang.String)" class="member-name-link">authorize(Call, String)</a> - Method in interface com.sca4d.web.realtime.stomp.<a href="com/sca4d/web/realtime/stomp/WebRealtimeSubscriptionPolicy.html" title="interface in com.sca4d.web.realtime.stomp">WebRealtimeSubscriptionPolicy</a></dt>
+<dt><a href="com/sca4d/web/realtime/WebRealtimeSubscriptionPolicy.html#authorize(com.sca4d.core.api.call.Call,java.lang.String)" class="member-name-link">authorize(Call, String)</a> - Method in interface com.sca4d.web.realtime.<a href="com/sca4d/web/realtime/WebRealtimeSubscriptionPolicy.html" title="interface in com.sca4d.web.realtime">WebRealtimeSubscriptionPolicy</a></dt>
 <dd>
-<div class="block">检查当前帧的 Session、Principal 与权限，并返回要登记的共享目标。</div>
+<div class="block">检查当前请求或 STOMP 帧的 Session、Principal 与权限，并返回要登记的共享目标。</div>
+</dd>
+<dt><a href="com/sca4d/web/realtime/WebRealtimeSubscriptions.html#authorize(com.sca4d.core.api.call.Call,java.lang.String)" class="member-name-link">authorize(Call, String)</a> - Method in class com.sca4d.web.realtime.<a href="com/sca4d/web/realtime/WebRealtimeSubscriptions.html" title="class in com.sca4d.web.realtime">WebRealtimeSubscriptions</a></dt>
+<dd>
+<div class="block">授权一个订阅，订阅写成 <code>&lt;code&gt;:&lt;id&gt;</code>，只按第一个冒号拆分，<code>id</code> 可以包含冒号。</div>
 </dd>
 </dl>
 <h2 class="title" id="I:B">B</h2>
@@ -97,7 +101,11 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/sca4d/web/realtime/ticket/TicketHandshakeInterceptor.html#beforeHandshake(org.springframework.http.server.ServerHttpRequest,org.springframework.http.server.ServerHttpResponse,org.springframework.web.socket.WebSocketHandler,java.util.Map)" class="member-name-link">beforeHandshake(ServerHttpRequest, ServerHttpResponse, WebSocketHandler, Map&lt;String, Object&gt;)</a> - Method in class com.sca4d.web.realtime.ticket.<a href="com/sca4d/web/realtime/ticket/TicketHandshakeInterceptor.html" title="class in com.sca4d.web.realtime.ticket">TicketHandshakeInterceptor</a></dt>
 <dd>
-<div class="block">校验 Origin 和唯一 ticket 参数，成功时把权威 Session 放入握手属性。</div>
+<div class="block">校验 Origin 和唯一 ticket 参数，成功时把权威 Session 放入握手属性。
+ Origin 不在允许列表、缺少或重复 ticket、ticket 失效或已被消费时返回 403，客户端应重新签发票据而不是原样重试。
+ 没有 Origin 头时，只有配置允许原生客户端握手才继续检查票据。
+ Origin 与请求自身的来源（协议、主机、端口）相同时按同源接受：经 Gateway 转发的握手，客户端没有 Origin 时
+ Reactor Netty 会按上游地址补出这个同源值，不接受它就会拒绝所有不带 Origin 的原生客户端。</div>
 </dd>
 <dt><a href="com/sca4d/web/realtime/stomp/StompBrokerMode.html#BROKER_RELAY" class="member-name-link">BROKER_RELAY</a> - Enum constant in enum class com.sca4d.web.realtime.stomp.<a href="com/sca4d/web/realtime/stomp/StompBrokerMode.html" title="enum class in com.sca4d.web.realtime.stomp">StompBrokerMode</a></dt>
 <dd>
@@ -108,13 +116,17 @@ loadScripts(document, 'script');</script>
 <div class="block">保存 SSE 与 STOMP 共同发送给浏览器的事件编码、版本、发生时间和 payload。</div>
 </dd>
 <dt><a href="com/sca4d/web/realtime/connection/BrowserEnvelope.html#%3Cinit%3E(com.sca4d.core.api.name.code.TreeCode,int,java.time.Instant,com.fasterxml.jackson.databind.JsonNode)" class="member-name-link">BrowserEnvelope(TreeCode, int, Instant, JsonNode)</a> - Constructor for class com.sca4d.web.realtime.connection.<a href="com/sca4d/web/realtime/connection/BrowserEnvelope.html" title="class in com.sca4d.web.realtime.connection">BrowserEnvelope</a></dt>
-<dd>&nbsp;</dd>
+<dd>
+<div class="block">创建发送给浏览器的统一事件信封。</div>
+</dd>
 <dt><a href="com/sca4d/web/realtime/connection/BrowserWrite.html" class="type-name-link" title="class in com.sca4d.web.realtime.connection">BrowserWrite</a> - Class in <a href="com/sca4d/web/realtime/connection/package-summary.html">com.sca4d.web.realtime.connection</a></dt>
 <dd>
 <div class="block">保存发送给本机连接的浏览器信封以及发送后是否关闭连接。</div>
 </dd>
 <dt><a href="com/sca4d/web/realtime/connection/BrowserWrite.html#%3Cinit%3E(com.sca4d.web.realtime.connection.BrowserEnvelope,boolean)" class="member-name-link">BrowserWrite(BrowserEnvelope, boolean)</a> - Constructor for class com.sca4d.web.realtime.connection.<a href="com/sca4d/web/realtime/connection/BrowserWrite.html" title="class in com.sca4d.web.realtime.connection">BrowserWrite</a></dt>
-<dd>&nbsp;</dd>
+<dd>
+<div class="block">创建发送给本机连接的一次浏览器写出。</div>
+</dd>
 </dl>
 <h2 class="title" id="I:C">C</h2>
 <dl class="index">
@@ -144,8 +156,16 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/web/realtime/connection/WebRealtimeMessageHandler.html#code()" class="member-name-link">code()</a> - Method in class com.sca4d.web.realtime.connection.<a href="com/sca4d/web/realtime/connection/WebRealtimeMessageHandler.html" title="class in com.sca4d.web.realtime.connection">WebRealtimeMessageHandler</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/web/realtime/WebRealtimeSubscriptionPolicy.html#code()" class="member-name-link">code()</a> - Method in interface com.sca4d.web.realtime.<a href="com/sca4d/web/realtime/WebRealtimeSubscriptionPolicy.html" title="interface in com.sca4d.web.realtime">WebRealtimeSubscriptionPolicy</a></dt>
+<dd>
+<div class="block">返回本策略负责的订阅编码，例如 <code>IOT/DEVICE</code>。</div>
+</dd>
 <dt><a href="com/sca4d/web/realtime/connection/WebRealtimeMessageHandler.html#codec()" class="member-name-link">codec()</a> - Method in class com.sca4d.web.realtime.connection.<a href="com/sca4d/web/realtime/connection/WebRealtimeMessageHandler.html" title="class in com.sca4d.web.realtime.connection">WebRealtimeMessageHandler</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/web/realtime/package-summary.html">com.sca4d.web.realtime</a> - package com.sca4d.web.realtime</dt>
+<dd>
+<div class="block">实现浏览器 SSE 与 WebSocket/STOMP 的共享连接索引、节点路由和写出。</div>
+</dd>
 <dt><a href="com/sca4d/web/realtime/config/package-summary.html">com.sca4d.web.realtime.config</a> - package com.sca4d.web.realtime.config</dt>
 <dd>
 <div class="block">装配浏览器实时连接、节点传输、STOMP、SSE 和 Ticket 服务。</div>
@@ -154,6 +174,8 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">登记本地与 Redis 中的浏览器连接，解析目标，并选择本地或跨节点投递。</div>
 </dd>
+<dt><a href="com/sca4d/web/realtime/exception/package-summary.html">com.sca4d.web.realtime.exception</a> - package com.sca4d.web.realtime.exception</dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/web/realtime/rabbit/package-summary.html">com.sca4d.web.realtime.rabbit</a> - package com.sca4d.web.realtime.rabbit</dt>
 <dd>
 <div class="block">编码并通过 RabbitMQ 临时节点队列传递浏览器实时消息。</div>
@@ -180,7 +202,8 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/sca4d/web/realtime/stomp/StompConfiguration.html#configureMessageBroker(org.springframework.messaging.simp.config.MessageBrokerRegistry)" class="member-name-link">configureMessageBroker(MessageBrokerRegistry)</a> - Method in class com.sca4d.web.realtime.stomp.<a href="com/sca4d/web/realtime/stomp/StompConfiguration.html" title="class in com.sca4d.web.realtime.stomp">StompConfiguration</a></dt>
 <dd>
-<div class="block">配置本地 simple broker 或 RabbitMQ STOMP relay，并固定应用和用户 destination 前缀。</div>
+<div class="block">配置本地 simple broker 或 RabbitMQ STOMP relay，并固定应用和用户 destination 前缀。
+ simple broker 按配置间隔双向心跳，客户端超过约三个间隔没有任何帧时由 Spring 关闭连接；relay 模式的心跳由 RabbitMQ 负责。</div>
 </dd>
 <dt><a href="com/sca4d/web/realtime/stomp/StompConfiguration.html#configureMessageConverters(java.util.List)" class="member-name-link">configureMessageConverters(List&lt;MessageConverter&gt;)</a> - Method in class com.sca4d.web.realtime.stomp.<a href="com/sca4d/web/realtime/stomp/StompConfiguration.html" title="class in com.sca4d.web.realtime.stomp">StompConfiguration</a></dt>
 <dd>
@@ -197,6 +220,12 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sca4d/web/realtime/sse/WebRealtimeSseConnector.html#connect(com.sca4d.core.api.authentication.Session)" class="member-name-link">connect(Session)</a> - Method in interface com.sca4d.web.realtime.sse.<a href="com/sca4d/web/realtime/sse/WebRealtimeSseConnector.html" title="interface in com.sca4d.web.realtime.sse">WebRealtimeSseConnector</a></dt>
 <dd>
 <div class="block">建立自动订阅当前 Account、Subject、Principal、Session 和 Connection 的 SSE 连接。</div>
+</dd>
+<dt><a href="com/sca4d/web/realtime/sse/SseConnections.html#connect(com.sca4d.core.api.authentication.Session,java.util.List)" class="member-name-link">connect(Session, List&lt;String&gt;)</a> - Method in class com.sca4d.web.realtime.sse.<a href="com/sca4d/web/realtime/sse/SseConnections.html" title="class in com.sca4d.web.realtime.sse">SseConnections</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/web/realtime/sse/WebRealtimeSseConnector.html#connect(com.sca4d.core.api.authentication.Session,java.util.List)" class="member-name-link">connect(Session, List&lt;String&gt;)</a> - Method in interface com.sca4d.web.realtime.sse.<a href="com/sca4d/web/realtime/sse/WebRealtimeSseConnector.html" title="interface in com.sca4d.web.realtime.sse">WebRealtimeSseConnector</a></dt>
+<dd>
+<div class="block">建立同时订阅身份目标及指定 Resource、Topic 的 SSE 连接。</div>
 </dd>
 <dt><a href="com/sca4d/web/realtime/stomp/StompConnections.html#connected(org.springframework.web.socket.messaging.SessionConnectedEvent)" class="member-name-link">connected(SessionConnectedEvent)</a> - Method in class com.sca4d.web.realtime.stomp.<a href="com/sca4d/web/realtime/stomp/StompConnections.html" title="class in com.sca4d.web.realtime.stomp">StompConnections</a></dt>
 <dd>
@@ -221,13 +250,13 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/sca4d/web/realtime/connection/DefaultWebRealtimePublisher.html" class="type-name-link" title="class in com.sca4d.web.realtime.connection">DefaultWebRealtimePublisher</a> - Class in <a href="com/sca4d/web/realtime/connection/package-summary.html">com.sca4d.web.realtime.connection</a></dt>
 <dd>
-<div class="block">把应用实时事件转换成 WebRealtimeMessage 并交给固定 MessageBus。</div>
+<div class="block">把应用实时事件交给固定 MessageBus，并在 Session 或权限变化时撤销依据旧授权建立的连接。</div>
 </dd>
-<dt><a href="com/sca4d/web/realtime/connection/DefaultWebRealtimePublisher.html#%3Cinit%3E(com.sca4d.core.api.messaging.MessageBus,com.sca4d.web.realtime.config.WebRealtimeProperties,java.time.Clock)" class="member-name-link">DefaultWebRealtimePublisher(MessageBus, WebRealtimeProperties, Clock)</a> - Constructor for class com.sca4d.web.realtime.connection.<a href="com/sca4d/web/realtime/connection/DefaultWebRealtimePublisher.html" title="class in com.sca4d.web.realtime.connection">DefaultWebRealtimePublisher</a></dt>
+<dt><a href="com/sca4d/web/realtime/connection/DefaultWebRealtimePublisher.html#%3Cinit%3E(com.sca4d.core.api.messaging.MessageBus,com.sca4d.web.realtime.connection.RedisConnectionRegistry,com.sca4d.web.realtime.connection.NodeRouter,com.sca4d.web.realtime.config.WebRealtimeProperties,java.time.Clock)" class="member-name-link">DefaultWebRealtimePublisher(MessageBus, RedisConnectionRegistry, NodeRouter, WebRealtimeProperties, Clock)</a> - Constructor for class com.sca4d.web.realtime.connection.<a href="com/sca4d/web/realtime/connection/DefaultWebRealtimePublisher.html" title="class in com.sca4d.web.realtime.connection">DefaultWebRealtimePublisher</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/web/realtime/connection/LocalConnectionRegistry.html#deliver(com.sca4d.core.api.connection.ConnectionId,com.sca4d.web.realtime.connection.BrowserWrite)" class="member-name-link">deliver(ConnectionId, BrowserWrite)</a> - Method in class com.sca4d.web.realtime.connection.<a href="com/sca4d/web/realtime/connection/LocalConnectionRegistry.html" title="class in com.sca4d.web.realtime.connection">LocalConnectionRegistry</a></dt>
 <dd>
-<div class="block">把 RabbitMQ 节点消息投递给当前仍存在的本机连接。</div>
+<div class="block">把节点消息投递给当前仍存在的本机连接。单个连接投递失败时关闭该连接，不影响同一批消息中的其他连接。</div>
 </dd>
 <dt><a href="com/sca4d/web/realtime/stomp/StompConnections.html#disconnected(org.springframework.web.socket.messaging.SessionDisconnectEvent)" class="member-name-link">disconnected(SessionDisconnectEvent)</a> - Method in class com.sca4d.web.realtime.stomp.<a href="com/sca4d/web/realtime/stomp/StompConnections.html" title="class in com.sca4d.web.realtime.stomp">StompConnections</a></dt>
 <dd>
@@ -276,6 +305,8 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/web/realtime/connection/BrowserEnvelope.html#getEventCode()" class="member-name-link">getEventCode()</a> - Method in class com.sca4d.web.realtime.connection.<a href="com/sca4d/web/realtime/connection/BrowserEnvelope.html" title="class in com.sca4d.web.realtime.connection">BrowserEnvelope</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/web/realtime/config/WebRealtimeProperties.Stomp.html#getHeartbeat()" class="member-name-link">getHeartbeat()</a> - Method in class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeProperties.Stomp.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties.Stomp</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/web/realtime/config/WebRealtimeProperties.html#getHeartbeatInterval()" class="member-name-link">getHeartbeatInterval()</a> - Method in class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeProperties.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/web/realtime/config/WebRealtimeProperties.Relay.html#getHost()" class="member-name-link">getHost()</a> - Method in class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeProperties.Relay.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties.Relay</a></dt>
@@ -291,8 +322,6 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sca4d/web/realtime/config/WebRealtimeProperties.html#getNode()" class="member-name-link">getNode()</a> - Method in class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeProperties.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/web/realtime/config/WebRealtimeProperties.html#getNodeMessageTtl()" class="member-name-link">getNodeMessageTtl()</a> - Method in class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeProperties.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties</a></dt>
-<dd>&nbsp;</dd>
-<dt><a href="com/sca4d/web/realtime/config/WebRealtimeProperties.html#getNodeTransport()" class="member-name-link">getNodeTransport()</a> - Method in class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeProperties.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/web/realtime/connection/BrowserEnvelope.html#getOccurredAt()" class="member-name-link">getOccurredAt()</a> - Method in class com.sca4d.web.realtime.connection.<a href="com/sca4d/web/realtime/connection/BrowserEnvelope.html" title="class in com.sca4d.web.realtime.connection">BrowserEnvelope</a></dt>
 <dd>&nbsp;</dd>
@@ -315,6 +344,8 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sca4d/web/realtime/config/WebRealtimeProperties.Stomp.html#getSendTimeLimit()" class="member-name-link">getSendTimeLimit()</a> - Method in class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeProperties.Stomp.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties.Stomp</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/web/realtime/config/WebRealtimeProperties.html#getSseConnectionTimeout()" class="member-name-link">getSseConnectionTimeout()</a> - Method in class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeProperties.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/web/realtime/config/WebRealtimeProperties.html#getSseMaxSubscriptions()" class="member-name-link">getSseMaxSubscriptions()</a> - Method in class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeProperties.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/web/realtime/config/WebRealtimeProperties.Relay.html#getStartupConnectTimeout()" class="member-name-link">getStartupConnectTimeout()</a> - Method in class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeProperties.Relay.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties.Relay</a></dt>
 <dd>&nbsp;</dd>
@@ -348,6 +379,8 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">握手完成后保存远端 IP 的属性键。</div>
 </dd>
+<dt><a href="com/sca4d/web/realtime/config/WebRealtimeProperties.html#isAllowMissingOrigin()" class="member-name-link">isAllowMissingOrigin()</a> - Method in class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeProperties.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/web/realtime/rabbit/RabbitNodeRouter.html#isAutoStartup()" class="member-name-link">isAutoStartup()</a> - Method in class com.sca4d.web.realtime.rabbit.<a href="com/sca4d/web/realtime/rabbit/RabbitNodeRouter.html" title="class in com.sca4d.web.realtime.rabbit">RabbitNodeRouter</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/web/realtime/rabbit/RabbitNodeRouter.html#isRunning()" class="member-name-link">isRunning()</a> - Method in class com.sca4d.web.realtime.rabbit.<a href="com/sca4d/web/realtime/rabbit/RabbitNodeRouter.html" title="class in com.sca4d.web.realtime.rabbit">RabbitNodeRouter</a></dt>
@@ -375,9 +408,9 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">保存当前节点的实际连接句柄，并定时续租对应 Redis 共享索引。</div>
 </dd>
-<dt><a href="com/sca4d/web/realtime/connection/LocalConnectionRegistry.html#%3Cinit%3E(com.sca4d.web.realtime.connection.RedisConnectionRegistry)" class="member-name-link">LocalConnectionRegistry(RedisConnectionRegistry)</a> - Constructor for class com.sca4d.web.realtime.connection.<a href="com/sca4d/web/realtime/connection/LocalConnectionRegistry.html" title="class in com.sca4d.web.realtime.connection">LocalConnectionRegistry</a></dt>
+<dt><a href="com/sca4d/web/realtime/connection/LocalConnectionRegistry.html#%3Cinit%3E(com.sca4d.web.realtime.connection.RedisConnectionRegistry,java.time.Clock)" class="member-name-link">LocalConnectionRegistry(RedisConnectionRegistry, Clock)</a> - Constructor for class com.sca4d.web.realtime.connection.<a href="com/sca4d/web/realtime/connection/LocalConnectionRegistry.html" title="class in com.sca4d.web.realtime.connection">LocalConnectionRegistry</a></dt>
 <dd>
-<div class="block">创建本机连接句柄注册表。</div>
+<div class="block">创建本机连接句柄注册表，<code>clock</code> 用于判断连接对应的 Session 是否已经过期。</div>
 </dd>
 <dt><a href="com/sca4d/web/realtime/connection/LocalNodeRouter.html" class="type-name-link" title="class in com.sca4d.web.realtime.connection">LocalNodeRouter</a> - Class in <a href="com/sca4d/web/realtime/connection/package-summary.html">com.sca4d.web.realtime.connection</a></dt>
 <dd>
@@ -429,6 +462,8 @@ loadScripts(document, 'script');</script>
 </dl>
 <h2 class="title" id="I:P">P</h2>
 <dl class="index">
+<dt><a href="com/sca4d/web/realtime/connection/DefaultWebRealtimePublisher.html#permissionsChanged(java.util.Collection)" class="member-name-link">permissionsChanged(Collection&lt;Long&gt;)</a> - Method in class com.sca4d.web.realtime.connection.<a href="com/sca4d/web/realtime/connection/DefaultWebRealtimePublisher.html" title="class in com.sca4d.web.realtime.connection">DefaultWebRealtimePublisher</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/web/realtime/config/WebRealtimeEnvironmentPostProcessor.html#postProcessEnvironment(org.springframework.core.env.ConfigurableEnvironment,org.springframework.boot.SpringApplication)" class="member-name-link">postProcessEnvironment(ConfigurableEnvironment, SpringApplication)</a> - Method in class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeEnvironmentPostProcessor.html" title="class in com.sca4d.web.realtime.config">WebRealtimeEnvironmentPostProcessor</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/web/realtime/stomp/StompChannelDispatcher.html#preSend(org.springframework.messaging.Message,org.springframework.messaging.MessageChannel)" class="member-name-link">preSend(Message&lt;?&gt;, MessageChannel)</a> - Method in class com.sca4d.web.realtime.stomp.<a href="com/sca4d/web/realtime/stomp/StompChannelDispatcher.html" title="class in com.sca4d.web.realtime.stomp">StompChannelDispatcher</a></dt>
@@ -447,6 +482,8 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">`SEND` 和 `SUBSCRIBE` 选择当前业务主体使用的 STOMP native header。</div>
 </dd>
+<dt><a href="com/sca4d/web/realtime/connection/LocalConnection.html#protocol()" class="member-name-link">protocol()</a> - Method in interface com.sca4d.web.realtime.connection.<a href="com/sca4d/web/realtime/connection/LocalConnection.html" title="interface in com.sca4d.web.realtime.connection">LocalConnection</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/web/realtime/connection/DefaultWebRealtimePublisher.html#publish(com.sca4d.core.api.webrealtime.WebRealtimeTarget,com.sca4d.core.api.event.Event,com.sca4d.core.api.messaging.DispatchPolicy)" class="member-name-link">publish(WebRealtimeTarget, Event&lt;?&gt;, DispatchPolicy)</a> - Method in class com.sca4d.web.realtime.connection.<a href="com/sca4d/web/realtime/connection/DefaultWebRealtimePublisher.html" title="class in com.sca4d.web.realtime.connection">DefaultWebRealtimePublisher</a></dt>
 <dd>&nbsp;</dd>
 </dl>
@@ -476,7 +513,9 @@ loadScripts(document, 'script');</script>
 <div class="block">使用 Redis Hash、Set 和按租约到期时间排序的 SET 保存所有 Web Realtime 共享索引。</div>
 </dd>
 <dt><a href="com/sca4d/web/realtime/connection/RedisConnectionRegistry.html#%3Cinit%3E(org.springframework.data.redis.core.RedisTemplate,com.sca4d.web.realtime.config.WebRealtimeInfrastructureNames,com.sca4d.web.realtime.config.WebRealtimeProperties,java.time.Clock,com.sca4d.core.spring.redis.RedisBatches)" class="member-name-link">RedisConnectionRegistry(RedisTemplate&lt;Key, String&gt;, WebRealtimeInfrastructureNames, WebRealtimeProperties, Clock, RedisBatches)</a> - Constructor for class com.sca4d.web.realtime.connection.<a href="com/sca4d/web/realtime/connection/RedisConnectionRegistry.html" title="class in com.sca4d.web.realtime.connection">RedisConnectionRegistry</a></dt>
-<dd>&nbsp;</dd>
+<dd>
+<div class="block">创建基于 Redis 共享索引的 Web Realtime 连接注册表。</div>
+</dd>
 <dt><a href="com/sca4d/web/realtime/ticket/RedisTicketService.html" class="type-name-link" title="class in com.sca4d.web.realtime.ticket">RedisTicketService</a> - Class in <a href="com/sca4d/web/realtime/ticket/package-summary.html">com.sca4d.web.realtime.ticket</a></dt>
 <dd>
 <div class="block">把短期一次性 WebSocket 票据保存到 Redis，并在握手时原子读取和删除。</div>
@@ -492,6 +531,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sca4d/web/realtime/connection/RedisConnectionRegistry.html#register(com.sca4d.core.api.connection.ConnectionId,java.lang.String,com.sca4d.core.api.authentication.Session)" class="member-name-link">register(ConnectionId, String, Session)</a> - Method in class com.sca4d.web.realtime.connection.<a href="com/sca4d/web/realtime/connection/RedisConnectionRegistry.html" title="class in com.sca4d.web.realtime.connection">RedisConnectionRegistry</a></dt>
 <dd>
 <div class="block">原子登记连接元数据和自动身份目标，并设置共同租约。</div>
+</dd>
+<dt><a href="com/sca4d/web/realtime/connection/RedisConnectionRegistry.html#register(com.sca4d.core.api.connection.ConnectionId,java.lang.String,com.sca4d.core.api.authentication.Session,java.util.Set)" class="member-name-link">register(ConnectionId, String, Session, Set&lt;WebRealtimeTarget&gt;)</a> - Method in class com.sca4d.web.realtime.connection.<a href="com/sca4d/web/realtime/connection/RedisConnectionRegistry.html" title="class in com.sca4d.web.realtime.connection">RedisConnectionRegistry</a></dt>
+<dd>
+<div class="block">原子登记身份目标和已由调用方授权的 Resource、Topic 目标，共用连接租约。</div>
 </dd>
 <dt><a href="com/sca4d/web/realtime/stomp/StompConfiguration.html#registerStompEndpoints(org.springframework.web.socket.config.annotation.StompEndpointRegistry)" class="member-name-link">registerStompEndpoints(StompEndpointRegistry)</a> - Method in class com.sca4d.web.realtime.stomp.<a href="com/sca4d/web/realtime/stomp/StompConfiguration.html" title="class in com.sca4d.web.realtime.stomp">StompConfiguration</a></dt>
 <dd>
@@ -509,7 +552,8 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/sca4d/web/realtime/connection/LocalConnectionRegistry.html#renew()" class="member-name-link">renew()</a> - Method in class com.sca4d.web.realtime.connection.<a href="com/sca4d/web/realtime/connection/LocalConnectionRegistry.html" title="class in com.sca4d.web.realtime.connection">LocalConnectionRegistry</a></dt>
 <dd>
-<div class="block">续租全部本机连接；共享状态已经消失或续租失败时关闭对应连接。</div>
+<div class="block">续租全部本机连接。共享索引已经消失（连接被撤销或租约过期）或连接对应的 Session 已经过期时关闭连接；
+ 续租本身失败时保留连接并在下一轮重试，Redis 短暂不可用不会让全部连接同时掉线。</div>
 </dd>
 <dt><a href="com/sca4d/web/realtime/connection/RedisConnectionRegistry.html#renew(com.sca4d.core.api.connection.ConnectionId)" class="member-name-link">renew(ConnectionId)</a> - Method in class com.sca4d.web.realtime.connection.<a href="com/sca4d/web/realtime/connection/RedisConnectionRegistry.html" title="class in com.sca4d.web.realtime.connection">RedisConnectionRegistry</a></dt>
 <dd>
@@ -518,6 +562,13 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sca4d/web/realtime/connection/RedisConnectionRegistry.html#resolve(com.sca4d.core.api.webrealtime.WebRealtimeTarget)" class="member-name-link">resolve(WebRealtimeTarget)</a> - Method in class com.sca4d.web.realtime.connection.<a href="com/sca4d/web/realtime/connection/RedisConnectionRegistry.html" title="class in com.sca4d.web.realtime.connection">RedisConnectionRegistry</a></dt>
 <dd>
 <div class="block">删除到期成员，并把仍有连接元数据的 ConnectionId 按持有节点分组。</div>
+</dd>
+<dt><a href="com/sca4d/web/realtime/connection/DefaultWebRealtimePublisher.html#revoke(com.sca4d.core.api.webrealtime.WebRealtimeTarget)" class="member-name-link">revoke(WebRealtimeTarget)</a> - Method in class com.sca4d.web.realtime.connection.<a href="com/sca4d/web/realtime/connection/DefaultWebRealtimePublisher.html" title="class in com.sca4d.web.realtime.connection">DefaultWebRealtimePublisher</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/web/realtime/connection/RedisConnectionRegistry.html#revoke(com.sca4d.core.api.webrealtime.WebRealtimeTarget)" class="member-name-link">revoke(WebRealtimeTarget)</a> - Method in class com.sca4d.web.realtime.connection.<a href="com/sca4d/web/realtime/connection/RedisConnectionRegistry.html" title="class in com.sca4d.web.realtime.connection">RedisConnectionRegistry</a></dt>
+<dd>
+<div class="block">同步删除目标匹配的全部连接的共享索引；删除完成后，这些连接收不到任何后续发布。
+ 本方法不关闭本机连接句柄，由调用方按返回值通知持有节点关闭，通知丢失时连接在下一次租约续期时自行关闭。</div>
 </dd>
 </dl>
 <h2 class="title" id="I:S">S</h2>
@@ -538,7 +589,11 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">握手完成后保存 `Session` 的属性键。</div>
 </dd>
+<dt><a href="com/sca4d/web/realtime/connection/LocalConnection.html#sessionExpiresAt()" class="member-name-link">sessionExpiresAt()</a> - Method in interface com.sca4d.web.realtime.connection.<a href="com/sca4d/web/realtime/connection/LocalConnection.html" title="interface in com.sca4d.web.realtime.connection">LocalConnection</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/web/realtime/config/WebRealtimeProperties.html#setAllowedOrigins(java.util.List)" class="member-name-link">setAllowedOrigins(List&lt;String&gt;)</a> - Method in class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeProperties.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/web/realtime/config/WebRealtimeProperties.html#setAllowMissingOrigin(boolean)" class="member-name-link">setAllowMissingOrigin(boolean)</a> - Method in class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeProperties.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/web/realtime/config/WebRealtimeProperties.Stomp.html#setChannelQueueCapacity(int)" class="member-name-link">setChannelQueueCapacity(int)</a> - Method in class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeProperties.Stomp.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties.Stomp</a></dt>
 <dd>&nbsp;</dd>
@@ -556,6 +611,8 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/web/realtime/config/WebRealtimeProperties.Stomp.html#setConnectionQueueMaxBytes(int)" class="member-name-link">setConnectionQueueMaxBytes(int)</a> - Method in class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeProperties.Stomp.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties.Stomp</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/web/realtime/config/WebRealtimeProperties.Stomp.html#setHeartbeat(java.time.Duration)" class="member-name-link">setHeartbeat(Duration)</a> - Method in class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeProperties.Stomp.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties.Stomp</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/web/realtime/config/WebRealtimeProperties.html#setHeartbeatInterval(java.time.Duration)" class="member-name-link">setHeartbeatInterval(Duration)</a> - Method in class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeProperties.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/web/realtime/config/WebRealtimeProperties.Relay.html#setHost(java.lang.String)" class="member-name-link">setHost(String)</a> - Method in class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeProperties.Relay.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties.Relay</a></dt>
@@ -570,8 +627,6 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/web/realtime/config/WebRealtimeProperties.html#setNodeMessageTtl(java.time.Duration)" class="member-name-link">setNodeMessageTtl(Duration)</a> - Method in class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeProperties.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties</a></dt>
 <dd>&nbsp;</dd>
-<dt><a href="com/sca4d/web/realtime/config/WebRealtimeProperties.html#setNodeTransport(com.sca4d.web.realtime.config.NodeRouterMode)" class="member-name-link">setNodeTransport(NodeRouterMode)</a> - Method in class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeProperties.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties</a></dt>
-<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/web/realtime/config/WebRealtimeProperties.Relay.html#setPort(int)" class="member-name-link">setPort(int)</a> - Method in class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeProperties.Relay.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties.Relay</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/web/realtime/config/WebRealtimeProperties.html#setRoutingBatchSize(int)" class="member-name-link">setRoutingBatchSize(int)</a> - Method in class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeProperties.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties</a></dt>
@@ -581,6 +636,8 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sca4d/web/realtime/config/WebRealtimeProperties.Stomp.html#setSendTimeLimit(java.time.Duration)" class="member-name-link">setSendTimeLimit(Duration)</a> - Method in class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeProperties.Stomp.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties.Stomp</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/web/realtime/config/WebRealtimeProperties.html#setSseConnectionTimeout(java.time.Duration)" class="member-name-link">setSseConnectionTimeout(Duration)</a> - Method in class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeProperties.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/web/realtime/config/WebRealtimeProperties.html#setSseMaxSubscriptions(int)" class="member-name-link">setSseMaxSubscriptions(int)</a> - Method in class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeProperties.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/web/realtime/config/WebRealtimeProperties.Relay.html#setStartupConnectTimeout(java.time.Duration)" class="member-name-link">setStartupConnectTimeout(Duration)</a> - Method in class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeProperties.Relay.html" title="class in com.sca4d.web.realtime.config">WebRealtimeProperties.Relay</a></dt>
 <dd>&nbsp;</dd>
@@ -600,7 +657,7 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">建立 SSE 连接，并用有界队列串行写出浏览器信封和心跳。</div>
 </dd>
-<dt><a href="com/sca4d/web/realtime/sse/SseConnections.html#%3Cinit%3E(com.sca4d.web.realtime.connection.RedisConnectionRegistry,com.sca4d.web.realtime.connection.LocalConnectionRegistry,com.sca4d.web.realtime.connection.NodeRouter,com.sca4d.web.realtime.config.WebRealtimeProperties)" class="member-name-link">SseConnections(RedisConnectionRegistry, LocalConnectionRegistry, NodeRouter, WebRealtimeProperties)</a> - Constructor for class com.sca4d.web.realtime.sse.<a href="com/sca4d/web/realtime/sse/SseConnections.html" title="class in com.sca4d.web.realtime.sse">SseConnections</a></dt>
+<dt><a href="com/sca4d/web/realtime/sse/SseConnections.html#%3Cinit%3E(com.sca4d.web.realtime.connection.RedisConnectionRegistry,com.sca4d.web.realtime.connection.LocalConnectionRegistry,com.sca4d.web.realtime.connection.NodeRouter,com.sca4d.web.realtime.WebRealtimeSubscriptions,com.sca4d.web.realtime.config.WebRealtimeProperties)" class="member-name-link">SseConnections(RedisConnectionRegistry, LocalConnectionRegistry, NodeRouter, WebRealtimeSubscriptions, WebRealtimeProperties)</a> - Constructor for class com.sca4d.web.realtime.sse.<a href="com/sca4d/web/realtime/sse/SseConnections.html" title="class in com.sca4d.web.realtime.sse">SseConnections</a></dt>
 <dd>
 <div class="block">创建使用共享索引和当前节点临时传输的 SSE 连接入口。</div>
 </dd>
@@ -630,7 +687,7 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">使用 Spring STOMP 配置 WebSocket 端点、broker 模式和入出站拦截器。</div>
 </dd>
-<dt><a href="com/sca4d/web/realtime/stomp/StompConfiguration.html#%3Cinit%3E(com.sca4d.web.realtime.config.WebRealtimeProperties,com.sca4d.web.realtime.ticket.TicketHandshakeInterceptor,com.sca4d.web.realtime.stomp.WebSocketSessions,com.sca4d.web.realtime.stomp.StompInboundInterceptor,com.sca4d.web.realtime.stomp.StompOutboundInterceptor,com.fasterxml.jackson.databind.ObjectMapper,com.sca4d.web.realtime.stomp.StompChannelDispatcher,com.sca4d.web.realtime.stomp.StompChannelDispatcher)" class="member-name-link">StompConfiguration(WebRealtimeProperties, TicketHandshakeInterceptor, WebSocketSessions, StompInboundInterceptor, StompOutboundInterceptor, ObjectMapper, StompChannelDispatcher, StompChannelDispatcher)</a> - Constructor for class com.sca4d.web.realtime.stomp.<a href="com/sca4d/web/realtime/stomp/StompConfiguration.html" title="class in com.sca4d.web.realtime.stomp">StompConfiguration</a></dt>
+<dt><a href="com/sca4d/web/realtime/stomp/StompConfiguration.html#%3Cinit%3E(com.sca4d.web.realtime.config.WebRealtimeProperties,com.sca4d.web.realtime.ticket.TicketHandshakeInterceptor,com.sca4d.web.realtime.stomp.WebSocketSessions,com.sca4d.web.realtime.stomp.StompInboundInterceptor,com.sca4d.web.realtime.stomp.StompOutboundInterceptor,com.fasterxml.jackson.databind.ObjectMapper,com.sca4d.web.realtime.stomp.StompChannelDispatcher,com.sca4d.web.realtime.stomp.StompChannelDispatcher,org.springframework.scheduling.TaskScheduler)" class="member-name-link">StompConfiguration(WebRealtimeProperties, TicketHandshakeInterceptor, WebSocketSessions, StompInboundInterceptor, StompOutboundInterceptor, ObjectMapper, StompChannelDispatcher, StompChannelDispatcher, TaskScheduler)</a> - Constructor for class com.sca4d.web.realtime.stomp.<a href="com/sca4d/web/realtime/stomp/StompConfiguration.html" title="class in com.sca4d.web.realtime.stomp">StompConfiguration</a></dt>
 <dd>
 <div class="block">创建 Spring STOMP 基础设施配置。</div>
 </dd>
@@ -639,16 +696,18 @@ loadScripts(document, 'script');</script>
 <div class="block">把 Spring STOMP Session 生命周期接入 ConnectionId、Redis 路由和本机连接句柄。</div>
 </dd>
 <dt><a href="com/sca4d/web/realtime/stomp/StompConnections.html#%3Cinit%3E(com.sca4d.web.realtime.connection.RedisConnectionRegistry,com.sca4d.web.realtime.connection.LocalConnectionRegistry,com.sca4d.web.realtime.connection.NodeRouter,org.springframework.messaging.simp.SimpMessagingTemplate,com.sca4d.web.realtime.stomp.WebSocketSessions)" class="member-name-link">StompConnections(RedisConnectionRegistry, LocalConnectionRegistry, NodeRouter, SimpMessagingTemplate, WebSocketSessions)</a> - Constructor for class com.sca4d.web.realtime.stomp.<a href="com/sca4d/web/realtime/stomp/StompConnections.html" title="class in com.sca4d.web.realtime.stomp">StompConnections</a></dt>
-<dd>&nbsp;</dd>
+<dd>
+<div class="block">创建 Spring STOMP 生命周期与 Web Realtime 本机、共享连接索引之间的桥接。</div>
+</dd>
 <dt><a href="com/sca4d/web/realtime/stomp/StompInboundInterceptor.html" class="type-name-link" title="class in com.sca4d.web.realtime.stomp">StompInboundInterceptor</a> - Class in <a href="com/sca4d/web/realtime/stomp/package-summary.html">com.sca4d.web.realtime.stomp</a></dt>
 <dd>
 <div class="block">校验 Spring STOMP 入站命令，并在 SUBSCRIBE、SEND 处理期间绑定独立 Call。</div>
 </dd>
-<dt><a href="com/sca4d/web/realtime/stomp/StompInboundInterceptor.html#%3Cinit%3E(com.sca4d.web.realtime.stomp.StompRateLimits,com.sca4d.web.realtime.connection.RedisConnectionRegistry,java.util.List,java.time.Clock)" class="member-name-link">StompInboundInterceptor(StompRateLimits, RedisConnectionRegistry, List&lt;WebRealtimeSubscriptionPolicy&gt;, Clock)</a> - Constructor for class com.sca4d.web.realtime.stomp.<a href="com/sca4d/web/realtime/stomp/StompInboundInterceptor.html" title="class in com.sca4d.web.realtime.stomp">StompInboundInterceptor</a></dt>
+<dt><a href="com/sca4d/web/realtime/stomp/StompInboundInterceptor.html#%3Cinit%3E(com.sca4d.web.realtime.stomp.StompRateLimits,com.sca4d.web.realtime.connection.RedisConnectionRegistry,com.sca4d.web.realtime.WebRealtimeSubscriptions,java.time.Clock)" class="member-name-link">StompInboundInterceptor(StompRateLimits, RedisConnectionRegistry, WebRealtimeSubscriptions, Clock)</a> - Constructor for class com.sca4d.web.realtime.stomp.<a href="com/sca4d/web/realtime/stomp/StompInboundInterceptor.html" title="class in com.sca4d.web.realtime.stomp">StompInboundInterceptor</a></dt>
 <dd>
 <div class="block">创建 Spring STOMP 入站检查器。</div>
 </dd>
-<dt><a href="com/sca4d/web/realtime/stomp/StompInboundInterceptor.html#%3Cinit%3E(com.sca4d.web.realtime.stomp.StompRateLimits,com.sca4d.web.realtime.connection.RedisConnectionRegistry,java.util.List,java.time.Clock,com.sca4d.core.api.call.CallInvoker)" class="member-name-link">StompInboundInterceptor(StompRateLimits, RedisConnectionRegistry, List&lt;WebRealtimeSubscriptionPolicy&gt;, Clock, CallInvoker)</a> - Constructor for class com.sca4d.web.realtime.stomp.<a href="com/sca4d/web/realtime/stomp/StompInboundInterceptor.html" title="class in com.sca4d.web.realtime.stomp">StompInboundInterceptor</a></dt>
+<dt><a href="com/sca4d/web/realtime/stomp/StompInboundInterceptor.html#%3Cinit%3E(com.sca4d.web.realtime.stomp.StompRateLimits,com.sca4d.web.realtime.connection.RedisConnectionRegistry,com.sca4d.web.realtime.WebRealtimeSubscriptions,java.time.Clock,com.sca4d.core.api.call.CallInvoker)" class="member-name-link">StompInboundInterceptor(StompRateLimits, RedisConnectionRegistry, WebRealtimeSubscriptions, Clock, CallInvoker)</a> - Constructor for class com.sca4d.web.realtime.stomp.<a href="com/sca4d/web/realtime/stomp/StompInboundInterceptor.html" title="class in com.sca4d.web.realtime.stomp">StompInboundInterceptor</a></dt>
 <dd>
 <div class="block">创建绑定统一生命周期执行器的 Spring STOMP 入站检查器。</div>
 </dd>
@@ -657,19 +716,25 @@ loadScripts(document, 'script');</script>
 <div class="block">在 Spring 已写出会话失效事件后关闭对应 WebSocket。</div>
 </dd>
 <dt><a href="com/sca4d/web/realtime/stomp/StompOutboundInterceptor.html#%3Cinit%3E(com.sca4d.web.realtime.stomp.WebSocketSessions)" class="member-name-link">StompOutboundInterceptor(WebSocketSessions)</a> - Constructor for class com.sca4d.web.realtime.stomp.<a href="com/sca4d/web/realtime/stomp/StompOutboundInterceptor.html" title="class in com.sca4d.web.realtime.stomp">StompOutboundInterceptor</a></dt>
-<dd>&nbsp;</dd>
+<dd>
+<div class="block">创建在出站 STOMP 帧写出后执行定向关闭的拦截器。</div>
+</dd>
 <dt><a href="com/sca4d/web/realtime/stomp/StompRateLimits.html" class="type-name-link" title="class in com.sca4d.web.realtime.stomp">StompRateLimits</a> - Class in <a href="com/sca4d/web/realtime/stomp/package-summary.html">com.sca4d.web.realtime.stomp</a></dt>
 <dd>
 <div class="block">声明 Web Realtime STOMP 各命令的限流额度和业务维度。</div>
 </dd>
 <dt><a href="com/sca4d/web/realtime/stomp/StompRateLimits.html#%3Cinit%3E(com.sca4d.core.api.concurrent.RateLimiter)" class="member-name-link">StompRateLimits(RateLimiter)</a> - Constructor for class com.sca4d.web.realtime.stomp.<a href="com/sca4d/web/realtime/stomp/StompRateLimits.html" title="class in com.sca4d.web.realtime.stomp">StompRateLimits</a></dt>
-<dd>&nbsp;</dd>
+<dd>
+<div class="block">创建使用共享令牌桶限流器的 STOMP 协议限额策略。</div>
+</dd>
 <dt><a href="com/sca4d/web/realtime/stomp/StompRelayPortCheck.html" class="type-name-link" title="class in com.sca4d.web.realtime.stomp">StompRelayPortCheck</a> - Class in <a href="com/sca4d/web/realtime/stomp/package-summary.html">com.sca4d.web.realtime.stomp</a></dt>
 <dd>
 <div class="block">在 `BROKER_RELAY` 模式启动完成前确认 RabbitMQ STOMP plugin TCP 端口可连接。</div>
 </dd>
 <dt><a href="com/sca4d/web/realtime/stomp/StompRelayPortCheck.html#%3Cinit%3E(com.sca4d.web.realtime.config.WebRealtimeProperties)" class="member-name-link">StompRelayPortCheck(WebRealtimeProperties)</a> - Constructor for class com.sca4d.web.realtime.stomp.<a href="com/sca4d/web/realtime/stomp/StompRelayPortCheck.html" title="class in com.sca4d.web.realtime.stomp">StompRelayPortCheck</a></dt>
-<dd>&nbsp;</dd>
+<dd>
+<div class="block">创建 BROKER_RELAY 启动前的 TCP 可连接性检查。</div>
+</dd>
 <dt><a href="com/sca4d/web/realtime/rabbit/RabbitNodeRouter.html#stop()" class="member-name-link">stop()</a> - Method in class com.sca4d.web.realtime.rabbit.<a href="com/sca4d/web/realtime/rabbit/RabbitNodeRouter.html" title="class in com.sca4d.web.realtime.rabbit">RabbitNodeRouter</a></dt>
 <dd>
 <div class="block">停止当前节点临时队列的监听。</div>
@@ -678,8 +743,6 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">为 STOMP subscription ID 登记已经由具体应用授权的 Resource 或 Topic 目标。</div>
 </dd>
-<dt><a href="com/sca4d/web/realtime/stomp/WebRealtimeSubscriptionPolicy.html#supports(java.lang.String)" class="member-name-link">supports(String)</a> - Method in interface com.sca4d.web.realtime.stomp.<a href="com/sca4d/web/realtime/stomp/WebRealtimeSubscriptionPolicy.html" title="interface in com.sca4d.web.realtime.stomp">WebRealtimeSubscriptionPolicy</a></dt>
-<dd>&nbsp;</dd>
 </dl>
 <h2 class="title" id="I:T">T</h2>
 <dl class="index">
@@ -689,6 +752,8 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">删除当前 Session 的全部共享连接信息。</div>
 </dd>
+<dt><a href="com/sca4d/web/realtime/connection/DefaultWebRealtimePublisher.html#terminated(com.sca4d.core.api.authentication.SessionId)" class="member-name-link">terminated(SessionId)</a> - Method in class com.sca4d.web.realtime.connection.<a href="com/sca4d/web/realtime/connection/DefaultWebRealtimePublisher.html" title="class in com.sca4d.web.realtime.connection">DefaultWebRealtimePublisher</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/web/realtime/config/WebRealtimeInfrastructureNames.html#ticket(java.lang.String)" class="member-name-link">ticket(String)</a> - Method in class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeInfrastructureNames.html" title="class in com.sca4d.web.realtime.config">WebRealtimeInfrastructureNames</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/web/realtime/ticket/TicketHandshakeInterceptor.html" class="type-name-link" title="class in com.sca4d.web.realtime.ticket">TicketHandshakeInterceptor</a> - Class in <a href="com/sca4d/web/realtime/ticket/package-summary.html">com.sca4d.web.realtime.ticket</a></dt>
@@ -776,12 +841,26 @@ the order they are declared.</div>
 </dd>
 <dt><a href="com/sca4d/web/realtime/config/WebRealtimeEnvironmentPostProcessor.html#%3Cinit%3E()" class="member-name-link">WebRealtimeEnvironmentPostProcessor()</a> - Constructor for class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeEnvironmentPostProcessor.html" title="class in com.sca4d.web.realtime.config">WebRealtimeEnvironmentPostProcessor</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/web/realtime/exception/WebRealtimeException.html" class="type-name-link" title="class in com.sca4d.web.realtime.exception">WebRealtimeException</a> - Exception Class in <a href="com/sca4d/web/realtime/exception/package-summary.html">com.sca4d.web.realtime.exception</a></dt>
+<dd>
+<div class="block">实时推送模块的运行时故障，例如连接状态或路径配置异常。</div>
+</dd>
+<dt><a href="com/sca4d/web/realtime/exception/WebRealtimeException.html#%3Cinit%3E(java.lang.String)" class="member-name-link">WebRealtimeException(String)</a> - Constructor for exception class com.sca4d.web.realtime.exception.<a href="com/sca4d/web/realtime/exception/WebRealtimeException.html" title="class in com.sca4d.web.realtime.exception">WebRealtimeException</a></dt>
+<dd>
+<div class="block">创建只带失败说明的技术异常。</div>
+</dd>
+<dt><a href="com/sca4d/web/realtime/exception/WebRealtimeException.html#%3Cinit%3E(java.lang.String,java.lang.Throwable)" class="member-name-link">WebRealtimeException(String, Throwable)</a> - Constructor for exception class com.sca4d.web.realtime.exception.<a href="com/sca4d/web/realtime/exception/WebRealtimeException.html" title="class in com.sca4d.web.realtime.exception">WebRealtimeException</a></dt>
+<dd>
+<div class="block">创建带失败说明和原始原因的技术异常。</div>
+</dd>
 <dt><a href="com/sca4d/web/realtime/config/WebRealtimeInfrastructureNames.html" class="type-name-link" title="class in com.sca4d.web.realtime.config">WebRealtimeInfrastructureNames</a> - Class in <a href="com/sca4d/web/realtime/config/package-summary.html">com.sca4d.web.realtime.config</a></dt>
 <dd>
 <div class="block">为 Web Realtime 的 Redis 键和 RabbitMQ 对象生成无歧义运行时名称。</div>
 </dd>
 <dt><a href="com/sca4d/web/realtime/config/WebRealtimeInfrastructureNames.html#%3Cinit%3E()" class="member-name-link">WebRealtimeInfrastructureNames()</a> - Constructor for class com.sca4d.web.realtime.config.<a href="com/sca4d/web/realtime/config/WebRealtimeInfrastructureNames.html" title="class in com.sca4d.web.realtime.config">WebRealtimeInfrastructureNames</a></dt>
-<dd>&nbsp;</dd>
+<dd>
+<div class="block">创建无状态的 Web Realtime 运行时名称生成器。</div>
+</dd>
 <dt><a href="com/sca4d/web/realtime/connection/WebRealtimeMessageCodec.html" class="type-name-link" title="class in com.sca4d.web.realtime.connection">WebRealtimeMessageCodec</a> - Class in <a href="com/sca4d/web/realtime/connection/package-summary.html">com.sca4d.web.realtime.connection</a></dt>
 <dd>
 <div class="block">把 WebRealtimeMessage 编解码为 RabbitMQ 与 Outbox 使用的稳定 JSON payload。</div>
@@ -820,16 +899,26 @@ the order they are declared.</div>
 <dd>
 <div class="block">使用已经认证的 Session 建立由共享索引路由的 Server-Sent Events 连接。</div>
 </dd>
-<dt><a href="com/sca4d/web/realtime/stomp/WebRealtimeSubscriptionPolicy.html" class="type-name-link" title="interface in com.sca4d.web.realtime.stomp">WebRealtimeSubscriptionPolicy</a> - Interface in <a href="com/sca4d/web/realtime/stomp/package-summary.html">com.sca4d.web.realtime.stomp</a></dt>
+<dt><a href="com/sca4d/web/realtime/WebRealtimeSubscriptionPolicy.html" class="type-name-link" title="interface in com.sca4d.web.realtime">WebRealtimeSubscriptionPolicy</a> - Interface in <a href="com/sca4d/web/realtime/package-summary.html">com.sca4d.web.realtime</a></dt>
 <dd>
-<div class="block">由具体应用判断一个 STOMP destination 是否可以登记为 Resource 或 Topic 订阅。</div>
+<div class="block">由具体应用授权一种 Resource 或 Topic 订阅，SSE 连接和 STOMP <code>SUBSCRIBE</code> 使用同一个策略。</div>
+</dd>
+<dt><a href="com/sca4d/web/realtime/WebRealtimeSubscriptions.html" class="type-name-link" title="class in com.sca4d.web.realtime">WebRealtimeSubscriptions</a> - Class in <a href="com/sca4d/web/realtime/package-summary.html">com.sca4d.web.realtime</a></dt>
+<dd>
+<div class="block">按订阅编码选择应用的 <a href="com/sca4d/web/realtime/WebRealtimeSubscriptionPolicy.html" title="interface in com.sca4d.web.realtime"><code>WebRealtimeSubscriptionPolicy</code></a>，SSE 和 STOMP 共用同一个入口。</div>
+</dd>
+<dt><a href="com/sca4d/web/realtime/WebRealtimeSubscriptions.html#%3Cinit%3E(java.util.List)" class="member-name-link">WebRealtimeSubscriptions(List&lt;? extends WebRealtimeSubscriptionPolicy&gt;)</a> - Constructor for class com.sca4d.web.realtime.<a href="com/sca4d/web/realtime/WebRealtimeSubscriptions.html" title="class in com.sca4d.web.realtime">WebRealtimeSubscriptions</a></dt>
+<dd>
+<div class="block">按编码建立策略表。</div>
 </dd>
 <dt><a href="com/sca4d/web/realtime/ticket/WebRealtimeTicket.html" class="type-name-link" title="class in com.sca4d.web.realtime.ticket">WebRealtimeTicket</a> - Class in <a href="com/sca4d/web/realtime/ticket/package-summary.html">com.sca4d.web.realtime.ticket</a></dt>
 <dd>
 <div class="block">返回给浏览器的一次性 WebSocket 握手票据和到期时间。</div>
 </dd>
 <dt><a href="com/sca4d/web/realtime/ticket/WebRealtimeTicket.html#%3Cinit%3E(java.lang.String,java.time.Instant)" class="member-name-link">WebRealtimeTicket(String, Instant)</a> - Constructor for class com.sca4d.web.realtime.ticket.<a href="com/sca4d/web/realtime/ticket/WebRealtimeTicket.html" title="class in com.sca4d.web.realtime.ticket">WebRealtimeTicket</a></dt>
-<dd>&nbsp;</dd>
+<dd>
+<div class="block">创建返回给浏览器的一次性票据及其到期时间。</div>
+</dd>
 <dt><a href="com/sca4d/web/realtime/ticket/WebRealtimeTicketService.html" class="type-name-link" title="interface in com.sca4d.web.realtime.ticket">WebRealtimeTicketService</a> - Interface in <a href="com/sca4d/web/realtime/ticket/package-summary.html">com.sca4d.web.realtime.ticket</a></dt>
 <dd>
 <div class="block">为已认证 HTTP 请求签发短期且只能消费一次的 WebSocket 握手票据。</div>
@@ -845,7 +934,7 @@ the order they are declared.</div>
 <dt><a href="com/sca4d/web/realtime/stomp/WebSocketSessions.html#%3Cinit%3E()" class="member-name-link">WebSocketSessions()</a> - Constructor for class com.sca4d.web.realtime.stomp.<a href="com/sca4d/web/realtime/stomp/WebSocketSessions.html" title="class in com.sca4d.web.realtime.stomp">WebSocketSessions</a></dt>
 <dd>&nbsp;</dd>
 </dl>
-<a href="#I:A">A</a>&nbsp;<a href="#I:B">B</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:D">D</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:F">F</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:H">H</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:L">L</a>&nbsp;<a href="#I:N">N</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:P">P</a>&nbsp;<a href="#I:Q">Q</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:T">T</a>&nbsp;<a href="#I:U">U</a>&nbsp;<a href="#I:V">V</a>&nbsp;<a href="#I:W">W</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a><span class="vertical-separator">|</span><a href="constant-values.html">Constant&nbsp;Field&nbsp;Values</a></main>
+<a href="#I:A">A</a>&nbsp;<a href="#I:B">B</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:D">D</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:F">F</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:H">H</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:L">L</a>&nbsp;<a href="#I:N">N</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:P">P</a>&nbsp;<a href="#I:Q">Q</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:T">T</a>&nbsp;<a href="#I:U">U</a>&nbsp;<a href="#I:V">V</a>&nbsp;<a href="#I:W">W</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a><span class="vertical-separator">|</span><a href="constant-values.html">Constant&nbsp;Field&nbsp;Values</a><span class="vertical-separator">|</span><a href="serialized-form.html">Serialized&nbsp;Form</a></main>
 </div>
 </div>
 </body>

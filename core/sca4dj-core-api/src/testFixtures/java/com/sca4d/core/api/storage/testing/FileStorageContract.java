@@ -55,7 +55,7 @@ public abstract class FileStorageContract {
             assertArrayEquals(content, input.readAllBytes());
         }
 
-        assertNotNull(storage.prepareAccess(101L, storedObject, expiresAt));
+        assertNotNull(storage.prepareAccess(101L, storedObject, "target.png", expiresAt));
         storage.delete(storedObject);
         storage.delete(storedObject);
         assertTrue(storage.inspect(storedObject).isEmpty());

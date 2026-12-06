@@ -103,7 +103,7 @@ loadScripts(document, 'script');</script>
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
-<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.sca4d.iot.device.DeviceRepository,com.sca4d.iot.product.ProductDefinitionCatalog,com.sca4d.iot.message.DownlinkRepository,com.sca4d.iot.api.model.ThingModelRepository,com.sca4d.iot.model.ThingValueValidator,com.sca4d.core.api.id.IdGenerator,java.time.Clock,com.sca4d.iot.change.DeviceChangeNotifier,com.sca4d.iot.model.ThingDataJsonCodec,com.sca4d.iot.message.DeviceDeliveryScheduler,int)" class="member-name-link">DesiredStateService</a><wbr>(@NotNull <a href="../device/DeviceRepository.html" title="class in com.sca4d.iot.device">DeviceRepository</a>&nbsp;devices,
+<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.sca4d.iot.device.DeviceRepository,com.sca4d.iot.product.ProductDefinitionCatalog,com.sca4d.iot.message.DownlinkRepository,com.sca4d.iot.api.model.ThingModelRepository,com.sca4d.iot.model.ThingValueValidator,com.sca4d.core.api.id.IdGenerator,java.time.Clock,com.sca4d.iot.change.DeviceChangeNotifier,com.sca4d.iot.message.DownlinkCompletion,com.sca4d.iot.model.ThingDataJsonCodec,com.sca4d.iot.message.DeviceDeliveryScheduler,int)" class="member-name-link">DesiredStateService</a><wbr>(@NotNull <a href="../device/DeviceRepository.html" title="class in com.sca4d.iot.device">DeviceRepository</a>&nbsp;devices,
  @NotNull <a href="../product/ProductDefinitionCatalog.html" title="class in com.sca4d.iot.product">ProductDefinitionCatalog</a>&nbsp;products,
  @NotNull <a href="DownlinkRepository.html" title="class in com.sca4d.iot.message">DownlinkRepository</a>&nbsp;downlinks,
  @NotNull com.sca4d.iot.api.model.ThingModelRepository&nbsp;models,
@@ -111,6 +111,7 @@ loadScripts(document, 'script');</script>
  @NotNull com.sca4d.core.api.id.IdGenerator&nbsp;ids,
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Clock.html" title="class or interface in java.time" class="external-link">Clock</a>&nbsp;clock,
  @NotNull <a href="../change/DeviceChangeNotifier.html" title="class in com.sca4d.iot.change">DeviceChangeNotifier</a>&nbsp;changes,
+ @NotNull <a href="DownlinkCompletion.html" title="class in com.sca4d.iot.message">DownlinkCompletion</a>&nbsp;completion,
  @NotNull <a href="../model/ThingDataJsonCodec.html" title="class in com.sca4d.iot.model">ThingDataJsonCodec</a>&nbsp;json,
  @NotNull <a href="DeviceDeliveryScheduler.html" title="class in com.sca4d.iot.message">DeviceDeliveryScheduler</a>&nbsp;messagePublisher,
  int&nbsp;maxProperties)</code></div>
@@ -135,7 +136,9 @@ loadScripts(document, 'script');</script>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#change(long,com.sca4d.iot.message.DesiredStateChange,java.time.Duration)" class="member-name-link">change</a><wbr>(long&nbsp;deviceId,
  @NotNull <a href="DesiredStateChange.html" title="class in com.sca4d.iot.message">DesiredStateChange</a>&nbsp;change,
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html" title="class or interface in java.time" class="external-link">Duration</a>&nbsp;acknowledgementTimeout)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">原子修改 Device 的 desired property，并只为实际变化的 set 创建新的可靠下行消息。</div>
+</div>
 </div>
 </div>
 </div>
@@ -154,7 +157,7 @@ loadScripts(document, 'script');</script>
 <h2>Constructor Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="&lt;init&gt;(com.sca4d.iot.device.DeviceRepository,com.sca4d.iot.product.ProductDefinitionCatalog,com.sca4d.iot.message.DownlinkRepository,com.sca4d.iot.api.model.ThingModelRepository,com.sca4d.iot.model.ThingValueValidator,com.sca4d.core.api.id.IdGenerator,java.time.Clock,com.sca4d.iot.change.DeviceChangeNotifier,com.sca4d.iot.model.ThingDataJsonCodec,com.sca4d.iot.message.DeviceDeliveryScheduler,int)">
+<section class="detail" id="&lt;init&gt;(com.sca4d.iot.device.DeviceRepository,com.sca4d.iot.product.ProductDefinitionCatalog,com.sca4d.iot.message.DownlinkRepository,com.sca4d.iot.api.model.ThingModelRepository,com.sca4d.iot.model.ThingValueValidator,com.sca4d.core.api.id.IdGenerator,java.time.Clock,com.sca4d.iot.change.DeviceChangeNotifier,com.sca4d.iot.message.DownlinkCompletion,com.sca4d.iot.model.ThingDataJsonCodec,com.sca4d.iot.message.DeviceDeliveryScheduler,int)">
 <h3>DesiredStateService</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">DesiredStateService</span><wbr><span class="parameters">(@NotNull
  @NotNull <a href="../device/DeviceRepository.html" title="class in com.sca4d.iot.device">DeviceRepository</a>&nbsp;devices,
@@ -172,6 +175,8 @@ loadScripts(document, 'script');</script>
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Clock.html" title="class or interface in java.time" class="external-link">Clock</a>&nbsp;clock,
  @NotNull
  @NotNull <a href="../change/DeviceChangeNotifier.html" title="class in com.sca4d.iot.change">DeviceChangeNotifier</a>&nbsp;changes,
+ @NotNull
+ @NotNull <a href="DownlinkCompletion.html" title="class in com.sca4d.iot.message">DownlinkCompletion</a>&nbsp;completion,
  @NotNull
  @NotNull <a href="../model/ThingDataJsonCodec.html" title="class in com.sca4d.iot.model">ThingDataJsonCodec</a>&nbsp;json,
  @NotNull
@@ -199,6 +204,11 @@ loadScripts(document, 'script');</script>
  @NotNull <a href="DesiredStateChange.html" title="class in com.sca4d.iot.message">DesiredStateChange</a>&nbsp;change,
  @NotNull
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html" title="class or interface in java.time" class="external-link">Duration</a>&nbsp;acknowledgementTimeout)</span></div>
+<div class="block">原子修改 Device 的 desired property，并只为实际变化的 set 创建新的可靠下行消息。
+
+ <p>必须在调用方事务中执行。任一值校验失败、属性不存在或不可写时抛出 <code>BusinessException</code>，
+ 且不修改数据库。没有实际变化时不推进 desiredSequence。并发修改冲突时最多重试 8 次，仍失败则抛出
+ <code>BusinessException</code>（<a href="../IotErrorCode.html#STATE_CONFLICT"><code>IotErrorCode.STATE_CONFLICT</code></a>）。</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>deviceId</code> - Device 标识</dd>

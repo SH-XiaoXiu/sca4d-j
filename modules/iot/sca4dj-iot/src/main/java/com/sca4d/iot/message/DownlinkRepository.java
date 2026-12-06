@@ -68,10 +68,12 @@ public class DownlinkRepository {
         List<Long> ids = List.copyOf(new LinkedHashSet<>(deviceIds));
         Map<Long, List<DeviceDownlink>> result = new LinkedHashMap<>();
         for (Long id : ids) {
-            if (id <= 0)
+            if (id <= 0) {
                 throw new IllegalArgumentException("历史查询标识必须为正数");
+            }
             result.put(id, new ArrayList<>());
         }
+
         // 限制每批最多 500 个标识，并继续遵守配置的 SQL 参数上限。
         for (int offset = 0; offset < ids.size(); offset += 500) {
             List<Long> chunk = ids.subList(offset, Math.min(offset + 500, ids.size()));
@@ -88,20 +90,23 @@ public class DownlinkRepository {
     }
 
     /**
-     * 批量读取最近记录；每个标识对应有序且不可修改的列表，无记录时为空列表。
+     * 批量读取指定下行消息的最新 Device 回执；每个消息标识对应一个不可修改列表，没有回执时为空列表。
      *
-     * @param messageIds 正数标识集合，重复标识合并，空集合不查询数据库
-     * @return 按标识分组的不可修改结果
+     * @param messageIds 正数消息标识集合，重复标识合并，空集合不查询数据库
+     * @return 按消息标识分组的不可修改结果
+     * @throws IllegalArgumentException 任一消息标识不是正数时抛出
      */
     public @NotNull @Unmodifiable Map<@NotNull Long, @NotNull List<@NotNull DeviceAcknowledgement>> findLatestAcknowledgements(
             @NotNull Collection<@NotNull Long> messageIds) {
         List<Long> ids = List.copyOf(new LinkedHashSet<>(messageIds));
         Map<Long, List<DeviceAcknowledgement>> result = new LinkedHashMap<>();
         for (Long id : ids) {
-            if (id <= 0)
+            if (id <= 0) {
                 throw new IllegalArgumentException("历史查询标识必须为正数");
+            }
             result.put(id, new ArrayList<>());
         }
+
         // 限制每批最多 500 个标识，并继续遵守配置的 SQL 参数上限。
         for (int offset = 0; offset < ids.size(); offset += 500) {
             List<Long> chunk = ids.subList(offset, Math.min(offset + 500, ids.size()));
@@ -118,6 +123,8 @@ public class DownlinkRepository {
     }
 
     /**
+     * 创建下行消息 Repository，并在构造时检查全部依赖非空。
+     *
      * @param messages 下行消息 SQL Mapper
      * @param desired desired property SQL Mapper
      * @param json 物模型数据 JSON 编解码器
@@ -173,7 +180,7 @@ public class DownlinkRepository {
         return Collections.unmodifiableMap(result);
     }
 
-    /** 当 desired sequence 仍等于预期值时更新它。 */
+    /** 当 Device 当前 desired sequence 仍等于 expectedDesiredSequence 时更新为 desiredSequence；条件不满足时返回 false 且不修改数据。 */
     public boolean advanceDesiredSequence(
             long deviceId,
             long expectedDesiredSequence,
@@ -216,13 +223,22 @@ public class DownlinkRepository {
         return desired.deleteBinding(deviceId, bindingGeneration);
     }
 
-    /** 将指定属性尚未结束的 desired 消息改为给定状态。 */
-    public void finishPreviousDesiredMessages(
+    /**
+     * 将指定属性尚未结束的 desired 消息改为给定状态。
+     *
+     * @return 被结束的消息在修改之前的状态；没有未结束消息时为空列表
+     */
+    public @NotNull List<DeviceDownlink> finishPreviousDesiredMessages(
             long deviceId,
             long bindingGeneration,
             @NotNull String propertyCode,
             @NotNull DeviceDownlinkStatus status,
             @NotNull Instant now) {
+        List<DeviceDownlink> active = messages
+                .selectActiveDesiredMessages(deviceId, bindingGeneration, propertyCode, ACTIVE_STATUSES)
+                .stream()
+                .map(this::toMessage)
+                .toList();
         int changed = messages.updateProgress(
                 null,
                 deviceId,
@@ -237,6 +253,7 @@ public class DownlinkRepository {
                 Patch.set(Objects.requireNonNull(now, "下行时间不能为空")),
                 Patch.ignore());
         AffectedRowCounts.requireAtLeast(changed, 0, "完成旧 desired 下行消息");
+        return active;
     }
 
     /** 保存一条标准下行消息。 */
@@ -453,7 +470,7 @@ public class DownlinkRepository {
         return true;
     }
 
-    /** 把仍未结束的消息转换成最终状态。 */
+    /** 把仍处于 PENDING、SENDING 或 WAITING_ACK 的消息转换成给定最终状态；消息已经结束或不存在时返回 false。 */
     public boolean complete(
             long messageId,
             @NotNull DeviceDownlinkStatus status,
@@ -557,7 +574,8 @@ public class DownlinkRepository {
                 row.status(),
                 row.attemptCount(),
                 row.expiresAt(),
-                row.createdAt());
+                row.createdAt(),
+                row.failureCode());
     }
 
     /** 把回执查询结果转换成公开业务回执。 */

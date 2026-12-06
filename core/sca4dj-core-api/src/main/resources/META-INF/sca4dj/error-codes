@@ -1,0 +1,3 @@
+com.sca4d.core.api.authentication.AuthErrorCode
+com.sca4d.core.api.error.CoreErrorCode
+com.sca4d.core.api.storage.FileErrorCode

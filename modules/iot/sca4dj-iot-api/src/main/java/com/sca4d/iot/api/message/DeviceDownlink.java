@@ -37,6 +37,8 @@ public class DeviceDownlink {
 
     private final @NotNull Map<String, Object> data;
 
+    private final @Nullable String failureCode;
+
     private final @NotNull String targetCode;
 
     private final int attemptCount;
@@ -47,7 +49,7 @@ public class DeviceDownlink {
 
     private final long messageId;
 
-    /** 创建由 Repository 恢复或 Service 新建的标准下行消息。 */
+    /** 创建没有失败码的标准下行消息，用于新建消息或尚未结束的消息。 */
     @SuppressWarnings("ParameterNumber")
     public DeviceDownlink(
             long messageId,
@@ -66,6 +68,50 @@ public class DeviceDownlink {
             int attemptCount,
             @Nullable Instant expiresAt,
             @NotNull Instant createdAt) {
+        this(
+                messageId,
+                deviceId,
+                bindingGeneration,
+                kind,
+                targetCode,
+                desiredSequence,
+                scheduleId,
+                scheduledAt,
+                data,
+                acknowledgementPolicy,
+                acknowledgementTimeout,
+                retryPolicy,
+                status,
+                attemptCount,
+                expiresAt,
+                createdAt,
+                null);
+    }
+
+    /**
+     * 创建由 Repository 恢复的标准下行消息。
+     *
+     * @param failureCode 最近一次失败、超时或重试等待记录的失败码；没有失败记录时为空
+     */
+    @SuppressWarnings("ParameterNumber")
+    public DeviceDownlink(
+            long messageId,
+            long deviceId,
+            long bindingGeneration,
+            @NotNull DeviceDownlinkKind kind,
+            @NotNull String targetCode,
+            @Nullable Long desiredSequence,
+            @Nullable Long scheduleId,
+            @Nullable Instant scheduledAt,
+            @NotNull Map<String, Object> data,
+            @NotNull AcknowledgementPolicy acknowledgementPolicy,
+            @NotNull Duration acknowledgementTimeout,
+            @NotNull RetryPolicy retryPolicy,
+            @NotNull DeviceDownlinkStatus status,
+            int attemptCount,
+            @Nullable Instant expiresAt,
+            @NotNull Instant createdAt,
+            @Nullable String failureCode) {
         if (messageId <= 0 || deviceId <= 0 || bindingGeneration <= 0 || attemptCount < 0) {
             throw new IllegalArgumentException("下行消息标识、绑定代数 和尝试次数不合法");
         }
@@ -97,6 +143,7 @@ public class DeviceDownlink {
         this.attemptCount = attemptCount;
         this.expiresAt = expiresAt;
         this.createdAt = Objects.requireNonNull(createdAt, "下行创建时间不能为空");
+        this.failureCode = failureCode;
         if (expiresAt != null && !expiresAt.isAfter(createdAt)) {
             throw new IllegalArgumentException("下行最晚发送时间必须晚于创建时间");
         }
@@ -147,7 +194,7 @@ public class DeviceDownlink {
         return data;
     }
 
-    /** @return ACK 策略 code */
+    /** @return 创建消息时绑定的 ACK 策略 */
     public @NotNull AcknowledgementPolicy acknowledgementPolicy() {
         return acknowledgementPolicy;
     }
@@ -157,7 +204,7 @@ public class DeviceDownlink {
         return acknowledgementTimeout;
     }
 
-    /** @return retry 策略 code */
+    /** @return 创建消息时绑定的 retry 策略 */
     public @NotNull RetryPolicy retryPolicy() {
         return retryPolicy;
     }
@@ -180,5 +227,10 @@ public class DeviceDownlink {
     /** @return 消息创建时间 */
     public @NotNull Instant createdAt() {
         return createdAt;
+    }
+
+    /** @return 最近一次失败、超时或重试等待记录的失败码；没有失败记录时为空 */
+    public @NotNull Optional<String> failureCode() {
+        return Optional.ofNullable(failureCode);
     }
 }

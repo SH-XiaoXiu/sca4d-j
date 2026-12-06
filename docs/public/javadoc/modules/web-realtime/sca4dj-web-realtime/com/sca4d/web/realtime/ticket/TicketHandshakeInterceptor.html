@@ -164,7 +164,11 @@ implements org.springframework.web.socket.server.HandshakeInterceptor</span></di
  @NotNull org.springframework.web.socket.WebSocketHandler&nbsp;wsHandler,
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;&nbsp;attributes)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">校验 Origin 和唯一 ticket 参数，成功时把权威 Session 放入握手属性。</div>
+<div class="block">校验 Origin 和唯一 ticket 参数，成功时把权威 Session 放入握手属性。
+ Origin 不在允许列表、缺少或重复 ticket、ticket 失效或已被消费时返回 403，客户端应重新签发票据而不是原样重试。
+ 没有 Origin 头时，只有配置允许原生客户端握手才继续检查票据。
+ Origin 与请求自身的来源（协议、主机、端口）相同时按同源接受：经 Gateway 转发的握手，客户端没有 Origin 时
+ Reactor Netty 会按上游地址补出这个同源值，不接受它就会拒绝所有不带 Origin 的原生客户端。</div>
 </div>
 </div>
 </div>
@@ -234,7 +238,11 @@ implements org.springframework.web.socket.server.HandshakeInterceptor</span></di
  @NotNull org.springframework.web.socket.WebSocketHandler&nbsp;wsHandler,
  @NotNull
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>&gt;&nbsp;attributes)</span></div>
-<div class="block">校验 Origin 和唯一 ticket 参数，成功时把权威 Session 放入握手属性。</div>
+<div class="block">校验 Origin 和唯一 ticket 参数，成功时把权威 Session 放入握手属性。
+ Origin 不在允许列表、缺少或重复 ticket、ticket 失效或已被消费时返回 403，客户端应重新签发票据而不是原样重试。
+ 没有 Origin 头时，只有配置允许原生客户端握手才继续检查票据。
+ Origin 与请求自身的来源（协议、主机、端口）相同时按同源接受：经 Gateway 转发的握手，客户端没有 Origin 时
+ Reactor Netty 会按上游地址补出这个同源值，不接受它就会拒绝所有不带 Origin 的原生客户端。</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code>beforeHandshake</code>&nbsp;in interface&nbsp;<code>org.springframework.web.socket.server.HandshakeInterceptor</code></dd>

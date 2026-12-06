@@ -22,8 +22,9 @@ public class SystemIdentityProperties {
 
     /** SYSTEM Subject ID 必须为正数。 */
     public void setSystemSubjectId(long systemSubjectId) {
-        if (systemSubjectId <= 0)
+        if (systemSubjectId <= 0) {
             throw new IllegalArgumentException("SYSTEM Subject ID 必须为正数");
+        }
         this.systemSubjectId = systemSubjectId;
     }
 

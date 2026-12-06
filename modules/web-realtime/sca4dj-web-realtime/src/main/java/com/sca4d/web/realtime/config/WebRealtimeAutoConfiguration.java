@@ -11,6 +11,8 @@ import com.sca4d.core.spring.json.Sca4djMapper;
 import com.sca4d.core.spring.redis.RedisBatches;
 import com.sca4d.core.spring.redis.RedisHashTag;
 import com.sca4d.core.spring.redis.Sca4djRedis;
+import com.sca4d.web.realtime.WebRealtimeSubscriptionPolicy;
+import com.sca4d.web.realtime.WebRealtimeSubscriptions;
 import com.sca4d.web.realtime.connection.DefaultWebRealtimePublisher;
 import com.sca4d.web.realtime.connection.LocalConnectionRegistry;
 import com.sca4d.web.realtime.connection.LocalNodeRouter;
@@ -29,7 +31,6 @@ import com.sca4d.web.realtime.stomp.StompInboundInterceptor;
 import com.sca4d.web.realtime.stomp.StompOutboundInterceptor;
 import com.sca4d.web.realtime.stomp.StompRateLimits;
 import com.sca4d.web.realtime.stomp.StompRelayPortCheck;
-import com.sca4d.web.realtime.stomp.WebRealtimeSubscriptionPolicy;
 import com.sca4d.web.realtime.stomp.WebSocketSessions;
 import com.sca4d.web.realtime.ticket.RedisTicketService;
 import com.sca4d.web.realtime.ticket.TicketHandshakeInterceptor;
@@ -37,6 +38,7 @@ import org.jetbrains.annotations.NotNull;
 import org.springframework.amqp.core.Declarables;
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.amqp.RabbitAutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -46,9 +48,9 @@ import org.springframework.context.annotation.Import;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 
 import java.time.Clock;
-import java.util.List;
 
 /** 自动装配共享连接索引、可选节点传输、SSE、WebSocket/STOMP 和一次性票据。 */
 @AutoConfiguration(after = RabbitAutoConfiguration.class)
@@ -83,8 +85,9 @@ public class WebRealtimeAutoConfiguration {
     /** @return 当前 JVM 的不可迁移连接句柄注册表 */
     @Bean(destroyMethod = "close")
     LocalConnectionRegistry localWebRealtimeConnections(
-            @NotNull RedisConnectionRegistry shared) {
-        return new LocalConnectionRegistry(shared);
+            @NotNull RedisConnectionRegistry shared,
+            @NotNull Clock clock) {
+        return new LocalConnectionRegistry(shared, clock);
     }
 
     /** @return RabbitMQ 节点消息编解码器 */
@@ -133,13 +136,15 @@ public class WebRealtimeAutoConfiguration {
         return new WebRealtimeMessageCodec(objectMapper);
     }
 
-    /** @return 把应用实时事件转换为 MessageBus 消息的公共入口 */
+    /** @return 把应用实时事件转换为 MessageBus 消息，并在 Session 或权限变化时撤销连接的公共入口 */
     @Bean
     DefaultWebRealtimePublisher webRealtimePublisher(
             @NotNull MessageBus messages,
+            @NotNull RedisConnectionRegistry registry,
+            @NotNull NodeRouter nodeRouter,
             @NotNull WebRealtimeProperties properties,
             @NotNull Clock clock) {
-        return new DefaultWebRealtimePublisher(messages, properties, clock);
+        return new DefaultWebRealtimePublisher(messages, registry, nodeRouter, properties, clock);
     }
 
     /** @return Redis 目标解析和节点定向写出的 MessageHandler */
@@ -154,14 +159,22 @@ public class WebRealtimeAutoConfiguration {
         return new WebRealtimeMessageHandler(registry, nodeRouter, properties, clock, objectMapper, codec);
     }
 
+    /** @return 按订阅编码选择应用策略的授权入口，应用没有提供策略时为空表 */
+    @Bean
+    WebRealtimeSubscriptions webRealtimeSubscriptions(
+            @NotNull ObjectProvider<@NotNull WebRealtimeSubscriptionPolicy> policies) {
+        return new WebRealtimeSubscriptions(policies.orderedStream().toList());
+    }
+
     /** @return 使用有界串行写出和统一浏览器信封的 SSE 连接入口 */
     @Bean(destroyMethod = "close")
     WebRealtimeSseConnector webRealtimeSseConnector(
             @NotNull RedisConnectionRegistry shared,
             @NotNull LocalConnectionRegistry local,
             @NotNull NodeRouter nodeTransport,
+            @NotNull WebRealtimeSubscriptions subscriptions,
             @NotNull WebRealtimeProperties properties) {
-        return new SseConnections(shared, local, nodeTransport, properties);
+        return new SseConnections(shared, local, nodeTransport, subscriptions, properties);
     }
 
     /** @return Redis 一次性 WebSocket 票据服务 */
@@ -179,6 +192,17 @@ public class WebRealtimeAutoConfiguration {
     @Bean
     StompRateLimits stompRateLimits(@NotNull RateLimiter limiter) {
         return new StompRateLimits(limiter);
+    }
+
+    /**
+     * @return simple broker 发送和检查 STOMP 心跳使用的单线程调度器；心跳任务只写一个空行帧，不执行业务处理
+     */
+    @Bean(name = "webRealtimeHeartbeatScheduler")
+    ThreadPoolTaskScheduler webRealtimeHeartbeatScheduler() {
+        ThreadPoolTaskScheduler scheduler = new ThreadPoolTaskScheduler();
+        scheduler.setPoolSize(1);
+        scheduler.setThreadNamePrefix("web-realtime-heartbeat-");
+        return scheduler;
     }
 
     /** @return 在 Spring WebSocket transport 中保存当前实际连接句柄的装饰器 */
@@ -215,10 +239,10 @@ public class WebRealtimeAutoConfiguration {
     StompInboundInterceptor stompInboundInterceptor(
             @NotNull StompRateLimits rateLimits,
             @NotNull RedisConnectionRegistry shared,
-            @NotNull List<@NotNull WebRealtimeSubscriptionPolicy> subscriptionPolicies,
+            @NotNull WebRealtimeSubscriptions subscriptions,
             @NotNull Clock clock,
             @NotNull CallInvoker invoker) {
-        return new StompInboundInterceptor(rateLimits, shared, subscriptionPolicies, clock, invoker);
+        return new StompInboundInterceptor(rateLimits, shared, subscriptions, clock, invoker);
     }
 
     /** @return Spring 写出失效事件后的 WebSocket 定向关闭拦截器 */

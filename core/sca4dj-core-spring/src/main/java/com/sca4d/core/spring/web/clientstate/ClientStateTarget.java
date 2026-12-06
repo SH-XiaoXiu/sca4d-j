@@ -50,7 +50,7 @@ public class ClientStateTarget {
 
     @Override
     public boolean equals(Object other) {
-        return this == other || other instanceof ClientStateTarget target && value.equals(target.value);
+        return this == other || (other instanceof ClientStateTarget target && value.equals(target.value));
     }
 
     @Override

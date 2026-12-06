@@ -2,6 +2,7 @@ package com.sca4d.app.server.files;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -17,6 +18,7 @@ import com.sca4d.app.server.files.request.CreateFileAccessUrlsRequest;
 import com.sca4d.app.server.files.request.CreateFileUploadRequest;
 import com.sca4d.app.server.platform.PlatformAccountRecord;
 import com.sca4d.app.server.service.PlatformAccountApplicationService;
+import com.sca4d.app.server.service.PlatformUserProfileService;
 import com.sca4d.audit.config.AuditAutoConfiguration;
 import com.sca4d.audit.recording.mapper.AuditMapper;
 import com.sca4d.core.api.annotation.Audit;
@@ -35,7 +37,7 @@ import com.sca4d.core.api.call.SPICallValueResolver;
 import com.sca4d.core.api.concurrent.DistributedLock;
 import com.sca4d.core.api.concurrent.IdempotencyStore;
 import com.sca4d.core.api.concurrent.RateLimiter;
-import com.sca4d.core.api.error.BusinessException;
+import com.sca4d.core.api.error.exception.BusinessException;
 import com.sca4d.core.api.identity.IdentityCallInterceptor;
 import com.sca4d.core.api.identity.SystemPrincipal;
 import com.sca4d.core.api.identity.SystemPrincipals;
@@ -57,6 +59,7 @@ import com.sca4d.core.spring.config.InstanceProperties;
 import com.sca4d.core.spring.web.ApiResponse;
 import com.sca4d.iam.base.PlatformAccountEntry;
 import com.sca4d.iam.identity.IdentityStatus;
+import com.sca4d.storage.file.scene.FileSceneService;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
@@ -91,6 +94,8 @@ class PlatformFileAuditContractTest {
 
     private PlatformFileService files;
 
+    private FileSceneService scenes;
+
     private PlatformAccountApplicationService accounts;
 
     private FileController controller;
@@ -104,8 +109,9 @@ class PlatformFileAuditContractTest {
     @BeforeEach
     void createExecutor() {
         files = mock(PlatformFileService.class);
+        scenes = mock(FileSceneService.class);
         accounts = mock(PlatformAccountApplicationService.class);
-        controller = new FileController(files, accounts);
+        controller = new FileController(files, scenes, accounts);
         lifecycle = createLifecycle(null);
     }
 
@@ -164,7 +170,6 @@ class PlatformFileAuditContractTest {
     void recordsAvatarUploadAgainstTheTargetUserProfile() throws Exception {
         long principalId = 41L;
         long targetAccountId = 51L;
-        long currentPrincipalId = 52L;
         PlatformAccountRecord target = account(targetAccountId, principalId);
         CreateFileUploadRequest request = uploadRequest(targetAccountId);
         FileUpload upload = new FileUpload(
@@ -175,23 +180,22 @@ class PlatformFileAuditContractTest {
                 NOW.plusSeconds(600));
         when(accounts.loadByAccountId(targetAccountId)).thenReturn(target);
         when(
-                files.createAvatarUpload(
-                        eq(principalId),
-                        argThat(uploader -> uploader.principalId() == currentPrincipalId),
+                scenes.createUpload(
+                        any(Call.class),
+                        eq(PlatformUserProfileService.PROFILE_AVATAR),
+                        eq(Long.toString(principalId)),
                         eq(request.getFilename()),
-                        eq("image/png"),
+                        eq(request.getContentType()),
                         eq(request.getSizeBytes())))
                 .thenReturn(upload);
-        Method method = FileController.class.getMethod(
-                "createUpload",
-                CreateFileUploadRequest.class,
-                Long.class);
+        Method method = FileController.class.getMethod("createUpload", CreateFileUploadRequest.class);
 
+        Call call = Call.system("avatar-upload", NOW);
         Object result = execute(
-                Call.system("avatar-upload", NOW),
+                call,
                 method,
-                new Object[] {request, currentPrincipalId},
-                () -> controller.createUpload(request, currentPrincipalId));
+                new Object[] {request},
+                () -> CallHolder.run(call, () -> controller.createUpload(request)));
 
         assertThat(result).isInstanceOf(ApiResponse.class);
         assertThat(assessedPermissions)
@@ -214,11 +218,12 @@ class PlatformFileAuditContractTest {
                         .isEqualTo(Map.of("contentType", "image/png", "sizeBytes", 128L));
             });
         });
-        verify(files).createAvatarUpload(
-                eq(principalId),
-                argThat(uploader -> uploader.principalId() == currentPrincipalId),
+        verify(scenes).createUpload(
+                any(Call.class),
+                eq(PlatformUserProfileService.PROFILE_AVATAR),
+                eq(Long.toString(principalId)),
                 eq(request.getFilename()),
-                eq("image/png"),
+                eq(request.getContentType()),
                 eq(request.getSizeBytes()));
     }
 

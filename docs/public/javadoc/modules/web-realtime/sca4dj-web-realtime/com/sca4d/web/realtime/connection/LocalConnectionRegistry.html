@@ -109,9 +109,10 @@ implements <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
-<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.sca4d.web.realtime.connection.RedisConnectionRegistry)" class="member-name-link">LocalConnectionRegistry</a><wbr>(@NotNull <a href="RedisConnectionRegistry.html" title="class in com.sca4d.web.realtime.connection">RedisConnectionRegistry</a>&nbsp;shared)</code></div>
+<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.sca4d.web.realtime.connection.RedisConnectionRegistry,java.time.Clock)" class="member-name-link">LocalConnectionRegistry</a><wbr>(@NotNull <a href="RedisConnectionRegistry.html" title="class in com.sca4d.web.realtime.connection">RedisConnectionRegistry</a>&nbsp;shared,
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Clock.html" title="class or interface in java.time" class="external-link">Clock</a>&nbsp;clock)</code></div>
 <div class="col-last even-row-color">
-<div class="block">创建本机连接句柄注册表。</div>
+<div class="block">创建本机连接句柄注册表，<code>clock</code> 用于判断连接对应的 Session 是否已经过期。</div>
 </div>
 </div>
 </section>
@@ -141,7 +142,7 @@ implements <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#deliver(com.sca4d.core.api.connection.ConnectionId,com.sca4d.web.realtime.connection.BrowserWrite)" class="member-name-link">deliver</a><wbr>(@NotNull com.sca4d.core.api.connection.ConnectionId&nbsp;connectionId,
  @NotNull <a href="BrowserWrite.html" title="class in com.sca4d.web.realtime.connection">BrowserWrite</a>&nbsp;delivery)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">把 RabbitMQ 节点消息投递给当前仍存在的本机连接。</div>
+<div class="block">把节点消息投递给当前仍存在的本机连接。单个连接投递失败时关闭该连接，不影响同一批消息中的其他连接。</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#remove(com.sca4d.core.api.connection.ConnectionId)" class="member-name-link">remove</a><wbr>(@NotNull com.sca4d.core.api.connection.ConnectionId&nbsp;connectionId)</code></div>
@@ -151,7 +152,8 @@ implements <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#renew()" class="member-name-link">renew</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">续租全部本机连接；共享状态已经消失或续租失败时关闭对应连接。</div>
+<div class="block">续租全部本机连接。共享索引已经消失（连接被撤销或租约过期）或连接对应的 Session 已经过期时关闭连接；
+ 续租本身失败时保留连接并在下一轮重试，Redis 短暂不可用不会让全部连接同时掉线。</div>
 </div>
 </div>
 </div>
@@ -171,11 +173,13 @@ implements <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base
 <h2>Constructor Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="&lt;init&gt;(com.sca4d.web.realtime.connection.RedisConnectionRegistry)">
+<section class="detail" id="&lt;init&gt;(com.sca4d.web.realtime.connection.RedisConnectionRegistry,java.time.Clock)">
 <h3>LocalConnectionRegistry</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">LocalConnectionRegistry</span><wbr><span class="parameters">(@NotNull
- @NotNull <a href="RedisConnectionRegistry.html" title="class in com.sca4d.web.realtime.connection">RedisConnectionRegistry</a>&nbsp;shared)</span></div>
-<div class="block">创建本机连接句柄注册表。</div>
+ @NotNull <a href="RedisConnectionRegistry.html" title="class in com.sca4d.web.realtime.connection">RedisConnectionRegistry</a>&nbsp;shared,
+ @NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Clock.html" title="class or interface in java.time" class="external-link">Clock</a>&nbsp;clock)</span></div>
+<div class="block">创建本机连接句柄注册表，<code>clock</code> 用于判断连接对应的 Session 是否已经过期。</div>
 </section>
 </li>
 </ul>
@@ -209,7 +213,7 @@ implements <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base
  @NotNull com.sca4d.core.api.connection.ConnectionId&nbsp;connectionId,
  @NotNull
  @NotNull <a href="BrowserWrite.html" title="class in com.sca4d.web.realtime.connection">BrowserWrite</a>&nbsp;delivery)</span></div>
-<div class="block">把 RabbitMQ 节点消息投递给当前仍存在的本机连接。</div>
+<div class="block">把节点消息投递给当前仍存在的本机连接。单个连接投递失败时关闭该连接，不影响同一批消息中的其他连接。</div>
 </section>
 </li>
 <li>
@@ -218,7 +222,8 @@ implements <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base
 <div class="member-signature"><span class="annotations">@Scheduled(initialDelayString="${sca4dj.web-realtime.lease-renew-interval:PT30S}",
            fixedDelayString="${sca4dj.web-realtime.lease-renew-interval:PT30S}")
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">renew</span>()</div>
-<div class="block">续租全部本机连接；共享状态已经消失或续租失败时关闭对应连接。</div>
+<div class="block">续租全部本机连接。共享索引已经消失（连接被撤销或租约过期）或连接对应的 Session 已经过期时关闭连接；
+ 续租本身失败时保留连接并在下一轮重试，Redis 短暂不可用不会让全部连接同时掉线。</div>
 </section>
 </li>
 <li>

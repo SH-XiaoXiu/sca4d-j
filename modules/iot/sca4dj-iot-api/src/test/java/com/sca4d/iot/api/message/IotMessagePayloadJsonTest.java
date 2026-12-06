@@ -7,7 +7,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sca4d.iot.api.connection.DeviceConnectionId;
 import com.sca4d.iot.api.connection.DeviceConnectionProtocol;
 import com.sca4d.iot.api.connection.DeviceDisconnectMessage;
+import com.sca4d.iot.api.event.DeviceReportedChanged;
 import com.sca4d.iot.api.history.DeviceEventMessage;
+import com.sca4d.iot.api.state.ReportedValueChange;
 import com.sca4d.iot.api.telemetry.TelemetryBatch;
 import com.sca4d.iot.api.telemetry.TelemetrySample;
 import org.junit.jupiter.api.Test;
@@ -105,6 +107,27 @@ class IotMessagePayloadJsonTest {
                 () -> assertEquals(DeviceConnectionProtocol.MQTT, message.protocol()),
                 () -> assertEquals("device-disabled", message.reason()),
                 () -> assertEquals(2, message.attempt()));
+    }
+
+    @Test
+    void roundTripsReportedChangeWithCompleteValuesAndReadsEventsPublishedWithoutThem() throws Exception {
+        Instant observedAt = Instant.parse("2026-11-14T08:00:00Z");
+        DeviceReportedChanged changed = roundTrip(
+                new DeviceReportedChanged(
+                        20,
+                        3,
+                        "device-state",
+                        8,
+                        7L,
+                        Map.of("lastResult", new ReportedValueChange("NONE", "PASSED")),
+                        Map.of("lastResult", "PASSED", "lastTestId", 9),
+                        observedAt,
+                        observedAt.plusMillis(5)),
+                DeviceReportedChanged.class);
+        assertAll(
+                () -> assertEquals(Map.of("lastResult", "PASSED", "lastTestId", 9), changed.values()),
+                () -> assertEquals("PASSED", changed.changes().get("lastResult").current()),
+                () -> assertEquals(8, changed.version()));
     }
 
     private <T> T roundTrip(Object source, Class<T> type) throws Exception {

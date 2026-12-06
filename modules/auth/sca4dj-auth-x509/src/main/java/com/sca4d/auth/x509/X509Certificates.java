@@ -1,8 +1,8 @@
 package com.sca4d.auth.x509;
 
 import cn.hutool.crypto.digest.DigestUtil;
-import com.sca4d.core.api.error.BusinessException;
 import com.sca4d.core.api.error.ErrorCode;
+import com.sca4d.core.api.error.exception.BusinessException;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.ByteArrayInputStream;
@@ -19,7 +19,7 @@ class X509Certificates {
     private X509Certificates() {
     }
 
-    /** 解析单张 DER X.509 公钥证书。 */
+    /** 解析单张 DER X.509 公钥证书；证书格式无效时以 errorCode 抛出 BusinessException。 */
     static @NotNull X509Certificate parse(byte @NotNull [] der, @NotNull ErrorCode errorCode) {
         try {
             return (X509Certificate) CertificateFactory.getInstance("X.509")

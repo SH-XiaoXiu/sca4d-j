@@ -13,6 +13,7 @@ import com.sca4d.core.api.id.Id;
 import com.sca4d.core.api.id.IdGenerator;
 import com.sca4d.core.api.messaging.IncomingMessage;
 import com.sca4d.core.api.messaging.JacksonMessageCodec;
+import com.sca4d.core.api.messaging.MessageBus;
 import com.sca4d.core.api.name.Name;
 import com.sca4d.core.api.name.code.TreeCode;
 import com.sca4d.core.spring.persistence.batch.SqlBatchProperties;
@@ -78,7 +79,7 @@ class DeviceCommandCancellationIntegrationTest {
 
     private final DeviceDeliveryScheduler publisher = mock(DeviceDeliveryScheduler.class);
 
-    private final DeviceChangeNotifier changes = new DeviceChangeNotifier(List.of());
+    private final DeviceChangeNotifier changes = new DeviceChangeNotifier(() -> List.of());
 
     /** 从模块真实 schema 创建隔离数据库。 */
     @BeforeAll
@@ -130,6 +131,11 @@ class DeviceCommandCancellationIntegrationTest {
                 mock(IdGenerator.class),
                 Clock.fixed(NOW, ZoneOffset.UTC),
                 changes,
+                new DownlinkCompletion(
+                        repository,
+                        mock(MessageBus.class),
+                        mock(DeviceDeliveryScheduler.class),
+                        () -> (message, attempt, now) -> DeviceDispatchDecision.allow()),
                 publisher);
         mapper.insertDownlinkMessage(
                 11L,
@@ -156,8 +162,9 @@ class DeviceCommandCancellationIntegrationTest {
     /** 使用 Spring 的销毁入口结束模板生命周期，避免调用不受支持的 close。 */
     @AfterEach
     void destroySessions() throws Exception {
-        if (sessions != null)
+        if (sessions != null) {
             sessions.destroy();
+        }
     }
 
     @Test
@@ -194,8 +201,9 @@ class DeviceCommandCancellationIntegrationTest {
         DeviceTransportRouter router = mock(DeviceTransportRouter.class);
         doAnswer(invocation -> {
             transactions.executeWithoutResult(status -> assertThat(commands.cancel(11L)).isTrue());
-            if (failPublish)
+            if (failPublish) {
                 throw new IllegalStateException("测试协议发布失败");
+            }
             return null;
         }).when(router).publish(any());
         DistributedLock lock = new DistributedLock() {
@@ -210,6 +218,11 @@ class DeviceCommandCancellationIntegrationTest {
                 publisher,
                 Clock.fixed(NOW, ZoneOffset.UTC),
                 changes,
+                new DownlinkCompletion(
+                        repository,
+                        mock(MessageBus.class),
+                        mock(DeviceDeliveryScheduler.class),
+                        () -> (message, attempt, now) -> DeviceDispatchDecision.allow()),
                 lock,
                 transactions,
                 new JacksonMessageCodec<>(

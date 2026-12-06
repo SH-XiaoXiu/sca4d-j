@@ -9,18 +9,22 @@ import static org.mockito.Mockito.when;
 
 import com.sca4d.core.api.data.DataKey;
 import com.sca4d.core.api.data.DataValues;
-import com.sca4d.core.api.error.BusinessException;
+import com.sca4d.core.api.error.exception.BusinessException;
 import com.sca4d.core.api.i18n.MessageText;
 import com.sca4d.core.api.id.Id;
 import com.sca4d.core.api.id.IdGenerator;
+import com.sca4d.core.api.messaging.MessageBus;
 import com.sca4d.iot.IotErrorCode;
 import com.sca4d.iot.api.Device;
 import com.sca4d.iot.api.ProductBinding;
 import com.sca4d.iot.api.ProductDefinition;
 import com.sca4d.iot.api.change.DeviceChangeArea;
+import com.sca4d.iot.api.message.AcknowledgementPolicy;
+import com.sca4d.iot.api.message.DeviceDispatchDecision;
 import com.sca4d.iot.api.message.DeviceDownlink;
 import com.sca4d.iot.api.message.DeviceDownlinkKind;
 import com.sca4d.iot.api.message.DeviceDownlinkStatus;
+import com.sca4d.iot.api.message.RetryPolicy;
 import com.sca4d.iot.api.model.ThingCommand;
 import com.sca4d.iot.api.model.ThingModel;
 import com.sca4d.iot.api.model.ThingModelPresentation;
@@ -42,7 +46,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-/** 验证 Device command 类型化入口复用当前物模型校验和可靠下行事务。 */
+/** 验证 Device command 类型化入口复用当前属性校验和可靠下行事务。 */
 class DeviceCommandServiceTest {
 
     private static final Instant NOW = Instant.parse("2026-08-23T08:00:00Z");
@@ -83,6 +87,11 @@ class DeviceCommandServiceTest {
             ids,
             Clock.fixed(NOW, ZoneOffset.UTC),
             changes,
+            new DownlinkCompletion(
+                    downlinks,
+                    mock(MessageBus.class),
+                    mock(DeviceDeliveryScheduler.class),
+                    () -> (message, attempt, now) -> DeviceDispatchDecision.allow()),
             publisher);
 
     @Test
@@ -142,18 +151,38 @@ class DeviceCommandServiceTest {
 
     @Test
     void cancelsOnlyUnfinishedCommands() {
-        DeviceDownlink message = mock(DeviceDownlink.class);
-        when(message.kind()).thenReturn(DeviceDownlinkKind.COMMAND);
-        when(message.status()).thenReturn(DeviceDownlinkStatus.PENDING);
-        when(message.deviceId()).thenReturn(81L);
-        when(downlinks.find(91L)).thenReturn(Optional.of(message));
+        when(downlinks.find(91L))
+                .thenReturn(Optional.of(downlink(DeviceDownlinkKind.COMMAND, DeviceDownlinkStatus.PENDING)));
         when(downlinks.complete(91L, DeviceDownlinkStatus.CANCELLED, null, NOW)).thenReturn(true);
         assertThat(service.cancel(91L)).isTrue();
-        when(message.status()).thenReturn(DeviceDownlinkStatus.CANCELLED);
+        when(downlinks.find(91L))
+                .thenReturn(Optional.of(downlink(DeviceDownlinkKind.COMMAND, DeviceDownlinkStatus.CANCELLED)));
         assertThat(service.cancel(91L)).isFalse();
-        when(message.kind()).thenReturn(DeviceDownlinkKind.DESIRED);
+        when(downlinks.find(91L))
+                .thenReturn(Optional.of(downlink(DeviceDownlinkKind.DESIRED, DeviceDownlinkStatus.PENDING)));
         assertThatThrownBy(() -> service.cancel(91L)).isInstanceOf(BusinessException.class);
         assertThatThrownBy(() -> service.cancel(92L)).isInstanceOf(BusinessException.class);
+    }
+
+    /** 创建设备 81 上标识为 91 的下行消息。 */
+    private static DeviceDownlink downlink(DeviceDownlinkKind kind, DeviceDownlinkStatus status) {
+        return new DeviceDownlink(
+                91L,
+                81L,
+                1L,
+                kind,
+                "power",
+                kind == DeviceDownlinkKind.DESIRED ? 5L : null,
+                null,
+                null,
+                Map.of(),
+                mock(AcknowledgementPolicy.class),
+                Duration.ofSeconds(30),
+                mock(RetryPolicy.class),
+                status,
+                0,
+                null,
+                NOW.minusSeconds(10));
     }
 
     /** 准备绑定代码 Product 和类型化命令的启用前置数据。 */

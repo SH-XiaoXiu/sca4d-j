@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sca4d.im.mapper.ConversationMemberMapper">
+    <sql id="columns">
+        id, conversation_id, party_key, subject_id, account_id, principal_id, slot, last_read_seq, read_at
+    </sql>
+    <insert id="insert">
+        INSERT INTO im_conversation_member
+            (id, conversation_id, party_key, subject_id, account_id, principal_id, slot, joined_at)
+        VALUES
+            (#{id}, #{conversationId}, #{partyKey}, #{subjectId}, #{accountId}, #{principalId}, #{slot}, #{joinedAt})
+    </insert>
+    <select id="selectByConversationIds" resultType="com.sca4d.im.mapper.MemberState">
+        SELECT <include refid="columns"/> FROM im_conversation_member
+        WHERE conversation_id IN <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+        ORDER BY conversation_id, slot
+    </select>
+    <select id="selectForUpdate" resultType="com.sca4d.im.mapper.MemberState" flushCache="true" useCache="false">
+        SELECT <include refid="columns"/> FROM im_conversation_member WHERE id = #{id} FOR UPDATE
+    </select>
+    <update id="updateRead">
+        UPDATE im_conversation_member SET last_read_seq = #{seq}, read_at = #{readAt}
+        WHERE id = #{id} AND last_read_seq &lt; #{seq}
+    </update>
+</mapper>

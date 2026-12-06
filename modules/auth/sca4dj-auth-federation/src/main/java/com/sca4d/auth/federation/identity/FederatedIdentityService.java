@@ -1,10 +1,13 @@
 package com.sca4d.auth.federation.identity;
 
+import com.sca4d.auth.federation.FederatedErrorCode;
 import com.sca4d.auth.federation.FederatedIdentity;
 import com.sca4d.auth.federation.FederatedProfile;
 import com.sca4d.auth.federation.FederatedProvider;
+import com.sca4d.core.api.error.exception.BusinessException;
 import com.sca4d.core.api.logging.LogMark;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,7 +29,7 @@ public class FederatedIdentityService {
 
     /** @return 外部身份绑定；不存在时为空 */
     @Transactional(readOnly = true)
-    public FederatedIdentity find(@NotNull FederatedProvider provider, @NotNull FederatedProfile profile) {
+    public @Nullable FederatedIdentity find(@NotNull FederatedProvider provider, @NotNull FederatedProfile profile) {
         return repository.find(provider, profile);
     }
 
@@ -46,7 +49,7 @@ public class FederatedIdentityService {
             @NotNull FederatedProfile profile) {
         FederatedIdentity existing = repository.find(provider, profile);
         if (existing != null && existing.accountId() != accountId) {
-            throw new IllegalStateException("外部身份已经绑定其他账号");
+            throw new BusinessException(FederatedErrorCode.IDENTITY_CONFLICT);
         }
         FederatedIdentity linked = existing == null
                 ? repository.insert(provider, accountId, profile)

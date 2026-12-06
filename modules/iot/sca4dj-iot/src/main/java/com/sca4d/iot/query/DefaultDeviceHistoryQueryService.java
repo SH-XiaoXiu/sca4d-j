@@ -1,6 +1,6 @@
 package com.sca4d.iot.query;
 
-import com.sca4d.core.api.error.BusinessException;
+import com.sca4d.core.api.error.exception.BusinessException;
 import com.sca4d.core.api.query.Page;
 import com.sca4d.core.api.query.PageRequest;
 import com.sca4d.iot.IotErrorCode;
@@ -72,15 +72,19 @@ public class DefaultDeviceHistoryQueryService implements DeviceHistoryQueryServi
                 .distinct()
                 .toList();
         for (Long id : ids) {
-            if (id <= 0)
+            if (id <= 0) {
                 throw new IllegalArgumentException("下行消息标识必须为正数");
+            }
         }
-        if (ids.isEmpty())
+        if (ids.isEmpty()) {
             return Map.of();
+        }
         DeviceHistoryStore store = history.getIfAvailable();
         Map<Long, List<DeviceAcknowledgement>> result = new LinkedHashMap<>();
-        if (store != null)
+        if (store != null) {
             result.putAll(store.recentAcknowledgements(ids, checkedLimit));
+        }
+
         // 每条消息单独判断历史是否缺失，批量补充主库最新投影，不混入已有完整历史。
         List<Long> missing = ids.stream().filter(id -> result.getOrDefault(id, List.of()).isEmpty()).toList();
         result.putAll(downlinks.findLatestAcknowledgements(missing));
@@ -88,7 +92,12 @@ public class DefaultDeviceHistoryQueryService implements DeviceHistoryQueryServi
         return Map.copyOf(result);
     }
 
-    /** 批量确认设备存在，避免为每台设备单独装载台账。 */
+    /**
+     * 校验设备标识为去重后的正数列表，并确认全部 Device 存在。
+     *
+     * @throws IllegalArgumentException 设备标识为空或不是正数时抛出
+     * @throws BusinessException 任一 Device 不存在时以 DEVICE_NOT_FOUND 抛出
+     */
     private @NotNull List<Long> validateDeviceIds(@NotNull Collection<@NotNull Long> deviceIds) {
         List<Long> ids = Objects.requireNonNull(deviceIds, "设备标识不能为空")
                 .stream()
@@ -96,8 +105,9 @@ public class DefaultDeviceHistoryQueryService implements DeviceHistoryQueryServi
                 .distinct()
                 .toList();
         for (Long id : ids) {
-            if (id <= 0)
+            if (id <= 0) {
                 throw new IllegalArgumentException("设备标识必须为正数");
+            }
         }
         if (!ids.isEmpty() && devices.find(DeviceQuery.forIds(ids).build()).getItems().size() != ids.size()) {
             throw new BusinessException(IotErrorCode.DEVICE_NOT_FOUND);

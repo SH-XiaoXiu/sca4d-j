@@ -20,8 +20,9 @@ public class StorageObjectMetadata {
      */
     public StorageObjectMetadata(@NotNull String contentType, long sizeBytes) {
         this.contentType = Objects.requireNonNull(contentType, "对象媒体类型不能为空");
-        if (sizeBytes <= 0)
+        if (sizeBytes <= 0) {
             throw new IllegalArgumentException("对象字节数必须为正数");
+        }
         this.sizeBytes = sizeBytes;
     }
 

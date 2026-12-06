@@ -41,11 +41,13 @@ public class FileUpload {
         }
         this.fileId = fileId;
         String checkedMethod = Objects.requireNonNull(method, "上传方法不能为空").trim();
-        if (checkedMethod.isEmpty())
+        if (checkedMethod.isEmpty()) {
             throw new IllegalArgumentException("上传方法不能为空");
+        }
         URI checkedUrl = Objects.requireNonNull(url, "上传地址不能为空");
-        if (!checkedUrl.isAbsolute())
+        if (!checkedUrl.isAbsolute()) {
             throw new IllegalArgumentException("上传地址必须是绝对地址");
+        }
         this.method = checkedMethod;
         this.url = checkedUrl;
         this.headers = Map.copyOf(Objects.requireNonNull(headers, "上传请求头不能为空"));

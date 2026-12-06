@@ -6,7 +6,7 @@ import com.sca4d.auth.federation.FederatedProfile;
 import com.sca4d.auth.federation.FederatedProvider;
 import com.sca4d.auth.federation.identity.mapper.FederatedIdentityMapper;
 import com.sca4d.core.api.concurrent.Version;
-import com.sca4d.core.api.error.BusinessException;
+import com.sca4d.core.api.error.exception.BusinessException;
 import com.sca4d.core.api.persistence.AffectedRowCounts;
 import com.sca4d.core.api.persistence.AffectedRows;
 import com.sca4d.core.api.persistence.Patch;
@@ -99,8 +99,8 @@ public class FederatedIdentityRepository {
 
     /** 按调用方读取的当前版本删除身份绑定。 */
     @AffectedRows(target = "联邦身份绑定", whenZero = ZeroRowPolicy.OPTIMISTIC_LOCK)
-    public void delete(long identityId, long accountId, long fallbackVersion) {
-        Version expected = new Version(fallbackVersion);
+    public void delete(long identityId, long accountId, long version) {
+        Version expected = new Version(version);
         mapper.delete(identityId, accountId, expected.value());
     }
 

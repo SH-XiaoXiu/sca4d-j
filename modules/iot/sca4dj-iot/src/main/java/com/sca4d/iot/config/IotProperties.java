@@ -20,6 +20,8 @@ public class IotProperties {
 
     private final Reported reported = new Reported();
 
+    private final Connection connection = new Connection();
+
     private int maxReportedProperties = 100;
 
     private int maxDesiredProperties = 100;
@@ -40,6 +42,11 @@ public class IotProperties {
     /** @param connectionTtl Broker 连接信息未续期时的保留时间 */
     public void setConnectionTtl(Duration connectionTtl) {
         this.connectionTtl = connectionTtl;
+    }
+
+    /** @return Device 连接相关的可选能力配置 */
+    public Connection getConnection() {
+        return connection;
     }
 
     /** @return 高精度设备定时到期扫描间隔 */
@@ -157,7 +164,14 @@ public class IotProperties {
         this.downlinkCleanupBatchSize = downlinkCleanupBatchSize;
     }
 
-    /** 校验公共模块运行必需且不能由公共模块猜测的配置。 */
+    /**
+     * 校验公共模块运行必需且不能由公共模块猜测的配置。
+     *
+     * <p>任一时长未显式配置为正数、存储类型为空或数量与批次超出保护范围时，抛出 {@link IllegalStateException}，
+     * 启动阶段由调用方（自动配置 Bean 方法）直接失败，不回退到默认值。
+     *
+     * @throws IllegalStateException 配置缺失或超出保护范围时抛出，异常消息包含配置键名
+     */
     public void validate() {
         requirePositive(connectionTtl, "sca4dj.iot.connection-ttl");
         requirePositive(scheduleTick, "sca4dj.iot.schedule-tick");
@@ -212,6 +226,36 @@ public class IotProperties {
         /** @param store latest reported 投影使用的存储 */
         public void setStore(ReportedStore store) {
             this.store = store;
+        }
+    }
+
+    /** 配置 Device 连接相关的可选能力。 */
+    public static class Connection {
+
+        private final OnlineIndex onlineIndex = new OnlineIndex();
+
+        /** @return 全局在线设备索引配置 */
+        public OnlineIndex getOnlineIndex() {
+            return onlineIndex;
+        }
+    }
+
+    /**
+     * 配置全局在线设备索引的读取。写路径始终维护索引；滚动升级期间旧实例不维护索引，
+     * 因此全部实例升级并完成重建之后再打开读取，关闭时批量查询回退到逐 Device 精确路径。
+     */
+    public static class OnlineIndex {
+
+        private boolean enabled;
+
+        /** @return 是否允许批量在线查询读取全局在线设备索引，默认关闭 */
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        /** @param enabled 是否允许批量在线查询读取全局在线设备索引 */
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
         }
     }
 }

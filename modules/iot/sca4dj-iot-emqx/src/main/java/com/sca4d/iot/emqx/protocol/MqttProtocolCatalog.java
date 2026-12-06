@@ -33,8 +33,9 @@ public class MqttProtocolCatalog {
     /** @param code 协议 code @return 匹配 MQTT 协议 @throws IllegalArgumentException 未登记时抛出 */
     public @NotNull MqttDeviceProtocol loadByCode(@NotNull String code) {
         MqttDeviceProtocol protocol = protocols.get(Objects.requireNonNull(code, "MQTT 协议 code 不能为空"));
-        if (protocol == null)
+        if (protocol == null) {
             throw new IllegalArgumentException("MQTT 协议未登记: " + code);
+        }
         return protocol;
     }
 

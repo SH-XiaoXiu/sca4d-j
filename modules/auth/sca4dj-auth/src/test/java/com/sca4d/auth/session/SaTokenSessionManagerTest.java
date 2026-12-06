@@ -14,8 +14,8 @@ import cn.dev33.satoken.stp.StpLogic;
 import com.sca4d.auth.session.codec.SessionCodec;
 import com.sca4d.auth.testing.SessionTestFixture;
 import com.sca4d.core.api.authentication.Session;
-import com.sca4d.core.api.authentication.SessionIdentityUnavailableException;
 import com.sca4d.core.api.authentication.SessionTerminationReason;
+import com.sca4d.core.api.authentication.exception.SessionIdentityUnavailableException;
 import com.sca4d.core.api.permission.OperationCatalog;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -31,6 +31,7 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 
+/** 验证 Sa-Token Session 的恢复、按代次与 Operation 目录刷新、注销及建立期间的失效检查。 */
 @ExtendWith(MockitoExtension.class)
 class SaTokenSessionManagerTest {
 
@@ -49,7 +50,7 @@ class SaTokenSessionManagerTest {
     @Mock
     private RedisSessionTokenIndex tokenIndex;
 
-    private final OperationCatalog operations = new OperationCatalog(List.of());
+    private final OperationCatalog operations = new OperationCatalog(List.of(), List.of());
 
     private SaTokenSessionManager sessions;
 
@@ -312,6 +313,17 @@ class SaTokenSessionManagerTest {
     }
 
     @Test
+    @DisplayName("Reads The Device Registered On A Session")
+    void readsTheRegisteredDevice() {
+        Session session = SessionTestFixture.session(
+                SessionTestFixture.NOW.plusSeconds(3600));
+        when(tokenIndex.find(session.id())).thenReturn(Optional.of("token-value"));
+        when(stpLogic.getLoginDeviceTypeByToken("token-value")).thenReturn("enterprise-workspace");
+
+        assertThat(sessions.device(session.id())).contains("enterprise-workspace");
+    }
+
+    @Test
     @DisplayName("Terminates The Backing Session Only Once For Repeated Logout")
     void terminatesTheBackingSessionOnlyOnceForRepeatedLogout() {
         Session session = SessionTestFixture.session(
@@ -325,6 +337,7 @@ class SaTokenSessionManagerTest {
 
         verify(stpLogic).logoutByTokenValue("token-value");
         verify(tokenIndex).delete(session.id());
+        verify(generations).notifyTerminated(session.id());
     }
 
     @Test

@@ -3,10 +3,10 @@ package com.sca4d.notification.inbox;
 import com.sca4d.core.api.delivery.DeliveryOutcome;
 import com.sca4d.core.api.id.Id;
 import com.sca4d.core.api.id.IdGenerator;
+import com.sca4d.core.api.identity.Account;
 import com.sca4d.core.api.name.code.TreeCode;
 import com.sca4d.core.api.notification.Notification;
 import com.sca4d.core.api.notification.NotificationDelivery;
-import com.sca4d.core.api.notification.NotificationRecipient;
 import com.sca4d.notification.inbox.template.InboxTemplateRenderer;
 import com.sca4d.notification.inbox.template.InboxTemplateRepository;
 import org.jetbrains.annotations.NotNull;
@@ -53,7 +53,7 @@ public class InboxNotificationDelivery implements NotificationDelivery {
     @Override
     public boolean available(@NotNull Notification notification) {
         Notification checked = Objects.requireNonNull(notification, "通知不能为空");
-        return NotificationRecipient.ACCOUNT_TYPE.equals(checked.recipient().type())
+        return Account.RESOURCE_TYPE.equals(checked.recipient().type())
                 && templates.findEnabled(checked.code()).isPresent();
     }
 

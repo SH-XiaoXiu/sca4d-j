@@ -7,8 +7,8 @@ import com.sca4d.core.api.call.CallOutcome;
 import com.sca4d.core.api.call.CallValueResolverLookup;
 import com.sca4d.core.api.call.NoCallValueResolver;
 import com.sca4d.core.api.call.SPICallValueResolver;
-import com.sca4d.core.api.error.BusinessException;
 import com.sca4d.core.api.error.CoreErrorCode;
+import com.sca4d.core.api.error.exception.BusinessException;
 import com.sca4d.core.api.identity.Principal;
 import com.sca4d.core.api.name.code.TreeCode;
 import com.sca4d.core.api.resource.Resource;
@@ -16,12 +16,12 @@ import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.math.BigDecimal;
-import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CompletionStage;
@@ -45,6 +45,7 @@ public class PermissionCallInterceptor implements CallLifecycle.Around {
      *
      * @param permissionAssessment 按资源查找唯一策略的权限评估器
      * @param resolverLookup 动态资源解析器查找入口
+     * @param expressionResolver 解析 {@code @RequirePermission} 资源表达式的解析器
      */
     public PermissionCallInterceptor(
             @NotNull PermissionAssessment permissionAssessment,
@@ -81,11 +82,13 @@ public class PermissionCallInterceptor implements CallLifecycle.Around {
             throw new IllegalStateException("权限判断前必须完成业务主体选择");
         }
 
-        // 解析并去重权限声明，同一 `Permission` 在一次调用中只执行一次策略判断。
+        // 解析并去重权限声明，同一 `Permission` 在一次调用中只执行一次策略判断；
+        // 同一个解析器被多个声明引用时，只对这次方法执行解析一次。
         List<Permission> resolvedPermissions = new ArrayList<>();
         Set<Permission> distinctPermissions = new LinkedHashSet<>();
+        Map<Class<?>, Object> resolverResults = new HashMap<>();
         for (RequirePermission requirement : checked.declarations(RequirePermission.class)) {
-            for (Permission permission : resolvePermissions(requirement, checked)) {
+            for (Permission permission : resolvePermissions(requirement, checked, resolverResults)) {
                 if (distinctPermissions.add(permission)) {
                     resolvedPermissions.add(permission);
                 }
@@ -115,7 +118,15 @@ public class PermissionCallInterceptor implements CallLifecycle.Around {
         return next.proceed();
     }
 
-    /** 异步业务只延后通过权限判断后的内层调用。 */
+    /**
+     * 异步执行前先完成全部权限判断，只有全部允许后才调用 {@code next.proceedAsync()}。
+     *
+     * @param execution 已完成身份和 Principal 选择的方法执行
+     * @param next 通过全部权限后启动的异步内层调用
+     * @return 内层异步调用的完成阶段
+     * @throws BusinessException 任一权限被拒绝时同步抛出，不启动内层调用
+     * @throws IllegalStateException 尚未选择 Principal 或权限声明无效时同步抛出
+     */
     @Override
     public @NotNull CompletionStage<CallOutcome> aroundAsync(
             @NotNull CallExecution execution,
@@ -126,8 +137,9 @@ public class PermissionCallInterceptor implements CallLifecycle.Around {
         }
         List<Permission> resolvedPermissions = new ArrayList<>();
         Set<Permission> distinctPermissions = new LinkedHashSet<>();
+        Map<Class<?>, Object> resolverResults = new HashMap<>();
         for (RequirePermission requirement : checked.declarations(RequirePermission.class)) {
-            for (Permission permission : resolvePermissions(requirement, checked)) {
+            for (Permission permission : resolvePermissions(requirement, checked, resolverResults)) {
                 if (distinctPermissions.add(permission)) {
                     resolvedPermissions.add(permission);
                 }
@@ -154,11 +166,13 @@ public class PermissionCallInterceptor implements CallLifecycle.Around {
      *
      * @param requirement 当前权限声明
      * @param execution 当前方法执行
+     * @param resolverResults 本次方法执行内各动态资源解析器已经返回的结果；同一个解析器只调用一次，结果只读
      * @return 非空权限集合
      */
     private @NotNull List<@NotNull Permission> resolvePermissions(
             @NotNull RequirePermission requirement,
-            @NotNull CallExecution execution) {
+            @NotNull CallExecution execution,
+            @NotNull Map<Class<?>, Object> resolverResults) {
         boolean fixedOperation = !requirement.operation().isBlank();
         boolean expression = !requirement.resource().isBlank();
         boolean dynamicResource = requirement.resolver() != NoCallValueResolver.class;
@@ -180,9 +194,11 @@ public class PermissionCallInterceptor implements CallLifecycle.Around {
 
         Object resolved = expression
                 ? expressionResolver.resolve(requirement.resource(), execution)
-                : resolverLookup.resolver(requirement.resolver()).resolve(execution);
+                : resolverResults.computeIfAbsent(
+                        requirement.resolver(),
+                        type -> resolverLookup.resolver(requirement.resolver()).resolve(execution));
         if (expression && !(resolved instanceof Collection<?>)) {
-            return List.of(new Permission(reference(resolved, requirement.resourceType()), action));
+            return List.of(new Permission(Resource.Ref.declared(resolved, requirement.resourceType(), ""), action));
         }
         if (!(resolved instanceof Collection<?> resources)) {
             throw new IllegalStateException(
@@ -199,7 +215,7 @@ public class PermissionCallInterceptor implements CallLifecycle.Around {
         List<Permission> permissions = new ArrayList<>(resources.size());
         for (Object value : resources) {
             if (expression) {
-                permissions.add(new Permission(reference(value, requirement.resourceType()), action));
+                permissions.add(new Permission(Resource.Ref.declared(value, requirement.resourceType(), ""), action));
                 continue;
             }
             if (!(value instanceof Resource resource)) {
@@ -210,35 +226,6 @@ public class PermissionCallInterceptor implements CallLifecycle.Around {
             permissions.add(new Permission(resource, action));
         }
         return permissions;
-    }
-
-    private static @NotNull Resource reference(@NotNull Object value, @NotNull String resourceType) {
-        if (value instanceof Resource resource) {
-            if (!resourceType.isBlank() && !TreeCode.of(resourceType).equals(resource.type())) {
-                throw new IllegalStateException("资源值与声明的 resourceType 不一致");
-            }
-            return resource;
-        }
-        if (resourceType.isBlank()) {
-            throw new IllegalStateException("权限资源标识必须声明 resourceType");
-        }
-        String id;
-        if (value instanceof Number number) {
-            try {
-                BigInteger integer = new BigDecimal(number.toString()).toBigIntegerExact();
-                if (integer.signum() <= 0) {
-                    throw new IllegalStateException("权限资源标识必须是正整数");
-                }
-                id = integer.toString();
-            } catch (ArithmeticException | NumberFormatException exception) {
-                throw new IllegalStateException("权限资源标识必须是正整数", exception);
-            }
-        } else if (value instanceof String text && !text.isBlank()) {
-            id = text.trim();
-        } else {
-            throw new IllegalStateException("权限资源必须是 Resource、正整数或非空文本标识");
-        }
-        return new Resource.Ref(resourceType, id);
     }
 
 }

@@ -4,14 +4,16 @@ import cn.dev33.satoken.exception.NotLoginException;
 import cn.dev33.satoken.session.SaSession;
 import cn.dev33.satoken.stp.StpLogic;
 import cn.dev33.satoken.stp.parameter.SaLoginParameter;
+import com.sca4d.auth.exception.AuthException;
 import com.sca4d.auth.session.codec.SessionCodec;
 import com.sca4d.core.api.authentication.Session;
 import com.sca4d.core.api.authentication.SessionId;
-import com.sca4d.core.api.authentication.SessionIdentityUnavailableException;
 import com.sca4d.core.api.authentication.SessionTerminationReason;
+import com.sca4d.core.api.authentication.exception.SessionIdentityUnavailableException;
 import com.sca4d.core.api.permission.OperationCatalog;
 import org.jetbrains.annotations.CheckReturnValue;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -80,16 +82,41 @@ public class SaTokenSessionManager {
     /**
      * 创建 Sa-Token 登录状态，并保存完整 Core Session 和当前失效代次。
      *
+     * <p>调用前若 Account 的失效代次已经不等于 {@code expectedGeneration}，直接抛出异常且不写入任何状态。
+     * 登录状态创建后，若编码、写入 Token-Session 或 SessionId 索引失败，或写入后再次检查发现代次已变化，
+     * 方法会注销刚创建的 Sa-Token 登录状态、删除 SessionId 索引，再抛出原异常。
+     *
      * @param session 已经完成身份和 Resource 装载的 Session
      * @param ttl Token 和 Token-Session 有效期
      * @param expectedGeneration 身份和 Resource 装载前读取到的 Account Session 失效代次
      * @return 新建在线 Session 的不透明 Token
+     * @throws SessionIdentityUnavailableException Account 在装载期间被失效，即当前失效代次不等于
+     *                                             {@code expectedGeneration}，此时不返回 Token
      */
     @CheckReturnValue
     public @NotNull String establish(
             @NotNull Session session,
             @NotNull Duration ttl,
             long expectedGeneration) {
+        return establish(session, ttl, expectedGeneration, null);
+    }
+
+    /**
+     * 创建 Sa-Token 登录状态并登记设备或客户端名称，其余行为与三参数方法相同。
+     *
+     * @param session 已经完成身份和 Resource 装载的 Session
+     * @param ttl Token 和 Token-Session 有效期
+     * @param expectedGeneration 身份和 Resource 装载前读取到的 Account Session 失效代次
+     * @param device 登录所用的设备或客户端名称，写入 Sa-Token 登录设备；为空或空白时不登记
+     * @return 新建在线 Session 的不透明 Token
+     * @throws SessionIdentityUnavailableException Account 在装载期间被失效，此时不返回 Token
+     */
+    @CheckReturnValue
+    public @NotNull String establish(
+            @NotNull Session session,
+            @NotNull Duration ttl,
+            long expectedGeneration,
+            @Nullable String device) {
         Session checked = Objects.requireNonNull(session, "Session 不能为空");
         Duration checkedTtl = Objects.requireNonNull(ttl, "Session 有效期不能为空");
         long accountId = checked.account().accountId();
@@ -98,9 +125,11 @@ public class SaTokenSessionManager {
         }
 
         // 先由 Sa-Token 创建 Token-Session，再写入编码后的 Core Session 和代次。
-        stpLogic.login(
-                accountId,
-                SaLoginParameter.create().setTimeout(checkedTtl.toSeconds()));
+        SaLoginParameter parameter = SaLoginParameter.create().setTimeout(checkedTtl.toSeconds());
+        if (device != null && !device.isBlank()) {
+            parameter.setDeviceType(device.strip());
+        }
+        stpLogic.login(accountId, parameter);
         try {
             String tokenValue = Objects.requireNonNull(stpLogic.getTokenValue(), "Sa-Token 未生成 Token");
             SaSession tokenSession = stpLogic.getTokenSession();
@@ -208,10 +237,25 @@ public class SaTokenSessionManager {
     }
 
     /**
-     * 终止指定 Session 的权威登录状态。
+     * 读取 Session 建立时登记的设备或客户端名称。
      *
      * @param sessionId Session 标识
-     * @param reason 终止原因
+     * @return 已登记的名称；索引不存在、Token 已失效或没有登记时为空
+     */
+    @CheckReturnValue
+    public @NotNull Optional<String> device(@NotNull SessionId sessionId) {
+        return tokenIndex.find(Objects.requireNonNull(sessionId, "Session 标识不能为空"))
+                .map(stpLogic::getLoginDeviceTypeByToken)
+                .filter(device -> !device.isBlank());
+    }
+
+    /**
+     * 按 Session 标识注销对应 Token 登录，并删除 Token 索引。
+     *
+     * <p>索引不存在时（Token 已注销、已过期或从未建立）不执行任何操作，也不抛出异常，只记录 TRACE 日志。
+     *
+     * @param sessionId Session 标识
+     * @param reason 终止原因，只用于日志
      */
     public void terminate(@NotNull SessionId sessionId, @NotNull SessionTerminationReason reason) {
         terminateIndexed(
@@ -245,7 +289,14 @@ public class SaTokenSessionManager {
         Session session;
         try {
             session = codec.decode(value);
-        } catch (IllegalStateException exception) {
+        } catch (AuthException | IllegalStateException exception) {
+            // Codec 把 wire 损坏、版本未知和 realmKey 大小写等校验失败统一包装为 AuthException。
+            // 旧版本写入的 Session 无法再解码时，注销该 Token 让残留数据立即清除，
+            // 避免每次请求都重复解码失败；用户重新登录即可恢复。日志不含 Token 和 Session 内容。
+            LOG.debug(
+                    "Session 无法解码，按未登录处理 | accountId={} reason={}",
+                    loginId,
+                    exception.getClass().getSimpleName());
             invalidToken.run();
             return Optional.empty();
         }
@@ -268,19 +319,22 @@ public class SaTokenSessionManager {
             return Optional.of(session);
         }
 
+        long startedAt = System.nanoTime();
         try {
             Session refreshed = refresh.refresh(session);
             tokenSession.set(SESSION_ATTRIBUTE, codec.encode(refreshed));
             tokenSession.set(LOADED_GENERATION_ATTRIBUTE, invalidationGeneration);
+
             // 指纹最后写入；前面的 Session 或代次保存失败时，下次请求必须继续尝试刷新。
             tokenSession.set(OPERATION_CATALOG_FINGERPRINT_ATTRIBUTE, operationCatalogFingerprint);
             LOG.info(
-                    "Session 刷新完成 | sessionId={} accountId={} generation={} generationChanged={} operationCatalogChanged={}",
+                    "Session 刷新完成 | sessionId={} accountId={} generation={} generationChanged={} operationCatalogChanged={} durationMs={}",
                     refreshed.id().value(),
                     refreshed.account().accountId(),
                     invalidationGeneration,
                     generationChanged,
-                    operationCatalogChanged);
+                    operationCatalogChanged,
+                    (System.nanoTime() - startedAt) / 1_000_000);
             return Optional.of(refreshed);
         } catch (SessionIdentityUnavailableException exception) {
             invalidToken.run();
@@ -294,10 +348,13 @@ public class SaTokenSessionManager {
     }
 
     /**
-     * 注销当前请求的 Token。
+     * 按 SessionId 查找 Token 索引，并注销该索引对应的 Sa-Token 登录状态。
+     *
+     * <p>索引不存在时只记录 TRACE 日志并直接返回，不注销任何 Token。索引存在时先注销该 Token，
+     * 再删除 SessionId 索引，并记录 INFO 日志。
      *
      * @param sessionId Core Session 标识
-     * @param reason 注销原因
+     * @param reason 注销原因，只用于日志
      */
     private void terminateIndexed(SessionId sessionId, SessionTerminationReason reason) {
         Optional<String> tokenValue = tokenIndex.find(sessionId);
@@ -313,6 +370,9 @@ public class SaTokenSessionManager {
         stpLogic.logoutByTokenValue(tokenValue.get());
         tokenIndex.delete(sessionId);
         LOG.info("Session 已注销 | sessionId={} reason={}", sessionId.value(), reason.code());
+
+        // 登录状态已经注销，再让派生状态（例如浏览器实时连接）失效。
+        generations.notifyTerminated(sessionId);
     }
 
 }

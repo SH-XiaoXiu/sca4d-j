@@ -1,6 +1,7 @@
 com.sca4d.core.spring.config.AppIsolationAutoConfiguration
 com.sca4d.core.spring.config.InstanceAutoConfiguration
 com.sca4d.core.spring.config.CoreSpringAutoConfiguration
+com.sca4d.core.spring.config.CoreLocaleResolverAutoConfiguration
 com.sca4d.core.spring.gateway.GatewaySpringAutoConfiguration
 com.sca4d.core.spring.config.CoreJacksonAutoConfiguration
 com.sca4d.core.spring.config.CoreRedisAutoConfiguration
@@ -11,3 +12,4 @@ com.sca4d.core.spring.security.SecretKeyringAutoConfiguration
 com.sca4d.core.spring.setting.SettingsAutoConfiguration
 com.sca4d.core.spring.dictionary.DictionaryAutoConfiguration
 com.sca4d.core.spring.version.ApplicationVersionAutoConfiguration
+com.sca4d.core.spring.error.ErrorCodeCatalogAutoConfiguration

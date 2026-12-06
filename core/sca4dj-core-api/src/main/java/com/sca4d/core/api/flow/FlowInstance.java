@@ -1,6 +1,8 @@
 package com.sca4d.core.api.flow;
 
 import com.sca4d.core.api.concurrent.Version;
+import com.sca4d.core.api.error.CoreErrorCode;
+import com.sca4d.core.api.error.exception.BusinessException;
 import com.sca4d.core.api.utils.TextUtils;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.Unmodifiable;
@@ -120,9 +122,9 @@ public class FlowInstance {
     }
 
     /**
-     * 创建时间。
+     * 开始时间。
      *
-     * @return 创建时间
+     * @return 开始时间
      */
     public Instant startedAt() {
         return startedAt;
@@ -189,11 +191,12 @@ public class FlowInstance {
      * 返回标记为已消费且版本递增的新快照。
      *
      * @return 标记为已消费且版本递增的新快照
+     * @throws BusinessException 结果已经消费时抛出
      */
     @Contract(value = "-> new", pure = true)
     public FlowInstance consume() {
         if (consumed) {
-            throw new IllegalStateException("流程结果只能消费一次");
+            throw new BusinessException(CoreErrorCode.FLOW_RESULT_CONSUMED);
         }
         return new FlowInstance(
                 id,

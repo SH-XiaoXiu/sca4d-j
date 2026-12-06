@@ -93,7 +93,9 @@ class StompChannelDispatcherTest {
             case "connection-bytes" -> limits.setConnectionQueueMaxBytes(2);
             case "global-count" -> limits.setChannelQueueCapacity(2);
             case "global-bytes" -> limits.setChannelQueueMaxBytes(2);
-            default -> throw new AssertionError(limit);
+            default -> {
+                throw new AssertionError(limit);
+            }
         }
         CountDownLatch entered = new CountDownLatch(1);
         CountDownLatch unblock = new CountDownLatch(1);

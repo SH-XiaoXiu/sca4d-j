@@ -1,7 +1,8 @@
 package com.sca4d.core.api.persistence;
 
-import com.sca4d.core.api.concurrent.OptimisticLockException;
-import com.sca4d.core.api.concurrent.VersionPreconditionFailedException;
+import com.sca4d.core.api.concurrent.exception.OptimisticLockException;
+import com.sca4d.core.api.concurrent.exception.VersionPreconditionFailedException;
+import com.sca4d.core.api.persistence.exception.AffectedRowsMismatchException;
 import org.jetbrains.annotations.CheckReturnValue;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
@@ -31,7 +32,7 @@ public class AffectedRowCounts {
             @NotNull String target) {
         ZeroRowPolicy checkedPolicy = Objects.requireNonNull(whenZero, "零行解释方式不能为空");
         String checkedTarget = requireTarget(target);
-        if (actual == 1 || actual == 0 && checkedPolicy == ZeroRowPolicy.ALLOW) {
+        if (actual == 1 || (actual == 0 && checkedPolicy == ZeroRowPolicy.ALLOW)) {
             return;
         }
         if (actual != 0) {
@@ -39,12 +40,18 @@ public class AffectedRowCounts {
             throw new AffectedRowsMismatchException(checkedTarget, minimum, 1, actual);
         }
         switch (checkedPolicy) {
-            case ERROR -> throw new AffectedRowsMismatchException(checkedTarget, 1, 1, 0);
+            case ERROR -> {
+                throw new AffectedRowsMismatchException(checkedTarget, 1, 1, 0);
+            }
             case ALLOW -> {
                 return;
             }
-            case OPTIMISTIC_LOCK -> throw new OptimisticLockException(checkedTarget);
-            case VERSION_PRECONDITION -> throw new VersionPreconditionFailedException(checkedTarget);
+            case OPTIMISTIC_LOCK -> {
+                throw new OptimisticLockException(checkedTarget);
+            }
+            case VERSION_PRECONDITION -> {
+                throw new VersionPreconditionFailedException(checkedTarget);
+            }
         }
     }
 

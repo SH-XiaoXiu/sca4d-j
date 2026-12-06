@@ -3,9 +3,9 @@ package com.sca4d.messaging.outbox;
 import com.sca4d.core.api.id.Id;
 import com.sca4d.core.api.name.code.TreeCode;
 import com.sca4d.core.api.persistence.AffectedRows;
-import com.sca4d.core.api.persistence.AffectedRowsMismatchException;
 import com.sca4d.core.api.persistence.Patch;
 import com.sca4d.core.api.persistence.ZeroRowPolicy;
+import com.sca4d.core.api.persistence.exception.AffectedRowsMismatchException;
 import com.sca4d.core.api.retry.RetryRule;
 import com.sca4d.messaging.outbox.mapper.OutboxMapper;
 import org.jetbrains.annotations.ApiStatus;
@@ -30,17 +30,21 @@ public class MessageOutboxRepository {
     /**
      * 在调用方事务内保存一条已经序列化的待发布消息。
      *
+     * @param routeRequired 没有匹配 RabbitMQ 路由时是否按发布失败处理；允许没有订阅者的 Event 传 {@code false}
+     *
      * @throws AffectedRowsMismatchException 新增没有影响一行时抛出
      */
     @AffectedRows(target = "新增 Outbox 消息")
     public void add(
             @NotNull Id messageId,
             @NotNull TreeCode messageCode,
+            boolean routeRequired,
             byte @NotNull [] envelope,
             @NotNull Instant availableAt) {
         mapper.insert(
                 messageId.value(),
                 messageCode,
+                routeRequired,
                 envelope,
                 OutboxStatus.PENDING,
                 availableAt);
@@ -56,8 +60,9 @@ public class MessageOutboxRepository {
             long handlerAttempt,
             @NotNull RetryRule rule,
             @NotNull Instant availableAt) {
-        if (handlerAttempt < 2)
+        if (handlerAttempt < 2) {
             throw new IllegalArgumentException("再次消费序号必须至少为 2");
+        }
         mapper.insertHandlerRetry(
                 outboxId.value(),
                 messageId.value(),
@@ -82,10 +87,12 @@ public class MessageOutboxRepository {
             long handlerAttempt,
             byte @NotNull [] envelope) {
         var stored = mapper.selectHandlerRetry(handlerCode, messageId.value(), handlerAttempt);
-        if (stored == null)
+        if (stored == null) {
             return false;
-        if (!Arrays.equals(stored.envelope(), envelope))
+        }
+        if (!Arrays.equals(stored.envelope(), envelope)) {
             throw new IllegalArgumentException("相同消息标识对应不同重试信封");
+        }
         return true;
     }
 
@@ -107,6 +114,7 @@ public class MessageOutboxRepository {
                                 Id.of(row.outboxId()),
                                 Id.of(row.messageId()),
                                 row.messageCode(),
+                                row.routeRequired(),
                                 row.envelope(),
                                 row.attemptCount(),
                                 leaseId,

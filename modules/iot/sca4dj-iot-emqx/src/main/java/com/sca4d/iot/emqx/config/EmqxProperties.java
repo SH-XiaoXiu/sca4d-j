@@ -258,16 +258,18 @@ public class EmqxProperties {
 
     /** 只在启用 EMQX 时校验所有连接和管理 API 必需参数。 */
     public void validate() {
-        if (!enabled)
+        if (!enabled) {
             return;
+        }
         requireText(host, "sca4dj.iot.emqx.host");
         requireText(clientId, "sca4dj.iot.emqx.client-id");
         requireText(sharedSubscriptionGroup, "sca4dj.iot.emqx.shared-subscription-group");
         requireText(managementBaseUrl, "sca4dj.iot.emqx.management-base-url");
         requireText(managementApiKey, "sca4dj.iot.emqx.management-api-key");
         requireText(managementSecret, "sca4dj.iot.emqx.management-secret");
-        if (port < 1 || port > 65535)
+        if (port < 1 || port > 65535) {
             throw new IllegalStateException("sca4dj.iot.emqx.port 不合法");
+        }
         if (managementPageSize < 1 || managementPageSize > 1000) {
             throw new IllegalStateException("sca4dj.iot.emqx.management-page-size 必须在 1 到 1000 之间");
         }
@@ -290,8 +292,9 @@ public class EmqxProperties {
 
     /** 要求配置文本存在且不是空白。 */
     private static void requireText(@Nullable String value, String property) {
-        if (value == null || value.isBlank())
+        if (value == null || value.isBlank()) {
             throw new IllegalStateException(property + " 必须显式配置");
+        }
     }
 
     /** 要求配置时长为正数。 */

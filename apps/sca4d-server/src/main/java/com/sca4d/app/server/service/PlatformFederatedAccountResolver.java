@@ -13,7 +13,7 @@ import com.sca4d.auth.federation.FederatedUnlinkedIdentityAction;
 import com.sca4d.auth.federation.identity.FederatedIdentityService;
 import com.sca4d.core.api.concurrent.DistributedLock;
 import com.sca4d.core.api.concurrent.LockKey;
-import com.sca4d.core.api.error.BusinessException;
+import com.sca4d.core.api.error.exception.BusinessException;
 import com.sca4d.core.api.identity.Account;
 import com.sca4d.core.api.name.code.TreeCode;
 import com.sca4d.iam.base.PlatformIdentityService;
@@ -155,8 +155,9 @@ public class PlatformFederatedAccountResolver implements FederatedAccountResolve
         String username = "federated-" + provider.code() + "-" + subjectKey(profile);
         PlatformPrincipal principal = identities.provision(username);
         List<Account> linkedAccounts = identities.findActiveAccounts(principal.principalId());
-        if (linkedAccounts.size() != 1)
+        if (linkedAccounts.size() != 1) {
             throw new IllegalStateException("JIT 创建的 PlatformPrincipal 必须关联一个 Account");
+        }
         Account account = linkedAccounts.getFirst();
         rbac.bindDefaultRole(principal.principalId());
         String email = profile.emailVerified() ? profile.email() : null;

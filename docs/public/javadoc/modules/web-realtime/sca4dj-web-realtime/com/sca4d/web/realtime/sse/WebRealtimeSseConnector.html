@@ -121,6 +121,12 @@ extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/ja
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">建立自动订阅当前 Account、Subject、Principal、Session 和 Connection 的 SSE 连接。</div>
 </div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>@NotNull org.springframework.web.servlet.mvc.method.annotation.SseEmitter</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#connect(com.sca4d.core.api.authentication.Session,java.util.List)" class="member-name-link">connect</a><wbr>(@NotNull com.sca4d.core.api.authentication.Session&nbsp;session,
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;subscriptions)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">建立同时订阅身份目标及指定 Resource、Topic 的 SSE 连接。</div>
+</div>
 </div>
 </div>
 </div>
@@ -148,6 +154,32 @@ extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/ja
 <dd><code>session</code> - 已认证 Session</dd>
 <dt>Returns:</dt>
 <dd>已登记共享索引并开始串行写出的 SseEmitter</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="connect(com.sca4d.core.api.authentication.Session,java.util.List)">
+<h3>connect</h3>
+<div class="member-signature"><span class="annotations">@CheckReturnValue
+@NotNull
+</span><span class="return-type">@NotNull org.springframework.web.servlet.mvc.method.annotation.SseEmitter</span>&nbsp;<span class="element-name">connect</span><wbr><span class="parameters">(@NotNull
+ @NotNull com.sca4d.core.api.authentication.Session&nbsp;session,
+ @NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;subscriptions)</span></div>
+<div class="block">建立同时订阅身份目标及指定 Resource、Topic 的 SSE 连接。
+
+ <p>订阅写成 <code>&lt;code&gt;:&lt;id&gt;</code>，由模块在当前请求的 Call 中交给对应的
+ <a href="../WebRealtimeSubscriptionPolicy.html" title="interface in com.sca4d.web.realtime"><code>WebRealtimeSubscriptionPolicy</code></a> 授权。任一订阅授权失败时整条连接都不建立，
+ 异常原样抛出。订阅集合在连接期间固定，需要变化时关闭连接后重新授权建连。登记失败时清理本机连接和共享索引。</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>session</code> - 已认证 Session</dd>
+<dd><code>subscriptions</code> - 浏览器提交的订阅，数量不能超过 <code>sca4dj.web-realtime.sse-max-subscriptions</code></dd>
+<dt>Returns:</dt>
+<dd>已登记共享索引并开始串行写出的 SseEmitter</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html" title="class or interface in java.lang" class="external-link">IllegalStateException</a></code> - 当前线程不在受管理的 Call 中时抛出</dd>
+<dd><code>com.sca4d.core.api.error.exception.BusinessException</code> - 订阅过多、格式无效或编码没有对应策略时抛出，错误码为 <code>VALIDATION_FAILED</code>，HTTP 响应为 400</dd>
 </dl>
 </section>
 </li>

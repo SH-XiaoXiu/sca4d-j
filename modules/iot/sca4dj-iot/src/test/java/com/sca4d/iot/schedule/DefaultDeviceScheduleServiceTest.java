@@ -196,7 +196,7 @@ class DefaultDeviceScheduleServiceTest {
                 argThat(
                         message -> {
                             Event<?> event = (Event<?>) message;
-                            return IotMessageTypes.DEVICE_EVENT_OCCURRED.equals(event.type())
+                            return IotMessageTypes.SCHEDULE_EXECUTED.equals(event.type())
                                     && "schedule-execution:10:2026-08-05T10:00:00Z".equals(event.businessKey());
                         }),
                 argThat(policy -> policy.mode() == DispatchPolicy.Mode.OUTBOX));
@@ -206,7 +206,7 @@ class DefaultDeviceScheduleServiceTest {
                 any(Supplier.class));
     }
 
-    /** @return 触发时用于记录绑定代数 的 Device */
+    /** @return 绑定代数为 4 的测试 Device，供执行结果事件读取绑定代数 */
     private static Device device() {
         return new Device(
                 20,

@@ -9,6 +9,7 @@ import com.sca4d.iot.emqx.connection.MqttDeviceConnection;
 import com.sca4d.iot.emqx.protocol.MqttDeviceProtocol;
 import com.sca4d.iot.emqx.protocol.MqttProtocolCatalog;
 import com.sca4d.iot.emqx.protocol.MqttUplinkRoute;
+import com.sca4d.iot.emqx.transport.exception.MqttMessageRejectedException;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Unmodifiable;
 
@@ -113,8 +114,8 @@ public class MqttMessageRouter {
         if (index == leftLevels.length && index == rightLevels.length) {
             return true;
         }
-        return index < leftLevels.length && "#".equals(leftLevels[index])
-                || index < rightLevels.length && "#".equals(rightLevels[index]);
+        return (index < leftLevels.length && "#".equals(leftLevels[index]))
+                || (index < rightLevels.length && "#".equals(rightLevels[index]));
     }
 
     /** MQTT Topic Filter 匹配，不把共享订阅前缀作为路由内容。 */

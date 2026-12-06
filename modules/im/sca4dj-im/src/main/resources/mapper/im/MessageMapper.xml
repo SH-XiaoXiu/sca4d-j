@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sca4d.im.mapper.MessageMapper">
+    <sql id="columns">
+        id, conversation_id, seq, member_id, contents::text AS contents, read_bits::text AS read_bits,
+        client_message_id, sent_at
+    </sql>
+    <insert id="insert">
+        INSERT INTO im_message (id, conversation_id, seq, member_id, contents, read_bits, client_message_id, sent_at)
+        VALUES (#{id}, #{conversationId}, #{seq}, #{memberId}, #{contents}::jsonb, #{readBits}::bit varying,
+                #{clientMessageId}, #{sentAt})
+    </insert>
+    <select id="selectByClientMessageId" resultType="com.sca4d.im.mapper.MessageState">
+        SELECT <include refid="columns"/> FROM im_message
+        WHERE conversation_id = #{conversationId} AND member_id = #{memberId}
+          AND client_message_id = #{clientMessageId}
+    </select>
+    <select id="selectPage" resultType="com.sca4d.im.mapper.MessageState">
+        SELECT <include refid="columns"/> FROM im_message
+        WHERE conversation_id = #{conversationId}
+        <choose>
+            <when test="afterSeq != null">AND seq &gt; #{afterSeq} ORDER BY seq ASC</when>
+            <when test="beforeSeq != null">AND seq &lt; #{beforeSeq} ORDER BY seq DESC</when>
+            <otherwise>ORDER BY seq DESC</otherwise>
+        </choose>
+        LIMIT #{limit}
+    </select>
+    <select id="selectByIds" resultType="com.sca4d.im.mapper.MessageState">
+        SELECT <include refid="columns"/> FROM im_message
+        WHERE id IN <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </select>
+    <!-- 位图长度不足槽位时先补 0 再置位；位序号从左起、从 0 开始，与成员槽位一致。 -->
+    <update id="setReadBit">
+        UPDATE im_message
+        SET read_bits = set_bit(
+                CASE WHEN length(read_bits) &gt; #{slot} THEN read_bits
+                     ELSE read_bits || repeat('0', #{slot} + 1 - length(read_bits))::bit varying END,
+                #{slot}, 1)
+        WHERE conversation_id = #{conversationId} AND seq &gt; #{afterSeq} AND seq &lt;= #{upToSeq}
+    </update>
+</mapper>

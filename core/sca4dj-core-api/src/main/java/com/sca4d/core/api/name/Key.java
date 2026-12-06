@@ -172,7 +172,7 @@ public class Key extends Name {
     @SuppressFBWarnings(value = "EQ_OVERRIDING_EQUALS_NOT_SYMMETRIC", justification = "Name 和 Key 都按具体运行时类型比较，Key 的分段值与父类原文保持对称。")
     public final boolean equals(@Nullable Object other) {
         return this == other
-                || other instanceof Key key && getClass() == key.getClass() && segments.equals(key.segments);
+                || (other instanceof Key key && getClass() == key.getClass() && segments.equals(key.segments));
     }
 
     @Override

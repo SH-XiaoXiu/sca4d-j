@@ -133,8 +133,9 @@ loadScripts(document, 'script');</script>
 <div class="block">打开 App 签名路由需要返回的对象内容。</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/net/URI.html" title="class or interface in java.net" class="external-link">URI</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#prepareAccess(long,com.sca4d.core.api.storage.StorageObject,java.time.Instant)" class="member-name-link">prepareAccess</a><wbr>(long&nbsp;fileId,
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#prepareAccess(long,com.sca4d.core.api.storage.StorageObject,java.lang.String,java.time.Instant)" class="member-name-link">prepareAccess</a><wbr>(long&nbsp;fileId,
  @NotNull <a href="StorageObject.html" title="class in com.sca4d.core.api.storage">StorageObject</a>&nbsp;object,
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;filename,
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;expiresAt)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">创建短期读取地址。</div>
@@ -265,19 +266,26 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="prepareAccess(long,com.sca4d.core.api.storage.StorageObject,java.time.Instant)">
+<section class="detail" id="prepareAccess(long,com.sca4d.core.api.storage.StorageObject,java.lang.String,java.time.Instant)">
 <h3>prepareAccess</h3>
 <div class="member-signature"><span class="annotations">@NotNull
 </span><span class="return-type">@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/net/URI.html" title="class or interface in java.net" class="external-link">URI</a></span>&nbsp;<span class="element-name">prepareAccess</span><wbr><span class="parameters">(long&nbsp;fileId,
  @NotNull
  @NotNull <a href="StorageObject.html" title="class in com.sca4d.core.api.storage">StorageObject</a>&nbsp;object,
  @NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;filename,
+ @NotNull
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;expiresAt)</span></div>
-<div class="block">创建短期读取地址。</div>
+<div class="block">创建短期读取地址。
+
+ <p>读取响应的 <code>Content-Disposition</code> 必须是 <a href="ContentDispositionHeader.html#inline(java.lang.String)"><code>ContentDispositionHeader.inline(String)</code></a> 生成的值，
+ 浏览器预览或下载时显示原文件名而不是对象键；<code>Content-Type</code> 保持对象保存的媒体类型。
+ 对象存储实现把该值写进签名地址，由对象存储直接返回；经 App 传输的实现在自己的读取路由返回。</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>fileId</code> - 正数文件标识；本地传输签名需要把它写入 Token</dd>
 <dd><code>object</code> - 正式对象位置</dd>
+<dd><code>filename</code> - 上传时保存的原始文件名，读取响应用它作为展示和下载文件名</dd>
 <dd><code>expiresAt</code> - 读取地址失效时间</dd>
 <dt>Returns:</dt>
 <dd>客户端可以访问的绝对地址</dd>

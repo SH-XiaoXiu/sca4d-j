@@ -95,8 +95,9 @@ public class LocalStorageProperties {
 
     private static @NotNull String requireText(@NotNull String value, @NotNull String name) {
         String checked = Objects.requireNonNull(value, name + "不能为空").trim();
-        if (checked.isEmpty())
+        if (checked.isEmpty()) {
             throw new IllegalArgumentException(name + "不能为空");
+        }
         return checked;
     }
 }

@@ -40,6 +40,6 @@ public class SafeTextValidator implements ConstraintValidator<SafeText, String> 
     public boolean isValid(@Nullable String value, @Nullable ConstraintValidatorContext context) {
         return value == null
                 || value.isBlank()
-                || value.length() <= max && value.matches(SAFE_TEXT);
+                || (value.length() <= max && value.matches(SAFE_TEXT));
     }
 }

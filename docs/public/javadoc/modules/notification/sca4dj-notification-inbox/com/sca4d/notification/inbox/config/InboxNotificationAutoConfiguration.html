@@ -93,7 +93,10 @@ loadScripts(document, 'script');</script>
 @MapperScan(basePackageClasses={<a href="../mapper/InboxMessageMapper.html" title="interface in com.sca4d.notification.inbox.mapper">InboxMessageMapper.class</a>,<a href="../template/mapper/InboxTemplateMapper.html" title="interface in com.sca4d.notification.inbox.template.mapper">InboxTemplateMapper.class</a>})
 </span><span class="modifiers">public class </span><span class="element-name type-name-label">InboxNotificationAutoConfiguration</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">自动装配站内信模板、消息快照、Realtime 提示和独立消息 Handler。</div>
+<div class="block">自动装配站内信模板、消息快照、Realtime 提示和独立消息 Handler。
+
+ <p><code>WebRealtimePublisher</code> 可选：应用装配了 Web Realtime 时，快照新增和已读变化在事务提交后提示在线客户端刷新；
+ 没有装配时只保存快照和已读状态，客户端重新读取收件箱获取变化。</div>
 </section>
 <section class="summary">
 <ul class="summary-list">

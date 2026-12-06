@@ -6,7 +6,7 @@ import java.util.Arrays;
 import java.util.Objects;
 
 /** 保存一封同步 Email 要附带的文件名、媒体类型和完整内容。 */
-@SuppressWarnings("ClassCanBeRecord") // 项目统一使用普通 class，不使用 Java record。
+@SuppressWarnings("ClassCanBeRecord") // 项目使用普通 class，不使用 Java record。
 public class EmailAttachment {
     private final @NotNull String contentType;
 
@@ -19,8 +19,9 @@ public class EmailAttachment {
         this.filename = required(filename, 255, "附件名");
         this.contentType = required(contentType, 128, "附件媒体类型");
         byte[] checked = Objects.requireNonNull(content, "附件内容不能为空");
-        if (checked.length == 0)
+        if (checked.length == 0) {
             throw new IllegalArgumentException("附件内容不能为空");
+        }
         this.content = Arrays.copyOf(checked, checked.length);
     }
 

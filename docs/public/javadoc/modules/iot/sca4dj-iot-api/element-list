@@ -1,6 +1,7 @@
 com.sca4d.iot.api
 com.sca4d.iot.api.change
 com.sca4d.iot.api.connection
+com.sca4d.iot.api.event
 com.sca4d.iot.api.history
 com.sca4d.iot.api.message
 com.sca4d.iot.api.model

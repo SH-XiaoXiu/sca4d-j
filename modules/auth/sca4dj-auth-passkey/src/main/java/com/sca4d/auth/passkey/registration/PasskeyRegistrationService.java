@@ -11,9 +11,10 @@ import com.sca4d.auth.passkey.config.PasskeySettings;
 import com.sca4d.auth.passkey.credential.PasskeyCredential;
 import com.sca4d.auth.passkey.credential.PasskeyCredentialRepository;
 import com.sca4d.auth.passkey.credential.PasskeyCredentialRepository.CredentialSlotReservation;
-import com.sca4d.core.api.concurrent.OptimisticLockException;
+import com.sca4d.auth.passkey.exception.AuthPasskeyException;
 import com.sca4d.core.api.concurrent.Version;
-import com.sca4d.core.api.error.BusinessException;
+import com.sca4d.core.api.concurrent.exception.OptimisticLockException;
+import com.sca4d.core.api.error.exception.BusinessException;
 import com.sca4d.core.api.identity.Account;
 import com.sca4d.core.api.retry.Backoff;
 import com.sca4d.core.api.retry.RetryContext;
@@ -150,7 +151,7 @@ public class PasskeyRegistrationService {
                     request.toCredentialsCreateJson(),
                     stored.expiresAt());
         } catch (IOException exception) {
-            throw new IllegalStateException("Passkey registration options 编码失败", exception);
+            throw new AuthPasskeyException("Passkey registration options 编码失败", exception);
         }
     }
 
@@ -162,6 +163,10 @@ public class PasskeyRegistrationService {
      * @param responseJson 浏览器 WebAuthn JSON API 返回的 registration JSON
      * @param name         用户为新 Credential 设置的名称
      * @return 数据库保存后的 Credential
+     * @throws BusinessException ceremony 不存在或已消费时抛出 CEREMONY_UNAVAILABLE；ceremony 绑定的账号不一致、响应无法验证、
+     *                           Credential 标识重复时抛出 REGISTRATION_REJECTED；数量达到上限时抛出 CREDENTIAL_LIMIT_REACHED；
+     *                           账号锚点不存在时抛出 ACCOUNT_ANCHOR_NOT_FOUND
+     * @throws OptimisticLockException 数量上限的并发抢占在重试上限内仍未成功时抛出
      */
     @Transactional
     public @NotNull PasskeyCredential finish(
@@ -240,10 +245,11 @@ public class PasskeyRegistrationService {
                     throw new BusinessException(PasskeyErrorCode.CREDENTIAL_LIMIT_REACHED);
                 }
                 if (reservation == ACCOUNT_MISSING) {
-                    throw new IllegalStateException("Passkey 账号锚点不存在");
+                    throw new BusinessException(PasskeyErrorCode.ACCOUNT_ANCHOR_NOT_FOUND);
                 }
-                if (!retry.evaluate(RetryContext.failed(attempt, reservation)).retrying())
+                if (!retry.evaluate(RetryContext.failed(attempt, reservation)).retrying()) {
                     break;
+                }
             }
             if (!reserved) {
                 throw new OptimisticLockException("Passkey Credential 名额");
@@ -278,6 +284,7 @@ public class PasskeyRegistrationService {
      * @param account                     Credential 所属账号
      * @param credentialId                模块内部 Credential 标识
      * @param minimumRemainingCredentials 删除后至少保留的有效 Credential 数量
+     * @throws BusinessException Credential 不属于该账号或已删除时抛出 CREDENTIAL_UNAVAILABLE
      */
     @Transactional
     public void delete(

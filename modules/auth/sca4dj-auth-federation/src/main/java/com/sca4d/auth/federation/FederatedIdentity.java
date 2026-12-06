@@ -43,8 +43,9 @@ public class FederatedIdentity {
             FederatedProfile profile,
             long version,
             Instant linkedAt) {
-        if (id <= 0 || providerId <= 0 || accountId <= 0 || version < 0)
+        if (id <= 0 || providerId <= 0 || accountId <= 0 || version < 0) {
             throw new IllegalArgumentException("外部身份标识无效");
+        }
         this.id = id;
         this.providerId = providerId;
         this.accountId = accountId;

@@ -44,6 +44,8 @@ public final class EmqxMqttRuntime implements SmartLifecycle {
 
     private final @NotNull EmqxConnectionReconciler connectionReconciler;
 
+    private final @NotNull List<MqttConnectionEventObserver> connectionObservers;
+
     private final @NotNull List<MqttMessageObserver> observers;
 
     private final @NotNull List<MqttMessageProcessingObserver> processingObservers;
@@ -60,24 +62,31 @@ public final class EmqxMqttRuntime implements SmartLifecycle {
 
     private volatile boolean running;
 
-    /** 创建使用唯一 clientId 且自动重连后重新订阅的 MQTT 运行时。 */
+    /**
+     * 创建使用唯一 clientId 且自动重连后重新订阅的 MQTT 运行时。
+     *
+     * @param connectionObservers 按集合迭代顺序同步通知的连接观察器；不观察时传空集合，构造后修改集合不影响通知
+     */
     public EmqxMqttRuntime(
             @NotNull EmqxProperties properties,
             @NotNull MqttMessageRouter router,
             @NotNull Clock clock,
             @NotNull Collection<MqttMessageObserver> observers,
             @NotNull Collection<MqttMessageProcessingObserver> processingObservers,
+            @NotNull Collection<MqttConnectionEventObserver> connectionObservers,
             @Nullable MqttInboundFailureStore failureStore,
             @NotNull EmqxConnectionReconciler connectionReconciler,
             @NotNull RetryExecutor retries) {
         this.properties = Objects.requireNonNull(properties, "EMQX 配置不能为空");
-        this.retries = Objects.requireNonNull(retries);
+        this.retries = Objects.requireNonNull(retries, "MQTT 重试执行器不能为空");
         this.properties.validate();
         this.router = Objects.requireNonNull(router, "MQTT 消息路由器不能为空");
         this.clock = Objects.requireNonNull(clock, "MQTT 时钟不能为空");
         this.observers = List.copyOf(Objects.requireNonNull(observers, "MQTT 消息观察器不能为空"));
         this.processingObservers = List.copyOf(
                 Objects.requireNonNull(processingObservers, "MQTT 处理观察器不能为空"));
+        this.connectionObservers = List.copyOf(
+                Objects.requireNonNull(connectionObservers, "MQTT 连接事件观察器不能为空"));
         this.failureStore = failureStore;
         this.connectionReconciler = Objects.requireNonNull(connectionReconciler, "EMQX 连接对账服务不能为空");
         String clientId = Objects.requireNonNull(properties.getClientId(), "EMQX clientId 不能为空");
@@ -96,8 +105,9 @@ public final class EmqxMqttRuntime implements SmartLifecycle {
                                             failure);
                                     return null;
                                 }));
-        if (properties.isTls())
+        if (properties.isTls()) {
             builder = builder.sslWithDefaultConfig();
+        }
         String username = properties.getUsername();
         if (username != null) {
             var simpleAuth = builder.simpleAuth().username(username);
@@ -113,8 +123,9 @@ public final class EmqxMqttRuntime implements SmartLifecycle {
     /** 连接 EMQX；Connected Listener 会安装业务和连接事件共享订阅。 */
     @Override
     public synchronized void start() {
-        if (running)
+        if (running) {
             return;
+        }
         MqttInboundProcessor processor = new MqttInboundProcessor(
                 router::dispatch,
                 observers,
@@ -152,16 +163,18 @@ public final class EmqxMqttRuntime implements SmartLifecycle {
     /** 停止接收新消息并正常断开当前实例 MQTT 客户端。 */
     @Override
     public synchronized void stop() {
-        if (!running)
+        if (!running) {
             return;
+        }
         running = false;
         MqttInboundProcessor processor = inbound;
         try {
             if (processor != null) {
                 processor.close();
             }
-            if (client.getState().isConnectedOrReconnect())
+            if (client.getState().isConnectedOrReconnect()) {
                 await(client.disconnect());
+            }
         } finally {
             inbound = null;
         }
@@ -193,8 +206,9 @@ public final class EmqxMqttRuntime implements SmartLifecycle {
 
     /** 订阅完成且运行时仍由 Spring 启动时执行首次 Connection 对账。 */
     private synchronized void reconcileAfterSubscribe() {
-        if (!running)
+        if (!running) {
             return;
+        }
         try {
             if (connectionReconciler.runOnce()) {
                 LOG.debug("EMQX MQTT 订阅完成后已更新 Connection 投影 | projection=updated");
@@ -269,11 +283,31 @@ public final class EmqxMqttRuntime implements SmartLifecycle {
                         publish.isRetain()));
     }
 
-    /** 解析 EMQX `$SYS` Client 事件并用 Management API 当前状态刷新连接投影。 */
+    /** 解析 EMQX `$SYS` Client 事件，先通知观察器，再用 Broker 当前状态刷新连接投影。 */
     private void receiveConnectionEvent(Mqtt5Publish publish) {
         try {
-            String payload = new String(publish.getPayloadAsBytes(), StandardCharsets.UTF_8);
-            String clientId = DataOps.j(payload).requiredText("clientid");
+            byte[] payload = publish.getPayloadAsBytes();
+            String clientId = DataOps.j(new String(payload, StandardCharsets.UTF_8)).requiredText("clientid");
+
+            // 先记录实际收到的事件；即使随后刷新失败，观察器也能保存事件证据。
+            String topic = publish.getTopic().toString();
+            MqttConnectionEvent event = new MqttConnectionEvent(
+                    topic,
+                    clientId,
+                    topic.endsWith("/connected"),
+                    payload,
+                    clock.instant());
+            for (MqttConnectionEventObserver observer : connectionObservers) {
+                try {
+                    observer.connectionChanged(event);
+                } catch (RuntimeException exception) {
+                    LOG.warn(
+                            "MQTT 连接事件观察失败，继续通知并刷新连接投影 | observer={} clientId={} failureType={}",
+                            observer.getClass().getName(),
+                            clientId,
+                            exception.getClass().getSimpleName());
+                }
+            }
             connectionReconciler.refreshClient(clientId);
         } catch (RuntimeException exception) {
             LOG.warn(
@@ -291,14 +325,15 @@ public final class EmqxMqttRuntime implements SmartLifecycle {
         }
     }
 
-    /** 使用应用配置的统一 MQTT 操作超时等待异步结果。 */
+    /** 使用应用配置的 MQTT 操作超时等待异步结果。 */
     private void await(CompletableFuture<?> future) {
         try {
             future.orTimeout(properties.getOperationTimeout().toMillis(), TimeUnit.MILLISECONDS).join();
         } catch (CompletionException exception) {
             Throwable cause = exception.getCause();
-            if (cause instanceof RuntimeException runtime)
+            if (cause instanceof RuntimeException runtime) {
                 throw runtime;
+            }
             throw exception;
         }
     }

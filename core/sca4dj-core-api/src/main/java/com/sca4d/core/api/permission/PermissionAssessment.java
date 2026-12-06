@@ -43,6 +43,7 @@ public class PermissionAssessment {
         if (call.principal().isEmpty()) {
             throw new IllegalStateException("权限判断前必须完成业务主体选择");
         }
+
         // 一个资源只能由一个策略认领；判断只执行一次。
         List<PermissionPolicy> claimed = policies.stream()
                 .filter(policy -> policy.supports(permission.resource()))
@@ -53,6 +54,7 @@ public class PermissionAssessment {
         if (claimed.size() > 1) {
             throw new IllegalStateException("多个权限策略同时认领资源: " + permission.resource().type());
         }
+
         // 策略返回资源范围时必须与 Permission 的资源类型一致，防止范围被用于其他资源。
         PermissionDecision decision = Objects.requireNonNull(
                 claimed.getFirst().decide(call, permission),

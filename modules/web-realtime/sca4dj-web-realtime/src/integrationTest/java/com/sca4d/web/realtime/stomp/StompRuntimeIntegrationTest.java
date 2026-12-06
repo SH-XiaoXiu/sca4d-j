@@ -21,7 +21,9 @@ import com.sca4d.core.api.identity.RealmKey;
 import com.sca4d.core.api.identity.Subject;
 import com.sca4d.core.api.identity.SubjectType;
 import com.sca4d.core.api.name.code.TreeCode;
+import com.sca4d.core.api.setting.ConfiguredConstants;
 import com.sca4d.core.spring.call.CallHolder;
+import com.sca4d.web.realtime.WebRealtimeSubscriptions;
 import com.sca4d.web.realtime.config.WebRealtimeProperties;
 import com.sca4d.web.realtime.connection.BrowserEnvelope;
 import com.sca4d.web.realtime.connection.BrowserWrite;
@@ -29,6 +31,7 @@ import com.sca4d.web.realtime.connection.LocalConnectionRegistry;
 import com.sca4d.web.realtime.connection.NodeRouter;
 import com.sca4d.web.realtime.connection.RedisConnectionRegistry;
 import com.sca4d.web.realtime.ticket.TicketHandshakeInterceptor;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.context.annotation.Bean;
@@ -39,6 +42,7 @@ import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.messaging.simp.broker.BrokerAvailabilityEvent;
 import org.springframework.mock.web.MockServletContext;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.context.support.AnnotationConfigWebApplicationContext;
 import org.springframework.web.socket.CloseStatus;
@@ -77,6 +81,12 @@ class StompRuntimeIntegrationTest {
             .withAdminUser("sca4dj")
             .withAdminPassword("sca4dj");
 
+    /** 本测试直接创建 Spring 上下文，不经过环境后处理器，协议常量需要自己初始化。 */
+    @BeforeAll
+    static void initializeProtocol() {
+        ConfiguredConstants.initialize(WebRealtimeProtocol.class, ignored -> null);
+    }
+
     @ParameterizedTest
     @EnumSource(StompBrokerMode.class)
     void connectsSubscribesDispatchesAndClosesAfterInvalidation(StompBrokerMode mode) throws Exception {
@@ -112,7 +122,7 @@ class StompRuntimeIntegrationTest {
                     new Session(
                             new SessionId("auth-session"),
                             new Subject(11, SubjectType.HUMAN),
-                            new Account(21, 11, new RealmKey("test")),
+                            new Account(21, 11, new RealmKey("TEST")),
                             List.of(principal),
                             List.of(),
                             List.of(
@@ -147,11 +157,18 @@ class StompRuntimeIntegrationTest {
                 handler.handleMessage(
                         socket,
                         new TextMessage("CONNECT\naccept-version:1.2\nhost:/\nheart-beat:0,0\n\n\0"));
-                assertThat(frames.poll(10, TimeUnit.SECONDS)).startsWith("CONNECTED\n");
+                String connected = frames.poll(10, TimeUnit.SECONDS);
+                assertThat(connected).startsWith("CONNECTED\n");
+
+                // simple broker 按默认 10 秒双向声明心跳；relay 模式的心跳由 RabbitMQ 决定，不在这里断言。
+                if (mode == StompBrokerMode.NODE_ROUTED) {
+                    assertThat(connected).contains("heart-beat:10000,10000");
+                }
                 handler.handleMessage(
                         socket,
                         new TextMessage(
                                 "SUBSCRIBE\nid:events\ndestination:/user/queue/events\nprincipal-id:31\nreceipt:subscribed\n\n\0"));
+
                 // Relay 用 receipt 确认远端订阅；simple broker 的订阅与后续 SEND 由同一连接队列排序。
                 if (mode == StompBrokerMode.BROKER_RELAY) {
                     assertThat(frames.poll(10, TimeUnit.SECONDS)).startsWith("RECEIPT\n");
@@ -215,7 +232,7 @@ class StompRuntimeIntegrationTest {
 
         @Bean
         LocalConnectionRegistry local(RedisConnectionRegistry shared) {
-            return new LocalConnectionRegistry(shared);
+            return new LocalConnectionRegistry(shared, Clock.systemUTC());
         }
 
         @Bean
@@ -234,7 +251,7 @@ class StompRuntimeIntegrationTest {
             return new StompInboundInterceptor(
                     new StompRateLimits((key, limit) -> RateLimitDecision.allow()),
                     shared,
-                    List.of(),
+                    new WebRealtimeSubscriptions(List.of()),
                     Clock.fixed(NOW, ZoneOffset.UTC));
         }
 
@@ -251,6 +268,13 @@ class StompRuntimeIntegrationTest {
         @Bean(destroyMethod = "close")
         StompChannelDispatcher stompOutboundDispatcher(WebRealtimeProperties properties, WebSocketSessions sockets) {
             return new StompChannelDispatcher("outbound", properties.getStomp(), sockets);
+        }
+
+        @Bean(name = "webRealtimeHeartbeatScheduler")
+        ThreadPoolTaskScheduler webRealtimeHeartbeatScheduler() {
+            ThreadPoolTaskScheduler scheduler = new ThreadPoolTaskScheduler();
+            scheduler.setPoolSize(1);
+            return scheduler;
         }
 
         @Bean

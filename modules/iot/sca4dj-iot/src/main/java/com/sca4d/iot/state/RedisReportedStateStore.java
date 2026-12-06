@@ -1,6 +1,6 @@
 package com.sca4d.iot.state;
 
-import com.sca4d.core.api.error.BusinessException;
+import com.sca4d.core.api.error.exception.BusinessException;
 import com.sca4d.core.api.name.Key;
 import com.sca4d.core.api.name.code.TreeCode;
 import com.sca4d.core.spring.redis.RedisBatches;
@@ -9,6 +9,8 @@ import com.sca4d.iot.api.query.ReportedStateSnapshot;
 import com.sca4d.iot.api.state.ReportedStateStore;
 import com.sca4d.iot.api.state.ReportedStateUpdate;
 import com.sca4d.iot.api.state.ReportedStateWriteResult;
+import com.sca4d.iot.api.state.ReportedValueChange;
+import com.sca4d.iot.exception.IotException;
 import com.sca4d.iot.model.ThingDataJsonCodec;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.core.io.ClassPathResource;
@@ -19,6 +21,7 @@ import org.springframework.data.redis.core.script.DefaultRedisScript;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -109,18 +112,53 @@ public class RedisReportedStateStore implements ReportedStateStore {
             throw new BusinessException(IotErrorCode.PROTOCOL_CONFLICT);
         }
 
-        // 把 Lua 返回的 outcome:version 恢复成调用方使用的写入结果。
-        int separator = result.indexOf(':');
-        if (separator < 1) {
-            throw new IllegalStateException("Reported Redis Lua 返回了无法识别的结果");
+        // 第一行是 outcome:version[:previousVersion]，其后每行是一个属性的 code、旧值、新值（制表符分隔），
+        // 再接一行 "=" 和写入后的完整属性值（code、值，制表符分隔）。
+        String[] lines = result.split("\n", -1);
+        String[] head = lines[0].split(":");
+        if (head.length < 2) {
+            throw new IotException("Reported Redis Lua 返回了无法识别的结果");
         }
-        ReportedStateWriteResult.Outcome outcome = ReportedStateWriteResult.Outcome.valueOf(
-                result.substring(0, separator));
-        long version = Long.parseLong(result.substring(separator + 1));
-        return new ReportedStateWriteResult(outcome, version);
+        ReportedStateWriteResult.Outcome outcome = ReportedStateWriteResult.Outcome.valueOf(head[0]);
+        long version = Long.parseLong(head[1]);
+        if (outcome != ReportedStateWriteResult.Outcome.ACCEPTED) {
+            return new ReportedStateWriteResult(outcome, version);
+        }
+        long previousVersion = Long.parseLong(head[2]);
+
+        // 单独一行 "=" 把属性变化和写入后的完整值分开；变化行有三列，完整值行有两列。
+        LinkedHashMap<String, ReportedValueChange> changes = new LinkedHashMap<>();
+        LinkedHashMap<String, Object> currentValues = new LinkedHashMap<>();
+        boolean valueSection = false;
+        for (String line : Arrays.stream(lines).skip(1).toList()) {
+            if (line.equals("=")) {
+                valueSection = true;
+                continue;
+            }
+            if (line.isEmpty()) {
+                continue;
+            }
+            String[] fields = line.split("\t", -1);
+            if (valueSection) {
+                if (fields.length != 2) {
+                    throw new IotException("Reported Redis Lua 返回了无法识别的属性值");
+                }
+                currentValues.put(fields[0], json.decodeValue(fields[1]));
+            } else {
+                if (fields.length != 3) {
+                    throw new IotException("Reported Redis Lua 返回了无法识别的属性变化");
+                }
+                changes.put(
+                        fields[0],
+                        new ReportedValueChange(
+                                fields[1].isEmpty() ? null : json.decodeValue(fields[1]),
+                                fields[2].isEmpty() ? null : json.decodeValue(fields[2])));
+            }
+        }
+        return new ReportedStateWriteResult(outcome, version, previousVersion, changes, currentValues);
     }
 
-    /** 读取索引列出的全部字段组，并忽略已经不存在的 Hash。 */
+    /** 读取 Device 绑定下全部字段组快照；索引中 Hash 已不存在的字段组被跳过，并从索引中移除。 */
     @Override
     public @NotNull List<ReportedStateSnapshot> find(long deviceId, long bindingGeneration) {
         Set<String> groups = redis.opsForSet().members(indexKey(deviceId, bindingGeneration));
@@ -166,7 +204,7 @@ public class RedisReportedStateStore implements ReportedStateStore {
         return List.copyOf(result);
     }
 
-    /** 按指定绑定代数构造 Redis key，各批使用一次 pipeline 读取同一字段组。 */
+    /** 按 Device 绑定代数批量读取同一字段组；Hash 不存在的 Device 不出现在结果中，返回的 Map 不可修改。 */
     @Override
     public @NotNull Map<Long, ReportedStateSnapshot> find(
             @NotNull Map<Long, Long> bindingGenerations,
@@ -261,7 +299,7 @@ public class RedisReportedStateStore implements ReportedStateStore {
     @SuppressWarnings("unchecked")
     private static @NotNull Map<Object, Object> redisHash(@NotNull Object value) {
         if (!(value instanceof Map<?, ?> fields)) {
-            throw new IllegalStateException("Reported Redis pipeline 返回了无法识别的 Hash");
+            throw new IotException("Reported Redis pipeline 返回了无法识别的 Hash");
         }
         return (Map<Object, Object>) fields;
     }
@@ -270,7 +308,7 @@ public class RedisReportedStateStore implements ReportedStateStore {
     private static long longField(@NotNull Map<Object, Object> fields, @NotNull String name) {
         Object value = fields.get(name);
         if (value == null) {
-            throw new IllegalStateException("Reported Redis 数据缺少字段: " + name);
+            throw new IotException("Reported Redis 数据缺少字段: " + name);
         }
         return Long.parseLong(value.toString());
     }
@@ -288,7 +326,8 @@ public class RedisReportedStateStore implements ReportedStateStore {
     /** 从 classpath 加载原子更新 latest reported 的 Lua 脚本。 */
     private static @NotNull DefaultRedisScript<String> updateScript() {
         DefaultRedisScript<String> script = new DefaultRedisScript<>();
-        script.setLocation(new ClassPathResource("redis/iot/reported/update.lua"));
+        script.setLocation(
+                new ClassPathResource("redis/iot/reported/update.lua", RedisReportedStateStore.class.getClassLoader()));
         script.setResultType(String.class);
         return script;
     }

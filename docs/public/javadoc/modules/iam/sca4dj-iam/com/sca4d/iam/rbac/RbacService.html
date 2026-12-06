@@ -103,11 +103,12 @@ loadScripts(document, 'script');</script>
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
-<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.sca4d.iam.rbac.RbacRepositoryRegistry,com.sca4d.iam.rbac.RbacSessionInvalidationRegistry,com.sca4d.iam.rbac.PermissionSelectionRegistry,com.sca4d.iam.rbac.RbacPermissionCache,com.sca4d.core.api.id.IdGenerator)" class="member-name-link">RbacService</a><wbr>(@NotNull <a href="RbacRepositoryRegistry.html" title="class in com.sca4d.iam.rbac">RbacRepositoryRegistry</a>&nbsp;repositories,
+<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.sca4d.iam.rbac.RbacRepositoryRegistry,com.sca4d.iam.rbac.RbacSessionInvalidationRegistry,com.sca4d.iam.rbac.PermissionSelectionRegistry,com.sca4d.iam.rbac.RbacPermissionCache,com.sca4d.core.api.id.IdGenerator,java.util.function.Supplier)" class="member-name-link">RbacService</a><wbr>(@NotNull <a href="RbacRepositoryRegistry.html" title="class in com.sca4d.iam.rbac">RbacRepositoryRegistry</a>&nbsp;repositories,
  @NotNull <a href="RbacSessionInvalidationRegistry.html" title="class in com.sca4d.iam.rbac">RbacSessionInvalidationRegistry</a>&nbsp;invalidations,
  @NotNull <a href="PermissionSelectionRegistry.html" title="class in com.sca4d.iam.rbac">PermissionSelectionRegistry</a>&nbsp;permissionSelections,
  @NotNull <a href="RbacPermissionCache.html" title="interface in com.sca4d.iam.rbac">RbacPermissionCache</a>&nbsp;permissionCache,
- @NotNull com.sca4d.core.api.id.IdGenerator&nbsp;idGenerator)</code></div>
+ @NotNull com.sca4d.core.api.id.IdGenerator&nbsp;idGenerator,
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Supplier.html" title="class or interface in java.util.function" class="external-link">Supplier</a>&lt;@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;@NotNull com.sca4d.core.api.authentication.SessionInvalidationListener&gt;&gt;&nbsp;sessionListeners)</code></div>
 <div class="col-last even-row-color">
 <div class="block">创建通用 RBAC 服务。</div>
 </div>
@@ -144,7 +145,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="RolePermissions.html" title="class in com.sca4d.iam.rbac">RolePermissions</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#createRole(com.sca4d.iam.rbac.RbacScope,java.lang.String,java.util.Collection)" class="member-name-link">createRole</a><wbr>(@NotNull <a href="RbacScope.html" title="class in com.sca4d.iam.rbac">RbacScope</a>&nbsp;scope,
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;code,
- @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;@NotNull com.sca4d.core.api.name.code.TreeCode&gt;&nbsp;permissionCodes)</code></div>
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;@NotNull com.sca4d.core.api.permission.OperationCode&gt;&nbsp;permissionCodes)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">创建自定义角色并保存当前领域允许的初始权限编码。</div>
 </div>
@@ -170,6 +171,18 @@ loadScripts(document, 'script');</script>
  @NotNull <a href="PrincipalGrantQuery.html" title="class in com.sca4d.iam.rbac">PrincipalGrantQuery</a>&nbsp;query)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">筛选在同一角色空间中获得全部或任一指定 Operation 的 Principal。</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull @Unmodifiable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html" title="class or interface in java.util" class="external-link">Set</a><wbr>&lt;@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#findPrincipalIdsHoldingAll(com.sca4d.iam.rbac.RbacScope,com.sca4d.core.api.permission.OperationCode...)" class="member-name-link">findPrincipalIdsHoldingAll</a><wbr>(@NotNull <a href="RbacScope.html" title="class in com.sca4d.iam.rbac">RbacScope</a>&nbsp;scope,
+ @NotNull com.sca4d.core.api.permission.OperationCode...&nbsp;operationCodes)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">反查在同一角色空间中通过启用角色获得全部指定 Operation 的 Principal。</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull @Unmodifiable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html" title="class or interface in java.util" class="external-link">Set</a><wbr>&lt;@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#findPrincipalIdsHoldingAny(com.sca4d.iam.rbac.RbacScope,com.sca4d.core.api.permission.OperationCode...)" class="member-name-link">findPrincipalIdsHoldingAny</a><wbr>(@NotNull <a href="RbacScope.html" title="class in com.sca4d.iam.rbac">RbacScope</a>&nbsp;scope,
+ @NotNull com.sca4d.core.api.permission.OperationCode...&nbsp;operationCodes)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">反查在同一角色空间中通过启用角色获得任一指定 Operation 的 Principal。</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="PrincipalRoles.html" title="class in com.sca4d.iam.rbac">PrincipalRoles</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#findPrincipalRoles(com.sca4d.iam.rbac.RbacScope,java.lang.Long)" class="member-name-link">findPrincipalRoles</a><wbr>(@NotNull <a href="RbacScope.html" title="class in com.sca4d.iam.rbac">RbacScope</a>&nbsp;scope,
@@ -200,7 +213,7 @@ loadScripts(document, 'script');</script>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#invalidatePermissions(com.sca4d.iam.rbac.RbacScope,java.util.Collection)" class="member-name-link">invalidatePermissions</a><wbr>(@NotNull <a href="RbacScope.html" title="class in com.sca4d.iam.rbac">RbacScope</a>&nbsp;scope,
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&gt;&nbsp;principalIds)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">在当前事务提交后精确清除指定 Principal 的授权缓存和可选 Session。</div>
+<div class="block">在当前事务提交后精确清除指定 Principal 的授权缓存和可选 Session；事务外调用时立即执行。</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="Role.html" title="class in com.sca4d.iam.rbac">Role</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#loadRoleById(com.sca4d.iam.rbac.RbacScope,java.lang.Long)" class="member-name-link">loadRoleById</a><wbr>(@NotNull <a href="RbacScope.html" title="class in com.sca4d.iam.rbac">RbacScope</a>&nbsp;scope,
@@ -218,7 +231,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="RolePermissions.html" title="class in com.sca4d.iam.rbac">RolePermissions</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#replaceRolePermissions(com.sca4d.iam.rbac.RbacScope,java.lang.Long,java.util.Collection)" class="member-name-link">replaceRolePermissions</a><wbr>(@NotNull <a href="RbacScope.html" title="class in com.sca4d.iam.rbac">RbacScope</a>&nbsp;scope,
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&nbsp;roleId,
- @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;@NotNull com.sca4d.core.api.name.code.TreeCode&gt;&nbsp;permissionCodes)</code></div>
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;@NotNull com.sca4d.core.api.permission.OperationCode&gt;&nbsp;permissionCodes)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">原子替换角色的具体权限编码。</div>
 </div>
@@ -247,7 +260,7 @@ loadScripts(document, 'script');</script>
 <h2>Constructor Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="&lt;init&gt;(com.sca4d.iam.rbac.RbacRepositoryRegistry,com.sca4d.iam.rbac.RbacSessionInvalidationRegistry,com.sca4d.iam.rbac.PermissionSelectionRegistry,com.sca4d.iam.rbac.RbacPermissionCache,com.sca4d.core.api.id.IdGenerator)">
+<section class="detail" id="&lt;init&gt;(com.sca4d.iam.rbac.RbacRepositoryRegistry,com.sca4d.iam.rbac.RbacSessionInvalidationRegistry,com.sca4d.iam.rbac.PermissionSelectionRegistry,com.sca4d.iam.rbac.RbacPermissionCache,com.sca4d.core.api.id.IdGenerator,java.util.function.Supplier)">
 <h3>RbacService</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">RbacService</span><wbr><span class="parameters">(@NotNull
  @NotNull <a href="RbacRepositoryRegistry.html" title="class in com.sca4d.iam.rbac">RbacRepositoryRegistry</a>&nbsp;repositories,
@@ -258,7 +271,9 @@ loadScripts(document, 'script');</script>
  @NotNull
  @NotNull <a href="RbacPermissionCache.html" title="interface in com.sca4d.iam.rbac">RbacPermissionCache</a>&nbsp;permissionCache,
  @NotNull
- @NotNull com.sca4d.core.api.id.IdGenerator&nbsp;idGenerator)</span></div>
+ @NotNull com.sca4d.core.api.id.IdGenerator&nbsp;idGenerator,
+ @NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Supplier.html" title="class or interface in java.util.function" class="external-link">Supplier</a>&lt;@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;@NotNull com.sca4d.core.api.authentication.SessionInvalidationListener&gt;&gt;&nbsp;sessionListeners)</span></div>
 <div class="block">创建通用 RBAC 服务。</div>
 <dl class="notes">
 <dt>Parameters:</dt>
@@ -267,6 +282,7 @@ loadScripts(document, 'script');</script>
 <dd><code>permissionSelections</code> - 按 RBAC 领域登记的权限选择规则</dd>
 <dd><code>permissionCache</code> - Principal 有效权限选择符缓存</dd>
 <dd><code>idGenerator</code> - 角色标识生成器</dd>
+<dd><code>sessionListeners</code> - 权限变化提交后读取当前已安装的监听器的来源</dd>
 </dl>
 </section>
 </li>
@@ -305,7 +321,7 @@ loadScripts(document, 'script');</script>
 <div class="block">读取指定角色空间中的角色。</div>
 <dl class="notes">
 <dt>Throws:</dt>
-<dd><code>com.sca4d.core.api.error.BusinessException</code> - 角色不存在时抛出</dd>
+<dd><code>com.sca4d.core.api.error.exception.BusinessException</code> - 角色不存在时抛出</dd>
 </dl>
 </section>
 </li>
@@ -320,7 +336,7 @@ loadScripts(document, 'script');</script>
  @NotNull
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;code,
  @NotNull
- @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;@NotNull com.sca4d.core.api.name.code.TreeCode&gt;&nbsp;permissionCodes)</span></div>
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;@NotNull com.sca4d.core.api.permission.OperationCode&gt;&nbsp;permissionCodes)</span></div>
 <div class="block">创建自定义角色并保存当前领域允许的初始权限编码。</div>
 </section>
 </li>
@@ -377,7 +393,7 @@ loadScripts(document, 'script');</script>
  @NotNull
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&nbsp;roleId,
  @NotNull
- @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;@NotNull com.sca4d.core.api.name.code.TreeCode&gt;&nbsp;permissionCodes)</span></div>
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;@NotNull com.sca4d.core.api.permission.OperationCode&gt;&nbsp;permissionCodes)</span></div>
 <div class="block">原子替换角色的具体权限编码。</div>
 </section>
 </li>
@@ -492,7 +508,61 @@ loadScripts(document, 'script');</script>
 <dt>Returns:</dt>
 <dd>保持查询标识顺序的匹配子集；无授权的 Principal 被排除</dd>
 <dt>Throws:</dt>
-<dd><code>com.sca4d.core.api.error.BusinessException</code> - 任一 Operation 不属于当前 RBAC 领域时抛出</dd>
+<dd><code>com.sca4d.core.api.error.exception.BusinessException</code> - 任一 Operation 不属于当前 RBAC 领域时抛出</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="findPrincipalIdsHoldingAll(com.sca4d.iam.rbac.RbacScope,com.sca4d.core.api.permission.OperationCode...)">
+<h3>findPrincipalIdsHoldingAll</h3>
+<div class="member-signature"><span class="annotations">@CheckReturnValue
+@Transactional(readOnly=true)
+@NotNull
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type">@NotNull @Unmodifiable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html" title="class or interface in java.util" class="external-link">Set</a>&lt;@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&gt;</span>&nbsp;<span class="element-name">findPrincipalIdsHoldingAll</span><wbr><span class="parameters">(@NotNull
+ @NotNull <a href="RbacScope.html" title="class in com.sca4d.iam.rbac">RbacScope</a>&nbsp;scope,
+ @NotNull
+ @NotNull com.sca4d.core.api.permission.OperationCode...&nbsp;operationCodes)</span></div>
+<div class="block">反查在同一角色空间中通过启用角色获得全部指定 Operation 的 Principal。
+
+ <p>调用方没有可枚举的候选 Principal 时使用本方法；已有候选时仍使用
+ <a href="#findPrincipalIds(com.sca4d.iam.rbac.RbacScope,com.sca4d.iam.rbac.PrincipalGrantQuery)"><code>findPrincipalIds(RbacScope, PrincipalGrantQuery)</code></a>，它复用授权缓存。
+ 多个角色贡献的 Operation 会在 Principal 上合并后再判断。</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>scope</code> - 角色空间</dd>
+<dd><code>operationCodes</code> - 需要同时获得的 Operation 常量；至少包含一个编码</dd>
+<dt>Returns:</dt>
+<dd>按标识排序的 Principal；没有匹配者时为空</dd>
+<dt>Throws:</dt>
+<dd><code>com.sca4d.core.api.error.exception.BusinessException</code> - 任一 Operation 不属于当前 RBAC 领域时抛出</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="findPrincipalIdsHoldingAny(com.sca4d.iam.rbac.RbacScope,com.sca4d.core.api.permission.OperationCode...)">
+<h3>findPrincipalIdsHoldingAny</h3>
+<div class="member-signature"><span class="annotations">@CheckReturnValue
+@Transactional(readOnly=true)
+@NotNull
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type">@NotNull @Unmodifiable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html" title="class or interface in java.util" class="external-link">Set</a>&lt;@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&gt;</span>&nbsp;<span class="element-name">findPrincipalIdsHoldingAny</span><wbr><span class="parameters">(@NotNull
+ @NotNull <a href="RbacScope.html" title="class in com.sca4d.iam.rbac">RbacScope</a>&nbsp;scope,
+ @NotNull
+ @NotNull com.sca4d.core.api.permission.OperationCode...&nbsp;operationCodes)</span></div>
+<div class="block">反查在同一角色空间中通过启用角色获得任一指定 Operation 的 Principal。</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>scope</code> - 角色空间</dd>
+<dd><code>operationCodes</code> - 至少获得其中一个的 Operation 常量；至少包含一个编码</dd>
+<dt>Returns:</dt>
+<dd>按标识排序的 Principal；没有匹配者时为空</dd>
+<dt>Throws:</dt>
+<dd><code>com.sca4d.core.api.error.exception.BusinessException</code> - 任一 Operation 不属于当前 RBAC 领域时抛出</dd>
+<dt>See Also:</dt>
+<dd>
+<ul class="tag-list-long">
+<li><a href="#findPrincipalIdsHoldingAll(com.sca4d.iam.rbac.RbacScope,com.sca4d.core.api.permission.OperationCode...)"><code>findPrincipalIdsHoldingAll(RbacScope, OperationCode...)</code></a></li>
+</ul>
+</dd>
 </dl>
 </section>
 </li>
@@ -544,7 +614,7 @@ loadScripts(document, 'script');</script>
  @NotNull <a href="RbacScope.html" title="class in com.sca4d.iam.rbac">RbacScope</a>&nbsp;scope,
  @NotNull
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&gt;&nbsp;principalIds)</span></div>
-<div class="block">在当前事务提交后精确清除指定 Principal 的授权缓存和可选 Session。</div>
+<div class="block">在当前事务提交后精确清除指定 Principal 的授权缓存和可选 Session；事务外调用时立即执行。</div>
 </section>
 </li>
 </ul>

@@ -45,11 +45,11 @@ import com.sca4d.core.api.concurrent.LockKey;
 import com.sca4d.core.api.concurrent.RateLimit;
 import com.sca4d.core.api.concurrent.RateLimitCallInterceptor;
 import com.sca4d.core.api.concurrent.RateLimitDecision;
-import com.sca4d.core.api.concurrent.RateLimitExceededException;
 import com.sca4d.core.api.concurrent.RateLimiter;
+import com.sca4d.core.api.concurrent.exception.RateLimitExceededException;
 import com.sca4d.core.api.data.DataValues;
-import com.sca4d.core.api.error.BusinessException;
 import com.sca4d.core.api.error.CoreErrorCode;
+import com.sca4d.core.api.error.exception.BusinessException;
 import com.sca4d.core.api.identity.Account;
 import com.sca4d.core.api.identity.IdentityCallInterceptor;
 import com.sca4d.core.api.identity.Principal;
@@ -71,6 +71,7 @@ import com.sca4d.core.api.permission.ResourceScopeRequirement;
 import com.sca4d.core.api.resource.Resource;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -85,6 +86,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.Callable;
@@ -95,6 +97,7 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 @SuppressWarnings({"ClassCanBeRecord", "ExtractMethodRecommender"})
@@ -106,7 +109,7 @@ class CallInvokerTest {
         return thread;
     });
 
-    @org.junit.jupiter.api.AfterAll
+    @AfterAll
     static void stopRenewalScheduler() {
         RENEWAL_SCHEDULER.shutdown();
     }
@@ -583,7 +586,7 @@ class CallInvokerTest {
 
     /** 保存测试中的环绕声明和行为，测试断言由实际调用结果表达。 */
     private static class Hook implements CallLifecycle.Around {
-        private final java.util.function.Function<CallLifecycle.Next, CallOutcome> action;
+        private final Function<CallLifecycle.Next, CallOutcome> action;
 
         private final Set<TreeCode> after;
 
@@ -598,7 +601,7 @@ class CallInvokerTest {
                 Set<TreeCode> after,
                 Set<TreeCode> before,
                 int priority,
-                java.util.function.Function<CallLifecycle.Next, CallOutcome> action) {
+                Function<CallLifecycle.Next, CallOutcome> action) {
             this.code = code;
             this.after = after;
             this.before = before;
@@ -987,6 +990,35 @@ class CallInvokerTest {
     }
 
     @Test
+    @DisplayName("Resolves A Shared Resource Resolver Once For Several Permission Declarations")
+    void resolvesSharedResolverOncePerExecution() throws Exception {
+        List<String> events = new ArrayList<>();
+        AtomicInteger resolutions = new AtomicInteger();
+        CallInvoker executor = batchExecutor(events, null, new BatchResourcesResolver() {
+            @Override
+            public Collection<Resource> resolve(CallExecution execution) {
+                resolutions.incrementAndGet();
+                return super.resolve(execution);
+            }
+        });
+        Method method = SharedResolverService.class.getDeclaredMethod("update", List.class);
+
+        String result = execute(
+                executor,
+                Call.system("shared-resolver", NOW, new SystemPrincipal(1, TreeCode.ofSegment("MAIN"))),
+                SharedResolverService.class,
+                method,
+                new Object[] {List.of(1L)},
+                () -> "done");
+
+        assertEquals("done", result);
+        assertEquals(1, resolutions.get());
+
+        // 同一资源的读取和修改是两个不同动作，两项判断都要执行，只是不再重复解析资源。
+        assertEquals(2, events.stream().filter(event -> event.equals("permission-1")).count());
+    }
+
+    @Test
     @DisplayName("Stops A Resource Batch At The First Denied Permission")
     void stopsResourceBatchAtFirstDeniedPermission() throws Exception {
         List<String> events = new ArrayList<>();
@@ -1084,7 +1116,7 @@ class CallInvokerTest {
                 Duration.ofMinutes(5),
                 Duration.ofSeconds(3));
         Subject subject = new Subject(1, SubjectType.HUMAN);
-        Account account = new Account(2, subject.subjectId(), new RealmKey("test"));
+        Account account = new Account(2, subject.subjectId(), new RealmKey("TEST"));
         Principal principal = () -> 3;
         Session session = new Session(
                 new SessionId("session-1"),
@@ -1374,7 +1406,7 @@ class CallInvokerTest {
      */
     private static Call authenticatedCall(@Nullable HttpCall httpCall) {
         Subject subject = new Subject(101, SubjectType.HUMAN);
-        Account account = new Account(102, subject.subjectId(), new RealmKey("test"));
+        Account account = new Account(102, subject.subjectId(), new RealmKey("TEST"));
         Principal principal = () -> 103;
         Session session = new Session(
                 new SessionId("rate-limit-session"),
@@ -1623,6 +1655,18 @@ class CallInvokerTest {
     }
 
     /**
+     * 对同一批动态资源声明读取和修改两个动作的测试服务。
+     */
+    private static class SharedResolverService {
+
+        @RequirePermission(resolver = BatchResourcesResolver.class, action = Action.READ_VALUE)
+        @RequirePermission(resolver = BatchResourcesResolver.class, action = Action.UPDATE_VALUE)
+        private String update(List<Long> ids) {
+            return ids.toString();
+        }
+    }
+
+    /**
      * 声明返回空元素资源集合的测试服务。
      */
     private static class NullResourceService {
@@ -1657,7 +1701,7 @@ class CallInvokerTest {
 
     /** 读取限流 Key 的动态维度值，验证调用者传给 IO 适配器的维度而非 App 前缀。 */
     private static String rateValue(Key key) {
-        return key.segments().get(2).toLowerCase(java.util.Locale.ROOT);
+        return key.segments().get(2).toLowerCase(Locale.ROOT);
     }
 
     private static class RateKeyResolver implements CallValueResolver<String> {

@@ -1,6 +1,6 @@
 package com.sca4d.iam.acl;
 
-import com.sca4d.core.api.error.BusinessException;
+import com.sca4d.core.api.error.exception.BusinessException;
 import com.sca4d.core.api.name.code.TreeCode;
 import com.sca4d.core.api.permission.Action;
 import com.sca4d.core.api.utils.TextUtils;
@@ -196,6 +196,7 @@ public class AclService {
     @Transactional
     public void revokeByPrincipal(@NotNull DomainScope scope, @NotNull Long principalId) {
         Long checkedPrincipalId = Objects.requireNonNull(principalId, "业务主体标识不能为空");
+
         // ACL 可以在主体停用或删除后成为孤立数据，因此清理路径只校验标识，不校验当前身份状态。
         repositories.repository(scope).revokeByPrincipal(checkedPrincipalId);
         LOG.trace(

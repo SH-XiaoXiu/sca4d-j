@@ -5,8 +5,8 @@
     <turboFilter class="com.sca4d.core.spring.logging.TransactionLogTurboFilter"/>
 
     <conversionRule conversionWord="clr" class="org.springframework.boot.logging.logback.ColorConverter"/>
-    <conversionRule conversionWord="source" class="com.sca4d.app.server.logging.LogSourceConverter"/>
-    <conversionRule conversionWord="context" class="com.sca4d.app.server.logging.LogContextConverter"/>
+    <conversionRule conversionWord="source" class="com.sca4d.core.spring.logging.LogSourceConverter"/>
+    <conversionRule conversionWord="context" class="com.sca4d.core.spring.logging.LogContextConverter"/>
 
     <property name="CONSOLE_PATTERN"
               value="%clr(%d{yyyy-MM-dd HH:mm:ss.SSS,Asia/Shanghai}){blue} %clr([%thread]){magenta} %clr(%-5level) %clr(%source){cyan} %clr(%context){yellow} %clr(-){faint} %msg%n"/>

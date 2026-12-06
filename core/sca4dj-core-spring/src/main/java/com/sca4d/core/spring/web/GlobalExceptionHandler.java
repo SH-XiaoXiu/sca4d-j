@@ -1,15 +1,16 @@
 package com.sca4d.core.spring.web;
 
-import com.sca4d.core.api.concurrent.IdempotencyInProgressException;
-import com.sca4d.core.api.concurrent.RateLimitExceededException;
-import com.sca4d.core.api.concurrent.VersionPreconditionFailedException;
-import com.sca4d.core.api.error.BusinessException;
+import com.sca4d.core.api.concurrent.exception.IdempotencyInProgressException;
+import com.sca4d.core.api.concurrent.exception.RateLimitExceededException;
+import com.sca4d.core.api.concurrent.exception.VersionPreconditionFailedException;
 import com.sca4d.core.api.error.CoreErrorCode;
 import com.sca4d.core.api.error.ErrorCategory;
 import com.sca4d.core.api.error.ErrorCode;
+import com.sca4d.core.api.error.exception.BusinessException;
 import com.sca4d.core.api.i18n.MessageText;
 import com.sca4d.core.api.i18n.TextLocalizer;
-import com.sca4d.core.api.version.VersionCompatibilityException;
+import com.sca4d.core.api.version.exception.VersionCompatibilityException;
+import com.sca4d.core.spring.web.exception.HttpInputValidationException;
 import io.swagger.v3.oas.annotations.Hidden;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolation;
@@ -19,8 +20,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.TypeMismatchException;
 import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.core.annotation.AnnotatedElementUtils;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.InvalidMediaTypeException;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -32,8 +35,10 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.async.AsyncRequestNotUsableException;
+import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
@@ -42,6 +47,7 @@ import org.springframework.web.servlet.HandlerMapping;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
@@ -51,6 +57,10 @@ import java.util.Objects;
  * 将业务异常和 Spring MVC 请求异常转换为携带错误码与消息参数的 {@link ApiResponse}。
  *
  * <p>业务异常保留模块声明的错误码和消息参数。未分类的服务端异常只向客户端返回固定安全文案，完整原因仅写入服务端日志。
+ *
+ * <p>只有当前路由声明的 produces 和请求 Accept 头都允许 JSON 时才写 ApiResponse 错误体。只生成事件流、图片或文件的路由
+ * 以及 Accept 不含 JSON 的请求，只得到原来的 HTTP 状态和响应头；声明了图片和 JSON 两种类型的路由，
+ * 在请求同时接受 JSON 时仍返回 ApiResponse 错误体。
  */
 @RestControllerAdvice
 @Hidden
@@ -69,7 +79,14 @@ public class GlobalExceptionHandler {
         this.localizer = Objects.requireNonNull(localizer, "TextLocalizer 不能为空");
     }
 
-    /** 将 Call 中的版本拒绝转换为统一错误，保留本地化、callId 与 SSE 行为。 */
+    /**
+     * 把 Call 中记录的版本兼容拒绝转换为 ApiResponse 错误，HTTP 状态取自错误码。
+     * 错误消息按当前请求的 Locale 生成；路由或 Accept 不接受 JSON 时只返回状态码，不返回 JSON 错误体。
+     *
+     * @param exception 版本兼容拒绝异常，携带错误码和判定结果
+     * @param request 当前 HTTP 请求
+     * @return 版本兼容拒绝对应的 HTTP 错误响应
+     */
     @ExceptionHandler(VersionCompatibilityException.class)
     public ResponseEntity<ApiResponse<Object>> clientVersion(
             VersionCompatibilityException exception,
@@ -110,7 +127,7 @@ public class GlobalExceptionHandler {
      *
      * @param exception 携带模块错误码的业务异常
      * @param request 当前 HTTP 请求
-     * @return 错误分类对应的 HTTP 响应；SSE 请求只返回状态码
+     * @return 错误分类对应的 HTTP 响应；不接受 JSON 的请求只返回状态码
      */
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<ApiResponse<Object>> business(
@@ -146,7 +163,7 @@ public class GlobalExceptionHandler {
      *
      * @param exception 携带剩余等待秒数的限流异常
      * @param request 当前 HTTP 请求
-     * @return 429、`Retry-After` 和固定限流错误；SSE 请求不返回 JSON
+     * @return 429、`Retry-After` 和固定限流错误；不接受 JSON 的请求不返回 JSON 错误体
      */
     @ExceptionHandler(RateLimitExceededException.class)
     public ResponseEntity<ApiResponse<Object>> rateLimited(
@@ -173,7 +190,7 @@ public class GlobalExceptionHandler {
      *
      * @param exception 携带建议等待秒数的幂等处理中异常
      * @param request 当前 HTTP 请求
-     * @return 409、`Retry-After` 和固定幂等错误；SSE 请求不返回 JSON
+     * @return 409、`Retry-After` 和固定幂等错误；不接受 JSON 的请求不返回 JSON 错误体
      */
     @ExceptionHandler(IdempotencyInProgressException.class)
     public ResponseEntity<ApiResponse<Object>> idempotencyInProgress(
@@ -273,13 +290,33 @@ public class GlobalExceptionHandler {
     /**
      * 处理 Spring 方法校验失败。
      *
+     * @param exception 方法参数校验异常
      * @param request 当前 HTTP 请求
-     * @return 400 通用输入错误
+     * @return 请求参数错误为 400 并返回各项原因，响应返回值错误为 500
      */
     @ExceptionHandler(HandlerMethodValidationException.class)
-    public ResponseEntity<ApiResponse<Void>> methodValidation(HttpServletRequest request) {
-        LOG.trace("请求参数校验失败 | request={}", requestLine(request));
-        return failure(HttpErrorCode.BAD_REQUEST, HttpStatus.BAD_REQUEST, null, request);
+    public ResponseEntity<ApiResponse<List<FieldViolation>>> methodValidation(
+            HandlerMethodValidationException exception,
+            HttpServletRequest request) {
+        if (exception.isForReturnValue()) {
+            LOG.error("响应返回值校验失败 | request={}", requestLine(request), exception);
+            return failure(CoreErrorCode.INTERNAL, HttpStatus.INTERNAL_SERVER_ERROR, null, request);
+        }
+        List<FieldViolation> violations = new ArrayList<>();
+        exception.getParameterValidationResults().forEach(result -> {
+            // 嵌套对象的字段错误用字段名，直接绑定在参数上的约束用参数名。
+            String parameter = Objects.requireNonNullElse(result.getMethodParameter().getParameterName(), "");
+            result.getResolvableErrors()
+                    .forEach(
+                            error -> violations.add(
+                                    new FieldViolation(
+                                            error instanceof FieldError fieldError ? fieldError.getField() : parameter,
+                                            Objects.requireNonNullElseGet(
+                                                    error.getDefaultMessage(),
+                                                    () -> localize("validation.invalid", List.of(parameter))))));
+        });
+        LOG.trace("请求参数校验失败 | request={} fields={}", requestLine(request), fieldNames(violations));
+        return failure(HttpErrorCode.BAD_REQUEST, HttpStatus.BAD_REQUEST, violations, request);
     }
 
     /**
@@ -458,10 +495,11 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Void>> illegalArgument(
             IllegalArgumentException exception,
             HttpServletRequest request) {
-        LOG.trace(
-                "请求参数不正确 | request={} failureType={}",
+        LOG.warn(
+                "请求参数不正确 | request={} failureType={} reason={}",
                 requestLine(request),
-                exception.getClass().getName());
+                exception.getClass().getName(),
+                exception.getMessage());
         return failure(HttpErrorCode.BAD_REQUEST, HttpStatus.BAD_REQUEST, null, request);
     }
 
@@ -525,7 +563,10 @@ public class GlobalExceptionHandler {
                 request);
     }
 
-    /** 为事件流返回空错误响应，为普通 HTTP API 返回固定 JSON 错误。 */
+    /**
+     * 路由和 Accept 都允许 JSON 时返回固定 JSON 错误；否则（事件流、图片、文件等）只返回已设置的状态和响应头，
+     * 不再写响应体，避免 Spring 因找不到可接受的表示而在异常处理中再抛 {@link HttpMediaTypeNotAcceptableException}。
+     */
     private <T> ResponseEntity<ApiResponse<T>> failure(
             ResponseEntity.BodyBuilder response,
             ErrorCode errorCode,
@@ -533,13 +574,15 @@ public class GlobalExceptionHandler {
             List<Object> arguments,
             @Nullable T data,
             HttpServletRequest request) {
-        if (expectsEventStream(request)) {
+        if (!acceptsJson(request)) {
+            LOG.trace("当前路由或 Accept 不接受 JSON，错误只返回状态和响应头 | request={}", requestLine(request));
             return response.build();
         }
         String message = localize(messageKey, arguments);
         return response.body(ApiResponse.failure(errorCode, messageKey, arguments, message, data));
     }
 
+    /** 把 Spring 字段绑定错误转换为字段拒绝原因；类型转换失败使用 validation.type 消息，其余无默认消息时使用 validation.invalid。 */
     private FieldViolation fieldViolation(FieldError error) {
         if (error.contains(TypeMismatchException.class)) {
             return new FieldViolation(
@@ -552,17 +595,20 @@ public class GlobalExceptionHandler {
         return new FieldViolation(error.getField(), message);
     }
 
+    /** 把 Bean Validation 约束违规转换为字段拒绝原因，字段名取自属性路径，消息直接使用约束默认消息。 */
     private FieldViolation fieldViolation(ConstraintViolation<?> violation) {
         String field = violation.getPropertyPath() == null ? "" : violation.getPropertyPath().toString();
         return new FieldViolation(field, violation.getMessage());
     }
 
+    /** 按当前请求的 Locale 解析 messageKey 对应的消息文本，arguments 按顺序替换占位符。 */
     private String localize(String messageKey, List<Object> arguments) {
         return localizer.localize(
                 MessageText.of(messageKey, arguments.toArray()),
                 LocaleContextHolder.getLocale());
     }
 
+    /** 返回错误码对应的 HTTP 状态：HttpErrorCode 使用自身声明的状态，其他错误码按错误分类映射。 */
     private HttpStatus status(ErrorCode errorCode) {
         if (errorCode instanceof HttpErrorCode httpErrorCode) {
             return httpErrorCode.httpStatus();
@@ -579,6 +625,7 @@ public class GlobalExceptionHandler {
         };
     }
 
+    /** 为 ResponseStatusException 的状态选择固定错误码；未列出的 4xx 使用 BAD_REQUEST，5xx 使用 INTERNAL。 */
     private ErrorCode errorCode(HttpStatus status) {
         return switch (status) {
             case UNAUTHORIZED -> CoreErrorCode.AUTHENTICATION_REQUIRED;
@@ -597,46 +644,84 @@ public class GlobalExceptionHandler {
         };
     }
 
-    /** 判断当前 Handler 或明确的 Accept 约束是否只生成 SSE。 */
-    private boolean expectsEventStream(HttpServletRequest request) {
-        Object producible = request.getAttribute(HandlerMapping.PRODUCIBLE_MEDIA_TYPES_ATTRIBUTE);
-        if (producible instanceof Collection<?> values && !values.isEmpty()) {
-            return onlyEventStream(
-                    values.stream()
-                            .filter(MediaType.class::isInstance)
-                            .map(MediaType.class::cast)
-                            .toList());
+    /**
+     * 判断当前路由和 Accept 头是否都允许返回 JSON 错误体。
+     *
+     * <p>判定表（“路由”指被选中 Handler 声明的 produces，没有声明表示不限制）：
+     *
+     * <pre>
+     * 路由 produces                 Accept                                  结果
+     * 未声明，或含 JSON 兼容类型    缺失、无法解析，或含 q&gt;0 的 JSON 兼容范围  返回 JSON 错误体
+     * 只有图片、文件、事件流等类型  任意                                      只返回状态和响应头
+     * 任意                          只有 JSON 不兼容的范围（如 image/png）    只返回状态和响应头
+     * </pre>
+     */
+    private boolean acceptsJson(HttpServletRequest request) {
+        List<MediaType> producible = producibleMediaTypes(request);
+        if (!producible.isEmpty()
+                && producible.stream().noneMatch(type -> type.isCompatibleWith(MediaType.APPLICATION_JSON))) {
+            return false;
         }
         String accept = request.getHeader(HttpHeaders.ACCEPT);
-        if (accept == null) {
-            return false;
+        if (accept == null || accept.isBlank()) {
+            return true;
         }
         try {
-            return onlyEventStream(MediaType.parseMediaTypes(accept));
+            return MediaType.parseMediaTypes(accept)
+                    .stream()
+                    .anyMatch(
+                            range -> range.getQualityValue() > 0
+                                    && range.isCompatibleWith(MediaType.APPLICATION_JSON));
         } catch (IllegalArgumentException ignored) {
-            return false;
+            // Accept 头格式无法解析时按接受 JSON 处理，继续返回 JSON 错误体。
+            return true;
         }
     }
 
-    /** 判断媒体类型集合是否明确包含事件流且不包含其他具体响应类型。 */
-    private boolean onlyEventStream(List<MediaType> mediaTypes) {
-        boolean eventStream = false;
-        for (MediaType mediaType : mediaTypes) {
-            if (mediaType.getQualityValue() <= 0 || mediaType.isWildcardType()) {
+    /**
+     * 返回被选中 Handler 声明的 produces；没有声明或无法确定时返回空列表。
+     *
+     * <p>Spring MVC 在调用 {@code @ExceptionHandler} 之前会移除请求上的 {@code PRODUCIBLE_MEDIA_TYPES_ATTRIBUTE}，
+     * 因此优先读取该属性（直接调用本类方法或 Spring 未移除时存在），否则读取最佳匹配 Handler 方法上的
+     * {@link RequestMapping#produces()}，方法上没有声明时读取类上的声明，与 Spring 合并映射条件的规则一致。
+     * 以 {@code !} 开头的排除项和无法解析的值被忽略。
+     */
+    private List<MediaType> producibleMediaTypes(HttpServletRequest request) {
+        Object producible = request.getAttribute(HandlerMapping.PRODUCIBLE_MEDIA_TYPES_ATTRIBUTE);
+        if (producible instanceof Collection<?> values && !values.isEmpty()) {
+            return values.stream()
+                    .filter(MediaType.class::isInstance)
+                    .map(MediaType.class::cast)
+                    .toList();
+        }
+        if (!(request.getAttribute(HandlerMapping.BEST_MATCHING_HANDLER_ATTRIBUTE) instanceof HandlerMethod handler)) {
+            return List.of();
+        }
+        RequestMapping methodMapping = AnnotatedElementUtils.findMergedAnnotation(
+                handler.getMethod(),
+                RequestMapping.class);
+        String[] produces = methodMapping == null ? new String[0] : methodMapping.produces();
+        if (produces.length == 0) {
+            RequestMapping typeMapping = AnnotatedElementUtils.findMergedAnnotation(
+                    handler.getBeanType(),
+                    RequestMapping.class);
+            produces = typeMapping == null ? new String[0] : typeMapping.produces();
+        }
+        List<MediaType> result = new ArrayList<>();
+        for (String value : produces) {
+            if (value.startsWith("!")) {
                 continue;
             }
-            if (!MediaType.TEXT_EVENT_STREAM.getType().equals(mediaType.getType())) {
-                return false;
-            }
-            if (MediaType.TEXT_EVENT_STREAM.getSubtype().equals(mediaType.getSubtype())) {
-                eventStream = true;
-            } else if (!mediaType.isWildcardSubtype()) {
-                return false;
+            try {
+                result.add(MediaType.parseMediaType(value));
+            } catch (InvalidMediaTypeException ignored) {
+                // 含占位符等无法在此解析的声明不参与判断，按未声明处理。
             }
         }
-        return eventStream;
+        return result;
     }
 
+    /** 生成日志用的请求行，包含方法、URI 和请求参数名称；参数值不写入日志。 */
     private String requestLine(HttpServletRequest request) {
         String parameters = request.getParameterMap().keySet().toString();
         return request.getMethod() + " " + request.getRequestURI()

@@ -15,7 +15,7 @@
 
 <p align="center">
   <a href="docs/tutorials/local-start.md">教程</a> ·
-  <a href="docs/standards/principles.md">项目规范</a> ·
+  <a href="docs/standards/01_principles.md">项目规范</a> ·
   <a href="docs/reference/index.md">参考</a> ·
   <a href="docs/requirements/index.md">需求文档</a>
 </p>
@@ -40,7 +40,7 @@ Sca4d-J 采用分布式单体架构：一个 App 包含完整业务体系，不�
 
 按[本地启动教程](docs/tutorials/local-start.md)准备环境并运行应用。添加业务功能时，从[开发后端业务接口](docs/tutorials/backend-feature.md)开始。
 
-HTTP 契约、运行配置和 Java API 见[参考](docs/reference/index.md)。修改源码前阅读[项目规范](docs/standards/principles.md)。
+HTTP 契约、运行配置和 Java API 见[参考](docs/reference/index.md)。修改源码前阅读[项目规范](docs/standards/01_principles.md)。
 
 ## 构建文档
 

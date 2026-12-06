@@ -1,6 +1,10 @@
 package com.sca4d.web.realtime.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -11,7 +15,9 @@ import com.sca4d.core.api.authentication.AuthenticationFactorKind;
 import com.sca4d.core.api.authentication.Session;
 import com.sca4d.core.api.authentication.SessionId;
 import com.sca4d.core.api.authentication.SessionLifecycle;
+import com.sca4d.core.api.call.Call;
 import com.sca4d.core.api.connection.ConnectionId;
+import com.sca4d.core.api.connection.ConnectionProtocol;
 import com.sca4d.core.api.event.Event;
 import com.sca4d.core.api.event.EventType;
 import com.sca4d.core.api.id.Id;
@@ -32,11 +38,14 @@ import com.sca4d.core.api.setting.ConfiguredConstants;
 import com.sca4d.core.api.webrealtime.WebRealtimeMessage;
 import com.sca4d.core.api.webrealtime.WebRealtimePublisher;
 import com.sca4d.core.api.webrealtime.WebRealtimeTarget;
+import com.sca4d.core.spring.call.CallHolder;
 import com.sca4d.core.spring.redis.KeyRedisSerializer;
 import com.sca4d.core.spring.redis.RedisBatches;
 import com.sca4d.core.spring.redis.RedisHashTag;
 import com.sca4d.core.spring.redis.RedisPipelineProperties;
 import com.sca4d.core.spring.redis.RedisRateLimiter;
+import com.sca4d.web.realtime.WebRealtimeSubscriptionPolicy;
+import com.sca4d.web.realtime.WebRealtimeSubscriptions;
 import com.sca4d.web.realtime.connection.BrowserWrite;
 import com.sca4d.web.realtime.connection.DefaultWebRealtimePublisher;
 import com.sca4d.web.realtime.connection.LocalConnection;
@@ -46,6 +55,7 @@ import com.sca4d.web.realtime.connection.WebRealtimeMessageCodec;
 import com.sca4d.web.realtime.connection.WebRealtimeMessageHandler;
 import com.sca4d.web.realtime.rabbit.NodeMessageCodec;
 import com.sca4d.web.realtime.rabbit.RabbitNodeRouter;
+import com.sca4d.web.realtime.sse.SseConnections;
 import com.sca4d.web.realtime.stomp.StompConnections;
 import com.sca4d.web.realtime.stomp.StompInboundInterceptor;
 import com.sca4d.web.realtime.stomp.StompRateLimits;
@@ -215,8 +225,8 @@ class WebRealtimeInfrastructureIntegrationTest {
         WebRealtimeInfrastructureNames names = new WebRealtimeInfrastructureNames();
         firstRegistry = new RedisConnectionRegistry(redis, names, PROPERTIES, clock, redisBatches());
         secondRegistry = new RedisConnectionRegistry(redis, names, PROPERTIES, clock, redisBatches());
-        firstLocal = new LocalConnectionRegistry(firstRegistry);
-        secondLocal = new LocalConnectionRegistry(secondRegistry);
+        firstLocal = new LocalConnectionRegistry(firstRegistry, clock);
+        secondLocal = new LocalConnectionRegistry(secondRegistry, clock);
         NodeMessageCodec codec = new NodeMessageCodec(OBJECT_MAPPER);
         firstNode = new RabbitNodeRouter(
                 names,
@@ -247,6 +257,127 @@ class WebRealtimeInfrastructureIntegrationTest {
     }
 
     @Test
+    void registersAuthorizedSseTopicsWithIdentityAndCleansUpOnClose() {
+        Session session = session();
+        WebRealtimeTarget topic = WebRealtimeTarget.topic("invoice:42");
+        WebRealtimeSubscriptions subscriptions = new WebRealtimeSubscriptions(
+                List.of(
+                        subscriptionPolicy("BILLING/INVOICE", "42", topic),
+                        subscriptionPolicy("BILLING/ACCOUNT", "999", WebRealtimeTarget.account(999L))));
+        CallHolder.set(mock(Call.class));
+        try (SseConnections sse = new SseConnections(
+                firstRegistry,
+                firstLocal,
+                firstNode,
+                subscriptions,
+                PROPERTIES)) {
+            assertThatThrownBy(() -> sse.connect(session, List.of("BILLING/ACCOUNT:999")))
+                    .isInstanceOf(IllegalStateException.class);
+            sse.connect(session, List.of("BILLING/INVOICE:42"));
+            List<ConnectionId> connections = secondRegistry.resolve(topic).get(firstNode.nodeId());
+            assertThat(connections).hasSize(1);
+            assertThat(firstRegistry.resolve(WebRealtimeTarget.session(session.id())).get(firstNode.nodeId()))
+                    .containsExactlyElementsOf(connections);
+            assertThat(firstRegistry.renew(connections.getFirst())).isTrue();
+            assertThat(secondRegistry.resolve(topic).get(firstNode.nodeId())).containsExactlyElementsOf(connections);
+        } finally {
+            CallHolder.clear();
+        }
+        assertThat(secondRegistry.resolve(topic)).isEmpty();
+        assertThat(firstRegistry.resolve(WebRealtimeTarget.session(session.id()))).isEmpty();
+    }
+
+    @Test
+    void cleansUpSseTargetsWhenRegistrationFailsAfterWritingIndexes() {
+        Session session = session();
+        WebRealtimeTarget topic = WebRealtimeTarget.topic("invoice:42");
+        RedisConnectionRegistry failingRegistry = mock(RedisConnectionRegistry.class);
+        doAnswer(invocation -> {
+            firstRegistry.register(
+                    invocation.getArgument(0),
+                    invocation.getArgument(1),
+                    invocation.getArgument(2),
+                    invocation.getArgument(3));
+            throw new IllegalStateException("模拟登记后响应失败");
+        }).when(failingRegistry)
+                .register(any(ConnectionId.class), any(String.class), any(Session.class), any(Set.class));
+        WebRealtimeSubscriptions subscriptions = new WebRealtimeSubscriptions(
+                List.of(subscriptionPolicy("BILLING/INVOICE", "42", topic)));
+        CallHolder.set(mock(Call.class));
+        try (SseConnections sse = new SseConnections(
+                failingRegistry,
+                firstLocal,
+                firstNode,
+                subscriptions,
+                PROPERTIES)) {
+            assertThatThrownBy(() -> sse.connect(session, List.of("BILLING/INVOICE:42")))
+                    .isInstanceOf(IllegalStateException.class);
+            assertThat(secondRegistry.resolve(topic)).isEmpty();
+            assertThat(firstRegistry.resolve(WebRealtimeTarget.session(session.id()))).isEmpty();
+        } finally {
+            CallHolder.clear();
+        }
+    }
+
+    /**
+     * 创建只负责一个编码的订阅策略，授权 id 与 {@code expectedId} 相同的订阅并返回指定目标。
+     */
+    private static WebRealtimeSubscriptionPolicy subscriptionPolicy(
+            String code,
+            String expectedId,
+            WebRealtimeTarget target) {
+        WebRealtimeSubscriptionPolicy policy = mock(WebRealtimeSubscriptionPolicy.class);
+        when(policy.code()).thenReturn(TreeCode.ofSlash(code));
+        when(policy.authorize(any(Call.class), eq(expectedId))).thenReturn(target);
+        return policy;
+    }
+
+    @Test
+    @DisplayName("权限变化、Session 终止和显式撤销同步删除索引，并通知两个节点关闭连接")
+    void revokeDeletesIndexesImmediatelyAndClosesConnectionsOnBothNodes() throws InterruptedException {
+        Session session = session();
+        WebRealtimeTarget topic = WebRealtimeTarget.topic("invoice:42");
+        DefaultWebRealtimePublisher publisher = new DefaultWebRealtimePublisher(
+                mock(MessageBus.class),
+                firstRegistry,
+                firstNode,
+                PROPERTIES,
+                clock);
+
+        for (Runnable revocation : List.<Runnable>of(
+                () -> publisher.permissionsChanged(List.of(31L)),
+                () -> publisher.terminated(session.id()),
+                () -> publisher.invalidated(session.account().accountId()),
+                () -> publisher.revoke(topic))) {
+            TestConnection first = new TestConnection("revoked-1");
+            TestConnection second = new TestConnection("revoked-2");
+            firstLocal.add(first);
+            secondLocal.add(second);
+            firstRegistry.register(first.id(), firstNode.nodeId(), session, Set.of(topic));
+            secondRegistry.register(second.id(), secondNode.nodeId(), session, Set.of(topic));
+
+            revocation.run();
+
+            // 索引在方法返回时已经删除，后续发布查不到这些连接，连接也无法续约。
+            assertThat(firstRegistry.resolve(WebRealtimeTarget.account(session.account().accountId()))).isEmpty();
+            assertThat(firstRegistry.resolve(WebRealtimeTarget.principal(31L))).isEmpty();
+            assertThat(firstRegistry.resolve(topic)).isEmpty();
+            assertThat(firstRegistry.renew(first.id())).isFalse();
+            assertThat(secondRegistry.renew(second.id())).isFalse();
+
+            // 关闭通知经节点路由送达两个节点，写出后关闭连接。
+            for (TestConnection connection : List.of(first, second)) {
+                BrowserWrite closing = connection.received();
+                assertThat(closing).isNotNull();
+                assertThat(closing.closeAfter()).isTrue();
+                assertThat(closing.envelope().getEventCode()).isEqualTo("AUTHENTICATION/SESSION/CHANGED");
+            }
+            firstLocal.remove(first.id());
+            secondLocal.remove(second.id());
+        }
+    }
+
+    @Test
     @DisplayName("Routes Account Topic And Subject Targets Across Two Nodes")
     void routesAccountTopicAndSubjectTargetsAcrossTwoNodes() throws InterruptedException {
         Session session = session();
@@ -255,7 +386,8 @@ class WebRealtimeInfrastructureIntegrationTest {
         firstLocal.add(firstConnection);
         secondLocal.add(secondConnection);
         firstRegistry.register(firstConnection.id(), firstNode.nodeId(), session);
-        secondRegistry.register(secondConnection.id(), secondNode.nodeId(), session);
+        WebRealtimeTarget fixedTopic = WebRealtimeTarget.topic("invoice:43");
+        secondRegistry.register(secondConnection.id(), secondNode.nodeId(), session, Set.of(fixedTopic));
 
         WebRealtimeMessageHandler handler = new WebRealtimeMessageHandler(
                 firstRegistry,
@@ -276,7 +408,12 @@ class WebRealtimeInfrastructureIntegrationTest {
                             1));
             return new DispatchReceipt(Id.of(1L), DispatchReceipt.Status.BROKER_ACCEPTED);
         };
-        WebRealtimePublisher publisher = new DefaultWebRealtimePublisher(messages, PROPERTIES, clock);
+        WebRealtimePublisher publisher = new DefaultWebRealtimePublisher(
+                messages,
+                firstRegistry,
+                firstNode,
+                PROPERTIES,
+                clock);
         ObjectNode payload = OBJECT_MAPPER.createObjectNode().put("invoiceId", 42);
         Event<ObjectNode> event = new Event<>(
                 new EventType<>("INVOICE/CHANGED", 1, ObjectNode.class),
@@ -294,6 +431,10 @@ class WebRealtimeInfrastructureIntegrationTest {
         assertThat(crossNode.envelope().getEventCode()).isEqualTo("INVOICE/CHANGED");
         assertThat(crossNode.envelope().getProtocolVersion()).isEqualTo(1);
         assertThat(crossNode.envelope().getPayload().path("invoiceId").intValue()).isEqualTo(42);
+
+        publisher.publish(fixedTopic, event, DispatchPolicy.immediate());
+        assertThat(secondConnection.received()).isNotNull();
+        assertThat(firstConnection.received(300)).isNull();
 
         WebRealtimeTarget topic = WebRealtimeTarget.topic("invoice:42");
         assertThat(secondRegistry.subscribe(secondConnection.id(), "invoice", topic)).isTrue();
@@ -460,7 +601,7 @@ class WebRealtimeInfrastructureIntegrationTest {
         StompInboundInterceptor inbound = new StompInboundInterceptor(
                 new StompRateLimits(new RedisRateLimiter(rateLimitBuckets)),
                 firstRegistry,
-                List.of(),
+                new WebRealtimeSubscriptions(List.of()),
                 clock);
         Session session = session();
         MessageChannel channel = mock(MessageChannel.class);
@@ -621,7 +762,7 @@ class WebRealtimeInfrastructureIntegrationTest {
     private static Session session() {
         Instant issuedAt = Instant.parse("2026-07-28T00:00:00Z");
         Subject subject = new Subject(11, SubjectType.HUMAN);
-        Account account = new Account(21, subject.subjectId(), new RealmKey("test"));
+        Account account = new Account(21, subject.subjectId(), new RealmKey("TEST"));
         Principal principal = () -> 31;
         return new Session(
                 new SessionId("session-1"),
@@ -656,6 +797,16 @@ class WebRealtimeInfrastructureIntegrationTest {
         @Override
         public @NotNull ConnectionId id() {
             return id;
+        }
+
+        @Override
+        public @NotNull ConnectionProtocol protocol() {
+            return new ConnectionProtocol("web-realtime/test");
+        }
+
+        @Override
+        public @NotNull Instant sessionExpiresAt() {
+            return Instant.MAX;
         }
 
         @Override

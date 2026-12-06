@@ -127,7 +127,7 @@ public class Id extends Number implements Comparable<Id> {
     @Override
     @Contract(value = "null -> false", pure = true)
     public boolean equals(@Nullable Object other) {
-        return this == other || other != null && getClass() == other.getClass() && value == ((Id) other).value;
+        return this == other || (other != null && getClass() == other.getClass() && value == ((Id) other).value);
     }
 
     @Override

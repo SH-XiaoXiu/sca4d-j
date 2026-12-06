@@ -146,9 +146,16 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">使用 Bearer Token 建立 SSE 连接。</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull com.sca4d.web.realtime.ticket.WebRealtimeTicket</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#ticket(com.sca4d.core.api.authentication.Session)" class="member-name-link">ticket</a><wbr>(@NotNull com.sca4d.core.api.authentication.Session&nbsp;session)</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull org.springframework.web.servlet.mvc.method.annotation.SseEmitter</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#connectSubscriptions(com.sca4d.core.api.authentication.Session,java.util.List,jakarta.servlet.http.HttpServletResponse)" class="member-name-link">connectSubscriptions</a><wbr>(@NotNull com.sca4d.core.api.authentication.Session&nbsp;session,
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;subscriptions,
+ @NotNull jakarta.servlet.http.HttpServletResponse&nbsp;response)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">建立固定订阅集合的 SSE 连接；每个订阅必须先通过当前调用授权，任一订阅失败时不建立连接。</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull com.sca4d.web.realtime.ticket.WebRealtimeTicket</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#ticket(com.sca4d.core.api.authentication.Session)" class="member-name-link">ticket</a><wbr>(@NotNull com.sca4d.core.api.authentication.Session&nbsp;session)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">为当前在线 Session 签发只能在示例 App WebSocket 入口消费一次的短期票据。</div>
 </div>
 </div>
@@ -210,6 +217,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="connect(com.sca4d.core.api.authentication.Session,jakarta.servlet.http.HttpServletResponse)">
 <h3>connect</h3>
 <div class="member-signature"><span class="annotations">@GetMapping(value="/events",
+            params="!subscriptions",
             produces="text/event-stream")
 @NotNull
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">@NotNull org.springframework.web.servlet.mvc.method.annotation.SseEmitter</span>&nbsp;<span class="element-name">connect</span><wbr><span class="parameters">(@NotNull
@@ -223,6 +231,30 @@ loadScripts(document, 'script');</script>
 <dd><code>response</code> - 用于禁止缓存和反向代理缓冲的 HTTP 响应</dd>
 <dt>Returns:</dt>
 <dd>当前 Session 的 SSE 连接</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="connectSubscriptions(com.sca4d.core.api.authentication.Session,java.util.List,jakarta.servlet.http.HttpServletResponse)">
+<h3>connectSubscriptions</h3>
+<div class="member-signature"><span class="annotations">@GetMapping(value="/events",
+            params="subscriptions",
+            produces="text/event-stream")
+@NotNull
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type">@NotNull org.springframework.web.servlet.mvc.method.annotation.SseEmitter</span>&nbsp;<span class="element-name">connectSubscriptions</span><wbr><span class="parameters">(@NotNull
+ @NotNull com.sca4d.core.api.authentication.Session&nbsp;session,
+ @RequestParam("subscriptions") @NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;subscriptions,
+ @NotNull
+ @NotNull jakarta.servlet.http.HttpServletResponse&nbsp;response)</span></div>
+<div class="block">建立固定订阅集合的 SSE 连接；每个订阅必须先通过当前调用授权，任一订阅失败时不建立连接。</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>session</code> - 由在线 Session Token 恢复的当前 Session</dd>
+<dd><code>subscriptions</code> - 订阅，写成 <code>IOT/DEVICE:&lt;deviceId&gt;</code>，重复参数或逗号分隔均可</dd>
+<dd><code>response</code> - 用于禁止缓存和反向代理缓冲的 HTTP 响应</dd>
+<dt>Returns:</dt>
+<dd>当前 Session 加上已授权订阅的 SSE 连接</dd>
 </dl>
 </section>
 </li>

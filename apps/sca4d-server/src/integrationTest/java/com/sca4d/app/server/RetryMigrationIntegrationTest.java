@@ -64,6 +64,7 @@ class RetryMigrationIntegrationTest {
                 Timestamp.from(lease));
 
         Flyway upgraded = Flyway.configure().dataSource(source).locations("classpath:db/migration").target("2").load();
+
         // 同名索引使迁移在若干 ALTER 后失败，以检验 PostgreSQL 的事务回滚。
         jdbc.execute("CREATE INDEX uk_messaging_outbox_message ON messaging_outbox (message_code)");
         assertThatThrownBy(upgraded::migrate).isInstanceOf(FlywayException.class);

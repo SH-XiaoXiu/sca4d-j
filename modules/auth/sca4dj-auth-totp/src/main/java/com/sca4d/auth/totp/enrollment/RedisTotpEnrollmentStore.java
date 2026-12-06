@@ -5,7 +5,7 @@ import static java.lang.Boolean.TRUE;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sca4d.auth.totp.TotpErrorCode;
-import com.sca4d.core.api.error.BusinessException;
+import com.sca4d.core.api.error.exception.BusinessException;
 import com.sca4d.core.api.name.Key;
 import com.sca4d.core.api.name.code.TreeCode;
 import org.jetbrains.annotations.NotNull;
@@ -85,6 +85,7 @@ public class RedisTotpEnrollmentStore {
 
     void consume(TotpEnrollmentState state) {
         TotpEnrollmentState consumedState = state.consume();
+
         // Lua 在 Redis 内原子比较状态版本与 PENDING 状态，并保留原 TTL 写入 CONSUMED 状态。
         // 并发激活或替换只有一个调用能成功，失败方得到统一的 enrollment 不可用结果。
         Long consumed = redis.execute(
@@ -146,7 +147,10 @@ public class RedisTotpEnrollmentStore {
 
     private static DefaultRedisScript<Long> consumeScript() {
         DefaultRedisScript<Long> script = new DefaultRedisScript<>();
-        script.setLocation(new ClassPathResource("redis/authentication/totp-enrollment/consume.lua"));
+        script.setLocation(
+                new ClassPathResource(
+                        "redis/authentication/totp-enrollment/consume.lua",
+                        RedisTotpEnrollmentStore.class.getClassLoader()));
         script.setResultType(Long.class);
         return script;
     }

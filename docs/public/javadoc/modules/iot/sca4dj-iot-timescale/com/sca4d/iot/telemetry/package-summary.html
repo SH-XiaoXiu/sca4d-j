@@ -80,13 +80,21 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">通过 TimescaleDB 两张历史表实现 Device 历史查询契约。</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="TimescaleEventConsumer.html" title="class in com.sca4d.iot.telemetry">TimescaleEventConsumer</a></div>
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="TimescaleDownlinkAcknowledgementConsumer.html" title="class in com.sca4d.iot.telemetry">TimescaleDownlinkAcknowledgementConsumer</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
-<div class="block">消费物模型和 IoT 状态机事件，并按发生时间与 Id 幂等写入 TimescaleDB。</div>
+<div class="block">消费下行 ACK 事件，并以 `$downlink.ack` 事件的存储格式幂等写入 TimescaleDB。</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="TimescaleRetentionTask.html" title="class in com.sca4d.iot.telemetry">TimescaleRetentionTask</a></div>
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="TimescaleEventConsumer.html" title="class in com.sca4d.iot.telemetry">TimescaleEventConsumer</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="block">消费 Device 事件和 IoT 状态机事件，并按发生时间与 Id 幂等写入 TimescaleDB。</div>
+</div>
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="TimescaleRetentionTask.html" title="class in com.sca4d.iot.telemetry">TimescaleRetentionTask</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">使用 `drop_chunks` 清理 TimescaleDB Telemetry 和事件历史。</div>
+</div>
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="TimescaleScheduleExecutionConsumer.html" title="class in com.sca4d.iot.telemetry">TimescaleScheduleExecutionConsumer</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="block">消费定时执行事件，并以 `$schedule.execution` 事件的存储格式幂等写入 TimescaleDB。</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="TimescaleTelemetryConsumer.html" title="class in com.sca4d.iot.telemetry">TimescaleTelemetryConsumer</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">

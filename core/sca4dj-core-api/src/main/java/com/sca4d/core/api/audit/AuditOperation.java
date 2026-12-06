@@ -75,7 +75,7 @@ public class AuditOperation implements Resource {
 
     @Override
     public boolean equals(Object other) {
-        return this == other || other instanceof AuditOperation operation && code.equals(operation.code);
+        return this == other || (other instanceof AuditOperation operation && code.equals(operation.code));
     }
 
     @Override

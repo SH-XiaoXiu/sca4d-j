@@ -40,6 +40,6 @@ public class DisplayNameValidator implements ConstraintValidator<DisplayName, St
     public boolean isValid(@Nullable String value, @Nullable ConstraintValidatorContext context) {
         return value == null
                 || value.isBlank()
-                || value.length() <= max && value.matches(DISPLAY_NAME);
+                || (value.length() <= max && value.matches(DISPLAY_NAME));
     }
 }

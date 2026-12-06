@@ -43,8 +43,9 @@ public class StorageObject {
 
     private static @NotNull String required(@NotNull String value, int maxLength, @NotNull String name) {
         String checked = Objects.requireNonNull(value, name + "不能为空").trim();
-        if (checked.isEmpty() || checked.length() > maxLength)
+        if (checked.isEmpty() || checked.length() > maxLength) {
             throw new IllegalArgumentException(name + "长度必须在 1 到 " + maxLength + " 之间");
+        }
         return checked;
     }
 }

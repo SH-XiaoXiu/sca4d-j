@@ -1,11 +1,19 @@
 package com.sca4d.iot.message;
 
-import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
+import static org.mockito.Mockito.when;
 
 import com.sca4d.core.api.concurrent.DistributedLock;
 import com.sca4d.core.api.concurrent.LockKey;
 import com.sca4d.core.api.id.Id;
 import com.sca4d.core.api.messaging.IncomingMessage;
+import com.sca4d.core.api.messaging.MessageBus;
 import com.sca4d.core.api.messaging.MessageCodec;
 import com.sca4d.core.api.name.Name;
 import com.sca4d.iot.api.message.DeviceDispatchDecision;
@@ -77,6 +85,11 @@ class DeviceDispatchAdmissionTest {
                 scheduler,
                 Clock.fixed(NOW, ZoneOffset.UTC),
                 changes,
+                new DownlinkCompletion(
+                        repository,
+                        mock(MessageBus.class),
+                        mock(DeviceDeliveryScheduler.class),
+                        () -> (value, attempt, now) -> DeviceDispatchDecision.allow()),
                 lock,
                 new TransactionTemplate(mock(PlatformTransactionManager.class)),
                 mock(MessageCodec.class),

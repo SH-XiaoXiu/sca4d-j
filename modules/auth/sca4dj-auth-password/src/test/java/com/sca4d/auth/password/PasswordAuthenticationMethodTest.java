@@ -14,7 +14,7 @@ import com.sca4d.core.api.authentication.AuthenticationFactorKind;
 import com.sca4d.core.api.authentication.SessionControl;
 import com.sca4d.core.api.authentication.VerifiedAuthentication;
 import com.sca4d.core.api.concurrent.Version;
-import com.sca4d.core.api.error.BusinessException;
+import com.sca4d.core.api.error.exception.BusinessException;
 import com.sca4d.core.api.identity.Account;
 import com.sca4d.core.api.identity.AccountDirectory;
 import com.sca4d.core.api.identity.AccountIdentifierType;
@@ -30,14 +30,15 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+/** 验证 Password 认证方法的账号发现、凭据版本校验、状态变更和禁止恢复停用凭据的行为。 */
 class PasswordAuthenticationMethodTest {
 
     private static final Account ACCOUNT = new Account(
             20,
             10,
-            new RealmKey("platform"));
+            new RealmKey("PLATFORM"));
 
-    private static final RealmKey ACCOUNT_REALM = new RealmKey("platform");
+    private static final RealmKey ACCOUNT_REALM = new RealmKey("PLATFORM");
 
     private static final Instant NOW = Instant.parse("2026-07-26T00:00:00Z");
 

@@ -46,7 +46,7 @@ class CallTest {
         Call parent = new Call("parent", STARTED_AT);
         parent.authenticate(session(identity, Set.of()));
         parent.selectPrincipal(identity.principal);
-        Permission read = new Permission(new Operation(TreeCode.of("TEST/READ")), Action.INVOKE);
+        Permission read = new Permission(new Operation("TEST:READ"), Action.INVOKE);
         parent.recordPermissionDecision(read, PermissionDecision.allow());
         DataKey<String> task = DataKey.of("task", String.class);
         Call child = parent.fork("child", STARTED_AT, DataValues.builder().put(task, "work").build(), read.resource());
@@ -128,10 +128,11 @@ class CallTest {
     @Test
     @DisplayName("Binds A Runtime Principal Only After Compact Session Validation")
     @SuppressWarnings("ExtractMethodRecommender")
+
     // Session 准备、选择和拒绝结果共同表达一个公开行为。
     void bindsARuntimePrincipalOnlyAfterCompactSessionValidation() {
         Subject subject = new Subject(10, SubjectType.HUMAN);
-        Account account = new Account(20, subject.subjectId(), new RealmKey("test"));
+        Account account = new Account(20, subject.subjectId(), new RealmKey("TEST"));
         Session session = new Session(
                 new SessionId("session-compact"),
                 subject,
@@ -237,7 +238,7 @@ class CallTest {
 
         private Identity(long subjectId, long accountId, long principalId) {
             this.subject = new Subject(subjectId, SubjectType.HUMAN);
-            this.account = new Account(accountId, subjectId, new RealmKey("test"));
+            this.account = new Account(accountId, subjectId, new RealmKey("TEST"));
             this.principal = new TestPrincipal(principalId);
         }
     }

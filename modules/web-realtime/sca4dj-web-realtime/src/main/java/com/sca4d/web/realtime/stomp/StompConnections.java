@@ -2,6 +2,7 @@ package com.sca4d.web.realtime.stomp;
 
 import com.sca4d.core.api.authentication.Session;
 import com.sca4d.core.api.connection.ConnectionId;
+import com.sca4d.core.api.connection.ConnectionProtocol;
 import com.sca4d.web.realtime.connection.BrowserWrite;
 import com.sca4d.web.realtime.connection.LocalConnection;
 import com.sca4d.web.realtime.connection.LocalConnectionRegistry;
@@ -19,6 +20,7 @@ import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.web.socket.messaging.SessionConnectedEvent;
 import org.springframework.web.socket.messaging.SessionDisconnectEvent;
 
+import java.time.Instant;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
@@ -34,6 +36,8 @@ public class StompConnections {
 
     private static final Logger LOG = LoggerFactory.getLogger(StompConnections.class);
 
+    private static final ConnectionProtocol PROTOCOL = new ConnectionProtocol("web-realtime/stomp");
+
     private final @NotNull LocalConnectionRegistry local;
 
     private final @NotNull RedisConnectionRegistry shared;
@@ -46,6 +50,7 @@ public class StompConnections {
 
     private final Map<String, StompConnection> connections = new ConcurrentHashMap<>();
 
+    /** 创建 Spring STOMP 生命周期与 Web Realtime 本机、共享连接索引之间的桥接。 */
     public StompConnections(
             @NotNull RedisConnectionRegistry shared,
             @NotNull LocalConnectionRegistry local,
@@ -65,6 +70,7 @@ public class StompConnections {
         // 只接受由一次性票据握手创建且包含可写 Session 属性的 Spring STOMP 连接。
         SimpMessageHeaderAccessor headers = SimpMessageHeaderAccessor.wrap(event.getMessage());
         String simpSessionId = headers.getSessionId();
+
         // 延迟到达的 CONNECTED 不能让已断开的 WebSocket 重新登记本机和 Redis 连接。
         Map<String, Object> attributes = simpSessionId == null ? null : sockets.attributes(simpSessionId);
         Object sessionValue = attributes == null
@@ -80,7 +86,7 @@ public class StompConnections {
             return;
         }
         ConnectionId connectionId = new ConnectionId(UUID.randomUUID().toString());
-        StompConnection connection = new StompConnection(connectionId, simpSessionId);
+        StompConnection connection = new StompConnection(connectionId, simpSessionId, session.expiresAt());
         if (connections.putIfAbsent(simpSessionId, connection) != null) {
             sockets.close(simpSessionId);
             return;
@@ -139,14 +145,30 @@ public class StompConnections {
 
         private final @NotNull ConnectionId id;
 
+        private final @NotNull Instant sessionExpiresAt;
+
         private final @NotNull String simpSessionId;
 
         /** 创建已被 Spring 确认的 STOMP 连接。 */
         private StompConnection(
                 @NotNull ConnectionId id,
-                @NotNull String simpSessionId) {
+                @NotNull String simpSessionId,
+                @NotNull Instant sessionExpiresAt) {
             this.id = id;
             this.simpSessionId = simpSessionId;
+            this.sessionExpiresAt = sessionExpiresAt;
+        }
+
+        /** @return STOMP 协议编码 */
+        @Override
+        public @NotNull ConnectionProtocol protocol() {
+            return PROTOCOL;
+        }
+
+        /** @return 握手时 Session 的过期时间 */
+        @Override
+        public @NotNull Instant sessionExpiresAt() {
+            return sessionExpiresAt;
         }
 
         /** @return 部署范围内唯一的 Web Realtime ConnectionId */

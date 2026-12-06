@@ -80,7 +80,7 @@ public final class SettingOwner {
 
     @Override
     public boolean equals(Object other) {
-        return this == other || other instanceof SettingOwner owner && type.equals(owner.type) && id.equals(owner.id);
+        return this == other || (other instanceof SettingOwner owner && type.equals(owner.type) && id.equals(owner.id));
     }
 
     @Override

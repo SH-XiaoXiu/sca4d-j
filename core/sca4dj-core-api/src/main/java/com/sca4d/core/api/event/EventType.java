@@ -66,10 +66,10 @@ public class EventType<T> {
     @Contract(value = "null -> false", pure = true)
     public boolean equals(@Nullable Object other) {
         return this == other
-                || other instanceof EventType<?> that
+                || (other instanceof EventType<?> that
                         && protocolVersion == that.protocolVersion
                         && code.equals(that.code)
-                        && payloadType.equals(that.payloadType);
+                        && payloadType.equals(that.payloadType));
     }
 
     /** @return 事件编码、协议版本和 payload 类型共同计算的哈希值 */

@@ -40,7 +40,7 @@ public class SessionTerminationReason {
 
     @Override
     public boolean equals(Object other) {
-        return other == this || other instanceof SessionTerminationReason reason && code.equals(reason.code);
+        return other == this || (other instanceof SessionTerminationReason reason && code.equals(reason.code));
     }
 
     @Override

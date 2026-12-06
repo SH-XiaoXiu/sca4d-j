@@ -13,8 +13,8 @@ import com.sca4d.core.api.id.IdGenerator;
 import com.sca4d.core.api.identity.AccountIdentifierType;
 import com.sca4d.core.api.identity.RealmKey;
 import com.sca4d.core.api.name.code.TreeCode;
-import com.sca4d.core.api.persistence.AffectedRowsMismatchException;
 import com.sca4d.core.api.persistence.Patch;
+import com.sca4d.core.api.persistence.exception.AffectedRowsMismatchException;
 import com.sca4d.core.spring.persistence.batch.SqlBatchProperties;
 import com.sca4d.core.spring.persistence.batch.SqlBatches;
 import com.sca4d.iam.base.PlatformPrincipal;
@@ -25,6 +25,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+/** 验证身份服务在访问 Repository 前拒绝非法输入，并保持 Principal 批量删除、恢复和条件查询的类型与顺序约束。 */
 class IdentityServiceTest {
     private static final AccountIdentifierType EMAIL = new AccountIdentifierType("EMAIL");
 
@@ -148,7 +149,7 @@ class IdentityServiceTest {
                 () -> Id.of(1L),
                 new PrincipalTypes(List.of(platformPrincipalCodec())),
                 List.of());
-        RealmKey realm = new RealmKey("platform");
+        RealmKey realm = new RealmKey("PLATFORM");
         PrincipalType principalType = new PrincipalType("platform");
         when(
                 mapper.selectPrincipalIds(
@@ -187,7 +188,7 @@ class IdentityServiceTest {
                 new PrincipalTypes(List.of()),
                 List.of(normalizer));
 
-        assertThatThrownBy(() -> identities.resolveAccount(new RealmKey("customer"), EMAIL, "mail@example.com"))
+        assertThatThrownBy(() -> identities.resolveAccount(new RealmKey("CUSTOMER"), EMAIL, "mail@example.com"))
                 .isInstanceOf(failureType);
         verifyNoInteractions(mapper);
     }

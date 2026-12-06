@@ -64,8 +64,8 @@ public class IdempotencyKey {
     @Override
     public boolean equals(Object other) {
         return this == other
-                || other instanceof IdempotencyKey idempotencyKey
-                        && value.equals(idempotencyKey.value);
+                || (other instanceof IdempotencyKey idempotencyKey
+                        && value.equals(idempotencyKey.value));
     }
 
     @Override

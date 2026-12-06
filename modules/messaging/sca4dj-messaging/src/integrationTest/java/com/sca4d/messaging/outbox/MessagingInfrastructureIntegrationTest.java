@@ -1,6 +1,7 @@
 package com.sca4d.messaging.outbox;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.awaitility.Awaitility.await;
 
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -195,14 +196,16 @@ class MessagingInfrastructureIntegrationTest {
                 : HandlingDecision.acknowledge();
         copy = new TestHandler("TEST/COPY", RetryRule.once());
         for (Declarable declaration : topology.declarables(List.of(primary, copy), List.of()).getDeclarables()) {
-            if (declaration instanceof Exchange exchange)
+            if (declaration instanceof Exchange exchange) {
                 admin.declareExchange(exchange);
+            }
             if (declaration instanceof Queue queue) {
                 admin.declareQueue(queue);
                 admin.purgeQueue(queue.getName());
             }
-            if (declaration instanceof Binding binding)
+            if (declaration instanceof Binding binding) {
                 admin.declareBinding(binding);
+            }
         }
         MessagingProperties properties = new MessagingProperties();
         codec = new RabbitMessageEnvelopeCodec(mapper, List.of());
@@ -213,6 +216,10 @@ class MessagingInfrastructureIntegrationTest {
     }
 
     private void startConsumers() {
+        startConsumers(List.of(primary, copy));
+    }
+
+    private void startConsumers(List<TestHandler> handlers) {
         consumers = new RabbitHandlerContainers(
                 connection,
                 topology,
@@ -222,17 +229,19 @@ class MessagingInfrastructureIntegrationTest {
                 manager,
                 clock,
                 retryRules,
-                List.of(primary, copy),
+                handlers,
                 List.of());
         consumers.start();
     }
 
     @AfterEach
     void close() {
-        if (consumers != null)
+        if (consumers != null) {
             consumers.stop();
-        if (connection != null)
+        }
+        if (connection != null) {
             connection.destroy();
+        }
     }
 
     @Test
@@ -266,6 +275,10 @@ class MessagingInfrastructureIntegrationTest {
     @Test
     @DisplayName("交接提交后 ACK 连接中断，原消息重投不重复登记或执行已知旧尝试")
     void survivesAckFailureAfterCommit() {
+        // 只启动 primary，保证第一次提交是它的 Handler 事务，故障落在随后的重试交接事务上。
+        consumers.stop();
+        startConsumers(List.of(primary));
+        manager.skippedCommits.set(1);
         manager.afterCommit.set(connection::resetConnection);
         Id messageId = bus.dispatch(event(), DispatchPolicy.immediate()).messageId();
         await().atMost(Duration.ofSeconds(15)).untilAsserted(() -> {
@@ -282,6 +295,10 @@ class MessagingInfrastructureIntegrationTest {
     @Test
     @DisplayName("交接事务失败时保留 Broker 消息并最终恢复登记")
     void retainsOriginalMessageWhenCommitFails() {
+        // 只启动 primary，保证第一次提交是它的 Handler 事务，故障落在随后的重试交接事务上。
+        consumers.stop();
+        startConsumers(List.of(primary));
+        manager.skippedCommits.set(1);
         manager.beforeCommit.set(() -> {
             throw new TransactionSystemException("injected commit failure");
         });
@@ -328,6 +345,22 @@ class MessagingInfrastructureIntegrationTest {
                 .isEmpty();
         assertThat(jdbc.queryForObject("SELECT attempt_count FROM messaging_outbox", Long.class)).isEqualTo(2);
         admin.deleteQueue(target);
+    }
+
+    @Test
+    @DisplayName("Event 没有订阅者视为发布成功，Outbox 记录正常变为 SENT")
+    void eventWithoutSubscriberIsPublished() {
+        Event<String> unsubscribed = new Event<>(
+                new EventType<>("TEST/UNSUBSCRIBED/EVENT", 1, String.class),
+                null,
+                NOW,
+                "payload");
+        assertThatCode(() -> bus.dispatch(unsubscribed, DispatchPolicy.immediate())).doesNotThrowAnyException();
+
+        transactions.executeWithoutResult(status -> bus.dispatch(unsubscribed, DispatchPolicy.outbox()));
+        dispatcher.dispatch();
+
+        assertThat(jdbc.queryForObject("SELECT status FROM messaging_outbox", String.class)).isEqualTo("SENT");
     }
 
     @Test
@@ -404,6 +437,27 @@ class MessagingInfrastructureIntegrationTest {
         assertThat(retryRows()).isEqualTo(1);
     }
 
+    @Test
+    @DisplayName("Handler 在容器事务内登记 Outbox 消息，正常返回后提交，抛出异常时回滚")
+    void runsHandlerInsideTransaction() {
+        EventType<String> derived = new EventType<>("TEST/HANDLER/DERIVED", 1, String.class);
+        Event<String> derivedEvent = new Event<>(derived, null, NOW, "derived");
+        primary.action = incoming -> {
+            bus.dispatch(derivedEvent, DispatchPolicy.outbox());
+            return HandlingDecision.acknowledge();
+        };
+        bus.dispatch(event(), DispatchPolicy.immediate());
+        await().atMost(Duration.ofSeconds(10)).untilAsserted(() -> assertThat(derivedRows(derived)).isEqualTo(1));
+
+        primary.action = incoming -> {
+            bus.dispatch(derivedEvent, DispatchPolicy.outbox());
+            throw new IllegalStateException("injected handler failure");
+        };
+        bus.dispatch(event(), DispatchPolicy.immediate());
+        await().atMost(Duration.ofSeconds(10)).untilAsserted(() -> assertThat(retryRows()).isEqualTo(1));
+        assertThat(derivedRows(derived)).isEqualTo(1);
+    }
+
     /** 无限消费规则按序列等待，末项持续复用，成功后停止登记。 */
     @Test
     void repeatsLastSequenceIntervalUntilSuccessfulConsumption() {
@@ -461,6 +515,14 @@ class MessagingInfrastructureIntegrationTest {
                         Integer.class));
     }
 
+    private int derivedRows(EventType<String> type) {
+        return Objects.requireNonNull(
+                jdbc.queryForObject(
+                        "SELECT count(*) FROM messaging_outbox WHERE message_code = ? AND target_handler_code IS NULL",
+                        Integer.class,
+                        type.code().format(NameFormat.COLON)));
+    }
+
     private Instant nextAt(long attempt) {
         return Objects
                 .requireNonNull(
@@ -475,11 +537,13 @@ class MessagingInfrastructureIntegrationTest {
         return topology.handlerQueueName(handler.code()).format(NameFormat.COLON);
     }
 
-    /** 在真实提交前后注入一次故障，验证跨数据库与 Broker 的交接边界。 */
+    /** 在真实事务提交前后注入一次故障，验证数据库中的 Outbox 记录与 RabbitMQ 发布结果保持一致。 */
     private static class FaultTransactions extends DataSourceTransactionManager {
         private final AtomicReference<Runnable> beforeCommit = new AtomicReference<>();
 
         private final AtomicReference<Runnable> afterCommit = new AtomicReference<>();
+
+        private final AtomicInteger skippedCommits = new AtomicInteger();
 
         private FaultTransactions(DataSource source) {
             super(source);
@@ -487,13 +551,19 @@ class MessagingInfrastructureIntegrationTest {
 
         @Override
         protected void doCommit(@NotNull DefaultTransactionStatus status) {
+            if (skippedCommits.getAndUpdate(count -> Math.max(0, count - 1)) > 0) {
+                super.doCommit(status);
+                return;
+            }
             Runnable before = beforeCommit.getAndSet(null);
-            if (before != null)
+            if (before != null) {
                 before.run();
+            }
             super.doCommit(status);
             Runnable after = afterCommit.getAndSet(null);
-            if (after != null)
+            if (after != null) {
                 after.run();
+            }
         }
     }
 

@@ -57,6 +57,7 @@ public class RedisConnectionRegistry implements ConnectionRegistry {
 
     private final @NotNull WebRealtimeInfrastructureNames names;
 
+    /** 创建基于 Redis 共享索引的 Web Realtime 连接注册表。 */
     public RedisConnectionRegistry(
             @NotNull RedisTemplate<Key, String> redis,
             @NotNull WebRealtimeInfrastructureNames names,
@@ -75,6 +76,15 @@ public class RedisConnectionRegistry implements ConnectionRegistry {
             @NotNull ConnectionId connectionId,
             @NotNull String nodeId,
             @NotNull Session session) {
+        register(connectionId, nodeId, session, Set.of());
+    }
+
+    /** 原子登记身份目标和已由调用方授权的 Resource、Topic 目标，共用连接租约。 */
+    public void register(
+            @NotNull ConnectionId connectionId,
+            @NotNull String nodeId,
+            @NotNull Session session,
+            @NotNull Set<WebRealtimeTarget> authorizedTargets) {
         // 从权威 Session 生成连接自动拥有的全部身份目标。
         Session checkedSession = Objects.requireNonNull(session, "Session 不能为空");
         Set<WebRealtimeTarget> targets = new LinkedHashSet<>();
@@ -87,6 +97,12 @@ public class RedisConnectionRegistry implements ConnectionRegistry {
                 .forEach(targets::add);
         targets.add(WebRealtimeTarget.session(checkedSession.id()));
         targets.add(WebRealtimeTarget.connection(connectionId));
+        for (WebRealtimeTarget target : Set.copyOf(authorizedTargets)) {
+            if (target.type() != WebRealtimeTarget.Type.RESOURCE && target.type() != WebRealtimeTarget.Type.TOPIC) {
+                throw new IllegalArgumentException("额外订阅只接受 Resource 或 Topic 目标");
+            }
+            targets.add(target);
+        }
 
         // 使用同一 Redis Cluster 槽位中的 Lua 原子写入连接、反向目标和目标成员租约。
         List<Key> keys = new ArrayList<>();
@@ -195,7 +211,21 @@ public class RedisConnectionRegistry implements ConnectionRegistry {
     /** 删除当前 Session 的全部共享连接信息。 */
     @Override
     public void terminateBySession(@NotNull SessionId sessionId, @NotNull String reason) {
-        findBySession(sessionId).forEach(connection -> remove(connection.id()));
+        revoke(WebRealtimeTarget.session(sessionId));
+    }
+
+    /**
+     * 同步删除目标匹配的全部连接的共享索引；删除完成后，这些连接收不到任何后续发布。
+     * 本方法不关闭本机连接句柄，由调用方按返回值通知持有节点关闭，通知丢失时连接在下一次租约续期时自行关闭。
+     *
+     * @param target 要撤销的目标
+     * @return 删除前这些连接按持有节点的分组，没有匹配连接时为空
+     */
+    public @NotNull Map<@NotNull String, @NotNull List<@NotNull ConnectionId>> revoke(
+            @NotNull WebRealtimeTarget target) {
+        Map<String, List<ConnectionId>> byNode = resolve(target);
+        byNode.values().forEach(connections -> connections.forEach(this::unregister));
+        return byNode;
     }
 
     /** 延长连接元数据和当前全部目标成员的租约。 */
@@ -332,7 +362,10 @@ public class RedisConnectionRegistry implements ConnectionRegistry {
     /** 从 classpath 加载一个返回 Long 的 Redis 原子脚本。 */
     private static @NotNull DefaultRedisScript<Long> script(@NotNull String fileName) {
         DefaultRedisScript<Long> script = new DefaultRedisScript<>();
-        script.setLocation(new ClassPathResource("redis/web-realtime/" + fileName));
+        script.setLocation(
+                new ClassPathResource(
+                        "redis/web-realtime/" + fileName,
+                        RedisConnectionRegistry.class.getClassLoader()));
         script.setResultType(Long.class);
         return script;
     }

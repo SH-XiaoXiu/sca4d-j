@@ -27,6 +27,8 @@ public class WebRealtimeProperties {
 
     private Duration sseConnectionTimeout = Duration.ofMinutes(30);
 
+    private int sseMaxSubscriptions = 64;
+
     private int connectionQueueCapacity = 64;
 
     private Duration ticketTtl = Duration.ofSeconds(10);
@@ -36,6 +38,14 @@ public class WebRealtimeProperties {
     private int inboundFrameMaxBytes = 64 * 1024;
 
     private List<String> allowedOrigins = new ArrayList<>(List.of("http://localhost:5173"));
+
+    /**
+     * 是否允许不带 Origin 头的 WebSocket 握手。浏览器总是发送 Origin 且页面脚本不能去掉它，打开后浏览器仍按
+     * {@link #getAllowedOrigins()} 检查；只有原生客户端（移动 APP、服务端程序）能不带 Origin 握手，它们仍需一次性票据。
+     * 经 Gateway 转发时，Gateway 的 WebSocket 客户端会为没有 Origin 的握手补上上游地址对应的同源 Origin，
+     * 握手拦截器按同源接受它，这类握手不受本开关限制。
+     */
+    private boolean allowMissingOrigin;
 
     private final Stomp stomp = new Stomp();
 
@@ -62,17 +72,7 @@ public class WebRealtimeProperties {
         leaseDuration = positiveMillis(value, "连接租约有效时间");
     }
 
-    /** @return 单实例本地投递或 RabbitMQ 跨节点投递 */
-    public NodeRouterMode getNodeTransport() {
-        return node.transport;
-    }
-
-    /** @param value `LOCAL` 或 `RABBIT` */
-    public void setNodeTransport(NodeRouterMode value) {
-        node.setTransport(value);
-    }
-
-    /** @return 节点投递资源配置 */
+    /** @return 节点投递配置，配置键为 `sca4dj.web-realtime.node.transport` */
     public Node getNode() {
         return node;
     }
@@ -115,6 +115,16 @@ public class WebRealtimeProperties {
     /** @param value 正数 SSE 连接最长时间 */
     public void setSseConnectionTimeout(Duration value) {
         sseConnectionTimeout = positiveMillis(value, "SSE 连接超时");
+    }
+
+    /** @return 一个 SSE 连接最多可以提交的订阅数 */
+    public int getSseMaxSubscriptions() {
+        return sseMaxSubscriptions;
+    }
+
+    /** @param value 正数 SSE 订阅数上限 */
+    public void setSseMaxSubscriptions(int value) {
+        sseMaxSubscriptions = positive(value, "SSE 订阅数上限");
     }
 
     /** @return 每个连接的待写出消息容量 */
@@ -168,6 +178,16 @@ public class WebRealtimeProperties {
             throw new IllegalArgumentException("WebSocket allowed-origins 不能为空");
         }
         allowedOrigins = new ArrayList<>(value);
+    }
+
+    /** @return 是否允许不带 Origin 头的原生客户端握手 */
+    public boolean isAllowMissingOrigin() {
+        return allowMissingOrigin;
+    }
+
+    /** @param value 是否允许不带 Origin 头的原生客户端握手 */
+    public void setAllowMissingOrigin(boolean value) {
+        allowMissingOrigin = value;
     }
 
     /** @return Spring STOMP broker 模式、写出限制和 relay 连接配置 */
@@ -238,6 +258,9 @@ public class WebRealtimeProperties {
 
         /** 每个方向中单连接尚未完成的载荷总字节数上限。 */
         private int connectionQueueMaxBytes = 1024 * 1024;
+
+        /** `NODE_ROUTED` 模式下服务端发送心跳和期望收到客户端心跳的间隔；`BROKER_RELAY` 模式由 RabbitMQ 与客户端协商。 */
+        private Duration heartbeat = Duration.ofSeconds(10);
 
         private final Relay relay = new Relay();
 
@@ -314,6 +337,16 @@ public class WebRealtimeProperties {
         /** @param value 1 字节到 1 GiB 的单连接载荷预算，同时受通道总预算限制 */
         public void setConnectionQueueMaxBytes(int value) {
             connectionQueueMaxBytes = bounded(value, 1024 * 1024 * 1024, "STOMP 连接载荷字节数");
+        }
+
+        /** @return 服务端发送心跳和期望收到客户端心跳的间隔 */
+        public Duration getHeartbeat() {
+            return heartbeat;
+        }
+
+        /** @param value 正数心跳间隔，不能超过 int 毫秒范围 */
+        public void setHeartbeat(Duration value) {
+            heartbeat = positiveIntMillis(value, "STOMP 心跳间隔");
         }
 
         /** 拒绝无效或容易误配为无界容量的设置。 */

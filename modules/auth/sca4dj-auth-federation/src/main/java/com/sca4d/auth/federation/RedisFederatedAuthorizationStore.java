@@ -1,5 +1,6 @@
 package com.sca4d.auth.federation;
 
+import com.sca4d.auth.federation.exception.AuthFederationException;
 import com.sca4d.core.api.data.DataOps;
 import com.sca4d.core.api.name.Key;
 import com.sca4d.core.api.name.code.TreeCode;
@@ -74,7 +75,7 @@ public class RedisFederatedAuthorizationStore implements FederatedAuthorizationS
                     authorization.purpose());
             return authorization;
         } catch (Exception exception) {
-            throw new IllegalStateException("外部授权 Redis 数据损坏", exception);
+            throw new AuthFederationException("外部授权 Redis 数据损坏", exception);
         }
     }
 
@@ -144,15 +145,16 @@ public class RedisFederatedAuthorizationStore implements FederatedAuthorizationS
                     completed.purpose());
             return completed;
         } catch (Exception exception) {
-            throw new IllegalStateException("外部资料 Redis 数据损坏", exception);
+            throw new AuthFederationException("外部资料 Redis 数据损坏", exception);
         }
     }
 
     /** 校验一次性标识格式，并拼接到对应内部键前缀。 */
     private static Key key(Key prefix, String id) {
         String checked = Objects.requireNonNull(id, "授权标识不能为空");
-        if (!checked.matches("[A-Za-z0-9_-]{20,128}"))
+        if (!checked.matches("[A-Za-z0-9_-]{20,128}")) {
             throw new IllegalArgumentException("授权标识格式无效");
+        }
         return prefix.part(checked);
     }
 
@@ -160,7 +162,7 @@ public class RedisFederatedAuthorizationStore implements FederatedAuthorizationS
     private Duration checkedTtl(Duration ttl) {
         Duration checked = Objects.requireNonNull(ttl, "授权 TTL 不能为空");
         if (checked.isZero() || checked.isNegative() || checked.compareTo(Duration.ofMinutes(15)) > 0) {
-            throw new IllegalArgumentException("外部授权 TTL 必须在 1 秒到 15 分钟之间");
+            throw new IllegalArgumentException("外部授权 TTL 必须大于 0 且不超过 15 分钟");
         }
         return checked;
     }
@@ -185,7 +187,7 @@ public class RedisFederatedAuthorizationStore implements FederatedAuthorizationS
         try {
             return FederatedAuthorizationPurpose.valueOf(value);
         } catch (IllegalArgumentException exception) {
-            throw new IllegalStateException("联邦授权用途无效", exception);
+            throw new AuthFederationException("联邦授权用途无效", exception);
         }
     }
 

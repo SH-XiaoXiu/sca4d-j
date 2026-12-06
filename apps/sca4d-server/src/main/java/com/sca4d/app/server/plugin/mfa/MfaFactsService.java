@@ -51,8 +51,9 @@ public class MfaFactsService implements MfaFacts {
     @Override
     @Transactional(readOnly = true)
     public @NotNull MfaSettings settings(long accountId) {
-        if (accountId <= 0)
+        if (accountId <= 0) {
             throw new IllegalArgumentException("Account 标识必须为正数");
+        }
         AccountAuthenticationSettings current = settings.ACCOUNT_POLICY
                 .inspect(new SettingOwner(Account.RESOURCE_TYPE, Long.toString(accountId)))
                 .value();

@@ -2,6 +2,7 @@ package com.sca4d.storage.minio;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.sca4d.core.api.storage.ContentDispositionHeader;
 import com.sca4d.core.api.storage.StorageObject;
 import com.sca4d.core.api.storage.StorageUpload;
 import com.sca4d.core.api.storage.testing.FileStorageContract;
@@ -17,11 +18,13 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -51,27 +54,6 @@ class MinioFileStorageIntegrationTest extends FileStorageContract {
             .withExposedPorts(9000)
             .waitingFor(Wait.forHttp("/minio/health/ready").forPort(9000));
 
-    @Container
-    @SuppressWarnings("resource") // Testcontainers 扩展负责测试类结束时停止静态容器。
-    private static final GenericContainer<?> NGINX = new GenericContainer<>(DockerImageName.parse("nginx:1.27-alpine"))
-            .withNetwork(NETWORK)
-            .dependsOn(MINIO)
-            .withCopyToContainer(
-                    Transferable.of("""
-                            server {
-                                listen 8080;
-                                location /__BUCKET__/ {
-                                    proxy_pass http://minio:9000;
-                                    proxy_set_header Host $http_host;
-                                    proxy_request_buffering off;
-                                }
-                                location / { return 404; }
-                            }
-                            """.replace("__BUCKET__", BUCKET)),
-                    "/etc/nginx/conf.d/default.conf")
-            .withExposedPorts(8080)
-            .waitingFor(Wait.forListeningPort());
-
     private static MinioFileStorage storage;
 
     private static Clock clock;
@@ -79,17 +61,25 @@ class MinioFileStorageIntegrationTest extends FileStorageContract {
     @BeforeAll
     static void createStorage() {
         clock = Clock.fixed(Instant.now(), ZoneOffset.UTC);
+        storage = storage(minioEndpoint());
+        storage.checkAvailable();
+    }
+
+    private static String minioEndpoint() {
+        return "http://" + MINIO.getHost() + ":" + MINIO.getMappedPort(9000);
+    }
+
+    private static MinioFileStorage storage(String publicEndpoint) {
         MinioStorageProperties properties = new MinioStorageProperties();
-        properties.setEndpoint("http://" + MINIO.getHost() + ":" + MINIO.getMappedPort(9000));
-        properties.setPublicEndpoint("http://" + NGINX.getHost() + ":" + NGINX.getMappedPort(8080));
+        properties.setEndpoint(minioEndpoint());
+        properties.setPublicEndpoint(publicEndpoint);
         properties.setAccessKey(ACCESS_KEY);
         properties.setSecretKey(SECRET_KEY);
         properties.setBucket(BUCKET);
         properties.setCreateBucket(true);
         MinioClient internal = client(properties.getEndpoint(), properties);
         MinioClient publiclySigned = client(properties.getPublicEndpoint(), properties);
-        storage = new MinioFileStorage(properties, internal, publiclySigned, clock);
-        storage.checkAvailable();
+        return new MinioFileStorage(properties, internal, publiclySigned, clock);
     }
 
     @Override
@@ -100,6 +90,29 @@ class MinioFileStorageIntegrationTest extends FileStorageContract {
     @Test
     @DisplayName("通过单域名 Bucket 路径代理执行签名 PUT 和 GET")
     void transfersThroughTheBucketPathOnASharedOrigin() throws Exception {
+        try (GenericContainer<?> proxy = new GenericContainer<>(DockerImageName.parse("nginx:1.27-alpine"))
+                .withNetwork(NETWORK)
+                .withCopyToContainer(
+                        Transferable.of("""
+                                server {
+                                    listen 8080;
+                                    location /__BUCKET__/ {
+                                        proxy_pass http://minio:9000;
+                                        proxy_set_header Host $http_host;
+                                        proxy_request_buffering off;
+                                    }
+                                    location / { return 404; }
+                                }
+                                """.replace("__BUCKET__", BUCKET)),
+                        "/etc/nginx/conf.d/default.conf")
+                .withExposedPorts(8080)
+                .waitingFor(Wait.forListeningPort())) {
+            proxy.start();
+            verifiesSharedOriginTransfer(storage("http://" + proxy.getHost() + ":" + proxy.getMappedPort(8080)));
+        }
+    }
+
+    private static void verifiesSharedOriginTransfer(MinioFileStorage storage) throws Exception {
         StorageObject object = new StorageObject(BUCKET, "example-app:sca4dj:storage/uploads/nginx.png");
         byte[] content = new byte[] {
                 (byte) 0x89, 'P', 'N', 'G', 13, 10, 26, 10, 0, 0, 0, 0
@@ -116,13 +129,38 @@ class MinioFileStorageIntegrationTest extends FileStorageContract {
         assertThat(accepted.statusCode()).isEqualTo(200);
         assertThat(storage.inspect(object).orElseThrow().contentType()).isEqualTo("image/png");
 
-        URI accessUrl = storage.prepareAccess(201L, object, clock.instant().plusSeconds(300));
+        URI accessUrl = storage.prepareAccess(201L, object, "nginx.png", clock.instant().plusSeconds(300));
         try (HttpClient client = HttpClient.newHttpClient()) {
             HttpResponse<byte[]> response = client.send(
                     HttpRequest.newBuilder(accessUrl).GET().build(),
                     HttpResponse.BodyHandlers.ofByteArray());
             assertThat(response.statusCode()).isEqualTo(200);
             assertThat(response.body()).containsExactly(content);
+        }
+        storage.delete(object);
+    }
+
+    @Test
+    @DisplayName("读取地址让对象存储返回原文件名的内联 Content-Disposition，并保持媒体类型")
+    void returnsOriginalFilenameWithInlineDisposition() throws Exception {
+        StorageObject object = new StorageObject(BUCKET, "example-app:sca4dj:storage/objects/0a1b2c3d4e5f");
+        byte[] content = "%PDF-1.4\n%%EOF\n".getBytes(StandardCharsets.US_ASCII);
+        storage.write(object, "application/pdf", content.length, new ByteArrayInputStream(content));
+
+        URI accessUrl = storage.prepareAccess(
+                202L,
+                object,
+                "示例文档 \"终稿\".pdf",
+                clock.instant().plusSeconds(300));
+        try (HttpClient client = HttpClient.newHttpClient()) {
+            HttpResponse<byte[]> response = client.send(
+                    HttpRequest.newBuilder(accessUrl).GET().build(),
+                    HttpResponse.BodyHandlers.ofByteArray());
+            assertThat(response.statusCode()).isEqualTo(200);
+            assertThat(response.body()).containsExactly(content);
+            assertThat(response.headers().firstValue("Content-Type")).contains("application/pdf");
+            assertThat(response.headers().firstValue("Content-Disposition"))
+                    .contains(ContentDispositionHeader.inline("示例文档 \"终稿\".pdf"));
         }
         storage.delete(object);
     }

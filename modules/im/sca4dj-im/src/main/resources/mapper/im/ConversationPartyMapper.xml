@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sca4d.im.mapper.ConversationPartyMapper">
+    <insert id="insert">
+        INSERT INTO im_conversation_party (id, conversation_id, party_type, party_id, party_key, activity_id, joined_at)
+        VALUES (#{id}, #{conversationId}, #{partyType}, #{partyId}, #{partyKey}, #{activityId}, #{joinedAt})
+    </insert>
+    <select id="selectByConversationIds" resultType="com.sca4d.im.mapper.PartyState">
+        SELECT conversation_id, party_type, party_id, last_read_seq, joined_at
+        FROM im_conversation_party
+        WHERE left_at IS NULL
+          AND conversation_id IN <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+        ORDER BY conversation_id, id
+    </select>
+    <select id="selectConversationPage" resultType="long">
+        SELECT conversation_id FROM im_conversation_party
+        WHERE party_key = #{partyKey} AND hidden_at IS NULL AND left_at IS NULL
+        <if test="beforeActivityId != null">AND activity_id &lt; #{beforeActivityId}</if>
+        ORDER BY activity_id DESC
+        LIMIT #{limit}
+    </select>
+    <update id="updateActivity">
+        UPDATE im_conversation_party SET activity_id = #{activityId}, hidden_at = NULL
+        WHERE conversation_id = #{conversationId}
+    </update>
+    <update id="updateHidden">
+        UPDATE im_conversation_party SET hidden_at = #{hiddenAt}
+        WHERE conversation_id = #{conversationId} AND party_key = #{partyKey} AND left_at IS NULL
+    </update>
+    <update id="advanceRead">
+        UPDATE im_conversation_party SET last_read_seq = #{seq}
+        WHERE conversation_id = #{conversationId} AND party_key = #{partyKey} AND last_read_seq &lt; #{seq}
+    </update>
+</mapper>

@@ -20,12 +20,18 @@ import com.sca4d.notification.inbox.template.InboxTemplateRepository;
 import com.sca4d.notification.inbox.template.mapper.InboxTemplateMapper;
 import org.jetbrains.annotations.NotNull;
 import org.mybatis.spring.annotation.MapperScan;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.context.annotation.Bean;
 
 import java.time.Clock;
 
-/** 自动装配站内信模板、消息快照、Realtime 提示和独立消息 Handler。 */
+/**
+ * 自动装配站内信模板、消息快照、Realtime 提示和独立消息 Handler。
+ *
+ * <p>{@link WebRealtimePublisher} 可选：应用装配了 Web Realtime 时，快照新增和已读变化在事务提交后提示在线客户端刷新；
+ * 没有装配时只保存快照和已读状态，客户端重新读取收件箱获取变化。
+ */
 @AutoConfiguration(after = NotificationAutoConfiguration.class)
 @MapperScan(basePackageClasses = {InboxMessageMapper.class, InboxTemplateMapper.class})
 public class InboxNotificationAutoConfiguration {
@@ -57,9 +63,9 @@ public class InboxNotificationAutoConfiguration {
     @Bean
     InboxService inboxService(
             @NotNull InboxRepository repository,
-            @NotNull WebRealtimePublisher realtime,
+            @NotNull ObjectProvider<WebRealtimePublisher> realtime,
             @NotNull Clock clock) {
-        return new InboxService(repository, realtime, clock);
+        return new InboxService(repository, realtime.getIfAvailable(), clock);
     }
 
     @Bean

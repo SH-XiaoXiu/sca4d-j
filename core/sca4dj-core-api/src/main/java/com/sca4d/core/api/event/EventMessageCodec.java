@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.sca4d.core.api.exception.CoreApiException;
 import com.sca4d.core.api.messaging.MessageCodec;
 import com.sca4d.core.api.name.code.TreeCode;
 import org.jetbrains.annotations.NotNull;
@@ -19,6 +20,7 @@ public class EventMessageCodec<T> implements MessageCodec<Event<T>> {
 
     private final @NotNull EventType<T> type;
 
+    /** 创建绑定一种 EventType 的编解码器，编解码统一使用调用方提供的 ObjectMapper。 */
     public EventMessageCodec(@NotNull EventType<T> type, @NotNull ObjectMapper json) {
         this.type = Objects.requireNonNull(type, "EventType 不能为空");
         this.json = Objects.requireNonNull(json, "ObjectMapper 不能为空");
@@ -57,7 +59,7 @@ public class EventMessageCodec<T> implements MessageCodec<Event<T>> {
         try {
             return json.writeValueAsBytes(root);
         } catch (JsonProcessingException exception) {
-            throw new IllegalStateException("Event 无法编码", exception);
+            throw new CoreApiException("Event 无法编码", exception);
         }
     }
 

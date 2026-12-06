@@ -11,13 +11,13 @@ import com.sca4d.app.server.repository.PlatformUserProfileRepository;
 import com.sca4d.core.api.concurrent.DistributedLock;
 import com.sca4d.core.api.concurrent.LockKey;
 import com.sca4d.core.api.concurrent.Version;
-import com.sca4d.core.api.error.BusinessException;
 import com.sca4d.core.api.error.CoreErrorCode;
+import com.sca4d.core.api.error.exception.BusinessException;
 import com.sca4d.core.api.id.Id;
 import com.sca4d.core.api.id.IdGenerator;
 import com.sca4d.core.api.job.JobExecutor;
 import com.sca4d.core.api.name.code.TreeCode;
-import com.sca4d.core.api.resource.ResourceReference;
+import com.sca4d.core.api.resource.Resource;
 import com.sca4d.core.api.scheduling.JobScheduler;
 import com.sca4d.core.api.setting.access.SettingReader;
 import com.sca4d.core.api.setting.access.SettingWriter;
@@ -33,6 +33,10 @@ import com.sca4d.core.api.storage.FileUse;
 import com.sca4d.core.api.storage.StorageObject;
 import com.sca4d.core.api.storage.StorageObjectMetadata;
 import com.sca4d.core.api.storage.StorageUpload;
+import com.sca4d.core.spring.config.CoreJacksonAutoConfiguration;
+import com.sca4d.core.spring.persistence.batch.SqlBatchProperties;
+import com.sca4d.core.spring.persistence.batch.SqlBatches;
+import com.sca4d.core.spring.persistence.mybatis.CoreMyBatisAutoConfiguration;
 import com.sca4d.core.spring.security.ConfiguredSecretKeyring;
 import com.sca4d.core.spring.security.SecretKeyringProperties;
 import com.sca4d.iam.base.PlatformPrincipal;
@@ -247,7 +251,7 @@ class PlatformUserProfilePersistenceIntegrationTest {
     private static FileUse avatarUse(long principalId) {
         return new FileUse(
                 PlatformUserProfileService.PROFILE_AVATAR,
-                new ResourceReference(
+                new Resource.Ref(
                         PlatformUserProfile.RESOURCE_TYPE,
                         Long.toString(principalId)));
     }
@@ -261,6 +265,8 @@ class PlatformUserProfilePersistenceIntegrationTest {
             TransactionAutoConfiguration.class,
             FlywayAutoConfiguration.class,
             MybatisAutoConfiguration.class,
+            CoreJacksonAutoConfiguration.class,
+            CoreMyBatisAutoConfiguration.class,
             FileAutoConfiguration.class
     })
     @MapperScan(basePackageClasses = PlatformUserProfileMapper.class)
@@ -270,6 +276,11 @@ class PlatformUserProfilePersistenceIntegrationTest {
         @Bean
         Clock clock() {
             return Clock.fixed(NOW, ZoneOffset.UTC);
+        }
+
+        @Bean
+        SqlBatches sqlBatches() {
+            return new SqlBatches(new SqlBatchProperties());
         }
 
         @Bean
@@ -447,6 +458,7 @@ class PlatformUserProfilePersistenceIntegrationTest {
         public @NotNull URI prepareAccess(
                 long fileId,
                 @NotNull StorageObject object,
+                @NotNull String filename,
                 @NotNull Instant expiresAt) {
             return URI.create("https://files.example.test/objects/" + fileId);
         }

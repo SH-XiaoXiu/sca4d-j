@@ -31,8 +31,9 @@ public class HandlingDecision {
     }
 
     private HandlingDecision(@NotNull Status status, @Nullable String detail, long completedAttempts) {
-        if (completedAttempts < 1)
+        if (completedAttempts < 1) {
             throw new IllegalArgumentException("已执行次数必须为正数");
+        }
         this.completedAttempts = completedAttempts;
         this.status = Objects.requireNonNull(status, "消息处理决定不能为空");
         this.detail = detail == null || detail.isBlank() ? null : detail.strip();

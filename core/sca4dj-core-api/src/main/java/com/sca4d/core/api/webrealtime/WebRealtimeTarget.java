@@ -182,6 +182,23 @@ public class WebRealtimeTarget {
                 : type.name() + ":" + segment(qualifier) + ":" + segment(id);
     }
 
+    /** 种类、限定类型和标识都相同的目标相等，可作为集合元素去重。 */
+    @Override
+    public boolean equals(@Nullable Object other) {
+        return this == other || (other instanceof WebRealtimeTarget that && key().equals(that.key()));
+    }
+
+    @Override
+    public int hashCode() {
+        return key().hashCode();
+    }
+
+    /** @return 目标键，便于日志定位 */
+    @Override
+    public @NotNull String toString() {
+        return key();
+    }
+
     /**
      * 创建使用正数标识的目标。
      */

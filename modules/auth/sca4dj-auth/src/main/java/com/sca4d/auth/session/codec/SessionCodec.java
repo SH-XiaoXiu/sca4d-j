@@ -7,6 +7,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sca4d.auth.exception.AuthException;
 import com.sca4d.core.api.authentication.Authentication;
 import com.sca4d.core.api.authentication.AuthenticationFactorKind;
 import com.sca4d.core.api.authentication.Session;
@@ -127,7 +128,8 @@ public class SessionCodec implements VersionedCodec<Session, String> {
      *
      * @param session 要持久化或传输的 Session
      * @return 包含身份、成功认证记录、资源和有效期的 JSON wire
-     * @throws IllegalStateException 缺少具体类型的 Codec 或 JSON 编码失败时抛出
+     * @throws IllegalStateException 缺少 Principal 或 Resource 具体类型的 Codec 时抛出
+     * @throws AuthException JSON 编码失败时抛出
      */
     @Override
     public @NotNull String encode(@NotNull Session session) {
@@ -162,7 +164,7 @@ public class SessionCodec implements VersionedCodec<Session, String> {
         try {
             return objectMapper.writeValueAsString(data);
         } catch (JsonProcessingException exception) {
-            throw new IllegalStateException("Session 编码失败", exception);
+            throw new AuthException("Session 编码失败", exception);
         }
     }
 
@@ -171,14 +173,17 @@ public class SessionCodec implements VersionedCodec<Session, String> {
      *
      * @param encoded Session JSON wire
      * @return 恢复的 Session
-     * @throws IllegalStateException wire 损坏、版本未知、缺少 Codec 或 payload 无法解码时抛出
+     * @throws AuthException wire 损坏、版本未知、缺少 Codec 或 payload 无法解码时抛出，原始异常保留为 cause
      */
     @Override
     public @NotNull Session decode(@NotNull String encoded) {
+        // 所有解析、校验和类型恢复失败都统一转换为 AuthException，原始异常保留为 cause；不会返回部分恢复的 Session。
         try {
             SessionData data = objectMapper.readValue(
                     Objects.requireNonNull(encoded, "Session wire 不能为空"),
                     SessionData.class);
+
+            // 只接受当前 FORMAT_VERSION 的 wire，旧版本和未知版本都直接拒绝，不尝试兼容解析。
             if (data.formatVersion != FORMAT_VERSION) {
                 throw new IllegalArgumentException("未知 Session wire 版本: " + data.formatVersion);
             }
@@ -191,6 +196,8 @@ public class SessionCodec implements VersionedCodec<Session, String> {
                     accountData.accountId,
                     accountData.subjectId,
                     new RealmKey(accountData.realmKey));
+
+            // Principal 列表是资源和 ID 集合的归属依据，缺失时整个 Session 解码失败。
             List<Principal> principals = Objects.requireNonNull(data.principals, "Principal 列表不能为空")
                     .stream()
                     .map(this::decodePrincipal)
@@ -222,6 +229,8 @@ public class SessionCodec implements VersionedCodec<Session, String> {
                 Collection<Resource> mutableValues = (Collection<Resource>) values;
                 mutableValues.add(decodeResource(checkedResource.resource));
             }
+
+            // 数字资源标识集合按 principalId 分组；wire 中缺少该字段时视为没有数字资源标识，结果为空列表。
             LinkedHashMap<Long, Collection<ResourceIdSet>> resourceIdSets = new LinkedHashMap<>();
             if (data.resourceIdSets != null) {
                 for (ResourceIdSetData resourceIdSet : data.resourceIdSets) {
@@ -247,7 +256,7 @@ public class SessionCodec implements VersionedCodec<Session, String> {
                     Objects.requireNonNull(data.issuedAt, "Session 签发时间不能为空"),
                     Objects.requireNonNull(data.expiresAt, "Session 过期时间不能为空"));
         } catch (JsonProcessingException | RuntimeException exception) {
-            throw new IllegalStateException("Session 解码失败", exception);
+            throw new AuthException("Session 解码失败", exception);
         }
     }
 
@@ -369,7 +378,7 @@ public class SessionCodec implements VersionedCodec<Session, String> {
             output.flush();
             return bytes.toByteArray();
         } catch (IOException exception) {
-            throw new IllegalStateException("Session 标识集合编码失败", exception);
+            throw new AuthException("Session 标识集合编码失败", exception);
         }
     }
 
@@ -451,7 +460,7 @@ public class SessionCodec implements VersionedCodec<Session, String> {
     }
 
     /**
-     * 按 Codec 声明的精确 Java 类型建立唯一索引。
+     * 按 Codec 声明的精确 Java 类型建立索引；同一类型保留版本最高的 Codec，版本相同则拒绝。
      */
     private static <C> @NotNull Map<Class<?>, C> codecsByValueType(
             @NotNull List<@NotNull C> codecs,
@@ -516,9 +525,9 @@ public class SessionCodec implements VersionedCodec<Session, String> {
         @Override
         public boolean equals(Object other) {
             return this == other
-                    || other instanceof CodecKey key
+                    || (other instanceof CodecKey key
                             && version == key.version
-                            && type.equals(key.type);
+                            && type.equals(key.type));
         }
 
         @Override

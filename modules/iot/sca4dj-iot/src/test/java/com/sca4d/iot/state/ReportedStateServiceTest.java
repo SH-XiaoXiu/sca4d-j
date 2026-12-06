@@ -5,12 +5,14 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-import com.sca4d.core.api.error.BusinessException;
+import com.sca4d.core.api.error.exception.BusinessException;
+import com.sca4d.core.api.event.Event;
 import com.sca4d.core.api.id.Id;
 import com.sca4d.core.api.id.IdGenerator;
 import com.sca4d.core.api.messaging.DispatchPolicy;
@@ -21,7 +23,9 @@ import com.sca4d.iot.api.Device;
 import com.sca4d.iot.api.ProductBinding;
 import com.sca4d.iot.api.ProductDefinition;
 import com.sca4d.iot.api.change.DeviceChangeArea;
+import com.sca4d.iot.api.event.DeviceReportedChanged;
 import com.sca4d.iot.api.message.DeviceAcknowledgement;
+import com.sca4d.iot.api.message.IotMessageTypes;
 import com.sca4d.iot.api.model.ThingModel;
 import com.sca4d.iot.api.model.ThingModelPresentation;
 import com.sca4d.iot.api.model.ThingModelRepository;
@@ -31,6 +35,7 @@ import com.sca4d.iot.api.state.ReportedMergeMode;
 import com.sca4d.iot.api.state.ReportedStateStore;
 import com.sca4d.iot.api.state.ReportedStateUpdate;
 import com.sca4d.iot.api.state.ReportedStateWriteResult;
+import com.sca4d.iot.api.state.ReportedValueChange;
 import com.sca4d.iot.change.DeviceChangeNotifier;
 import com.sca4d.iot.device.DeviceRepository;
 import com.sca4d.iot.message.DesiredConvergence;
@@ -50,7 +55,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-/** 验证 reported 输入保护和 desired 收敛 ACK 的可靠消息边界。 */
+/** 验证 reported 输入超限保护，以及 desired 收敛 ACK 的可靠消息处理。 */
 class ReportedStateServiceTest {
 
     private static final Instant NOW = Instant.parse("2026-08-18T08:00:00Z");
@@ -147,6 +152,92 @@ class ReportedStateServiceTest {
         assertThat(message.getValue().messageId()).isEqualTo(99);
         assertThat(message.getValue().source()).isEqualTo("REPORTED");
         verify(changes).changed(device.id(), EnumSet.of(DeviceChangeArea.REPORTED), NOW);
+    }
+
+    @Test
+    @DisplayName("reported 变化事件只包含非遥测属性，并携带旧版本和旧值")
+    void publishesReportedChangedWithoutTelemetryProperties() {
+        Device device = device();
+        DeviceRepository devices = mock(DeviceRepository.class);
+        when(devices.isCurrentBinding(device.id(), device.bindingGeneration())).thenReturn(true);
+        ProductDefinitionCatalog products = mock(ProductDefinitionCatalog.class);
+        ProductDefinition product = mock(ProductDefinition.class);
+        when(product.code()).thenReturn("relay");
+        when(products.definition(device.product())).thenReturn(product);
+        ThingValueType valueType = mock(ThingValueType.class);
+        ThingProperty state = mock(ThingProperty.class);
+        when(state.valueType()).thenReturn(valueType);
+        ThingProperty voltage = mock(ThingProperty.class);
+        when(voltage.valueType()).thenReturn(valueType);
+        when(voltage.telemetry()).thenReturn(true);
+        ThingModel model = mock(ThingModel.class);
+        ThingProperty mode = mock(ThingProperty.class);
+        when(mode.valueType()).thenReturn(valueType);
+        when(model.properties()).thenReturn(Map.of("power", state, "voltage", voltage, "mode", mode));
+        when(model.events()).thenReturn(Map.of());
+        ThingModelPresentation presentation = mock(ThingModelPresentation.class);
+        when(presentation.model()).thenReturn(model);
+        ThingModelRepository models = mock(ThingModelRepository.class);
+        when(models.find("relay", device.thingModelVersion())).thenReturn(Optional.of(presentation));
+        ThingValueValidator validator = mock(ThingValueValidator.class);
+        when(validator.validate(valueType, true)).thenReturn(true);
+        when(validator.validate(valueType, 220)).thenReturn(220);
+        ReportedStateStore reportedStates = mock(ReportedStateStore.class);
+        when(reportedStates.update(anyLong(), anyLong(), any(), any(), any(), any(), any()))
+                .thenReturn(
+                        new ReportedStateWriteResult(
+                                ReportedStateWriteResult.Outcome.ACCEPTED,
+                                8,
+                                7,
+                                Map.of(
+                                        "power",
+                                        new ReportedValueChange(false, true),
+                                        "voltage",
+                                        new ReportedValueChange(219, 220)),
+                                Map.of("power", true, "voltage", 220, "mode", "auto")));
+        DownlinkRepository downlinks = mock(DownlinkRepository.class);
+        when(downlinks.convergeDesired(anyLong(), anyLong(), any(), any())).thenReturn(List.of());
+        MessageBus messages = mock(MessageBus.class);
+        when(messages.dispatch(any(), any()))
+                .thenReturn(new DispatchReceipt(Id.of(1000), DispatchReceipt.Status.OUTBOX_ENLISTED));
+        ReportedStateService service = service(
+                devices,
+                products,
+                reportedStates,
+                downlinks,
+                models,
+                validator,
+                messages,
+                mock(DeviceChangeNotifier.class),
+                10);
+        ReportedStateUpdate update = new ReportedStateUpdate(
+                "status",
+                ReportedMergeMode.PATCH,
+                Set.of("power", "voltage"),
+                Map.of("power", true, "voltage", 220),
+                "device-sequence",
+                "0002",
+                NOW.minusSeconds(1));
+
+        service.accept(device, update, List.of());
+
+        ArgumentCaptor<Event<DeviceReportedChanged>> changed = ArgumentCaptor.forClass(Event.class);
+        verify(messages, atLeastOnce()).dispatch(
+                changed.capture(),
+                argThat(policy -> policy.mode() == DispatchPolicy.Mode.OUTBOX));
+        DeviceReportedChanged payload = changed.getAllValues()
+                .stream()
+                .filter(event -> event.type() == IotMessageTypes.REPORTED_CHANGED)
+                .findFirst()
+                .orElseThrow()
+                .payload();
+        assertThat(payload.changes()).containsOnlyKeys("power");
+
+        // 完整值与 version 对应：保留未变化的非遥测属性，排除遥测属性 voltage。
+        assertThat(payload.values()).containsOnlyKeys("power", "mode").containsEntry("power", true);
+        assertThat(payload.changes().get("power").previous()).isEqualTo(false);
+        assertThat(payload.version()).isEqualTo(8);
+        assertThat(payload.previousVersion()).isEqualTo(7L);
     }
 
     /** 创建只替换 reported 属性数量上限的测试服务。 */

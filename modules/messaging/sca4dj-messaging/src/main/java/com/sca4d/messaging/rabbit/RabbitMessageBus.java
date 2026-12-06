@@ -5,6 +5,7 @@ import static com.sca4d.core.api.messaging.DispatchReceipt.Status.AFTER_COMMIT_R
 import static com.sca4d.core.api.messaging.DispatchReceipt.Status.BROKER_ACCEPTED;
 import static com.sca4d.core.api.messaging.DispatchReceipt.Status.OUTBOX_ENLISTED;
 
+import com.sca4d.core.api.event.Event;
 import com.sca4d.core.api.id.Id;
 import com.sca4d.core.api.id.IdGenerator;
 import com.sca4d.core.api.isolation.AppName;
@@ -18,6 +19,7 @@ import com.sca4d.core.spring.transaction.TransactionCallbacks;
 import com.sca4d.messaging.outbox.MessageOutboxRepository;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -26,7 +28,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.Objects;
 
-/** 使用固定 RabbitMQ 基座实现立即、提交后和 Outbox 三种 Message 分发方式。 */
+/** 通过 RabbitPublisher 立即发布消息，或在事务提交后发布，或先写入 Outbox 表再由派发任务发布。 */
 @ApiStatus.Internal
 public class RabbitMessageBus implements MessageBus {
 
@@ -83,7 +85,11 @@ public class RabbitMessageBus implements MessageBus {
     private @NotNull DispatchReceipt dispatchNow(@NotNull Message message) {
         Instant now = clock.instant();
         Id messageId = ids.nextId();
-        publisher.send(messageId, message.code(), codec.encode(messageId, message, now, sourceApplication));
+        publisher.send(
+                messageId,
+                message.code(),
+                codec.encode(messageId, message, now, sourceApplication),
+                requiresRoute(message));
         return new DispatchReceipt(messageId, BROKER_ACCEPTED);
     }
 
@@ -94,7 +100,7 @@ public class RabbitMessageBus implements MessageBus {
         byte[] envelope = codec.encode(messageId, message, now, sourceApplication);
         TransactionCallbacks.afterCommit(() -> {
             try {
-                publisher.send(messageId, message.code(), envelope);
+                publisher.send(messageId, message.code(), envelope, requiresRoute(message));
             } catch (RuntimeException exception) {
                 LOG.warn(
                         "事务已提交但允许丢失的业务消息发布失败，本次不重试 | messageId={} messageCode={}",
@@ -108,7 +114,7 @@ public class RabbitMessageBus implements MessageBus {
 
     private @NotNull DispatchReceipt dispatchThroughOutbox(
             @NotNull Message message,
-            Instant notBefore) {
+            @Nullable Instant notBefore) {
         requireTransaction("Outbox 分发");
         Instant now = clock.instant();
         Instant availableAt = notBefore == null ? now : notBefore;
@@ -116,14 +122,20 @@ public class RabbitMessageBus implements MessageBus {
         outbox.add(
                 messageId,
                 message.code(),
+                requiresRoute(message),
                 codec.encode(messageId, message, now, sourceApplication),
                 availableAt);
-        LOG.trace(
+        LOG.debug(
                 "业务消息已加入当前事务的 Outbox | messageId={} messageCode={} availableAt={}",
                 messageId,
                 message.code(),
                 availableAt);
         return new DispatchReceipt(messageId, OUTBOX_ENLISTED);
+    }
+
+    /** Event 允许没有订阅者；其他 Message 是命令，必须有 Handler 接收。 */
+    private static boolean requiresRoute(@NotNull Message message) {
+        return !(message instanceof Event<?>);
     }
 
     private static void requireTransaction(@NotNull String operation) {

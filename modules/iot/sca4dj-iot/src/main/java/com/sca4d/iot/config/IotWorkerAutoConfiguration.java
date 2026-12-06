@@ -36,6 +36,7 @@ import com.sca4d.iot.message.DeviceAcknowledgementService;
 import com.sca4d.iot.message.DeviceDeliveryScheduler;
 import com.sca4d.iot.message.DeviceDispatchHandler;
 import com.sca4d.iot.message.DeviceTransportRouter;
+import com.sca4d.iot.message.DownlinkCompletion;
 import com.sca4d.iot.message.DownlinkRepository;
 import com.sca4d.iot.message.DownlinkRetentionTask;
 import com.sca4d.iot.protocol.DeviceProtocolCatalog;
@@ -142,6 +143,7 @@ public class IotWorkerAutoConfiguration {
             DeviceDeliveryScheduler messages,
             Clock clock,
             DeviceChangeNotifier changes,
+            DownlinkCompletion completion,
             DistributedLock distributedLock,
             PlatformTransactionManager transactionManager,
             MessageCodec<DeviceDispatchMessage> codec,
@@ -152,6 +154,7 @@ public class IotWorkerAutoConfiguration {
                 messages,
                 clock,
                 changes,
+                completion,
                 distributedLock,
                 new TransactionTemplate(transactionManager),
                 codec,
@@ -168,6 +171,7 @@ public class IotWorkerAutoConfiguration {
             DeviceDeliveryScheduler messages,
             Clock clock,
             DeviceChangeNotifier changes,
+            DownlinkCompletion completion,
             DistributedLock distributedLock,
             PlatformTransactionManager transactionManager,
             MessageCodec<DeviceAcknowledgementCheck> codec) {
@@ -176,6 +180,7 @@ public class IotWorkerAutoConfiguration {
                 messages,
                 clock,
                 changes,
+                completion,
                 distributedLock,
                 new TransactionTemplate(transactionManager),
                 codec);

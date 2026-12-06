@@ -27,7 +27,7 @@ public class SessionId {
 
     @Override
     public boolean equals(Object other) {
-        return this == other || other instanceof SessionId sessionId && value.equals(sessionId.value);
+        return this == other || (other instanceof SessionId sessionId && value.equals(sessionId.value));
     }
 
     @Override

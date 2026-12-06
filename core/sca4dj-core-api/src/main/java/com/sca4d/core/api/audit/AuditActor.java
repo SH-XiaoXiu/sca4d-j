@@ -19,7 +19,7 @@ public class AuditActor {
      * @param principalId Principal 标识
      */
     public AuditActor(long subjectId, Long accountId, long principalId) {
-        if (subjectId <= 0 || principalId <= 0 || accountId != null && accountId <= 0) {
+        if (subjectId <= 0 || principalId <= 0 || (accountId != null && accountId <= 0)) {
             throw new IllegalArgumentException("审计身份标识必须为正数");
         }
         this.subjectId = subjectId;

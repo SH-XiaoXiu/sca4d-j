@@ -43,6 +43,8 @@ public class DeviceAcknowledgementCheckHandler implements MessageHandler<DeviceA
 
     private final @NotNull DistributedLock distributedLock;
 
+    private final @NotNull DownlinkCompletion completion;
+
     private final @NotNull MessageCodec<DeviceAcknowledgementCheck> codec;
 
     private final @NotNull TransactionTemplate transactions;
@@ -53,6 +55,7 @@ public class DeviceAcknowledgementCheckHandler implements MessageHandler<DeviceA
             @NotNull DeviceDeliveryScheduler messages,
             @NotNull Clock clock,
             @NotNull DeviceChangeNotifier changes,
+            @NotNull DownlinkCompletion completion,
             @NotNull DistributedLock distributedLock,
             @NotNull TransactionTemplate transactions,
             @NotNull MessageCodec<DeviceAcknowledgementCheck> codec) {
@@ -60,6 +63,7 @@ public class DeviceAcknowledgementCheckHandler implements MessageHandler<DeviceA
         this.messages = Objects.requireNonNull(messages, "下行消息发布器不能为空");
         this.clock = Objects.requireNonNull(clock, "ACK 超时时钟不能为空");
         this.changes = Objects.requireNonNull(changes, "Device 变化通知器不能为空");
+        this.completion = Objects.requireNonNull(completion, "下行完成服务不能为空");
         this.distributedLock = Objects.requireNonNull(distributedLock, "ACK 超时分布式锁不能为空");
         this.codec = Objects.requireNonNull(codec, "ACK 超时消息 Codec 不能为空");
         this.transactions = Objects.requireNonNull(transactions, "ACK 超时事务模板不能为空");
@@ -82,7 +86,7 @@ public class DeviceAcknowledgementCheckHandler implements MessageHandler<DeviceA
         DeviceAcknowledgementCheck timeout = Objects.requireNonNull(delivery, "ACK 超时投递不能为空")
                 .message();
         distributedLock.execute(
-                downlinkLock(timeout.messageId()),
+                downlinkLockKey(timeout.messageId()),
                 LOCK_WAIT,
                 () -> {
                     transactions.executeWithoutResult(status -> handleTimeout(timeout));
@@ -112,14 +116,15 @@ public class DeviceAcknowledgementCheckHandler implements MessageHandler<DeviceA
                 return;
             }
             messages.publishDispatch(message.messageId(), Math.incrementExact(message.attemptCount()), retryAt);
-            LOG.debug(
+            completion.released(message.messageId(), now);
+            LOG.warn(
                     "Device 下行 ACK 超时后等待重试 | messageId={} attempt={} retryAt={}",
                     message.messageId(),
                     message.attemptCount(),
                     retryAt);
         } else {
-            downlinks.complete(
-                    message.messageId(),
+            completion.complete(
+                    message,
                     DeviceDownlinkStatus.FAILED,
                     decision.stopFailure().orElse(failure).code(),
                     now);
@@ -133,7 +138,7 @@ public class DeviceAcknowledgementCheckHandler implements MessageHandler<DeviceA
     }
 
     /** @return 指定下行消息在全部应用实例间共用的锁键 */
-    private static @NotNull LockKey downlinkLock(long messageId) {
+    private static @NotNull LockKey downlinkLockKey(long messageId) {
         return new LockKey(TreeCode.of("IOT:DOWNLINK"), messageId);
     }
 }

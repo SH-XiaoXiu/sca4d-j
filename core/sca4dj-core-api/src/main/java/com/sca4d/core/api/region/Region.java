@@ -32,7 +32,7 @@ public class Region {
     @Override
     @Contract(value = "null -> false", pure = true)
     public boolean equals(@Nullable Object other) {
-        return this == other || other instanceof Region region && code.equals(region.code);
+        return this == other || (other instanceof Region region && code.equals(region.code));
     }
 
     @Override

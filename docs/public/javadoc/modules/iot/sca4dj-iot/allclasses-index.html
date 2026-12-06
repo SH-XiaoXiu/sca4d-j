@@ -61,7 +61,8 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/iot/model/CompositeThingModelRepository.html" title="class in com.sca4d.iot.model">CompositeThingModelRepository</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">按 Product code 把只读代码物模型和数据库物模型组合为唯一读写入口。</div>
+<div class="block">按 Product code 选择物模型来源：代码 Product 从 <a href="com/sca4d/iot/model/StaticThingModelRepository.html" title="class in com.sca4d.iot.model"><code>StaticThingModelRepository</code></a> 只读读取，
+ 其他 Product 从数据库读写。代码 Product 的发布和翻译替换会抛出 <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/UnsupportedOperationException.html" title="class or interface in java.lang" class="external-link"><code>UnsupportedOperationException</code></a>。</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/iot/connection/ConnectionPresentDeviceOnlinePolicy.html" title="class in com.sca4d.iot.connection">ConnectionPresentDeviceOnlinePolicy</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
@@ -231,13 +232,13 @@ loadScripts(document, 'script');</script>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">连续触发一批通过 Redis 分布式锁互斥执行的到期设备定时规则。</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab5"><a href="com/sca4d/iot/schedule/DeviceScheduleTriggerFailure.html" title="class in com.sca4d.iot.schedule">DeviceScheduleTriggerFailure</a></div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab5"><a href="com/sca4d/iot/schedule/exception/DeviceScheduleTriggerException.html" title="class in com.sca4d.iot.schedule.exception">DeviceScheduleTriggerException</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab5">
 <div class="block">标识一个到期规则生成 command 时发生的业务失败，供新事务保存 FAILED 结果。</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/iot/device/DeviceService.html" title="class in com.sca4d.iot.device">DeviceService</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
-<div class="block">保存和修改 Device、Product、物模型、协议及接入方式等 IoT 技术状态。</div>
+<div class="block">创建、查询和修改 Device 台账，包括展示资料、物模型与协议绑定、直接连接绑定和接入方式。</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/iot/persistence/DeviceState.html" title="class in com.sca4d.iot.persistence">DeviceState</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
@@ -247,53 +248,70 @@ loadScripts(document, 'script');</script>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">按 Device 当前绑定的具体协议类型选择唯一的下行 Publisher。</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/iot/message/DownlinkRepository.html" title="class in com.sca4d.iot.message">DownlinkRepository</a></div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/iot/message/DownlinkCompletion.html" title="class in com.sca4d.iot.message">DownlinkCompletion</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">把下行消息写成终态，并在同一事务内通过 Outbox 登记 `IOT/DOWNLINK/FINISHED` 事实。</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/iot/message/DownlinkRepository.html" title="class in com.sca4d.iot.message">DownlinkRepository</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">保存 desired state、标准下行业务状态和每条消息的最新 ACK。</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/iot/message/DownlinkRetentionTask.html" title="class in com.sca4d.iot.message">DownlinkRetentionTask</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/iot/message/DownlinkRetentionTask.html" title="class in com.sca4d.iot.message">DownlinkRetentionTask</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">分批删除超过保留期的最终状态下行消息，使 PostgreSQL 只保留可靠投递所需状态和近期查询数据。</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/iot/persistence/EncodedDesiredProperty.html" title="class in com.sca4d.iot.persistence">EncodedDesiredProperty</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/iot/persistence/EncodedDesiredProperty.html" title="class in com.sca4d.iot.persistence">EncodedDesiredProperty</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">保存当前 desired property 的规范 JSON 和 desired sequence。</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/iot/persistence/EncodedDeviceAcknowledgement.html" title="class in com.sca4d.iot.persistence">EncodedDeviceAcknowledgement</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/iot/persistence/EncodedDeviceAcknowledgement.html" title="class in com.sca4d.iot.persistence">EncodedDeviceAcknowledgement</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">映射一条设备显式回执或 reported 推导回执。</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/iot/persistence/EncodedDeviceSchedule.html" title="class in com.sca4d.iot.persistence">EncodedDeviceSchedule</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/iot/persistence/EncodedDeviceSchedule.html" title="class in com.sca4d.iot.persistence">EncodedDeviceSchedule</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">映射一条设备定时规则的持久化状态。</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/iot/persistence/EncodedDownlinkMessage.html" title="class in com.sca4d.iot.persistence">EncodedDownlinkMessage</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/iot/persistence/EncodedDownlinkMessage.html" title="class in com.sca4d.iot.persistence">EncodedDownlinkMessage</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">映射 desired 或 command 共用的下行消息持久化状态。</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/iot/persistence/EncodedReportedGroup.html" title="class in com.sca4d.iot.persistence">EncodedReportedGroup</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/iot/persistence/EncodedReportedGroup.html" title="class in com.sca4d.iot.persistence">EncodedReportedGroup</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">映射一个 reported 字段组最后接受的顺序和状态。</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/iot/persistence/EncodedReportedGroupSnapshot.html" title="class in com.sca4d.iot.persistence">EncodedReportedGroupSnapshot</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/iot/persistence/EncodedReportedGroupSnapshot.html" title="class in com.sca4d.iot.persistence">EncodedReportedGroupSnapshot</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">映射一个 Device 当前绑定下可直接展示的 reported 字段组。</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/iot/persistence/EncodedThingModel.html" title="class in com.sca4d.iot.persistence">EncodedThingModel</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/iot/persistence/EncodedThingModel.html" title="class in com.sca4d.iot.persistence">EncodedThingModel</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">保存数据库物模型的规范 JSON 和摘要。</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/iot/config/IotAutoConfiguration.html" title="class in com.sca4d.iot.config">IotAutoConfiguration</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/iot/config/IotAutoConfiguration.html" title="class in com.sca4d.iot.config">IotAutoConfiguration</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">自动装配不开放 HTTP 路由的 IoT 领域服务、持久化、Redis 投影和消息协作对象。</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab3"><a href="com/sca4d/iot/IotErrorCode.html" title="enum class in com.sca4d.iot">IotErrorCode</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab3">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab3"><a href="com/sca4d/iot/IotErrorCode.html" title="enum class in com.sca4d.iot">IotErrorCode</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab3">
 <div class="block">表示 IoT 公共模块能够稳定报告的业务失败。</div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab5"><a href="com/sca4d/iot/exception/IotException.html" title="class in com.sca4d.iot.exception">IotException</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab5">
+<div class="block">IoT 设备模块的依赖或数据故障，例如 Redis 中设备状态缺少必要字段。</div>
 </div>
 <div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/iot/config/IotProperties.html" title="class in com.sca4d.iot.config">IotProperties</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">保存具体应用为 IoT 连接、设备定时、ACK 和 reported 存储选择的运行参数。</div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/iot/config/IotProperties.Connection.html" title="class in com.sca4d.iot.config">IotProperties.Connection</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">配置 Device 连接相关的可选能力。</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/iot/config/IotProperties.OnlineIndex.html" title="class in com.sca4d.iot.config">IotProperties.OnlineIndex</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">配置全局在线设备索引的读取。写路径始终维护索引；滚动升级期间旧实例不维护索引，
+ 因此全部实例升级并完成重建之后再打开读取，关闭时批量查询回退到逐 Device 精确路径。</div>
 </div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/iot/config/IotProperties.Reported.html" title="class in com.sca4d.iot.config">IotProperties.Reported</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">

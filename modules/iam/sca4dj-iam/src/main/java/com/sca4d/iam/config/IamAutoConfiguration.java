@@ -3,6 +3,7 @@ package com.sca4d.iam.config;
 import static com.sca4d.core.api.name.NameFormat.DOT;
 
 import com.sca4d.core.api.authentication.SessionControl;
+import com.sca4d.core.api.authentication.SessionInvalidationListener;
 import com.sca4d.core.api.authentication.principalsession.PrincipalCodec;
 import com.sca4d.core.api.concurrent.DistributedLock;
 import com.sca4d.core.api.concurrent.VersionConditions;
@@ -10,6 +11,7 @@ import com.sca4d.core.api.i18n.LocaleCatalog;
 import com.sca4d.core.api.id.IdGenerator;
 import com.sca4d.core.api.identity.AccountDirectory;
 import com.sca4d.core.api.identity.AccountIdentifierType;
+import com.sca4d.core.api.name.code.AttributeAxis;
 import com.sca4d.core.api.permission.OperationCatalog;
 import com.sca4d.core.api.runtime.InstanceCapability;
 import com.sca4d.core.spring.json.Sca4djJson;
@@ -54,7 +56,7 @@ import com.sca4d.iam.identity.mapper.SystemIdentityMapper;
 import com.sca4d.iam.rbac.NoOpRbacPermissionCache;
 import com.sca4d.iam.rbac.PermissionSelectionRegistry;
 import com.sca4d.iam.rbac.RbacDomain;
-import com.sca4d.iam.rbac.RbacOperationModule;
+import com.sca4d.iam.rbac.RbacGrantable;
 import com.sca4d.iam.rbac.RbacPermissionCache;
 import com.sca4d.iam.rbac.RbacRepository;
 import com.sca4d.iam.rbac.RbacRepositoryRegistry;
@@ -340,13 +342,18 @@ public class IamAutoConfiguration {
         return new PlatformAccountLifecycleRepository(mapper, principalTypes.principalType(PlatformPrincipal.class));
     }
 
-    /** 创建由各模块领域行为生成的 RBAC 权限选择规则注册表。 */
+    /** 登记 {@link RbacGrantable#GRANTABLE} 轴，Operation 叶子据此声明可以授予的 RBAC 领域。 */
     @Bean
     @NotNull
-    PermissionSelectionRegistry permissionSelectionRegistry(
-            @NotNull OperationCatalog catalog,
-            @NotNull List<@NotNull RbacOperationModule> modules) {
-        return new PermissionSelectionRegistry(catalog, modules);
+    AttributeAxis grantableAxis() {
+        return RbacGrantable.GRANTABLE;
+    }
+
+    /** 创建由 Operation 叶子的 {@code GRANTABLE} 属性生成的 RBAC 权限选择规则注册表。 */
+    @Bean
+    @NotNull
+    PermissionSelectionRegistry permissionSelectionRegistry(@NotNull OperationCatalog catalog) {
+        return new PermissionSelectionRegistry(catalog);
     }
 
     /** 应用没有安装 Redis 时使用不保存授权结果的实现。 */
@@ -442,6 +449,7 @@ public class IamAutoConfiguration {
      * @param selections 按 RBAC 领域登记的权限校验和展开规则
      * @param permissionCache Principal 有效权限选择符缓存
      * @param idGenerator 角色标识生成器
+     * @param sessionListeners 权限变化提交后通知的监听器，由认证模块或应用安装
      * @return 通用 RBAC 服务
      */
     @Bean
@@ -451,8 +459,15 @@ public class IamAutoConfiguration {
             @NotNull RbacSessionInvalidationRegistry invalidations,
             @NotNull PermissionSelectionRegistry selections,
             @NotNull RbacPermissionCache permissionCache,
-            @NotNull IdGenerator idGenerator) {
-        return new RbacService(repositories, invalidations, selections, permissionCache, idGenerator);
+            @NotNull IdGenerator idGenerator,
+            @NotNull ObjectProvider<SessionInvalidationListener> sessionListeners) {
+        return new RbacService(
+                repositories,
+                invalidations,
+                selections,
+                permissionCache,
+                idGenerator,
+                () -> sessionListeners.orderedStream().toList());
     }
 
     /**
@@ -558,7 +573,7 @@ public class IamAutoConfiguration {
     }
 
     /**
-     * 创建 platform realm 的 Principal 装载器。
+     * 创建 PLATFORM realm 的 Principal 装载器。
      *
      * @param identities Platform 身份服务
      * @return 读取 Account 当前全部可用 `PlatformPrincipal` 的 Loader

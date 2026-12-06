@@ -131,7 +131,7 @@ implements com.sca4d.core.api.authentication.SessionInvalidationListener</span><
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#invalidated(long)" class="member-name-link">invalidated</a><wbr>(long&nbsp;accountId)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">断开 `iot-device` Realm Account 对应 Device 的当前连接。</div>
+<div class="block">断开 `DEVICE` Realm Account 对应 Device 的当前连接。</div>
 </div>
 </div>
 </div>
@@ -139,6 +139,9 @@ implements com.sca4d.core.api.authentication.SessionInvalidationListener</span><
 <div class="inherited-list">
 <h3 id="methods-inherited-from-class-java.lang.Object">Methods inherited from class&nbsp;java.lang.<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></h3>
 <code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#clone()" title="class or interface in java.lang" class="external-link">clone</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)" title="class or interface in java.lang" class="external-link">equals</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#finalize()" title="class or interface in java.lang" class="external-link">finalize</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#getClass()" title="class or interface in java.lang" class="external-link">getClass</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#hashCode()" title="class or interface in java.lang" class="external-link">hashCode</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#notify()" title="class or interface in java.lang" class="external-link">notify</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#notifyAll()" title="class or interface in java.lang" class="external-link">notifyAll</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#toString()" title="class or interface in java.lang" class="external-link">toString</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#wait()" title="class or interface in java.lang" class="external-link">wait</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#wait(long)" title="class or interface in java.lang" class="external-link">wait</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#wait(long,int)" title="class or interface in java.lang" class="external-link">wait</a></code></div>
+<div class="inherited-list">
+<h3 id="methods-inherited-from-class-com.sca4d.core.api.authentication.SessionInvalidationListener">Methods inherited from interface&nbsp;com.sca4d.core.api.authentication.SessionInvalidationListener</h3>
+<code>permissionsChanged, terminated</code></div>
 </section>
 </li>
 </ul>
@@ -177,7 +180,7 @@ implements com.sca4d.core.api.authentication.SessionInvalidationListener</span><
 <section class="detail" id="invalidated(long)">
 <h3>invalidated</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">invalidated</span><wbr><span class="parameters">(long&nbsp;accountId)</span></div>
-<div class="block">断开 `iot-device` Realm Account 对应 Device 的当前连接。
+<div class="block">断开 `DEVICE` Realm Account 对应 Device 的当前连接。
 
  <p>非 Device Account 不产生断连消息。断连消息保存明确连接代次，重复消费不会断开后来建立的连接。</div>
 <dl class="notes">

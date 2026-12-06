@@ -28,7 +28,7 @@ public class ConnectionId {
 
     @Override
     public boolean equals(Object other) {
-        return this == other || other instanceof ConnectionId id && value.equals(id.value);
+        return this == other || (other instanceof ConnectionId id && value.equals(id.value));
     }
 
     @Override

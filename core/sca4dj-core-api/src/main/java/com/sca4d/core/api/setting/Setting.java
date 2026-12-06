@@ -91,8 +91,9 @@ public class Setting<T> {
 
     /** 返回默认值副本；必需设置没有默认值。 */
     public @NotNull T defaultValue() {
-        if (defaultValue == null)
+        if (defaultValue == null) {
             throw new IllegalStateException("设置没有默认值: " + code);
+        }
         return copy.apply(defaultValue);
     }
 
@@ -116,6 +117,7 @@ public class Setting<T> {
         checkOwner(owner);
         List<SettingValue<?>> reads = new ArrayList<>();
         T value = null;
+
         // 每个来源先按保存的 Codec 版本解码；坏数据直接失败，不能降级为默认值。
         for (var reader : readers) {
             SettingValue<T> read = reader.apply(code, owner);
@@ -125,18 +127,22 @@ public class Setting<T> {
                 break;
             }
         }
-        if (value == null)
+        if (value == null) {
             value = defaultValue();
+        }
+
         // 覆盖数据使用自己的 Codec，App 显式解释各字段的 Patch。SettingOwner
-        for (Overlay<T> overlay : overlays)
+        for (Overlay<T> overlay : overlays) {
             value = overlay.apply(code, owner, value, reads);
+        }
         return SettingValue.resolved(code, owner, validate(value), codec.version(), reads);
     }
 
     /** 对完整值执行类型检查和领域校验。 */
     public final @NotNull T validate(@NotNull T value) {
-        if (!codec.valueType().isInstance(value))
+        if (!codec.valueType().isInstance(value)) {
             throw new IllegalArgumentException("设置值类型不一致: " + code);
+        }
         return copy.apply(validation.run(copy.apply(value)));
     }
 
@@ -144,15 +150,17 @@ public class Setting<T> {
     protected final void checkOwner(@NotNull SettingOwner owner) {
         Objects.requireNonNull(owner);
         SettingOwner fixed = fixedOwner();
-        if (fixed != null && !fixed.equals(owner))
+        if (fixed != null && !fixed.equals(owner)) {
             throw new IllegalArgumentException("设置 owner 与声明不一致: " + code);
+        }
     }
 
     /** 返回明确固定的 owner，不从线程或全局身份猜测。 */
     protected final @NotNull SettingOwner requireOwner() {
         SettingOwner fixed = fixedOwner();
-        if (fixed == null)
+        if (fixed == null) {
             throw new IllegalStateException("设置必须显式提供 owner: " + code);
+        }
         return fixed;
     }
 
@@ -191,8 +199,9 @@ public class Setting<T> {
 
         private Builder(TreeCode code, VersionedCodec<T, D> codec) {
             this.code = Objects.requireNonNull(code);
-            if (code.hasNode(TreeCode.of("*")))
+            if (code.hasNode(TreeCode.of("*"))) {
                 throw new IllegalArgumentException("设置编码不能包含通配符");
+            }
             current = Objects.requireNonNull(codec);
             versions.add(codec);
             new VersionedCodecCatalog<>(codec, versions);
@@ -237,8 +246,9 @@ public class Setting<T> {
             overlays.add((code, owner, value, reads) -> {
                 SettingValue<W> raw = reader.read(code, owner);
                 reads.add(raw);
-                if (!raw.present())
+                if (!raw.present()) {
                     return value;
+                }
                 if (raw.codecVersion() != 0 && raw.codecVersion() != patchCodec.version()) {
                     throw new IllegalArgumentException("覆盖内容 Codec 版本不受支持");
                 }
@@ -309,8 +319,9 @@ public class Setting<T> {
         public @NotNull WritableSetting<T> buildWritable() {
             mutable();
             catalog();
-            if (writable == null)
+            if (writable == null) {
                 throw new IllegalStateException("可写设置必须声明写入目标");
+            }
             return writable.apply(this);
         }
 
@@ -321,8 +332,9 @@ public class Setting<T> {
 
         /** 拒绝构造后继续修改规则。 */
         private void mutable() {
-            if (frozen)
+            if (frozen) {
                 throw new IllegalStateException("Setting 已构造，不能修改规则");
+            }
         }
 
         /** 验证目录内编码和类型一致，并拒绝重复版本。 */
@@ -332,8 +344,9 @@ public class Setting<T> {
 
         /** 没有外部版本时使用声明的当前 Codec，不凭空给 ENV 分配存储版本。 */
         private <W> SettingValue<T> decode(SettingValue<W> raw, Function<W, D> format) {
-            if (!raw.code().equals(code))
+            if (!raw.code().equals(code)) {
                 throw new IllegalArgumentException("读取结果设置编码不一致");
+            }
             int version = raw.codecVersion() == 0 ? current.version() : raw.codecVersion();
             return raw.map(value -> catalog().select(version).decode(format.apply(value)));
         }

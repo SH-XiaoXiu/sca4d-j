@@ -66,7 +66,9 @@ public class MessageContentCodec implements JsonCodec<MessageContent> {
             case TEXT -> new TextContent(requiredText(source, "value"));
             case BINARY -> new BinaryContent(decodeBytes(requiredText(source, "value")));
             case REFERENCE -> new ReferencedContent(requiredText(source, "scheme"), requiredText(source, "key"));
-            default -> throw new IllegalArgumentException("消息内容 source.type 无效: " + type);
+            default -> {
+                throw new IllegalArgumentException("消息内容 source.type 无效: " + type);
+            }
         };
         return new MessageContent(mediaType, disposition, body, contentName);
     }

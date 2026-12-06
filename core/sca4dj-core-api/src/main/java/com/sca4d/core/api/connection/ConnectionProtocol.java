@@ -32,7 +32,7 @@ public class ConnectionProtocol {
 
     @Override
     public boolean equals(Object other) {
-        return this == other || other instanceof ConnectionProtocol protocol && code.equals(protocol.code);
+        return this == other || (other instanceof ConnectionProtocol protocol && code.equals(protocol.code));
     }
 
     @Override

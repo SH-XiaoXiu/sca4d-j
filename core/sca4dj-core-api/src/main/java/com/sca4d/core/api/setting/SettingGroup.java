@@ -23,8 +23,9 @@ public class SettingGroup {
      */
     public SettingGroup(@NotNull TreeCode code, @NotNull String labelKey, int sortOrder) {
         this.code = java.util.Objects.requireNonNull(code);
-        if (code.hasNode(TreeCode.of("*")))
+        if (code.hasNode(TreeCode.of("*"))) {
             throw new IllegalArgumentException("设置分组不能包含通配符");
+        }
         this.labelKey = TextUtils.requireText(labelKey, "设置分组标签消息键");
         this.sortOrder = sortOrder;
     }

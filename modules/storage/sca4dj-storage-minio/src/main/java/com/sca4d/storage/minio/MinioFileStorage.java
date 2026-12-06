@@ -1,9 +1,11 @@
 package com.sca4d.storage.minio;
 
+import com.sca4d.core.api.storage.ContentDispositionHeader;
 import com.sca4d.core.api.storage.FileStorage;
 import com.sca4d.core.api.storage.StorageObject;
 import com.sca4d.core.api.storage.StorageObjectMetadata;
 import com.sca4d.core.api.storage.StorageUpload;
+import com.sca4d.storage.minio.exception.StorageMinioException;
 import io.minio.BucketExistsArgs;
 import io.minio.CopyObjectArgs;
 import io.minio.GetObjectArgs;
@@ -91,15 +93,17 @@ public class MinioFileStorage implements FileStorage {
                 } catch (Exception createFailure) {
                     exists = client.bucketExists(
                             BucketExistsArgs.builder().bucket(properties.getBucket()).build());
-                    if (!exists)
+                    if (!exists) {
                         throw createFailure;
+                    }
                 }
                 exists = true;
             }
-            if (!exists)
-                throw new IllegalStateException("MinIO Bucket 不存在: " + properties.getBucket());
+            if (!exists) {
+                throw new StorageMinioException("MinIO Bucket 不存在: " + properties.getBucket());
+            }
         } catch (Exception exception) {
-            throw new IllegalStateException("MinIO Bucket 不可用", exception);
+            throw new StorageMinioException("MinIO Bucket 不可用", exception);
         }
     }
 
@@ -122,7 +126,7 @@ public class MinioFileStorage implements FileStorage {
                             .build());
             return new StorageUpload(URI.create(url), Map.of("Content-Type", contentType));
         } catch (Exception exception) {
-            throw new IllegalStateException("无法生成 MinIO 上传地址", exception);
+            throw new StorageMinioException("无法生成 MinIO 上传地址", exception);
         }
     }
 
@@ -141,9 +145,9 @@ public class MinioFileStorage implements FileStorage {
             if ("NoSuchKey".equals(code) || "NoSuchObject".equals(code)) {
                 return Optional.empty();
             }
-            throw new IllegalStateException("无法读取 MinIO 对象元数据", exception);
+            throw new StorageMinioException("无法读取 MinIO 对象元数据", exception);
         } catch (Exception exception) {
-            throw new IllegalStateException("无法读取 MinIO 对象元数据", exception);
+            throw new StorageMinioException("无法读取 MinIO 对象元数据", exception);
         }
     }
 
@@ -170,9 +174,10 @@ public class MinioFileStorage implements FileStorage {
                 recoveryFailure.addSuppressed(copyFailure);
                 throw recoveryFailure;
             }
-            if (!sourceExists && targetExists)
+            if (!sourceExists && targetExists) {
                 return;
-            throw new IllegalStateException("无法转正 MinIO 对象", copyFailure);
+            }
+            throw new StorageMinioException("无法转正 MinIO 对象", copyFailure);
         }
         try {
             client.removeObject(
@@ -193,18 +198,24 @@ public class MinioFileStorage implements FileStorage {
     public @NotNull URI prepareAccess(
             long fileId,
             @NotNull StorageObject object,
+            @NotNull String filename,
             @NotNull Instant expiresAt) {
         try {
+            // 签名地址携带 response-content-disposition，MinIO 返回对象时据此设置带原文件名的响应头。
             String url = publicClient.getPresignedObjectUrl(
                     GetPresignedObjectUrlArgs.builder()
                             .method(Method.GET)
                             .bucket(object.container())
                             .object(object.objectKey())
                             .expiry(expirySeconds(expiresAt), TimeUnit.SECONDS)
+                            .extraQueryParams(
+                                    Map.of(
+                                            "response-content-disposition",
+                                            ContentDispositionHeader.inline(filename)))
                             .build());
             return URI.create(url);
         } catch (Exception exception) {
-            throw new IllegalStateException("无法生成 MinIO 读取地址", exception);
+            throw new StorageMinioException("无法生成 MinIO 读取地址", exception);
         }
     }
 
@@ -229,7 +240,7 @@ public class MinioFileStorage implements FileStorage {
                             .contentType(contentType)
                             .build());
             if (checkedContent.bytesRead > sizeBytes
-                    || checkedContent.bytesRead == sizeBytes && checkedContent.read() != -1) {
+                    || (checkedContent.bytesRead == sizeBytes && checkedContent.read() != -1)) {
                 throw new IllegalArgumentException("上传内容字节数与申请不一致");
             }
         } catch (InsufficientDataException exception) {
@@ -281,15 +292,16 @@ public class MinioFileStorage implements FileStorage {
                             .object(object.objectKey())
                             .build());
         } catch (Exception exception) {
-            throw new IllegalStateException("无法删除 MinIO 对象", exception);
+            throw new StorageMinioException("无法删除 MinIO 对象", exception);
         }
     }
 
     /** 把签名到期时间转换成 MinIO 接受的正整数秒。 */
     private int expirySeconds(@NotNull Instant expiresAt) {
         long seconds = Duration.between(clock.instant(), expiresAt).toSeconds();
-        if (seconds <= 0 || seconds > 604800)
+        if (seconds <= 0 || seconds > 604800) {
             throw new IllegalArgumentException("MinIO 签名到期时间超出范围");
+        }
         return Math.toIntExact(seconds);
     }
 

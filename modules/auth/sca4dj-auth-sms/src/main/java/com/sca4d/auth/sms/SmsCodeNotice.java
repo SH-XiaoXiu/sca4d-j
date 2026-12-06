@@ -28,8 +28,9 @@ public class SmsCodeNotice {
 
     /** 创建只在通知入队期间存在的 SMS Code 领域对象。 */
     public SmsCodeNotice(long accountId, @NotNull String code, long expiresInMinutes) {
-        if (accountId <= 0 || expiresInMinutes <= 0)
+        if (accountId <= 0 || expiresInMinutes <= 0) {
             throw new IllegalArgumentException("SMS Code 参数必须为正数");
+        }
         this.accountId = accountId;
         this.code = Objects.requireNonNull(code, "SMS 验证码不能为空");
         this.expiresInMinutes = expiresInMinutes;
