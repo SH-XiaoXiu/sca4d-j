@@ -1,6 +1,7 @@
 package com.sca4dj.build;
 
 import com.diffplug.gradle.spotless.SpotlessExtension;
+import com.diffplug.spotless.FormatterStep;
 import com.github.spotbugs.snom.SpotBugsExtension;
 import com.github.spotbugs.snom.SpotBugsTask;
 import org.gradle.api.GradleException;
@@ -85,6 +86,7 @@ public final class Sca4djJavaPlugin implements Plugin<Project> {
         });
         project.afterEvaluate(ignored -> spotless.java(java -> {
             java.addStep(JavaMemberOrderStep.create(javaRules.getMemberOrderGroups().get()));
+            java.addStep(FormatterStep.create("java-readability", 1, version -> JavaReadability::format));
             java.eclipse().configProperties(eclipseFormatterProperties());
             java.trimTrailingWhitespace();
             java.endWithNewline();

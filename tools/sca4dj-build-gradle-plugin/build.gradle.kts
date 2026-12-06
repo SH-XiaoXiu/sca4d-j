@@ -120,13 +120,13 @@ tasks.withType<Javadoc>().configureEach {
     }
 }
 
-val selfMemberOrderApply =
-    tasks.register<JavaExec>("selfMemberOrderApply") {
+val selfJavaSourceFormatApply =
+    tasks.register<JavaExec>("selfJavaSourceFormatApply") {
         group = "formatting"
-        description = "按脚手架固定规则整理构建插件自己的 Java 字段"
+        description = "按脚手架公共规则整理构建插件的 Java 源码"
         dependsOn(tasks.named("classes"))
         classpath = sourceSets.main.get().runtimeClasspath
-        mainClass.set("com.sca4dj.build.JavaMemberOrderTool")
+        mainClass.set("com.sca4dj.build.JavaSourceFormatTool")
         args(
             "apply",
             layout.projectDirectory
@@ -135,13 +135,14 @@ val selfMemberOrderApply =
         )
     }
 
-val selfMemberOrderCheck =
-    tasks.register<JavaExec>("selfMemberOrderCheck") {
+val selfJavaSourceFormatCheck =
+    tasks.register<JavaExec>("selfJavaSourceFormatCheck") {
         group = "verification"
-        description = "检查构建插件自己的 Java 字段顺序"
+        description = "按脚手架公共规则检查构建插件的 Java 源码"
+        mustRunAfter(tasks.named("spotlessJavaApply"))
         dependsOn(tasks.named("classes"))
         classpath = sourceSets.main.get().runtimeClasspath
-        mainClass.set("com.sca4dj.build.JavaMemberOrderTool")
+        mainClass.set("com.sca4dj.build.JavaSourceFormatTool")
         args(
             "check",
             layout.projectDirectory
@@ -150,9 +151,12 @@ val selfMemberOrderCheck =
         )
     }
 
+tasks.named("spotlessJava") {
+    mustRunAfter(selfJavaSourceFormatApply)
+}
 tasks.named("spotlessJavaApply") {
-    dependsOn(selfMemberOrderApply)
+    dependsOn(selfJavaSourceFormatApply)
 }
 tasks.named("spotlessJavaCheck") {
-    dependsOn(selfMemberOrderCheck)
+    dependsOn(selfJavaSourceFormatCheck)
 }
