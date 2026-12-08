@@ -405,8 +405,9 @@ public class HttpInputValidationAspect {
 
     /** @return 当前类型是否应该按普通请求对象继续读取字段 */
     private boolean shouldTraverse(@NotNull Class<?> type) {
+        // 带类体的枚举常量是枚举的匿名子类，isEnum() 对它为 false，所以按父类判断。
         if (type.isPrimitive()
-                || type.isEnum()
+                || Enum.class.isAssignableFrom(type)
                 || Number.class.isAssignableFrom(type)
                 || Boolean.class.equals(type)
                 || Character.class.equals(type)

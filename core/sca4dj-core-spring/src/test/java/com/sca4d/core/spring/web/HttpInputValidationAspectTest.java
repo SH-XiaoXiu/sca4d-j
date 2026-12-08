@@ -131,6 +131,15 @@ class HttpInputValidationAspectTest {
     }
 
     @Test
+    @DisplayName("Does Not Traverse Enum Constants With Bodies")
+    void doesNotTraverseEnumConstantsWithBodies() throws Throwable {
+        EnumRequest request = new EnumRequest();
+        request.mode = Mode.FAST;
+
+        assertThat(invoke("enums", new Class<?>[] {EnumRequest.class}, request)).isEqualTo("ok");
+    }
+
+    @Test
     @DisplayName("Rejects Non Positive Configured Limits")
     void rejectsNonPositiveConfiguredLimits() {
         assertThatThrownBy(() -> properties.setMaxStringLength(0))
@@ -214,6 +223,34 @@ class HttpInputValidationAspectTest {
         public String containers(@RequestBody List<Object> list, @RequestBody Object[] array) {
             return "ok";
         }
+
+        public String enums(@RequestBody EnumRequest request) {
+            return "ok";
+        }
+    }
+
+    /** 保存带类体枚举常量的请求，常量的运行时类型是枚举的匿名子类。 */
+    private static class EnumRequest {
+
+        private Mode mode;
+    }
+
+    /** 每个常量都带类体的枚举。 */
+    private enum Mode {
+        FAST {
+            @Override
+            int level() {
+                return 1;
+            }
+        },
+        SLOW {
+            @Override
+            int level() {
+                return 2;
+            }
+        };
+
+        abstract int level();
     }
 
     /** 保存只有显式 Bean Validation 约束的请求。 */
