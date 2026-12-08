@@ -6,6 +6,7 @@ import static org.mockito.Mockito.mock;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.sca4d.core.api.messaging.MessageBus;
 import com.sca4d.core.api.storage.FileErrorCode;
+import com.sca4d.core.spring.bootstrap.SeedResource;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -29,6 +30,8 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.Iterator;
@@ -39,6 +42,7 @@ import java.util.Objects;
 @Testcontainers
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @SpringBootTest(classes = Sca4dApplication.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
+        "sca4dj.bootstrap.enabled=true",
         "sca4dj.iam.bootstrap.enabled=true",
         "sca4dj.iam.bootstrap.username=admin",
         "sca4dj.auth.password.bootstrap.enabled=true",
@@ -139,6 +143,28 @@ class ProfileAvatarWorkflowIntegrationTest {
                         .isNull())
                 .isTrue();
         assertFileUnavailable(ownerHeaders, secondFileId);
+    }
+
+    @Test
+    @DisplayName("Initialization Node Sets The Default Avatar For The Bootstrap Administrator")
+    void initializationNodeSetsTheDefaultAvatarForTheBootstrapAdministrator() throws IOException {
+        HttpHeaders adminHeaders = authenticatedHeaders(login("admin", "admin@123"));
+
+        ResponseEntity<JsonNode> profile = http.exchange(
+                "/me/profile",
+                HttpMethod.GET,
+                new HttpEntity<>(adminHeaders),
+                JsonNode.class);
+
+        assertThat(profile.getStatusCode()).isEqualTo(HttpStatus.OK);
+        long avatarFileId = Objects.requireNonNull(profile.getBody())
+                .path("data")
+                .path("avatarFileId")
+                .asLong();
+        assertThat(avatarFileId).isPositive();
+        try (InputStream seeded = SeedResource.classpath("platform/default-avatar.png").open()) {
+            assertContent(adminHeaders, avatarFileId, MediaType.IMAGE_PNG, seeded.readAllBytes());
+        }
     }
 
     @Test

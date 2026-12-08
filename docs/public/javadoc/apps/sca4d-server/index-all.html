@@ -160,6 +160,8 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">检查 Device 声明的接入方式，并把 Account 认证统一交给 <code>AuthenticationMethods</code>。</div>
 </dd>
+<dt><a href="com/sca4d/app/server/platform/PlatformDefaultAvatarSeed.html#after()" class="member-name-link">after()</a> - Method in class com.sca4d.app.server.platform.<a href="com/sca4d/app/server/platform/PlatformDefaultAvatarSeed.html" title="class in com.sca4d.app.server.platform">PlatformDefaultAvatarSeed</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/app/server/plugin/mfa/MfaPolicy.html#allowedMethods(long,com.sca4d.core.api.authentication.AuthenticationActionCode,java.util.List)" class="member-name-link">allowedMethods(long, AuthenticationActionCode, List&lt;Authentication&gt;)</a> - Method in interface com.sca4d.app.server.plugin.mfa.<a href="com/sca4d/app/server/plugin/mfa/MfaPolicy.html" title="interface in com.sca4d.app.server.plugin.mfa">MfaPolicy</a></dt>
 <dd>
 <div class="block">返回用途开关和已完成因素允许的认证方法。</div>
@@ -318,6 +320,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">返回可选头像文件标识。</div>
 </dd>
+<dt><a href="com/sca4d/app/server/service/PlatformUserProfileService.html#avatarUse(java.lang.Long)" class="member-name-link">avatarUse(Long)</a> - Static method in class com.sca4d.app.server.service.<a href="com/sca4d/app/server/service/PlatformUserProfileService.html" title="class in com.sca4d.app.server.service">PlatformUserProfileService</a></dt>
+<dd>
+<div class="block">返回绑定到指定 Platform 用户资料的头像文件用途。</div>
+</dd>
 </dl>
 <h2 class="title" id="I:B">B</h2>
 <dl class="index">
@@ -454,6 +460,8 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/app/server/iot/EmqxAuthenticationCallback.html#code()" class="member-name-link">code()</a> - Method in class com.sca4d.app.server.iot.<a href="com/sca4d/app/server/iot/EmqxAuthenticationCallback.html" title="class in com.sca4d.app.server.iot">EmqxAuthenticationCallback</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/app/server/platform/PlatformEmailIdentifierReconciliation.html#code()" class="member-name-link">code()</a> - Method in class com.sca4d.app.server.platform.<a href="com/sca4d/app/server/platform/PlatformEmailIdentifierReconciliation.html" title="class in com.sca4d.app.server.platform">PlatformEmailIdentifierReconciliation</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/app/server/plugin/mfa/MfaMethodFacts.html#code()" class="member-name-link">code()</a> - Method in class com.sca4d.app.server.plugin.mfa.<a href="com/sca4d/app/server/plugin/mfa/MfaMethodFacts.html" title="class in com.sca4d.app.server.plugin.mfa">MfaMethodFacts</a></dt>
 <dd>
 <div class="block">返回稳定认证方法编码。</div>
@@ -463,6 +471,18 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sca4d/app/server/openapi/iot/OpenApiIotProductSource.html#CODE" class="member-name-link">CODE</a> - Enum constant in enum class com.sca4d.app.server.openapi.iot.<a href="com/sca4d/app/server/openapi/iot/OpenApiIotProductSource.html" title="enum class in com.sca4d.app.server.openapi.iot">OpenApiIotProductSource</a></dt>
 <dd>
 <div class="block">Product 和物模型由应用代码提供。</div>
+</dd>
+<dt><a href="com/sca4d/app/server/platform/PlatformDefaultAvatarSeed.html#CODE" class="member-name-link">CODE</a> - Static variable in class com.sca4d.app.server.platform.<a href="com/sca4d/app/server/platform/PlatformDefaultAvatarSeed.html" title="class in com.sca4d.app.server.platform">PlatformDefaultAvatarSeed</a></dt>
+<dd>
+<div class="block">步骤编码。</div>
+</dd>
+<dt><a href="com/sca4d/app/server/platform/PlatformEmailIdentifierReconciliation.html#CODE" class="member-name-link">CODE</a> - Static variable in class com.sca4d.app.server.platform.<a href="com/sca4d/app/server/platform/PlatformEmailIdentifierReconciliation.html" title="class in com.sca4d.app.server.platform">PlatformEmailIdentifierReconciliation</a></dt>
+<dd>
+<div class="block">步骤编码。</div>
+</dd>
+<dt><a href="com/sca4d/app/server/platform/PlatformUserProfileSeed.html#CODE" class="member-name-link">CODE</a> - Static variable in class com.sca4d.app.server.platform.<a href="com/sca4d/app/server/platform/PlatformUserProfileSeed.html" title="class in com.sca4d.app.server.platform">PlatformUserProfileSeed</a></dt>
+<dd>
+<div class="block">步骤编码，需要排在本步骤之后的步骤用它声明依赖。</div>
 </dd>
 <dt><a href="com/sca4d/app/server/system/ManagedDictionary.html#codeDefined()" class="member-name-link">codeDefined()</a> - Method in class com.sca4d.app.server.system.<a href="com/sca4d/app/server/system/ManagedDictionary.html" title="class in com.sca4d.app.server.system">ManagedDictionary</a></dt>
 <dd>&nbsp;</dd>
@@ -604,6 +624,12 @@ loadScripts(document, 'script');</script>
 <div class="block">只读取已知请求类型的安全字段；密码、验证码、Passkey proof 和个人资料值不会进入结果。</div>
 </dd>
 <dt><a href="com/sca4d/app/server/system/EmailTemplateManagementService.html#create(com.sca4d.core.api.name.code.TreeCode,java.util.Map)" class="member-name-link">create(TreeCode, Map&lt;String, EmailTemplateSource&gt;)</a> - Method in class com.sca4d.app.server.system.<a href="com/sca4d/app/server/system/EmailTemplateManagementService.html" title="class in com.sca4d.app.server.system">EmailTemplateManagementService</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/app/server/platform/PlatformDefaultAvatarSeed.html#create(com.sca4d.iam.base.PlatformPrincipal)" class="member-name-link">create(PlatformPrincipal)</a> - Method in class com.sca4d.app.server.platform.<a href="com/sca4d/app/server/platform/PlatformDefaultAvatarSeed.html" title="class in com.sca4d.app.server.platform">PlatformDefaultAvatarSeed</a></dt>
+<dd>
+<div class="block">上传默认头像并绑定到资料。</div>
+</dd>
+<dt><a href="com/sca4d/app/server/platform/PlatformUserProfileSeed.html#create(com.sca4d.iam.base.PlatformPrincipal)" class="member-name-link">create(PlatformPrincipal)</a> - Method in class com.sca4d.app.server.platform.<a href="com/sca4d/app/server/platform/PlatformUserProfileSeed.html" title="class in com.sca4d.app.server.platform">PlatformUserProfileSeed</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/app/server/iot/Sca4dEmqxDeviceConnectionRequestFactory.html#create(com.sca4d.iot.emqx.authentication.EmqxAuthenticationRequest)" class="member-name-link">create(EmqxAuthenticationRequest)</a> - Method in class com.sca4d.app.server.iot.<a href="com/sca4d/app/server/iot/Sca4dEmqxDeviceConnectionRequestFactory.html" title="class in com.sca4d.app.server.iot">Sca4dEmqxDeviceConnectionRequestFactory</a></dt>
 <dd>
@@ -1204,6 +1230,10 @@ loadScripts(document, 'script');</script>
 <div class="block">创建示例设备协议配置。</div>
 </dd>
 <dt><a href="com/sca4d/app/server/controllers/iot/IotDeviceScheduleController.html#executions(long,long,com.sca4d.core.api.query.PageRequest)" class="member-name-link">executions(long, long, PageRequest)</a> - Method in class com.sca4d.app.server.controllers.iot.<a href="com/sca4d/app/server/controllers/iot/IotDeviceScheduleController.html" title="class in com.sca4d.app.server.controllers.iot">IotDeviceScheduleController</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/app/server/platform/PlatformDefaultAvatarSeed.html#exists(com.sca4d.iam.base.PlatformPrincipal)" class="member-name-link">exists(PlatformPrincipal)</a> - Method in class com.sca4d.app.server.platform.<a href="com/sca4d/app/server/platform/PlatformDefaultAvatarSeed.html" title="class in com.sca4d.app.server.platform">PlatformDefaultAvatarSeed</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/app/server/platform/PlatformUserProfileSeed.html#exists(com.sca4d.iam.base.PlatformPrincipal)" class="member-name-link">exists(PlatformPrincipal)</a> - Method in class com.sca4d.app.server.platform.<a href="com/sca4d/app/server/platform/PlatformUserProfileSeed.html" title="class in com.sca4d.app.server.platform">PlatformUserProfileSeed</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/app/server/iot/DeviceCreationRequestRecord.html#expiresAt()" class="member-name-link">expiresAt()</a> - Method in class com.sca4d.app.server.iot.<a href="com/sca4d/app/server/iot/DeviceCreationRequestRecord.html" title="class in com.sca4d.app.server.iot">DeviceCreationRequestRecord</a></dt>
 <dd>&nbsp;</dd>
@@ -3152,6 +3182,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">为 bootstrap Principal 补齐默认资料；重复执行不修改已有资料。</div>
 </dd>
+<dt><a href="com/sca4d/app/server/service/PlatformUserProfileService.html#initializeAvatar(java.lang.Long,long)" class="member-name-link">initializeAvatar(Long, long)</a> - Method in class com.sca4d.app.server.service.<a href="com/sca4d/app/server/service/PlatformUserProfileService.html" title="class in com.sca4d.app.server.service">PlatformUserProfileService</a></dt>
+<dd>
+<div class="block">为还没有头像的资料绑定系统身份上传的默认头像。</div>
+</dd>
 <dt><a href="com/sca4d/app/server/mapper/PlatformUserProfileMapper.html#insert(java.lang.Long,java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">insert(Long, String, String, String)</a> - Method in interface com.sca4d.app.server.mapper.<a href="com/sca4d/app/server/mapper/PlatformUserProfileMapper.html" title="interface in com.sca4d.app.server.mapper">PlatformUserProfileMapper</a></dt>
 <dd>
 <div class="block">新增一份 Platform 用户资料。</div>
@@ -3704,6 +3738,10 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/sca4d/app/server/iot/view/IotThingModelView.Property.html#isTelemetry()" class="member-name-link">isTelemetry()</a> - Method in class com.sca4d.app.server.iot.view.<a href="com/sca4d/app/server/iot/view/IotThingModelView.Property.html" title="class in com.sca4d.app.server.iot.view">IotThingModelView.Property</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/app/server/platform/PlatformDefaultAvatarSeed.html#items()" class="member-name-link">items()</a> - Method in class com.sca4d.app.server.platform.<a href="com/sca4d/app/server/platform/PlatformDefaultAvatarSeed.html" title="class in com.sca4d.app.server.platform">PlatformDefaultAvatarSeed</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/app/server/platform/PlatformUserProfileSeed.html#items()" class="member-name-link">items()</a> - Method in class com.sca4d.app.server.platform.<a href="com/sca4d/app/server/platform/PlatformUserProfileSeed.html" title="class in com.sca4d.app.server.platform">PlatformUserProfileSeed</a></dt>
+<dd>&nbsp;</dd>
 </dl>
 <h2 class="title" id="I:K">K</h2>
 <dl class="index">
@@ -3713,6 +3751,10 @@ loadScripts(document, 'script');</script>
 <h2 class="title" id="I:L">L</h2>
 <dl class="index">
 <dt><a href="com/sca4d/app/server/system/ManagedDictionary.html#label()" class="member-name-link">label()</a> - Method in class com.sca4d.app.server.system.<a href="com/sca4d/app/server/system/ManagedDictionary.html" title="class in com.sca4d.app.server.system">ManagedDictionary</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/app/server/platform/PlatformDefaultAvatarSeed.html#label(com.sca4d.iam.base.PlatformPrincipal)" class="member-name-link">label(PlatformPrincipal)</a> - Method in class com.sca4d.app.server.platform.<a href="com/sca4d/app/server/platform/PlatformDefaultAvatarSeed.html" title="class in com.sca4d.app.server.platform">PlatformDefaultAvatarSeed</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/app/server/platform/PlatformUserProfileSeed.html#label(com.sca4d.iam.base.PlatformPrincipal)" class="member-name-link">label(PlatformPrincipal)</a> - Method in class com.sca4d.app.server.platform.<a href="com/sca4d/app/server/platform/PlatformUserProfileSeed.html" title="class in com.sca4d.app.server.platform">PlatformUserProfileSeed</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/app/server/system/view/DictionarySelectionView.Option.html#labelText()" class="member-name-link">labelText()</a> - Method in class com.sca4d.app.server.system.view.<a href="com/sca4d/app/server/system/view/DictionarySelectionView.Option.html" title="class in com.sca4d.app.server.system.view">DictionarySelectionView.Option</a></dt>
 <dd>&nbsp;</dd>
@@ -4235,6 +4277,8 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">返回不包含摘要的密码凭据状态和更新时间。</div>
 </dd>
+<dt><a href="com/sca4d/app/server/platform/PlatformEmailIdentifierReconciliation.html#phase()" class="member-name-link">phase()</a> - Method in class com.sca4d.app.server.platform.<a href="com/sca4d/app/server/platform/PlatformEmailIdentifierReconciliation.html" title="class in com.sca4d.app.server.platform">PlatformEmailIdentifierReconciliation</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/app/server/authentication/AuthenticationActions.html#PHONE_VERIFY_CODE" class="member-name-link">PHONE_VERIFY_CODE</a> - Static variable in class com.sca4d.app.server.authentication.<a href="com/sca4d/app/server/authentication/AuthenticationActions.html" title="class in com.sca4d.app.server.authentication">AuthenticationActions</a></dt>
 <dd>
 <div class="block">验证并绑定当前 Profile 手机号的动作编码。</div>
@@ -4285,6 +4329,12 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">挂载生成客户端，设置持久化仍使用宿主事务。</div>
 </dd>
+<dt><a href="com/sca4d/app/server/platform/PlatformDefaultAvatarSeed.html" class="type-name-link" title="class in com.sca4d.app.server.platform">PlatformDefaultAvatarSeed</a> - Class in <a href="com/sca4d/app/server/platform/package-summary.html">com.sca4d.app.server.platform</a></dt>
+<dd>
+<div class="block">为默认 Platform Account 的每个启用 Principal 设置随应用发布的默认头像。</div>
+</dd>
+<dt><a href="com/sca4d/app/server/platform/PlatformDefaultAvatarSeed.html#%3Cinit%3E(com.sca4d.iam.base.PlatformIdentityService,com.sca4d.app.server.service.PlatformUserProfileService,com.sca4d.storage.file.seed.SeedFiles,java.lang.String)" class="member-name-link">PlatformDefaultAvatarSeed(PlatformIdentityService, PlatformUserProfileService, SeedFiles, String)</a> - Constructor for class com.sca4d.app.server.platform.<a href="com/sca4d/app/server/platform/PlatformDefaultAvatarSeed.html" title="class in com.sca4d.app.server.platform">PlatformDefaultAvatarSeed</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/app/server/platform/PlatformEmailAccountIdentifierNormalizer.html" class="type-name-link" title="class in com.sca4d.app.server.platform">PlatformEmailAccountIdentifierNormalizer</a> - Class in <a href="com/sca4d/app/server/platform/package-summary.html">com.sca4d.app.server.platform</a></dt>
 <dd>
 <div class="block">把 Sca4d Server Profile 邮箱转换为 `EMAIL` 登录标识使用的稳定小写地址。</div>
@@ -4293,11 +4343,11 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">创建 Platform 邮箱登录标识规范化器。</div>
 </dd>
-<dt><a href="com/sca4d/app/server/platform/PlatformEmailIdentifierBootstrap.html" class="type-name-link" title="class in com.sca4d.app.server.platform">PlatformEmailIdentifierBootstrap</a> - Class in <a href="com/sca4d/app/server/platform/package-summary.html">com.sca4d.app.server.platform</a></dt>
+<dt><a href="com/sca4d/app/server/platform/PlatformEmailIdentifierReconciliation.html" class="type-name-link" title="class in com.sca4d.app.server.platform">PlatformEmailIdentifierReconciliation</a> - Class in <a href="com/sca4d/app/server/platform/package-summary.html">com.sca4d.app.server.platform</a></dt>
 <dd>
-<div class="block">在 IAM 和 Profile 初始化后复核已有资料对应的 `EMAIL` 登录标识。</div>
+<div class="block">复核已有资料对应的 <code>EMAIL</code> 登录标识。</div>
 </dd>
-<dt><a href="com/sca4d/app/server/platform/PlatformEmailIdentifierBootstrap.html#%3Cinit%3E(com.sca4d.app.server.service.PlatformAccountApplicationService)" class="member-name-link">PlatformEmailIdentifierBootstrap(PlatformAccountApplicationService)</a> - Constructor for class com.sca4d.app.server.platform.<a href="com/sca4d/app/server/platform/PlatformEmailIdentifierBootstrap.html" title="class in com.sca4d.app.server.platform">PlatformEmailIdentifierBootstrap</a></dt>
+<dt><a href="com/sca4d/app/server/platform/PlatformEmailIdentifierReconciliation.html#%3Cinit%3E(com.sca4d.app.server.service.PlatformAccountApplicationService)" class="member-name-link">PlatformEmailIdentifierReconciliation(PlatformAccountApplicationService)</a> - Constructor for class com.sca4d.app.server.platform.<a href="com/sca4d/app/server/platform/PlatformEmailIdentifierReconciliation.html" title="class in com.sca4d.app.server.platform">PlatformEmailIdentifierReconciliation</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/app/server/notification/PlatformEmailRecipientResolver.html" class="type-name-link" title="class in com.sca4d.app.server.notification">PlatformEmailRecipientResolver</a> - Class in <a href="com/sca4d/app/server/notification/package-summary.html">com.sca4d.app.server.notification</a></dt>
 <dd>
@@ -4375,14 +4425,6 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">创建 Platform 用户资料。</div>
 </dd>
-<dt><a href="com/sca4d/app/server/platform/PlatformUserProfileBootstrap.html" class="type-name-link" title="class in com.sca4d.app.server.platform">PlatformUserProfileBootstrap</a> - Class in <a href="com/sca4d/app/server/platform/package-summary.html">com.sca4d.app.server.platform</a></dt>
-<dd>
-<div class="block">在 IAM bootstrap 完成后为默认 Platform Account 补齐示例 App 用户资料。</div>
-</dd>
-<dt><a href="com/sca4d/app/server/platform/PlatformUserProfileBootstrap.html#%3Cinit%3E(com.sca4d.iam.base.PlatformIdentityService,com.sca4d.app.server.service.PlatformUserProfileService,java.lang.String)" class="member-name-link">PlatformUserProfileBootstrap(PlatformIdentityService, PlatformUserProfileService, String)</a> - Constructor for class com.sca4d.app.server.platform.<a href="com/sca4d/app/server/platform/PlatformUserProfileBootstrap.html" title="class in com.sca4d.app.server.platform">PlatformUserProfileBootstrap</a></dt>
-<dd>
-<div class="block">创建 bootstrap 资料任务。</div>
-</dd>
 <dt><a href="com/sca4d/app/server/mapper/PlatformUserProfileMapper.html" class="type-name-link" title="interface in com.sca4d.app.server.mapper">PlatformUserProfileMapper</a> - Interface in <a href="com/sca4d/app/server/mapper/package-summary.html">com.sca4d.app.server.mapper</a></dt>
 <dd>
 <div class="block">定义示例 App 用户资料的最小查询和写入 SQL。</div>
@@ -4407,6 +4449,12 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">创建读取目标 Platform Account 的用户资料资源解析器。</div>
 </dd>
+<dt><a href="com/sca4d/app/server/platform/PlatformUserProfileSeed.html" class="type-name-link" title="class in com.sca4d.app.server.platform">PlatformUserProfileSeed</a> - Class in <a href="com/sca4d/app/server/platform/package-summary.html">com.sca4d.app.server.platform</a></dt>
+<dd>
+<div class="block">为默认 Platform Account 的每个启用 Principal 补齐示例 App 用户资料。</div>
+</dd>
+<dt><a href="com/sca4d/app/server/platform/PlatformUserProfileSeed.html#%3Cinit%3E(com.sca4d.iam.base.PlatformIdentityService,com.sca4d.app.server.service.PlatformUserProfileService,java.lang.String)" class="member-name-link">PlatformUserProfileSeed(PlatformIdentityService, PlatformUserProfileService, String)</a> - Constructor for class com.sca4d.app.server.platform.<a href="com/sca4d/app/server/platform/PlatformUserProfileSeed.html" title="class in com.sca4d.app.server.platform">PlatformUserProfileSeed</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/app/server/service/PlatformUserProfileService.html" class="type-name-link" title="class in com.sca4d.app.server.service">PlatformUserProfileService</a> - Class in <a href="com/sca4d/app/server/service/package-summary.html">com.sca4d.app.server.service</a></dt>
 <dd>
 <div class="block">管理示例 App 自己拥有的 Platform 用户资料。</div>
@@ -5018,13 +5066,9 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">返回 Platform 角色的公开字段。</div>
 </dd>
-<dt><a href="com/sca4d/app/server/platform/PlatformEmailIdentifierBootstrap.html#run(org.springframework.boot.ApplicationArguments)" class="member-name-link">run(ApplicationArguments)</a> - Method in class com.sca4d.app.server.platform.<a href="com/sca4d/app/server/platform/PlatformEmailIdentifierBootstrap.html" title="class in com.sca4d.app.server.platform">PlatformEmailIdentifierBootstrap</a></dt>
+<dt><a href="com/sca4d/app/server/platform/PlatformEmailIdentifierReconciliation.html#run()" class="member-name-link">run()</a> - Method in class com.sca4d.app.server.platform.<a href="com/sca4d/app/server/platform/PlatformEmailIdentifierReconciliation.html" title="class in com.sca4d.app.server.platform">PlatformEmailIdentifierReconciliation</a></dt>
 <dd>
 <div class="block">复核全部非空 Profile 邮箱；规范值冲突或身份关系异常时阻止应用带着不一致数据启动。</div>
-</dd>
-<dt><a href="com/sca4d/app/server/platform/PlatformUserProfileBootstrap.html#run(org.springframework.boot.ApplicationArguments)" class="member-name-link">run(ApplicationArguments)</a> - Method in class com.sca4d.app.server.platform.<a href="com/sca4d/app/server/platform/PlatformUserProfileBootstrap.html" title="class in com.sca4d.app.server.platform">PlatformUserProfileBootstrap</a></dt>
-<dd>
-<div class="block">为 bootstrap Account 关联的 Principal 创建缺失的默认资料。</div>
 </dd>
 <dt><a href="com/sca4d/app/server/controllers/iot/IotDeviceDataController.html#runtime(long)" class="member-name-link">runtime(long)</a> - Method in class com.sca4d.app.server.controllers.iot.<a href="com/sca4d/app/server/controllers/iot/IotDeviceDataController.html" title="class in com.sca4d.app.server.controllers.iot">IotDeviceDataController</a></dt>
 <dd>&nbsp;</dd>

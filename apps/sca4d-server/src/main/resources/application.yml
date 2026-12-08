@@ -110,6 +110,7 @@ sca4dj:
       request-timeout: ${SCA4DJ_GATEWAY_REQUEST_TIMEOUT:PT3S}
   bootstrap:
     enabled: ${SCA4DJ_BOOTSTRAP_ENABLED:false}
+    lock-wait: ${SCA4DJ_BOOTSTRAP_LOCK_WAIT:PT5M}
   secret-keyring:
     active-key-id: ${SCA4DJ_SECRET_KEYRING_ACTIVE_KEY_ID:local-dev}
     keys:

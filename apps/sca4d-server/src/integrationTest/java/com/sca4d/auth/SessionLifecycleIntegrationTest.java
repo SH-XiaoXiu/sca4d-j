@@ -76,6 +76,7 @@ import javax.imageio.ImageIO;
 @ActiveProfiles("integration")
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @SpringBootTest(classes = Sca4dApplication.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
+        "sca4dj.bootstrap.enabled=true",
         "sca4dj.iam.bootstrap.enabled=true",
         "sca4dj.iam.bootstrap.username=admin",
         "sca4dj.auth.password.bootstrap.enabled=true",
