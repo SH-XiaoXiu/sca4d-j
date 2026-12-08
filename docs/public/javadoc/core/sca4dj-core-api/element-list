@@ -3,6 +3,7 @@ com.sca4d.core.api.audit
 com.sca4d.core.api.authentication
 com.sca4d.core.api.authentication.exception
 com.sca4d.core.api.authentication.principalsession
+com.sca4d.core.api.bootstrap
 com.sca4d.core.api.call
 com.sca4d.core.api.codec
 com.sca4d.core.api.concurrent

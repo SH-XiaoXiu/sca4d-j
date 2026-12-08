@@ -73,6 +73,8 @@ Server 通过 `sca4dj.gateway.registration` 接入 Gateway。`SCA4DJ_GATEWAY_REG
 
 Settings 默认只读取数据库覆盖值或 Java 默认值，不把普通运行节点上的 ENV 直接当作覆盖值。只有设置 `SCA4DJ_BOOTSTRAP_ENABLED=true` 的初始化节点解释每个 Setting 声明的 `<ENV>`、`<ENV>_INIT` 和 `<ENV>_SYNC`。
 
+同一个初始化节点还执行全部启动步骤，Setting 初始化是其中的步骤 `SETTING:ENVIRONMENT`。步骤在 `LOCK:BOOTSTRAP` 锁内串行运行，`SCA4DJ_BOOTSTRAP_LOCK_WAIT` 配置等待该锁的最长时间，默认 `PT5M`。步骤的声明、顺序和失败结果见[启动步骤与默认数据](/capabilities/data-configuration/bootstrap-and-seed)。
+
 | 环境声明 | 启动结果 |
 |---|---|
 | `<ENV>_INIT=true` 和非空 `<ENV>` | 数据库尚无该 Setting 时写入一次；以后可由管理端修改或恢复默认值 |

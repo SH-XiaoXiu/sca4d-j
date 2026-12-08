@@ -54,7 +54,7 @@ DatabaseDictionaries 在读取时，将代码项与 `sys_dictionary_option` 中�
 
 DatabaseSettingStore 负责读写 `sys_setting`。缺失的值由 Setting 选择继承来源或默认值。
 
-SettingBootstrap 只处理 SystemSetting。它在指定初始化节点写入或同步系统 owner。失败时，节点不会就绪。
+SettingBootstrap 只处理 SystemSetting。它是启动步骤 `SETTING:ENVIRONMENT`（见[启动步骤与默认数据](/capabilities/data-configuration/bootstrap-and-seed)），在指定初始化节点写入或同步系统 owner。失败时，节点不会就绪。
 
 Gateway Header 等启动后不得变化的协议名称，由 ConfiguredConstants 从部署配置读取，不保存到 `sys_setting`。
 

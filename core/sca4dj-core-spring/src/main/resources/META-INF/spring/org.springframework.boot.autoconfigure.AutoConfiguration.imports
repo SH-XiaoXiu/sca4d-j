@@ -10,6 +10,7 @@ com.sca4d.core.spring.openapi.CoreOpenApiConfiguration
 com.sca4d.core.spring.security.SecretHasherAutoConfiguration
 com.sca4d.core.spring.security.SecretKeyringAutoConfiguration
 com.sca4d.core.spring.setting.SettingsAutoConfiguration
+com.sca4d.core.spring.bootstrap.BootstrapAutoConfiguration
 com.sca4d.core.spring.dictionary.DictionaryAutoConfiguration
 com.sca4d.core.spring.version.ApplicationVersionAutoConfiguration
 com.sca4d.core.spring.error.ErrorCodeCatalogAutoConfiguration

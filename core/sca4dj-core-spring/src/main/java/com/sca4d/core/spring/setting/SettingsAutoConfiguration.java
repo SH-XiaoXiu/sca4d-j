@@ -6,7 +6,6 @@ import com.sca4d.core.api.setting.Setting;
 import com.sca4d.core.spring.persistence.batch.SqlBatches;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -21,7 +20,7 @@ import java.util.List;
 @AutoConfiguration(afterName = "org.mybatis.spring.boot.autoconfigure.MybatisAutoConfiguration")
 @ConditionalOnClass(name = "org.mybatis.spring.SqlSessionFactoryBean")
 @MapperScan(basePackageClasses = SettingMapper.class)
-@EnableConfigurationProperties({SettingsBootstrapProperties.class, EnvironmentPrefixProperties.class})
+@EnableConfigurationProperties(EnvironmentPrefixProperties.class)
 public class SettingsAutoConfiguration {
 
     public SettingsAutoConfiguration() {
@@ -57,7 +56,7 @@ public class SettingsAutoConfiguration {
         return new DatabaseSettingStore(repository, keyring.getIfAvailable(), versionConditions);
     }
 
-    /** @return 只在指定初始化节点启用的 ENV 初始化器 */
+    /** @return 只在指定初始化节点启用、由启动步骤执行器运行的 ENV 初始化步骤 */
     @Bean
     @ConditionalOnProperty(prefix = "sca4dj.bootstrap", name = "enabled", havingValue = "true")
     SettingBootstrap settingBootstrap(
@@ -67,12 +66,5 @@ public class SettingsAutoConfiguration {
             Environment environment,
             EnvironmentVariableResolver variables) {
         return new SettingBootstrap(catalog, repository, keyring.getIfAvailable(), environment, variables);
-    }
-
-    /** @return 容器启动后执行一次且失败会阻止节点就绪的 Settings 初始化调用 */
-    @Bean
-    @ConditionalOnProperty(prefix = "sca4dj.bootstrap", name = "enabled", havingValue = "true")
-    ApplicationRunner settingBootstrapRunner(SettingBootstrap bootstrap) {
-        return arguments -> bootstrap.initialize();
     }
 }

@@ -108,6 +108,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">按上传场景声明谁能申请上传、允许的文件类型和大小、谁能读取，并据此申请上传、确认完成和换取读取地址。</div>
 </dd>
+<dt><a href="com/sca4d/storage/file/seed/package-summary.html">com.sca4d.storage.file.seed</a> - package com.sca4d.storage.file.seed</dt>
+<dd>
+<div class="block">把随应用发布的文件上传为可绑定的系统文件，供启动步骤写入带图片和附件的默认数据。</div>
+</dd>
 <dt><a href="com/sca4d/storage/file/transfer/package-summary.html">com.sca4d.storage.file.transfer</a> - package com.sca4d.storage.file.transfer</dt>
 <dd>
 <div class="block">选择文件存储实现，并签发和校验文件传输令牌。</div>
@@ -434,6 +438,12 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">列出当前调用可以申请的场景规则。</div>
 </dd>
+<dt><a href="com/sca4d/storage/file/seed/SeedFiles.html" class="type-name-link" title="class in com.sca4d.storage.file.seed">SeedFiles</a> - Class in <a href="com/sca4d/storage/file/seed/package-summary.html">com.sca4d.storage.file.seed</a></dt>
+<dd>
+<div class="block">以 <code>SystemPrincipals.mainPrincipal()</code> 的身份上传随应用发布的文件。</div>
+</dd>
+<dt><a href="com/sca4d/storage/file/seed/SeedFiles.html#%3Cinit%3E(com.sca4d.core.api.storage.FileService)" class="member-name-link">SeedFiles(FileService)</a> - Constructor for class com.sca4d.storage.file.seed.<a href="com/sca4d/storage/file/seed/SeedFiles.html" title="class in com.sca4d.storage.file.seed">SeedFiles</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/storage/file/persistence/mapper/FileMapper.html#selectByIds(java.util.Collection)" class="member-name-link">selectByIds(Collection&lt;Long&gt;)</a> - Method in interface com.sca4d.storage.file.persistence.mapper.<a href="com/sca4d/storage/file/persistence/mapper/FileMapper.html" title="interface in com.sca4d.storage.file.persistence.mapper">FileMapper</a></dt>
 <dd>
 <div class="block">按主键集合读取文件字段。</div>
@@ -530,6 +540,10 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/sca4d/storage/file/lifecycle/DefaultFileService.html#upload(com.sca4d.core.api.identity.Principal,com.sca4d.core.api.storage.FileUploadIntent,java.io.InputStream)" class="member-name-link">upload(Principal, FileUploadIntent, InputStream)</a> - Method in class com.sca4d.storage.file.lifecycle.<a href="com/sca4d/storage/file/lifecycle/DefaultFileService.html" title="class in com.sca4d.storage.file.lifecycle">DefaultFileService</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/storage/file/seed/SeedFiles.html#upload(com.sca4d.core.api.storage.FileUse,com.sca4d.core.spring.bootstrap.SeedResource)" class="member-name-link">upload(FileUse, SeedResource)</a> - Method in class com.sca4d.storage.file.seed.<a href="com/sca4d/storage/file/seed/SeedFiles.html" title="class in com.sca4d.storage.file.seed">SeedFiles</a></dt>
+<dd>
+<div class="block">把种子资源上传为处于 <code>FileStatus.READY</code> 的文件。</div>
+</dd>
 <dt><a href="com/sca4d/storage/file/config/FileSettings.html#UPLOAD_TTL" class="member-name-link">UPLOAD_TTL</a> - Variable in class com.sca4d.storage.file.config.<a href="com/sca4d/storage/file/config/FileSettings.html" title="class in com.sca4d.storage.file.config">FileSettings</a></dt>
 <dd>
 <div class="block">上传申请和上传地址有效期。</div>

@@ -1,5 +1,8 @@
 package com.sca4d.core.spring.setting;
 
+import com.sca4d.core.api.bootstrap.BootstrapPhase;
+import com.sca4d.core.api.bootstrap.BootstrapStep;
+import com.sca4d.core.api.bootstrap.BootstrapStepCode;
 import com.sca4d.core.api.name.NameFormat;
 import com.sca4d.core.api.security.SecretKeyring;
 import com.sca4d.core.api.setting.definition.SystemSetting;
@@ -16,9 +19,12 @@ import java.util.Locale;
 import java.util.Objects;
 
 /**
- * 由指定初始化节点按每个设置的 INIT 或 SYNC 标记更新数据库。
+ * 由指定初始化节点按每个设置的 INIT 或 SYNC 标记更新数据库，是 {@link BootstrapPhase#SEED} 阶段的启动步骤。
  */
-public class SettingBootstrap {
+public class SettingBootstrap implements BootstrapStep {
+
+    /** 设置 ENV 初始化步骤的编码。 */
+    public static final BootstrapStepCode CODE = new BootstrapStepCode("SETTING:ENVIRONMENT");
 
     private static final Logger LOG = LoggerFactory.getLogger(SettingBootstrap.class);
 
@@ -66,6 +72,16 @@ public class SettingBootstrap {
         this.variables = Objects.requireNonNull(variables, "ENV 解析器不能为空");
     }
 
+    @Override
+    public @NotNull BootstrapStepCode code() {
+        return CODE;
+    }
+
+    @Override
+    public @NotNull BootstrapPhase phase() {
+        return BootstrapPhase.SEED;
+    }
+
     /**
      * 在一个事务中取得互斥锁并应用全部 Settings ENV；任何标记或值非法时全部回滚。
      * 没有 `_INIT` 或 `_SYNC` 标记且 ENV 值不存在的设置保持数据库现状；ENV 值存在但缺少标记时抛出 IllegalStateException。
@@ -73,8 +89,9 @@ public class SettingBootstrap {
      * @throws IllegalStateException 标记值不是 true 或 false、INIT 与 SYNC 同时声明、INIT 设为 false、标记缺少值或敏感设置缺少密钥环时抛出
      * @throws CoreSpringException ENV 值无法被设置 Codec 解码时抛出
      */
+    @Override
     @Transactional
-    public void initialize() {
+    public void run() {
         repository.lockBootstrap();
         int initialized = 0;
         int synchronizedCount = 0;

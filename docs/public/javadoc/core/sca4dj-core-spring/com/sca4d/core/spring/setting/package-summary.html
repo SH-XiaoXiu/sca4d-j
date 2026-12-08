@@ -110,7 +110,7 @@ loadScripts(document, 'script');</script>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="SettingBootstrap.html" title="class in com.sca4d.core.spring.setting">SettingBootstrap</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
-<div class="block">由指定初始化节点按每个设置的 INIT 或 SYNC 标记更新数据库。</div>
+<div class="block">由指定初始化节点按每个设置的 INIT 或 SYNC 标记更新数据库，是 <code>BootstrapPhase.SEED</code> 阶段的启动步骤。</div>
 </div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="SettingCatalog.html" title="class in com.sca4d.core.spring.setting">SettingCatalog</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
@@ -128,28 +128,24 @@ loadScripts(document, 'script');</script>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">自动装配设置目录、数据库读写、密钥保护和指定初始化节点。</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="SettingsBootstrapProperties.html" title="class in com.sca4d.core.spring.setting">SettingsBootstrapProperties</a></div>
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="SettingSecretCodecCatalog.html" title="class in com.sca4d.core.spring.setting">SettingSecretCodecCatalog</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
-<div class="block">控制当前节点是否负责把设置 ENV 初始化或同步到数据库。</div>
-</div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="SettingSecretCodecCatalog.html" title="class in com.sca4d.core.spring.setting">SettingSecretCodecCatalog</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">为一个 owner 和设置键建立 V1/V2 密文 Codec 目录，并把 V2 作为当前写入版本。</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="SettingSecretCodecV1.html" title="class in com.sca4d.core.spring.setting">SettingSecretCodecV1</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="SettingSecretCodecV1.html" title="class in com.sca4d.core.spring.setting">SettingSecretCodecV1</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">使用旧的 Setting key 上下文编码和解码版本一敏感设置密文，供历史数据和显式迁移使用。</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="SettingSecretCodecV2.html" title="class in com.sca4d.core.spring.setting">SettingSecretCodecV2</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="SettingSecretCodecV2.html" title="class in com.sca4d.core.spring.setting">SettingSecretCodecV2</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">加密和解密 V2 版敏感设置密文，加密用途绑定 owner、Setting key 和长度分隔的上下文。</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="StoredSetting.html" title="class in com.sca4d.core.spring.setting">StoredSetting</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="StoredSetting.html" title="class in com.sca4d.core.spring.setting">StoredSetting</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">保存 Repository 从 `sys_setting` 读取的 owner、结构版本、值和行版本。</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="YamlCodec.html" title="class in com.sca4d.core.spring.setting">YamlCodec</a>&lt;T&gt;</div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="YamlCodec.html" title="class in com.sca4d.core.spring.setting">YamlCodec</a>&lt;T&gt;</div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">通过 YAML 解析器在 JsonCodec 的 JSON 树与 YAML 文本之间转换内容，不访问文件也不启用 Java 多态类型。</div>
 </div>
 </div>

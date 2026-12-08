@@ -3,4 +3,5 @@ com.sca4d.storage.file.lifecycle
 com.sca4d.storage.file.persistence
 com.sca4d.storage.file.persistence.mapper
 com.sca4d.storage.file.scene
+com.sca4d.storage.file.seed
 com.sca4d.storage.file.transfer

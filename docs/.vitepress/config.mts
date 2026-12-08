@@ -291,6 +291,11 @@ const themeConfig = {
     '/reference/': referenceSidebar,
     '/requirements/': requirementsSidebar,
     '/ai-collaboration/': aiCollaborationSidebar,
+    '/capabilities/data-configuration/': [
+      { text: '数据与配置', link: '/capabilities/data-configuration/' },
+      { text: '字典与系统设置', link: '/capabilities/data-configuration/dictionaries-and-settings' },
+      { text: '启动步骤与默认数据', link: '/capabilities/data-configuration/bootstrap-and-seed' }
+    ],
     '/capabilities/im/': [
       { text: '即时消息', link: '/capabilities/im/' },
       { text: 'IM 模块', link: '/capabilities/im/im' }

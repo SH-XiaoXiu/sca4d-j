@@ -25,6 +25,7 @@ import com.sca4d.storage.file.scene.FileScenePermissionPolicy;
 import com.sca4d.storage.file.scene.FileSceneRegistry;
 import com.sca4d.storage.file.scene.FileSceneRule;
 import com.sca4d.storage.file.scene.FileSceneService;
+import com.sca4d.storage.file.seed.SeedFiles;
 import com.sca4d.storage.file.transfer.StorageRegistry;
 import com.sca4d.storage.file.transfer.TransferTokenService;
 import org.jetbrains.annotations.NotNull;
@@ -178,6 +179,17 @@ public class FileAutoConfiguration {
                 storageClock,
                 distributedLock,
                 transactions);
+    }
+
+    /**
+     * 创建以系统身份上传随应用发布文件的入口。
+     *
+     * @param files 文件服务
+     * @return 种子文件上传入口
+     */
+    @Bean
+    SeedFiles seedFiles(@NotNull FileService files) {
+        return new SeedFiles(files);
     }
 
     /**

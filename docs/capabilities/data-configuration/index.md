@@ -11,6 +11,7 @@
 - [Patch 更新](/capabilities/data-configuration/patch-updates)
 - [查询与分页](/capabilities/data-configuration/query-and-pagination)
 - [字典与系统设置](/capabilities/data-configuration/dictionaries-and-settings)
+- [启动步骤与默认数据](/capabilities/data-configuration/bootstrap-and-seed)
 
 ## 值、校验与安全
 
