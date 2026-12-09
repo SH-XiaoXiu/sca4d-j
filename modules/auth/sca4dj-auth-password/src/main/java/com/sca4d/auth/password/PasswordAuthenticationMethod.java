@@ -47,6 +47,8 @@ public class PasswordAuthenticationMethod implements AuthenticationMethod<Passwo
 
     private final List<AccountIdentifierType> loginIdentifierTypes;
 
+    private final List<RealmKey> loginRealms;
+
     private final RealmKey accountRealm;
 
     private final SecretHasher hasher;
@@ -57,7 +59,8 @@ public class PasswordAuthenticationMethod implements AuthenticationMethod<Passwo
      * 创建 Password 认证方法。
      *
      * @param accounts             账号查找和可用性校验能力
-     * @param accountRealm         登录标识使用的认证域
+     * @param accountRealm         bootstrap 用户名使用的认证域
+     * @param loginRealms          登录时依次查找 Account 的认证域，同一输入在多个认证域命中不同 Account 时按歧义拒绝
      * @param loginIdentifierTypes Password 登录依次尝试且要求结果无歧义的标识类型
      * @param credentials          Password 凭据 Repository
      * @param hasher               密码摘要生成和校验实现
@@ -67,6 +70,7 @@ public class PasswordAuthenticationMethod implements AuthenticationMethod<Passwo
     public PasswordAuthenticationMethod(
             @NotNull AccountDirectory accounts,
             @NotNull RealmKey accountRealm,
+            @NotNull List<@NotNull RealmKey> loginRealms,
             @NotNull List<@NotNull AccountIdentifierType> loginIdentifierTypes,
             @NotNull PasswordCredentialRepository credentials,
             @NotNull SecretHasher hasher,
@@ -74,6 +78,13 @@ public class PasswordAuthenticationMethod implements AuthenticationMethod<Passwo
             @NotNull Clock clock) {
         this.accounts = Objects.requireNonNull(accounts, "账号目录不能为空");
         this.accountRealm = Objects.requireNonNull(accountRealm, "账号认证域不能为空");
+        this.loginRealms = List.copyOf(Objects.requireNonNull(loginRealms, "Password 登录认证域不能为空"));
+        if (this.loginRealms.isEmpty()) {
+            throw new IllegalArgumentException("Password 至少需要一个登录认证域");
+        }
+        if (Set.copyOf(this.loginRealms).size() != this.loginRealms.size()) {
+            throw new IllegalArgumentException("Password 登录认证域不能重复");
+        }
         this.loginIdentifierTypes = List.copyOf(
                 Objects.requireNonNull(loginIdentifierTypes, "Password 登录标识类型不能为空"));
         if (this.loginIdentifierTypes.isEmpty()) {
@@ -342,29 +353,31 @@ public class PasswordAuthenticationMethod implements AuthenticationMethod<Passwo
     }
 
     /**
-     * 按全部配置类型解析同一个输入，并拒绝它们命中不同 Account 的歧义结果。
+     * 按全部配置的认证域和标识类型解析同一个输入，并拒绝它们命中不同 Account 的歧义结果。
      */
     private Account discoverAccount(String identifier) {
         if (identifier == null || identifier.isBlank()) {
             throw new BusinessException(PasswordErrorCode.REJECTED);
         }
         Account discovered = null;
-        for (AccountIdentifierType type : loginIdentifierTypes) {
-            Account candidate;
-            try {
-                candidate = accounts.resolve(accountRealm, type, identifier).orElse(null);
-            } catch (BusinessException ignored) {
-                // 某个标识类型解析被业务拒绝时视为该类型未命中，不中断其他类型的歧义检查；
-                // 所有类型都未命中时由下方统一抛出 REJECTED，失败结果不会变成登录成功。
-                continue;
+        for (RealmKey realm : loginRealms) {
+            for (AccountIdentifierType type : loginIdentifierTypes) {
+                Account candidate;
+                try {
+                    candidate = accounts.resolve(realm, type, identifier).orElse(null);
+                } catch (BusinessException ignored) {
+                    // 某个认证域或标识类型解析被业务拒绝时视为未命中，不中断其他组合的歧义检查；
+                    // 全部未命中时由下方统一抛出 REJECTED，失败结果不会变成登录成功。
+                    continue;
+                }
+                if (candidate == null) {
+                    continue;
+                }
+                if (discovered != null && discovered.accountId() != candidate.accountId()) {
+                    throw new BusinessException(PasswordErrorCode.REJECTED);
+                }
+                discovered = candidate;
             }
-            if (candidate == null) {
-                continue;
-            }
-            if (discovered != null && discovered.accountId() != candidate.accountId()) {
-                throw new BusinessException(PasswordErrorCode.REJECTED);
-            }
-            discovered = candidate;
         }
         if (discovered == null) {
             throw new BusinessException(PasswordErrorCode.REJECTED);

@@ -60,6 +60,7 @@ public class PasswordAutoConfiguration {
         return new PasswordAuthenticationMethod(
                 accounts,
                 new RealmKey(properties.getAccountRealm()),
+                properties.effectiveLoginRealms().stream().map(RealmKey::new).toList(),
                 properties.getLoginIdentifierTypes()
                         .stream()
                         .map(AccountIdentifierType::new)

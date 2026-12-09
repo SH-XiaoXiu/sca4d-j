@@ -15,6 +15,8 @@ public class PasswordProperties {
 
     private String accountRealm = "PLATFORM";
 
+    private List<String> loginRealms = List.of();
+
     private List<String> loginIdentifierTypes = List.of("USERNAME");
 
     public PasswordProperties() {
@@ -54,6 +56,43 @@ public class PasswordProperties {
      */
     public void setAccountRealm(String accountRealm) {
         this.accountRealm = new RealmKey(accountRealm).value();
+    }
+
+    /**
+     * 密码登录查找 Account 的认证域，未配置时只使用 {@link #getAccountRealm()}。
+     *
+     * <p>一个应用有多个认证域都要用密码登录时配置多个，例如管理端账号用用户名、App 账号用邮箱或手机号。
+     * 同一个输入在不同认证域命中不同 Account 时按歧义拒绝登录。
+     *
+     * @return 不重复的认证域，未配置时为空
+     */
+    public List<String> getLoginRealms() {
+        return loginRealms;
+    }
+
+    /**
+     * 设置密码登录查找 Account 的认证域。
+     *
+     * @param loginRealms 不重复且符合 {@link RealmKey} 格式的认证域，空列表表示只使用 account-realm
+     */
+    public void setLoginRealms(List<String> loginRealms) {
+        List<String> checked = Objects.requireNonNull(loginRealms, "Password 登录认证域不能为空")
+                .stream()
+                .map(value -> new RealmKey(Objects.requireNonNull(value, "Password 登录认证域不能包含 null")).value())
+                .toList();
+        if (new LinkedHashSet<>(checked).size() != checked.size()) {
+            throw new IllegalArgumentException("Password 登录认证域不能重复");
+        }
+        this.loginRealms = List.copyOf(checked);
+    }
+
+    /**
+     * 密码登录实际使用的认证域：配置了 login-realms 时使用它，否则使用 account-realm。
+     *
+     * @return 至少一个认证域
+     */
+    public List<String> effectiveLoginRealms() {
+        return loginRealms.isEmpty() ? List.of(accountRealm) : loginRealms;
     }
 
     /**

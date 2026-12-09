@@ -60,6 +60,7 @@ class PasswordAuthenticationMethodTest {
         PasswordAuthenticationMethod method = new PasswordAuthenticationMethod(
                 accounts,
                 ACCOUNT_REALM,
+                List.of(ACCOUNT_REALM),
                 List.of(AccountIdentifierType.USERNAME),
                 credentials,
                 hasher,
@@ -93,6 +94,7 @@ class PasswordAuthenticationMethodTest {
         PasswordAuthenticationMethod method = new PasswordAuthenticationMethod(
                 accounts,
                 ACCOUNT_REALM,
+                List.of(ACCOUNT_REALM),
                 List.of(AccountIdentifierType.USERNAME),
                 credentials,
                 hasher,
@@ -124,6 +126,7 @@ class PasswordAuthenticationMethodTest {
         PasswordAuthenticationMethod method = new PasswordAuthenticationMethod(
                 accounts,
                 ACCOUNT_REALM,
+                List.of(ACCOUNT_REALM),
                 List.of(AccountIdentifierType.USERNAME, email),
                 credentials,
                 hasher,
@@ -146,6 +149,7 @@ class PasswordAuthenticationMethodTest {
         PasswordAuthenticationMethod method = new PasswordAuthenticationMethod(
                 accounts,
                 ACCOUNT_REALM,
+                List.of(ACCOUNT_REALM),
                 List.of(AccountIdentifierType.USERNAME, email),
                 mock(PasswordCredentialRepository.class),
                 mock(SecretHasher.class),
@@ -160,6 +164,58 @@ class PasswordAuthenticationMethodTest {
                 () -> method.authenticate(
                         null,
                         new PasswordProof("shared", "secret")))
+                .isInstanceOf(BusinessException.class);
+    }
+
+    @Test
+    @DisplayName("Finds Account In Second Login Realm")
+    void findsAccountInSecondLoginRealm() {
+        RealmKey appRealm = new RealmKey("APP");
+        AccountIdentifierType email = new AccountIdentifierType("EMAIL");
+        Account appAccount = new Account(31, 12, appRealm);
+        AccountDirectory accounts = mock(AccountDirectory.class);
+        PasswordCredentialRepository credentials = mock(PasswordCredentialRepository.class);
+        SecretHasher hasher = mock(SecretHasher.class);
+        when(accounts.resolve(ACCOUNT_REALM, email, "user@example.com")).thenReturn(Optional.empty());
+        when(accounts.resolve(appRealm, email, "user@example.com")).thenReturn(Optional.of(appAccount));
+        when(credentials.findByAccountId(appAccount.accountId()))
+                .thenReturn(new PasswordCredential(appAccount.accountId(), "hash", Instant.EPOCH, new Version(1)));
+        when(hasher.matches("secret", "hash")).thenReturn(true);
+        PasswordAuthenticationMethod method = new PasswordAuthenticationMethod(
+                accounts,
+                ACCOUNT_REALM,
+                List.of(ACCOUNT_REALM, appRealm),
+                List.of(email),
+                credentials,
+                hasher,
+                mock(SessionControl.class),
+                Clock.fixed(NOW, ZoneOffset.UTC));
+
+        var verification = method.authenticate(null, new PasswordProof("user@example.com", "secret"));
+
+        assertThat(verification.account()).isSameAs(appAccount);
+    }
+
+    @Test
+    @DisplayName("Rejects Identifier That Resolves To Accounts In Different Realms")
+    void rejectsIdentifierThatResolvesToAccountsInDifferentRealms() {
+        RealmKey appRealm = new RealmKey("APP");
+        AccountIdentifierType email = new AccountIdentifierType("EMAIL");
+        Account appAccount = new Account(31, 12, appRealm);
+        AccountDirectory accounts = mock(AccountDirectory.class);
+        PasswordAuthenticationMethod method = new PasswordAuthenticationMethod(
+                accounts,
+                ACCOUNT_REALM,
+                List.of(ACCOUNT_REALM, appRealm),
+                List.of(email),
+                mock(PasswordCredentialRepository.class),
+                mock(SecretHasher.class),
+                mock(SessionControl.class),
+                Clock.fixed(NOW, ZoneOffset.UTC));
+        when(accounts.resolve(ACCOUNT_REALM, email, "shared@example.com")).thenReturn(Optional.of(ACCOUNT));
+        when(accounts.resolve(appRealm, email, "shared@example.com")).thenReturn(Optional.of(appAccount));
+
+        assertThatThrownBy(() -> method.authenticate(null, new PasswordProof("shared@example.com", "secret")))
                 .isInstanceOf(BusinessException.class);
     }
 
@@ -252,6 +308,7 @@ class PasswordAuthenticationMethodTest {
         return new PasswordAuthenticationMethod(
                 accounts,
                 ACCOUNT_REALM,
+                List.of(ACCOUNT_REALM),
                 List.of(AccountIdentifierType.USERNAME),
                 credentials,
                 hasher,
