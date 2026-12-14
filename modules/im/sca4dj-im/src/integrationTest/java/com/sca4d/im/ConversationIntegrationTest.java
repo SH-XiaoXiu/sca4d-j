@@ -38,6 +38,7 @@ import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.jdbc.datasource.init.ScriptUtils;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -46,6 +47,11 @@ import java.time.Clock;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 
 /** 使用 PostgreSQL 验证会话去重、消息序号与幂等、按成员槽位的已读位图、未读数和会话列表。 */
@@ -298,6 +304,87 @@ class ConversationIntegrationTest {
                         error -> assertThat(error.errorCode()).isEqualTo(ImErrorCode.CONVERSATION_NOT_FOUND));
         assertThatThrownBy(() -> messages.send(older, new Member(other, 14, null, 102L), body("插话"), "c-3"))
                 .isInstanceOf(BusinessException.class);
+    }
+
+    @Test
+    @DisplayName("未读汇总覆盖全部会话，隔离参与方并排除隐藏和退出，重复已读不回退")
+    void sumsUnreadAcrossAllVisibleConversations() {
+        assertThat(conversations.unreadCount(BUYER)).isZero();
+        long first = conversations.open(DIRECT, List.of(BUYER, SELLER), null, BUYER_SELF, null).id();
+        messages.send(first, SELLER_ALICE, body("一"), "sum-1");
+        messages.send(first, SELLER_ALICE, body("二"), "sum-2");
+        Party other = Party.principal(102);
+        Member otherMember = new Member(other, 14, null, 102L);
+        long second = conversations.open(DIRECT, List.of(BUYER, other), null, BUYER_SELF, null).id();
+        messages.send(second, otherMember, body("三"), "sum-3");
+
+        assertThat(conversations.listFor(BUYER, null, 1)).hasSize(1);
+        assertThat(conversations.unreadCount(BUYER)).isEqualTo(3);
+        assertThat(conversations.unreadCount(SELLER)).isZero();
+        assertThat(conversations.unreadCount(Party.principal(999))).isZero();
+        assertThat(conversations.unreadCount(BUYER)).isEqualTo(
+                conversations.listFor(BUYER, null, 10)
+                        .stream()
+                        .mapToLong(item -> item.unreadFor(BUYER))
+                        .sum());
+
+        messages.markRead(first, BUYER_SELF, 1);
+        messages.markRead(first, BUYER_SELF, 1);
+        assertThat(conversations.unreadCount(BUYER)).isEqualTo(2);
+        conversations.hide(first, BUYER);
+        assertThat(conversations.unreadCount(BUYER)).isEqualTo(1);
+        messages.send(first, SELLER_BOB, body("四"), "sum-4");
+        assertThat(conversations.unreadCount(BUYER)).isEqualTo(3);
+        messages.markRead(first, BUYER_SELF, Long.MAX_VALUE);
+        messages.markRead(first, BUYER_SELF, 1);
+        assertThat(conversations.unreadCount(BUYER)).isEqualTo(1);
+
+        // 退出目前由应用管理；按正式参与方状态验证汇总与列表都排除该行。
+        jdbc.update(
+                "UPDATE im_conversation_party SET left_at = CURRENT_TIMESTAMP WHERE conversation_id = ? AND party_key = ?",
+                second,
+                BUYER.key());
+        assertThat(conversations.unreadCount(BUYER)).isZero();
+        assertThat(conversations.listFor(BUYER, null, 10)).extracting(Conversation::id).containsExactly(first);
+        jdbc.update(
+                "UPDATE im_conversation_party SET last_read_seq = 100 WHERE conversation_id = ? AND party_key = ?",
+                first,
+                BUYER.key());
+        assertThat(conversations.unreadCount(BUYER)).isZero();
+    }
+
+    @Test
+    @DisplayName("并发消息写入未提交时汇总仍读已提交水位，提交后完整出现")
+    void countsCommittedSnapshotDuringConcurrentSend() throws Exception {
+        long id = conversations.open(DIRECT, List.of(BUYER, SELLER), null, BUYER_SELF, null).id();
+        messages.send(id, SELLER_ALICE, body("已提交"), "committed");
+        CountDownLatch written = new CountDownLatch(1);
+        CountDownLatch commit = new CountDownLatch(1);
+        TransactionTemplate transaction = new TransactionTemplate(context.getBean(PlatformTransactionManager.class));
+        try (ExecutorService executor = Executors.newSingleThreadExecutor()) {
+            Future<?> writer = executor.submit(() -> transaction.executeWithoutResult(status -> {
+                messages.send(id, SELLER_ALICE, body("待提交"), "pending");
+                written.countDown();
+                try {
+                    if (!commit.await(10, TimeUnit.SECONDS)) {
+                        throw new AssertionError("未收到提交信号");
+                    }
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    throw new AssertionError(interrupted);
+                }
+            }));
+            try {
+                assertThat(written.await(10, TimeUnit.SECONDS)).isTrue();
+                assertThat(conversations.unreadCount(BUYER)).isEqualTo(1);
+            } finally {
+                commit.countDown();
+            }
+            writer.get(10, TimeUnit.SECONDS);
+        }
+        assertThat(conversations.unreadCount(BUYER)).isEqualTo(2);
+        messages.markRead(id, BUYER_SELF, 2);
+        assertThat(conversations.unreadCount(BUYER)).isZero();
     }
 
     private static Resource info(String id) {

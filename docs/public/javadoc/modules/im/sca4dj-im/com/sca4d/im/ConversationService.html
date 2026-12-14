@@ -159,6 +159,11 @@ loadScripts(document, 'script');</script>
  新建会话、或传入的关联对象与当前不同时，把会话关联到传入对象，并以发起成员名义写入 subjectMessage。
  关联对象为空时保持会话原有关联对象。</div>
 </div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>long</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#unreadCount(com.sca4d.im.Party)" class="member-name-link">unreadCount</a><wbr>(@NotNull <a href="Party.html" title="class in com.sca4d.im">Party</a>&nbsp;party)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">汇总参与方全部未隐藏、未退出会话的未读消息数。</div>
+</div>
 </div>
 </div>
 </div>
@@ -293,6 +298,25 @@ loadScripts(document, 'script');</script>
 <dd>会话页；没有时为空列表</dd>
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - 条数越界时抛出</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="unreadCount(com.sca4d.im.Party)">
+<h3>unreadCount</h3>
+<div class="member-signature"><span class="annotations">@Transactional(readOnly=true)
+@CheckReturnValue
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type">long</span>&nbsp;<span class="element-name">unreadCount</span><wbr><span class="parameters">(@NotNull
+ @NotNull <a href="Party.html" title="class in com.sca4d.im">Party</a>&nbsp;party)</span></div>
+<div class="block">汇总参与方全部未隐藏、未退出会话的未读消息数。
+
+ <p>每个会话按 <a href="Conversation.html#unreadFor(com.sca4d.im.Party)"><code>Conversation.unreadFor(Party)</code></a> 的参与方水位计算，结果不受列表分页影响。
+ 调用方负责确认当前身份能够代表传入的参与方。</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>party</code> - 已由调用方授权的参与方</dd>
+<dt>Returns:</dt>
+<dd>未读消息总数；没有可见会话时为 0</dd>
 </dl>
 </section>
 </li>

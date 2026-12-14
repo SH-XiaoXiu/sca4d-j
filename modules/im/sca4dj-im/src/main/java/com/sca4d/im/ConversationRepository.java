@@ -166,6 +166,17 @@ public class ConversationRepository {
         return page.stream().map(byId::get).filter(Objects::nonNull).toList();
     }
 
+    /**
+     * 汇总指定参与方未隐藏且未退出的会话水位差，负值按 0 计算。
+     *
+     * @param party 读取范围的参与方
+     * @return 数据库同一快照内的未读消息总数；没有会话时为 0
+     */
+    @CheckReturnValue
+    public long sumUnreadFor(@NotNull Party party) {
+        return parties.selectUnreadSum(party.key());
+    }
+
     /** 修改会话当前关联的业务对象；为空表示取消关联。 */
     public void changeSubject(long id, @Nullable Resource subject) {
         conversations.updateSubject(

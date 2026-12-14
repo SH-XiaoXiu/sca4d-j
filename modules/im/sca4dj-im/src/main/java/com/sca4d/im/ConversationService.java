@@ -181,6 +181,23 @@ public class ConversationService {
     }
 
     /**
+     * 汇总参与方全部未隐藏、未退出会话的未读消息数。
+     *
+     * <p>每个会话按 {@link Conversation#unreadFor(Party)} 的参与方水位计算，结果不受列表分页影响。
+     * 调用方负责确认当前身份能够代表传入的参与方。
+     *
+     * @param party 已由调用方授权的参与方
+     * @return 未读消息总数；没有可见会话时为 0
+     */
+    @Transactional(readOnly = true)
+    @CheckReturnValue
+    public long unreadCount(@NotNull Party party) {
+        long count = repository.sumUnreadFor(party);
+        LOG.debug("汇总参与方未读消息 | party={} count={}", party.key(), count);
+        return count;
+    }
+
+    /**
      * 让参与方不再在列表中看到会话。会话和消息都保留；会话有新消息或该参与方再次打开时重新出现。
      *
      * @throws BusinessException 会话不存在或参与方不在会话中时为 {@link ImErrorCode#CONVERSATION_NOT_FOUND}

@@ -19,6 +19,12 @@
         ORDER BY activity_id DESC
         LIMIT #{limit}
     </select>
+    <select id="selectUnreadSum" resultType="long">
+        SELECT COALESCE(SUM(GREATEST(c.last_seq - p.last_read_seq, 0)), 0)
+        FROM im_conversation_party p
+        JOIN im_conversation c ON c.id = p.conversation_id
+        WHERE p.party_key = #{partyKey} AND p.hidden_at IS NULL AND p.left_at IS NULL
+    </select>
     <update id="updateActivity">
         UPDATE im_conversation_party SET activity_id = #{activityId}, hidden_at = NULL
         WHERE conversation_id = #{conversationId}

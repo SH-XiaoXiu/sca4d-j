@@ -507,6 +507,8 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/mapper/MessageMapper.html#selectPage(long,java.lang.Long,java.lang.Long,int)" class="member-name-link">selectPage(long, Long, Long, int)</a> - Method in interface com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/MessageMapper.html" title="interface in com.sca4d.im.mapper">MessageMapper</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/mapper/ConversationPartyMapper.html#selectUnreadSum(java.lang.String)" class="member-name-link">selectUnreadSum(String)</a> - Method in interface com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ConversationPartyMapper.html" title="interface in com.sca4d.im.mapper">ConversationPartyMapper</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/MessageService.html#send(long,com.sca4d.im.Member,java.util.List,java.lang.String)" class="member-name-link">send(long, Member, List&lt;MessageContent&gt;, String)</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/MessageService.html" title="class in com.sca4d.im">MessageService</a></dt>
 <dd>
 <div class="block">以成员身份发送一条消息。同一成员在同一会话内用相同客户端消息号重复提交时，返回第一次保存的消息，
@@ -550,6 +552,10 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/mapper/ConversationState.html#subjectType()" class="member-name-link">subjectType()</a> - Method in class com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ConversationState.html" title="class in com.sca4d.im.mapper">ConversationState</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/ConversationRepository.html#sumUnreadFor(com.sca4d.im.Party)" class="member-name-link">sumUnreadFor(Party)</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/ConversationRepository.html" title="class in com.sca4d.im">ConversationRepository</a></dt>
+<dd>
+<div class="block">汇总指定参与方未隐藏且未退出的会话水位差，负值按 0 计算。</div>
+</dd>
 </dl>
 <h2 class="title" id="I:T">T</h2>
 <dl class="index">
@@ -560,6 +566,10 @@ loadScripts(document, 'script');</script>
 </dl>
 <h2 class="title" id="I:U">U</h2>
 <dl class="index">
+<dt><a href="com/sca4d/im/ConversationService.html#unreadCount(com.sca4d.im.Party)" class="member-name-link">unreadCount(Party)</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/ConversationService.html" title="class in com.sca4d.im">ConversationService</a></dt>
+<dd>
+<div class="block">汇总参与方全部未隐藏、未退出会话的未读消息数。</div>
+</dd>
 <dt><a href="com/sca4d/im/Conversation.html#unreadFor(com.sca4d.im.Party)" class="member-name-link">unreadFor(Party)</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/Conversation.html" title="class in com.sca4d.im">Conversation</a></dt>
 <dd>
 <div class="block">返回指定参与方的未读消息数：最大序号减去该参与方的已读水位。参与方自己发出的消息在发送时已经算作已读。</div>

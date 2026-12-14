@@ -35,6 +35,13 @@ public interface ConversationPartyMapper {
             @Param("beforeActivityId") @Nullable Long beforeActivityId,
             @Param("limit") int limit);
 
+    /**
+     * @param partyKey 参与方的完整资源键
+     * @return 未隐藏、未退出会话的非负未读水位差之和；无记录时为 0
+     */
+    @CheckReturnValue
+    long selectUnreadSum(@Param("partyKey") @NotNull String partyKey);
+
     /** @return 修改的行数；同时清空全部参与方的隐藏时间 */
     int updateActivity(@Param("conversationId") long conversationId, @Param("activityId") long activityId);
 

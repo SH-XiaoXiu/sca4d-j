@@ -214,6 +214,11 @@ loadScripts(document, 'script');</script>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">让参与方重新在列表中看到会话。</div>
 </div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>long</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#sumUnreadFor(com.sca4d.im.Party)" class="member-name-link">sumUnreadFor</a><wbr>(@NotNull <a href="Party.html" title="class in com.sca4d.im">Party</a>&nbsp;party)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">汇总指定参与方未隐藏且未退出的会话水位差，负值按 0 计算。</div>
+</div>
 </div>
 </div>
 </div>
@@ -349,6 +354,21 @@ loadScripts(document, 'script');</script>
 <dd><code>limit</code> - 本页条数</dd>
 <dt>Returns:</dt>
 <dd>会话页，没有时为空列表</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="sumUnreadFor(com.sca4d.im.Party)">
+<h3>sumUnreadFor</h3>
+<div class="member-signature"><span class="annotations">@CheckReturnValue
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type">long</span>&nbsp;<span class="element-name">sumUnreadFor</span><wbr><span class="parameters">(@NotNull
+ @NotNull <a href="Party.html" title="class in com.sca4d.im">Party</a>&nbsp;party)</span></div>
+<div class="block">汇总指定参与方未隐藏且未退出的会话水位差，负值按 0 计算。</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>party</code> - 读取范围的参与方</dd>
+<dt>Returns:</dt>
+<dd>数据库同一快照内的未读消息总数；没有会话时为 0</dd>
 </dl>
 </section>
 </li>

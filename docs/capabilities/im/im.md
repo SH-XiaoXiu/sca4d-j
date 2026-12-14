@@ -57,6 +57,14 @@ flowchart LR
 
 **列表与隐藏。** 每个参与方行保存 `activity_id`，即最近一条消息的标识，没有消息时为会话标识。会话列表按它倒序翻页，游标是上一页最后一个会话的 `Conversation.activityId()`。隐藏只影响该参与方的列表；会话有新消息或该参与方再次打开会话时重新出现。会话和消息不删除。
 
+## 未读汇总
+
+`ConversationService.unreadCount(party)` 返回指定参与方全部未隐藏、未退出会话的未读消息总数。每个会话取 `max(0, lastSeq - lastReadSeq)`，与 `Conversation.unreadFor(party)` 一致；没有会话时返回 0。汇总不受列表页数和每页条数限制。
+
+汇总由数据库在一条查询的快照内计算，只读取会话最大序号和参与方已读水位，不读取消息内容。隐藏的会话暂不计入，有新消息或参与方再次打开后重新计入；推进已读水位后，下次汇总返回新的结果。并发提交发生在读取之后时，客户端在收到实时事件或重连后重新读取。
+
+具体应用先确认当前身份可以代表该参与方，再调用汇总接口。IM 不向客户端开放任意参与方的统计查询。
+
 ## 打开会话
 
 `ConversationService.open(kind, parties, subject, opener, subjectMessage)`：
