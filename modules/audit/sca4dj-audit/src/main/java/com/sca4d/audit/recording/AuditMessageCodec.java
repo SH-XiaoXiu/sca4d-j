@@ -7,20 +7,22 @@ import com.sca4d.audit.exception.AuditException;
 import com.sca4d.audit.recording.mapper.EncodedAuditEntry;
 import com.sca4d.core.api.audit.AuditResult;
 import com.sca4d.core.api.messaging.MessageCodec;
+import com.sca4d.core.api.name.NameFormat;
 import com.sca4d.core.api.name.code.TreeCode;
+import com.sca4d.core.api.resource.Resource;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.UUID;
 
-/** 读取和写入审计消息 v1 载荷；新消息由 {@link AuditMessageV2Codec} 写入。 */
+/** 将已脱敏的审计字段编解码为稳定消息 JSON；不在消息中保留业务对象或执行实例。 */
 public class AuditMessageCodec implements MessageCodec<AuditMessage> {
     private final ObjectMapper json;
 
-    /** 使用 Messaging 同一 JSON 基础契约，保留审计消息 v1 的字段。 */
+    /** 使用 Messaging 同一 JSON 基础契约，显式写入协议字段。 */
     public AuditMessageCodec(ObjectMapper json) {
         this.json = Objects.requireNonNull(json);
     }
@@ -44,7 +46,10 @@ public class AuditMessageCodec implements MessageCodec<AuditMessage> {
     public byte @NotNull [] encode(@NotNull AuditMessage message) {
         EncodedAuditEntry e = message.entry();
         ObjectNode wire = json.createObjectNode();
-        wire.put("requestId", e.requestId())
+        wire.put("auditId", e.auditId())
+                .put("auditTrailId", e.auditTrailId())
+                .put("parentId", e.auditParentId())
+                .put("requestId", e.requestId())
                 .put("subjectId", e.subjectId())
                 .put("accountId", e.accountId())
                 .put("principalId", e.principalId())
@@ -61,6 +66,10 @@ public class AuditMessageCodec implements MessageCodec<AuditMessage> {
                 .put("userAgent", e.userAgent())
                 .put("occurredAt", e.occurredAt().toString())
                 .put("instanceId", e.instanceId());
+        var resources = wire.putArray("relatedResources");
+        for (Resource.Ref resource : message.resources()) {
+            resources.addObject().put("type", resource.type().format(NameFormat.SLASH)).put("id", resource.id());
+        }
         try {
             return json.writeValueAsBytes(wire);
         } catch (IOException failure) {
@@ -68,6 +77,14 @@ public class AuditMessageCodec implements MessageCodec<AuditMessage> {
         }
     }
 
+    /**
+     * 解析 V2 JSON 字节为 AuditMessage。根节点必须是 JSON 对象；可选字段必须成组出现或成组为空，
+     * relatedResources 存在时必须是每项都含 type 和 id 的数组。JSON 语法错误和字段不合法时抛出异常，不返回部分解析结果。
+     *
+     * @param bytes UTF-8 编码的 V2 审计消息 JSON
+     * @return 解析出的审计消息
+     * @throws IllegalArgumentException 根节点不是对象、可选字段组合不完整、关联资源不是数组或枚举值不合法时抛出
+     */
     @Override
     public @NotNull AuditMessage decode(byte @NotNull [] bytes) {
         try {
@@ -75,6 +92,8 @@ public class AuditMessageCodec implements MessageCodec<AuditMessage> {
             if (!w.isObject()) {
                 throw new IllegalArgumentException("审计消息必须是 JSON 对象");
             }
+
+            // accountId 为 null 表示没有账号上下文；非 null 时必须是正数。
             Long account = w.required("accountId").isNull() ? null : positive(w, "accountId");
             Integer payloadVersion = w.required("payloadVersion").isNull()
                     ? null
@@ -86,6 +105,8 @@ public class AuditMessageCodec implements MessageCodec<AuditMessage> {
             String httpMethod = text(w, "httpMethod");
             String httpPath = text(w, "httpPath");
             String ip = text(w, "clientIp");
+
+            // 目标对象、负载和 HTTP 请求上下文各自要么全部存在，要么全部缺失；只存在一部分说明写入端数据不完整，直接拒绝。
             if ((targetType == null) != (targetId == null)
                     || (payloadType == null) != (payloadVersion == null)
                     || (payloadType == null) != (payloadJson == null)
@@ -93,17 +114,34 @@ public class AuditMessageCodec implements MessageCodec<AuditMessage> {
                     || (httpMethod == null) != (ip == null)) {
                 throw new IllegalArgumentException("审计消息可选字段组合不完整");
             }
+
+            // payloadJson 只校验是否为合法 JSON，不转换为业务对象，原文保留在审计记录中。
             if (payloadJson != null) {
                 json.readTree(payloadJson);
             }
-            String legacyId = UUID.nameUUIDFromBytes(bytes).toString();
+
+            // 关联资源缺少 type 或 id 时 requireNonNull 抛出 NullPointerException，
+            // 外层统一转换为 IllegalArgumentException，解析整体失败。
+            List<Resource.Ref> resources = new ArrayList<>();
+            JsonNode related = w.get("relatedResources");
+            if (related != null) {
+                if (!related.isArray()) {
+                    throw new IllegalArgumentException("审计关联资源必须是数组");
+                }
+                for (JsonNode resource : related) {
+                    resources.add(
+                            new Resource.Ref(
+                                    Objects.requireNonNull(text(resource, "type")),
+                                    Objects.requireNonNull(text(resource, "id"))));
+                }
+            }
             return new AuditMessage(
                     new FrozenAuditEntry(
                             new EncodedAuditEntry(
                                     0,
-                                    legacyId,
-                                    legacyId,
-                                    null,
+                                    w.required("auditId").requireNonNull().textValue(),
+                                    w.required("auditTrailId").requireNonNull().textValue(),
+                                    text(w, "parentId"),
                                     w.required("requestId").requireNonNull().textValue(),
                                     positive(w, "subjectId"),
                                     account,
@@ -121,7 +159,7 @@ public class AuditMessageCodec implements MessageCodec<AuditMessage> {
                                     text(w, "userAgent"),
                                     Instant.parse(w.required("occurredAt").textValue()),
                                     text(w, "instanceId")),
-                            List.of()));
+                            resources));
         } catch (IOException | RuntimeException failure) {
             throw new IllegalArgumentException("审计消息无法解码", failure);
         }

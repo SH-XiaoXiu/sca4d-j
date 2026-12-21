@@ -16,10 +16,10 @@ import com.sca4d.core.api.webrealtime.WebRealtimeTarget;
 import com.sca4d.im.config.ImProperties;
 import org.jetbrains.annotations.CheckReturnValue;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-import org.jetbrains.annotations.Unmodifiable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.jetbrains.annotations.Nullable;
+import org.jetbrains.annotations.Unmodifiable;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
@@ -43,7 +43,7 @@ public class MessageService {
 
     private final @NotNull ConversationRepository repository;
 
-    private final @Nullable WebRealtimePublisher realtime;
+    private final @NotNull WebRealtimePublisher realtime;
 
     private final @NotNull ImProperties properties;
 
@@ -62,18 +62,15 @@ public class MessageService {
      */
     public MessageService(
             @NotNull ConversationRepository repository,
-            @Nullable WebRealtimePublisher realtime,
+            @NotNull WebRealtimePublisher realtime,
             @NotNull IdGenerator ids,
             @NotNull Clock clock,
             @NotNull ImProperties properties) {
         this.repository = Objects.requireNonNull(repository, "ConversationRepository 不能为空");
-        this.realtime = realtime;
+        this.realtime = Objects.requireNonNull(realtime, "WebRealtimePublisher 不能为空");
         this.ids = Objects.requireNonNull(ids, "IdGenerator 不能为空");
         this.clock = Objects.requireNonNull(clock, "Clock 不能为空");
         this.properties = Objects.requireNonNull(properties, "ImProperties 不能为空");
-        if (realtime == null) {
-            LOG.info("IM 未装配 WebRealtimePublisher，新消息和已读变化不推送在线客户端");
-        }
     }
 
     /**

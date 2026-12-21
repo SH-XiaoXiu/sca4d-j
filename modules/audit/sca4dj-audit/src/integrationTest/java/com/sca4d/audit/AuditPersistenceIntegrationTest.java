@@ -11,7 +11,7 @@ import com.sca4d.audit.query.AuditQuery;
 import com.sca4d.audit.query.AuditQueryService;
 import com.sca4d.audit.recording.AfterCommitAuditRecorder;
 import com.sca4d.audit.recording.AuditMessageHandler;
-import com.sca4d.audit.recording.AuditMessageV2Codec;
+import com.sca4d.audit.recording.AuditMessageCodec;
 import com.sca4d.audit.recording.AuditRepository;
 import com.sca4d.audit.recording.QueuedAuditRecorder;
 import com.sca4d.core.api.audit.AuditActor;
@@ -369,7 +369,7 @@ class AuditPersistenceIntegrationTest {
             status.setRollbackOnly();
         });
         assertThat(jdbc.queryForObject("SELECT count(*) FROM audit_handoff_test", Integer.class)).isEqualTo(1);
-        AuditMessageHandler handler = new AuditMessageHandler(repository, new AuditMessageV2Codec(new ObjectMapper()));
+        AuditMessageHandler handler = new AuditMessageHandler(repository, new AuditMessageCodec(new ObjectMapper()));
         IncomingMessage<com.sca4d.audit.recording.AuditMessage> incoming = new IncomingMessage<>(
                 Id.of(42),
                 captured.get(),
@@ -382,7 +382,7 @@ class AuditPersistenceIntegrationTest {
         assertThat(jdbc.queryForObject("SELECT count(*) FROM audit_record WHERE id = 42", Integer.class)).isEqualTo(1);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM audit_record_resource WHERE audit_id = 42", Integer.class))
                 .isEqualTo(1);
-        var codec = new AuditMessageV2Codec(new ObjectMapper());
+        var codec = new AuditMessageCodec(new ObjectMapper());
         var altered = (ObjectNode) new ObjectMapper().readTree(codec.encode(captured.get()));
         altered.putArray("relatedResources").addObject().put("type", "TEST/PROJECT").put("id", "999");
         var replay = new IncomingMessage<>(

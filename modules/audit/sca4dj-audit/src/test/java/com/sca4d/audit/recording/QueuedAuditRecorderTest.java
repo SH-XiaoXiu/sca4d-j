@@ -58,7 +58,7 @@ class QueuedAuditRecorderTest {
         ArgumentCaptor<DispatchPolicy> policy = ArgumentCaptor.forClass(DispatchPolicy.class);
         verify(bus).dispatch(message.capture(), policy.capture());
         assertThat(policy.getValue().mode()).isEqualTo(DispatchPolicy.Mode.OUTBOX);
-        AuditMessageV2Codec codec = new AuditMessageV2Codec(json);
+        AuditMessageCodec codec = new AuditMessageCodec(json);
         byte[] wire = codec.encode(message.getValue());
         assertThat(new String(wire, java.nio.charset.StandardCharsets.UTF_8)).doesNotContain("secret-value", "changed");
         AuditMessage restored = codec.decode(wire);
@@ -83,7 +83,7 @@ class QueuedAuditRecorderTest {
     void storesWithDeliveryIdAndPropagatesStorageFailure() {
         AuditMessage message = new AuditMessage(repository.freeze(record(new Payload())));
         var incoming = new IncomingMessage<>(Id.of(42), message, new Name("test"), Instant.EPOCH, false, 1);
-        AuditMessageHandler handler = new AuditMessageHandler(repository, new AuditMessageV2Codec(json));
+        AuditMessageHandler handler = new AuditMessageHandler(repository, new AuditMessageCodec(json));
         when(mapper.insertDelivery(any())).thenReturn(1);
         handler.handle(incoming);
         ArgumentCaptor<EncodedAuditEntry> entry = ArgumentCaptor.forClass(EncodedAuditEntry.class);
@@ -96,7 +96,7 @@ class QueuedAuditRecorderTest {
 
     @Test
     void acceptsQueuedMessagesCreatedBeforeResourceAssociations() throws Exception {
-        AuditMessageV2Codec codec = new AuditMessageV2Codec(json);
+        AuditMessageCodec codec = new AuditMessageCodec(json);
         var wire = (ObjectNode) json.readTree(
                 codec.encode(new AuditMessage(repository.freeze(record(new Payload())))));
         wire.remove("relatedResources");

@@ -8,7 +8,7 @@ import com.sca4d.audit.recording.AfterCommitAuditRecorder;
 import com.sca4d.audit.recording.AuditMessage;
 import com.sca4d.audit.recording.AuditMessageCodec;
 import com.sca4d.audit.recording.AuditMessageHandler;
-import com.sca4d.audit.recording.AuditMessageV2Codec;
+import com.sca4d.audit.recording.AuditMessageCodec;
 import com.sca4d.audit.recording.AuditRepository;
 import com.sca4d.audit.recording.DatabaseAuditRecorder;
 import com.sca4d.audit.recording.QueuedAuditRecorder;
@@ -136,8 +136,8 @@ public class AuditAutoConfiguration {
     /** 当前审计消息写入版本；旧 v1 Codec 仅用于读取历史载荷。 */
     @Bean
     @ConditionalOnBean(MessageBus.class)
-    AuditMessageV2Codec auditMessageCodecV2(@Sca4djJson Sca4djMapper json) {
-        return new AuditMessageV2Codec(json);
+    AuditMessageCodec auditMessageCodec(@Sca4djJson Sca4djMapper json) {
+        return new AuditMessageCodec(json);
     }
 
     /** 消费者只负责冻结记录落库，不依赖发起者 Call。 */
@@ -145,7 +145,7 @@ public class AuditAutoConfiguration {
     @ConditionalOnBean(MessageBus.class)
     AuditMessageHandler auditMessageHandler(
             AuditRepository repository,
-            @Qualifier("auditMessageCodecV2") MessageCodec<AuditMessage> codec) {
+            @Qualifier("auditMessageCodec") MessageCodec<AuditMessage> codec) {
         return new AuditMessageHandler(repository, codec);
     }
 

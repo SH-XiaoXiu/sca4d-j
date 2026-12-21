@@ -13,7 +13,6 @@ import com.sca4d.im.mapper.ConversationPartyMapper;
 import com.sca4d.im.mapper.MessageMapper;
 import org.jetbrains.annotations.NotNull;
 import org.mybatis.spring.annotation.MapperScan;
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -49,11 +48,11 @@ public class ImAutoConfiguration {
     @Bean
     MessageService imMessageService(
             @NotNull ConversationRepository repository,
-            @NotNull ObjectProvider<WebRealtimePublisher> realtime,
+            @NotNull WebRealtimePublisher realtime,
             @NotNull IdGenerator ids,
             @NotNull Clock clock,
             @NotNull ImProperties properties) {
-        return new MessageService(repository, realtime.getIfAvailable(), ids, clock, properties);
+        return new MessageService(repository, realtime, ids, clock, properties);
     }
 
     @Bean
