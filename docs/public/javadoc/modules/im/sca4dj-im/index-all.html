@@ -49,7 +49,7 @@ loadScripts(document, 'script');</script>
 <div class="header">
 <h1>Index</h1>
 </div>
-<a href="#I:A">A</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:F">F</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:H">H</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:J">J</a>&nbsp;<a href="#I:K">K</a>&nbsp;<a href="#I:L">L</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:P">P</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:T">T</a>&nbsp;<a href="#I:U">U</a>&nbsp;<a href="#I:V">V</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a><span class="vertical-separator">|</span><a href="constant-values.html">Constant&nbsp;Field&nbsp;Values</a>
+<a href="#I:A">A</a>&nbsp;<a href="#I:B">B</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:D">D</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:F">F</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:H">H</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:J">J</a>&nbsp;<a href="#I:K">K</a>&nbsp;<a href="#I:L">L</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:P">P</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:T">T</a>&nbsp;<a href="#I:U">U</a>&nbsp;<a href="#I:V">V</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a><span class="vertical-separator">|</span><a href="constant-values.html">Constant&nbsp;Field&nbsp;Values</a>
 <h2 class="title" id="I:A">A</h2>
 <dl class="index">
 <dt><a href="com/sca4d/im/Party.html#account(long)" class="member-name-link">account(long)</a> - Static method in class com.sca4d.im.<a href="com/sca4d/im/Party.html" title="class in com.sca4d.im">Party</a></dt>
@@ -78,6 +78,35 @@ loadScripts(document, 'script');</script>
 <div class="block">追加一条消息：写入消息并只置发送成员自己的已读位，更新会话最大序号和最近消息，
  刷新各参与方的列表活动并让隐藏了会话的参与方重新看到它。调用方持有会话行锁。</div>
 </dd>
+<dt><a href="com/sca4d/im/config/ImProperties.Archive.html#%3Cinit%3E()" class="member-name-link">Archive()</a> - Constructor for class com.sca4d.im.config.<a href="com/sca4d/im/config/ImProperties.Archive.html" title="class in com.sca4d.im.config">ImProperties.Archive</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/ImErrorCode.html#ARCHIVE_UNREADABLE" class="member-name-link">ARCHIVE_UNREADABLE</a> - Enum constant in enum class com.sca4d.im.<a href="com/sca4d/im/ImErrorCode.html" title="enum class in com.sca4d.im">ImErrorCode</a></dt>
+<dd>
+<div class="block">归档目录、对象内容或归档水位校验失败。</div>
+</dd>
+<dt><a href="com/sca4d/im/mapper/ArchiveSegment.html#archivedAt()" class="member-name-link">archivedAt()</a> - Method in class com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ArchiveSegment.html" title="class in com.sca4d.im.mapper">ArchiveSegment</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/Conversation.html#archivedUpToSeq()" class="member-name-link">archivedUpToSeq()</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/Conversation.html" title="class in com.sca4d.im">Conversation</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/mapper/ConversationState.html#archivedUpToSeq()" class="member-name-link">archivedUpToSeq()</a> - Method in class com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ConversationState.html" title="class in com.sca4d.im.mapper">ConversationState</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/mapper/ArchiveMapper.html" class="type-name-link" title="interface in com.sca4d.im.mapper">ArchiveMapper</a> - Interface in <a href="com/sca4d/im/mapper/package-summary.html">com.sca4d.im.mapper</a></dt>
+<dd>
+<div class="block">读取连续消息范围、管理归档目录并按预期水位提交归档。所有写入方法由 MessageArchive 放在明确的短事务中调用。</div>
+</dd>
+<dt><a href="com/sca4d/im/mapper/ArchiveSegment.html" class="type-name-link" title="class in com.sca4d.im.mapper">ArchiveSegment</a> - Class in <a href="com/sca4d/im/mapper/package-summary.html">com.sca4d.im.mapper</a></dt>
+<dd>
+<div class="block">固定范围的消息归档段及其存储凭据。</div>
+</dd>
+<dt><a href="com/sca4d/im/mapper/ArchiveSegment.html#%3Cinit%3E(long,long,long,int,long,java.lang.String,int,java.time.Instant,java.time.Instant,java.lang.String,java.lang.String,java.lang.String)" class="member-name-link">ArchiveSegment(long, long, long, int, long, String, int, Instant, Instant, String, String, String)</a> - Constructor for class com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ArchiveSegment.html" title="class in com.sca4d.im.mapper">ArchiveSegment</a></dt>
+<dd>
+<div class="block">创建归档段快照。</div>
+</dd>
+</dl>
+<h2 class="title" id="I:B">B</h2>
+<dl class="index">
+<dt><a href="com/sca4d/im/mapper/ArchiveSegment.html#backendId()" class="member-name-link">backendId()</a> - Method in class com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ArchiveSegment.html" title="class in com.sca4d.im.mapper">ArchiveSegment</a></dt>
+<dd>&nbsp;</dd>
 </dl>
 <h2 class="title" id="I:C">C</h2>
 <dl class="index">
@@ -87,6 +116,8 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">修改会话当前关联的业务对象；为空表示取消关联。</div>
 </dd>
+<dt><a href="com/sca4d/im/mapper/ArchiveMapper.html#claimPending(com.sca4d.im.mapper.ArchiveSegment)" class="member-name-link">claimPending(ArchiveSegment)</a> - Method in interface com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ArchiveMapper.html" title="interface in com.sca4d.im.mapper">ArchiveMapper</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/mapper/MessageState.html#clientMessageId()" class="member-name-link">clientMessageId()</a> - Method in class com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/MessageState.html" title="class in com.sca4d.im.mapper">MessageState</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/Message.html#clientMessageId()" class="member-name-link">clientMessageId()</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/Message.html" title="class in com.sca4d.im">Message</a></dt>
@@ -105,6 +136,8 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">读写 IM 会话、参与方、成员和消息表的 MyBatis Mapper 与数据库行。</div>
 </dd>
+<dt><a href="com/sca4d/im/mapper/ArchiveSegment.html#container()" class="member-name-link">container()</a> - Method in class com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ArchiveSegment.html" title="class in com.sca4d.im.mapper">ArchiveSegment</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/mapper/MessageState.html#contents()" class="member-name-link">contents()</a> - Method in class com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/MessageState.html" title="class in com.sca4d.im.mapper">MessageState</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/Message.html#contents()" class="member-name-link">contents()</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/Message.html" title="class in com.sca4d.im">Message</a></dt>
@@ -126,6 +159,8 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">会话成员推进了已读水位。载荷：`conversationId`、`member`、`lastReadSeq`；序号不超过它的消息都已被该成员读过。</div>
 </dd>
+<dt><a href="com/sca4d/im/mapper/ArchiveSegment.html#conversationId()" class="member-name-link">conversationId()</a> - Method in class com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ArchiveSegment.html" title="class in com.sca4d.im.mapper">ArchiveSegment</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/mapper/MemberState.html#conversationId()" class="member-name-link">conversationId()</a> - Method in class com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/MemberState.html" title="class in com.sca4d.im.mapper">MemberState</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/mapper/MessageState.html#conversationId()" class="member-name-link">conversationId()</a> - Method in class com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/MessageState.html" title="class in com.sca4d.im.mapper">MessageState</a></dt>
@@ -179,7 +214,9 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">保存从 `im_conversation` 读取的一行。</div>
 </dd>
-<dt><a href="com/sca4d/im/mapper/ConversationState.html#%3Cinit%3E(long,java.lang.String,java.lang.String,java.lang.String,long,java.lang.Long,java.time.Instant)" class="member-name-link">ConversationState(long, String, String, String, long, Long, Instant)</a> - Constructor for class com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ConversationState.html" title="class in com.sca4d.im.mapper">ConversationState</a></dt>
+<dt><a href="com/sca4d/im/mapper/ConversationState.html#%3Cinit%3E(long,java.lang.String,java.lang.String,java.lang.String,long,java.lang.Long,java.time.Instant,long)" class="member-name-link">ConversationState(long, String, String, String, long, Long, Instant, long)</a> - Constructor for class com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ConversationState.html" title="class in com.sca4d.im.mapper">ConversationState</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/mapper/ArchiveMapper.html#countSegmentsThrough(long,long)" class="member-name-link">countSegmentsThrough(long, long)</a> - Method in interface com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ArchiveMapper.html" title="interface in com.sca4d.im.mapper">ArchiveMapper</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/ConversationRepository.html#create(long,com.sca4d.core.api.name.code.TreeCode,java.lang.String,com.sca4d.core.api.resource.Resource,java.util.List,java.time.Instant)" class="member-name-link">create(long, TreeCode, String, Resource, List&lt;Party&gt;, Instant)</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/ConversationRepository.html" title="class in com.sca4d.im">ConversationRepository</a></dt>
 <dd>
@@ -189,11 +226,36 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/mapper/ConversationState.html#createdAt()" class="member-name-link">createdAt()</a> - Method in class com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ConversationState.html" title="class in com.sca4d.im.mapper">ConversationState</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/mapper/ArchiveSegment.html#cutoff()" class="member-name-link">cutoff()</a> - Method in class com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ArchiveSegment.html" title="class in com.sca4d.im.mapper">ArchiveSegment</a></dt>
+<dd>&nbsp;</dd>
+</dl>
+<h2 class="title" id="I:D">D</h2>
+<dl class="index">
+<dt><a href="com/sca4d/im/MessageArchiveJob.html#definitionVersion()" class="member-name-link">definitionVersion()</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/MessageArchiveJob.html" title="class in com.sca4d.im">MessageArchiveJob</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/mapper/ArchiveMapper.html#deleteDedupBefore(java.time.Instant)" class="member-name-link">deleteDedupBefore(Instant)</a> - Method in interface com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ArchiveMapper.html" title="interface in com.sca4d.im.mapper">ArchiveMapper</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/mapper/ArchiveMapper.html#deleteMessages(com.sca4d.im.mapper.ArchiveSegment)" class="member-name-link">deleteMessages(ArchiveSegment)</a> - Method in interface com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ArchiveMapper.html" title="interface in com.sca4d.im.mapper">ArchiveMapper</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/mapper/ArchiveMapper.html#deletePending(com.sca4d.im.mapper.ArchiveSegment)" class="member-name-link">deletePending(ArchiveSegment)</a> - Method in interface com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ArchiveMapper.html" title="interface in com.sca4d.im.mapper">ArchiveMapper</a></dt>
+<dd>&nbsp;</dd>
 </dl>
 <h2 class="title" id="I:E">E</h2>
 <dl class="index">
 <dt><a href="com/sca4d/im/Party.html#equals(java.lang.Object)" class="member-name-link">equals(Object)</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/Party.html" title="class in com.sca4d.im">Party</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/MessageArchiveJob.html#execute(com.sca4d.core.api.job.JobExecution,java.lang.Void)" class="member-name-link">execute(JobExecution, Void)</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/MessageArchiveJob.html" title="class in com.sca4d.im">MessageArchiveJob</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/mapper/MessageMapper.html#existsByArchivedClientId(long,long,java.lang.String)" class="member-name-link">existsByArchivedClientId(long, long, String)</a> - Method in interface com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/MessageMapper.html" title="interface in com.sca4d.im.mapper">MessageMapper</a></dt>
+<dd>
+<div class="block">查询已归档客户端消息号。</div>
+</dd>
+<dt><a href="com/sca4d/im/MessageService.html#exportArchive(long,java.io.OutputStream)" class="member-name-link">exportArchive(long, OutputStream)</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/MessageService.html" title="class in com.sca4d.im">MessageService</a></dt>
+<dd>
+<div class="block">导出指定会话已经归档的消息。调用方负责完成授权，并在异常时丢弃已经写出的字节。
+ 未启用归档时只返回空消息数组，已有归档水位但缺少归档服务时返回不可读取错误。
+ 重复调用只读取已经提交的归档段，不会改变在线消息和归档水位。</div>
+</dd>
 </dl>
 <h2 class="title" id="I:F">F</h2>
 <dl class="index">
@@ -207,30 +269,49 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/ConversationRepository.html#findIdByPartyKey(java.lang.String)" class="member-name-link">findIdByPartyKey(String)</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/ConversationRepository.html" title="class in com.sca4d.im">ConversationRepository</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/mapper/ArchiveSegment.html#firstSeq()" class="member-name-link">firstSeq()</a> - Method in class com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ArchiveSegment.html" title="class in com.sca4d.im.mapper">ArchiveSegment</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/mapper/ArchiveSegment.html#formatVersion()" class="member-name-link">formatVersion()</a> - Method in class com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ArchiveSegment.html" title="class in com.sca4d.im.mapper">ArchiveSegment</a></dt>
+<dd>&nbsp;</dd>
 </dl>
 <h2 class="title" id="I:G">G</h2>
 <dl class="index">
-<dt><a href="com/sca4d/im/ConversationService.html#get(long,com.sca4d.im.Party)" class="member-name-link">get(long, Party)</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/ConversationService.html" title="class in com.sca4d.im">ConversationService</a></dt>
+<dt><a href="com/sca4d/im/config/ImProperties.html#getArchive()" class="member-name-link">getArchive()</a> - Method in class com.sca4d.im.config.<a href="com/sca4d/im/config/ImProperties.html" title="class in com.sca4d.im.config">ImProperties</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/config/ImProperties.Archive.html#getBatchMessages()" class="member-name-link">getBatchMessages()</a> - Method in class com.sca4d.im.config.<a href="com/sca4d/im/config/ImProperties.Archive.html" title="class in com.sca4d.im.config">ImProperties.Archive</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/config/ImProperties.Archive.html#getContainer()" class="member-name-link">getContainer()</a> - Method in class com.sca4d.im.config.<a href="com/sca4d/im/config/ImProperties.Archive.html" title="class in com.sca4d.im.config">ImProperties.Archive</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/config/ImProperties.Archive.html#getDedupRetention()" class="member-name-link">getDedupRetention()</a> - Method in class com.sca4d.im.config.<a href="com/sca4d/im/config/ImProperties.Archive.html" title="class in com.sca4d.im.config">ImProperties.Archive</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/ConversationService.html#getForParty(long,com.sca4d.im.Party)" class="member-name-link">getForParty(long, Party)</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/ConversationService.html" title="class in com.sca4d.im">ConversationService</a></dt>
 <dd>
 <div class="block">读取参与方所在的会话。</div>
 </dd>
+<dt><a href="com/sca4d/im/config/ImProperties.Archive.html#getInterval()" class="member-name-link">getInterval()</a> - Method in class com.sca4d.im.config.<a href="com/sca4d/im/config/ImProperties.Archive.html" title="class in com.sca4d.im.config">ImProperties.Archive</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/config/ImProperties.Archive.html#getKeepRecentMessages()" class="member-name-link">getKeepRecentMessages()</a> - Method in class com.sca4d.im.config.<a href="com/sca4d/im/config/ImProperties.Archive.html" title="class in com.sca4d.im.config">ImProperties.Archive</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/config/ImProperties.html#getMaxContents()" class="member-name-link">getMaxContents()</a> - Method in class com.sca4d.im.config.<a href="com/sca4d/im/config/ImProperties.html" title="class in com.sca4d.im.config">ImProperties</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/config/ImProperties.html#getMaxPageSize()" class="member-name-link">getMaxPageSize()</a> - Method in class com.sca4d.im.config.<a href="com/sca4d/im/config/ImProperties.html" title="class in com.sca4d.im.config">ImProperties</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/config/ImProperties.html#getMaxTextLength()" class="member-name-link">getMaxTextLength()</a> - Method in class com.sca4d.im.config.<a href="com/sca4d/im/config/ImProperties.html" title="class in com.sca4d.im.config">ImProperties</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/config/ImProperties.Archive.html#getRetention()" class="member-name-link">getRetention()</a> - Method in class com.sca4d.im.config.<a href="com/sca4d/im/config/ImProperties.Archive.html" title="class in com.sca4d.im.config">ImProperties.Archive</a></dt>
+<dd>&nbsp;</dd>
 </dl>
 <h2 class="title" id="I:H">H</h2>
 <dl class="index">
 <dt><a href="com/sca4d/im/Party.html#hashCode()" class="member-name-link">hashCode()</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/Party.html" title="class in com.sca4d.im">Party</a></dt>
 <dd>&nbsp;</dd>
-<dt><a href="com/sca4d/im/ConversationService.html#hide(long,com.sca4d.im.Party)" class="member-name-link">hide(long, Party)</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/ConversationService.html" title="class in com.sca4d.im">ConversationService</a></dt>
-<dd>
-<div class="block">让参与方不再在列表中看到会话。会话和消息都保留；会话有新消息或该参与方再次打开时重新出现。</div>
-</dd>
 <dt><a href="com/sca4d/im/ConversationRepository.html#hide(long,com.sca4d.im.Party,java.time.Instant)" class="member-name-link">hide(long, Party, Instant)</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/ConversationRepository.html" title="class in com.sca4d.im">ConversationRepository</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/ConversationService.html#hideForParty(long,com.sca4d.im.Party)" class="member-name-link">hideForParty(long, Party)</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/ConversationService.html" title="class in com.sca4d.im">ConversationService</a></dt>
+<dd>
+<div class="block">让参与方不再在列表中看到会话。会话和消息都保留；会话有新消息或该参与方再次打开时重新出现。
+ 重复调用仍保持隐藏状态，但会更新隐藏时间。</div>
+</dd>
 </dl>
 <h2 class="title" id="I:I">I</h2>
 <dl class="index">
@@ -274,6 +355,12 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">创建使用默认上限的配置。</div>
 </dd>
+<dt><a href="com/sca4d/im/config/ImProperties.Archive.html" class="type-name-link" title="class in com.sca4d.im.config">ImProperties.Archive</a> - Class in <a href="com/sca4d/im/config/package-summary.html">com.sca4d.im.config</a></dt>
+<dd>
+<div class="block">按段写入私有文件存储的 IM 归档配置。</div>
+</dd>
+<dt><a href="com/sca4d/im/MessageArchiveJob.html#inputType()" class="member-name-link">inputType()</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/MessageArchiveJob.html" title="class in com.sca4d.im">MessageArchiveJob</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/mapper/MessageMapper.html#insert(long,long,long,long,java.lang.String,java.lang.String,java.lang.String,java.time.Instant)" class="member-name-link">insert(long, long, long, long, String, String, String, Instant)</a> - Method in interface com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/MessageMapper.html" title="interface in com.sca4d.im.mapper">MessageMapper</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/mapper/ConversationMemberMapper.html#insert(long,long,java.lang.String,long,java.lang.Long,java.lang.Long,int,java.time.Instant)" class="member-name-link">insert(long, long, String, long, Long, Long, int, Instant)</a> - Method in interface com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ConversationMemberMapper.html" title="interface in com.sca4d.im.mapper">ConversationMemberMapper</a></dt>
@@ -281,6 +368,12 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sca4d/im/mapper/ConversationPartyMapper.html#insert(long,long,java.lang.String,java.lang.String,java.lang.String,long,java.time.Instant)" class="member-name-link">insert(long, long, String, String, String, long, Instant)</a> - Method in interface com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ConversationPartyMapper.html" title="interface in com.sca4d.im.mapper">ConversationPartyMapper</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/mapper/ConversationMapper.html#insert(long,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.time.Instant)" class="member-name-link">insert(long, String, String, String, String, Instant)</a> - Method in interface com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ConversationMapper.html" title="interface in com.sca4d.im.mapper">ConversationMapper</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/mapper/ArchiveMapper.html#insertDedup(com.sca4d.im.mapper.ArchiveSegment)" class="member-name-link">insertDedup(ArchiveSegment)</a> - Method in interface com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ArchiveMapper.html" title="interface in com.sca4d.im.mapper">ArchiveMapper</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/mapper/ArchiveMapper.html#insertSegment(com.sca4d.im.mapper.ArchiveSegment)" class="member-name-link">insertSegment(ArchiveSegment)</a> - Method in interface com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ArchiveMapper.html" title="interface in com.sca4d.im.mapper">ArchiveMapper</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/config/ImProperties.Archive.html#isEnabled()" class="member-name-link">isEnabled()</a> - Method in class com.sca4d.im.config.<a href="com/sca4d/im/config/ImProperties.Archive.html" title="class in com.sca4d.im.config">ImProperties.Archive</a></dt>
 <dd>&nbsp;</dd>
 </dl>
 <h2 class="title" id="I:J">J</h2>
@@ -292,6 +385,8 @@ loadScripts(document, 'script');</script>
 </dl>
 <h2 class="title" id="I:K">K</h2>
 <dl class="index">
+<dt><a href="com/sca4d/im/MessageArchiveJob.html#key()" class="member-name-link">key()</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/MessageArchiveJob.html" title="class in com.sca4d.im">MessageArchiveJob</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/Party.html#key()" class="member-name-link">key()</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/Party.html" title="class in com.sca4d.im">Party</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/Conversation.html#kind()" class="member-name-link">kind()</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/Conversation.html" title="class in com.sca4d.im">Conversation</a></dt>
@@ -315,11 +410,18 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/Conversation.html#lastSeq()" class="member-name-link">lastSeq()</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/Conversation.html" title="class in com.sca4d.im">Conversation</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/mapper/ArchiveSegment.html#lastSeq()" class="member-name-link">lastSeq()</a> - Method in class com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ArchiveSegment.html" title="class in com.sca4d.im.mapper">ArchiveSegment</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/mapper/ConversationState.html#lastSeq()" class="member-name-link">lastSeq()</a> - Method in class com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ConversationState.html" title="class in com.sca4d.im.mapper">ConversationState</a></dt>
 <dd>&nbsp;</dd>
-<dt><a href="com/sca4d/im/ConversationService.html#listFor(com.sca4d.im.Party,java.lang.Long,int)" class="member-name-link">listFor(Party, Long, int)</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/ConversationService.html" title="class in com.sca4d.im">ConversationService</a></dt>
+<dt><a href="com/sca4d/im/MessageService.html#listForConversation(long,com.sca4d.im.Party,java.lang.Long,java.lang.Long,int)" class="member-name-link">listForConversation(long, Party, Long, Long, int)</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/MessageService.html" title="class in com.sca4d.im">MessageService</a></dt>
 <dd>
-<div class="block">列出参与方没有隐藏的会话，按最近活动倒序。</div>
+<div class="block">读取一页在线消息，结果按序号升序。afterSeq 用于断线后补拉，beforeSeq 用于向前翻历史，都为空时返回最新一页。
+ 重复调用只读取数据，不改变已读水位或消息状态。</div>
+</dd>
+<dt><a href="com/sca4d/im/ConversationService.html#listVisibleFor(com.sca4d.im.Party,java.lang.Long,int)" class="member-name-link">listVisibleFor(Party, Long, int)</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/ConversationService.html" title="class in com.sca4d.im">ConversationService</a></dt>
+<dd>
+<div class="block">列出参与方没有隐藏的会话，按最近活动倒序。重复读取不会改变会话状态。</div>
 </dd>
 <dt><a href="com/sca4d/im/ConversationRepository.html#lock(long)" class="member-name-link">lock(long)</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/ConversationRepository.html" title="class in com.sca4d.im">ConversationRepository</a></dt>
 <dd>
@@ -365,6 +467,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">创建消息。</div>
 </dd>
+<dt><a href="com/sca4d/im/ImErrorCode.html#MESSAGE_ARCHIVED" class="member-name-link">MESSAGE_ARCHIVED</a> - Enum constant in enum class com.sca4d.im.<a href="com/sca4d/im/ImErrorCode.html" title="enum class in com.sca4d.im">ImErrorCode</a></dt>
+<dd>
+<div class="block">客户端消息号已经进入归档且在线消息已删除，无法再按在线幂等记录重放。</div>
+</dd>
 <dt><a href="com/sca4d/im/ImErrorCode.html#MESSAGE_INVALID" class="member-name-link">MESSAGE_INVALID</a> - Enum constant in enum class com.sca4d.im.<a href="com/sca4d/im/ImErrorCode.html" title="enum class in com.sca4d.im">ImErrorCode</a></dt>
 <dd>
 <div class="block">消息没有内容、内容项过多、文字过长，或使用了不支持的内联二进制内容。</div>
@@ -375,15 +481,29 @@ loadScripts(document, 'script');</script>
  编码的数组）、`clientMessageId`、`sentAt`。发送成员读到这条消息为止的全部消息，不再另推已读事件。
  客户端发现序号与本地最大序号不连续时应补拉。</div>
 </dd>
+<dt><a href="com/sca4d/im/MessageArchive.html" class="type-name-link" title="class in com.sca4d.im">MessageArchive</a> - Class in <a href="com/sca4d/im/package-summary.html">com.sca4d.im</a></dt>
+<dd>
+<div class="block">将连续消息段写入私有存储，并按已提交水位导出历史消息。</div>
+</dd>
+<dt><a href="com/sca4d/im/MessageArchive.html#%3Cinit%3E(com.sca4d.im.mapper.ArchiveMapper,com.sca4d.core.api.storage.FileStorage,java.time.Clock,com.fasterxml.jackson.databind.ObjectMapper,com.sca4d.im.config.ImProperties,org.springframework.transaction.PlatformTransactionManager)" class="member-name-link">MessageArchive(ArchiveMapper, FileStorage, Clock, ObjectMapper, ImProperties, PlatformTransactionManager)</a> - Constructor for class com.sca4d.im.<a href="com/sca4d/im/MessageArchive.html" title="class in com.sca4d.im">MessageArchive</a></dt>
+<dd>
+<div class="block">创建消息归档服务。</div>
+</dd>
+<dt><a href="com/sca4d/im/MessageArchiveJob.html" class="type-name-link" title="class in com.sca4d.im">MessageArchiveJob</a> - Class in <a href="com/sca4d/im/package-summary.html">com.sca4d.im</a></dt>
+<dd>
+<div class="block">把 IM 归档扫描声明为由全部在线 Job worker 执行的无记录任务。</div>
+</dd>
+<dt><a href="com/sca4d/im/MessageArchiveJob.html#%3Cinit%3E(com.sca4d.im.MessageArchive)" class="member-name-link">MessageArchiveJob(MessageArchive)</a> - Constructor for class com.sca4d.im.<a href="com/sca4d/im/MessageArchiveJob.html" title="class in com.sca4d.im">MessageArchiveJob</a></dt>
+<dd>
+<div class="block">创建归档 Job。</div>
+</dd>
+<dt><a href="com/sca4d/im/mapper/ArchiveSegment.html#messageCount()" class="member-name-link">messageCount()</a> - Method in class com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ArchiveSegment.html" title="class in com.sca4d.im.mapper">ArchiveSegment</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/ImErrorCode.html#messageKey()" class="member-name-link">messageKey()</a> - Method in enum class com.sca4d.im.<a href="com/sca4d/im/ImErrorCode.html" title="enum class in com.sca4d.im">ImErrorCode</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/mapper/MessageMapper.html" class="type-name-link" title="interface in com.sca4d.im.mapper">MessageMapper</a> - Interface in <a href="com/sca4d/im/mapper/package-summary.html">com.sca4d.im.mapper</a></dt>
 <dd>
 <div class="block">读写 `im_message`：追加消息、按序号翻页和按成员槽位置已读位。</div>
-</dd>
-<dt><a href="com/sca4d/im/MessageService.html#messages(long,com.sca4d.im.Party,java.lang.Long,java.lang.Long,int)" class="member-name-link">messages(long, Party, Long, Long, int)</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/MessageService.html" title="class in com.sca4d.im">MessageService</a></dt>
-<dd>
-<div class="block">读取一页消息，结果按序号升序。afterSeq 用于断线后补拉，beforeSeq 用于向前翻历史，都为空时返回最新一页。</div>
 </dd>
 <dt><a href="com/sca4d/im/ConversationRepository.html#messages(com.sca4d.im.Conversation,java.lang.Long,java.lang.Long,int)" class="member-name-link">messages(Conversation, Long, Long, int)</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/ConversationRepository.html" title="class in com.sca4d.im">ConversationRepository</a></dt>
 <dd>
@@ -393,7 +513,7 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">在会话中发送消息、按序号读取消息和推进成员已读水位，并在事务提交后把新消息和已读变化推送给各参与方。</div>
 </dd>
-<dt><a href="com/sca4d/im/MessageService.html#%3Cinit%3E(com.sca4d.im.ConversationRepository,com.sca4d.core.api.webrealtime.WebRealtimePublisher,com.sca4d.core.api.id.IdGenerator,java.time.Clock,com.sca4d.im.config.ImProperties)" class="member-name-link">MessageService(ConversationRepository, WebRealtimePublisher, IdGenerator, Clock, ImProperties)</a> - Constructor for class com.sca4d.im.<a href="com/sca4d/im/MessageService.html" title="class in com.sca4d.im">MessageService</a></dt>
+<dt><a href="com/sca4d/im/MessageService.html#%3Cinit%3E(com.sca4d.im.ConversationRepository,com.sca4d.core.api.webrealtime.WebRealtimePublisher,com.sca4d.core.api.id.IdGenerator,java.time.Clock,com.sca4d.im.config.ImProperties,com.sca4d.im.MessageArchive)" class="member-name-link">MessageService(ConversationRepository, WebRealtimePublisher, IdGenerator, Clock, ImProperties, MessageArchive)</a> - Constructor for class com.sca4d.im.<a href="com/sca4d/im/MessageService.html" title="class in com.sca4d.im">MessageService</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/mapper/MessageState.html" class="type-name-link" title="class in com.sca4d.im.mapper">MessageState</a> - Class in <a href="com/sca4d/im/mapper/package-summary.html">com.sca4d.im.mapper</a></dt>
 <dd>
@@ -404,6 +524,8 @@ loadScripts(document, 'script');</script>
 </dl>
 <h2 class="title" id="I:O">O</h2>
 <dl class="index">
+<dt><a href="com/sca4d/im/mapper/ArchiveSegment.html#objectKey()" class="member-name-link">objectKey()</a> - Method in class com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ArchiveSegment.html" title="class in com.sca4d.im.mapper">ArchiveSegment</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/Party.html#of(com.sca4d.core.api.resource.Resource)" class="member-name-link">of(Resource)</a> - Static method in class com.sca4d.im.<a href="com/sca4d/im/Party.html" title="class in com.sca4d.im">Party</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/ConversationService.html#open(com.sca4d.core.api.name.code.TreeCode,java.util.List,com.sca4d.core.api.resource.Resource,com.sca4d.im.Member,java.util.List)" class="member-name-link">open(TreeCode, List&lt;Party&gt;, Resource, Member, List&lt;MessageContent&gt;)</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/ConversationService.html" title="class in com.sca4d.im">ConversationService</a></dt>
@@ -412,6 +534,8 @@ loadScripts(document, 'script');</script>
  新建会话、或传入的关联对象与当前不同时，把会话关联到传入对象，并以发起成员名义写入 subjectMessage。
  关联对象为空时保持会话原有关联对象。</div>
 </dd>
+<dt><a href="com/sca4d/im/MessageArchiveJob.html#outputType()" class="member-name-link">outputType()</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/MessageArchiveJob.html" title="class in com.sca4d.im">MessageArchiveJob</a></dt>
+<dd>&nbsp;</dd>
 </dl>
 <h2 class="title" id="I:P">P</h2>
 <dl class="index">
@@ -474,6 +598,8 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/Message.html#readers()" class="member-name-link">readers()</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/Message.html" title="class in com.sca4d.im">Message</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/MessageArchiveJob.html#requiredCapability()" class="member-name-link">requiredCapability()</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/MessageArchiveJob.html" title="class in com.sca4d.im">MessageArchiveJob</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/Conversation.html#RESOURCE_TYPE" class="member-name-link">RESOURCE_TYPE</a> - Static variable in class com.sca4d.im.<a href="com/sca4d/im/Conversation.html" title="class in com.sca4d.im">Conversation</a></dt>
 <dd>
 <div class="block">会话作为 Resource 被引用时使用的类型，标识为会话标识的十进制文本，如会话附件绑定的目标。</div>
@@ -482,11 +608,23 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">供 Java 注解参数使用的资源类型文本。</div>
 </dd>
+<dt><a href="com/sca4d/im/MessageArchiveJob.html#retryRule()" class="member-name-link">retryRule()</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/MessageArchiveJob.html" title="class in com.sca4d.im">MessageArchiveJob</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/MessageArchive.html#runOnce()" class="member-name-link">runOnce()</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/MessageArchive.html" title="class in com.sca4d.im">MessageArchive</a></dt>
+<dd>
+<div class="block">执行一次归档扫描。</div>
+</dd>
+<dt><a href="com/sca4d/im/MessageArchiveJob.html#runRecording()" class="member-name-link">runRecording()</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/MessageArchiveJob.html" title="class in com.sca4d.im">MessageArchiveJob</a></dt>
+<dd>&nbsp;</dd>
 </dl>
 <h2 class="title" id="I:S">S</h2>
 <dl class="index">
 <dt><a href="com/sca4d/im/Member.html#sameAs(com.sca4d.im.Member)" class="member-name-link">sameAs(Member)</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/Member.html" title="class in com.sca4d.im">Member</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/mapper/MessageMapper.html#selectArchivedThrough(long)" class="member-name-link">selectArchivedThrough(long)</a> - Method in interface com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/MessageMapper.html" title="interface in com.sca4d.im.mapper">MessageMapper</a></dt>
+<dd>
+<div class="block">查询会话归档水位。</div>
+</dd>
 <dt><a href="com/sca4d/im/mapper/MessageMapper.html#selectByClientMessageId(long,long,java.lang.String)" class="member-name-link">selectByClientMessageId(long, long, String)</a> - Method in interface com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/MessageMapper.html" title="interface in com.sca4d.im.mapper">MessageMapper</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/mapper/ConversationMemberMapper.html#selectByConversationIds(java.util.Collection)" class="member-name-link">selectByConversationIds(Collection&lt;Long&gt;)</a> - Method in interface com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ConversationMemberMapper.html" title="interface in com.sca4d.im.mapper">ConversationMemberMapper</a></dt>
@@ -497,22 +635,44 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/mapper/MessageMapper.html#selectByIds(java.util.Collection)" class="member-name-link">selectByIds(Collection&lt;Long&gt;)</a> - Method in interface com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/MessageMapper.html" title="interface in com.sca4d.im.mapper">MessageMapper</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/mapper/ArchiveMapper.html#selectCandidates(int,java.time.Instant)" class="member-name-link">selectCandidates(int, Instant)</a> - Method in interface com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ArchiveMapper.html" title="interface in com.sca4d.im.mapper">ArchiveMapper</a></dt>
+<dd>
+<div class="block">领取当前没有待处理段且首条消息已达到截止时间的会话。
+ SQL 使用会话行级 <code>FOR UPDATE SKIP LOCKED</code>，调用方必须在同一事务中登记 WRITING 段后再提交。</div>
+</dd>
 <dt><a href="com/sca4d/im/mapper/ConversationPartyMapper.html#selectConversationPage(java.lang.String,java.lang.Long,int)" class="member-name-link">selectConversationPage(String, Long, int)</a> - Method in interface com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ConversationPartyMapper.html" title="interface in com.sca4d.im.mapper">ConversationPartyMapper</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/mapper/ArchiveMapper.html#selectEnd(long,long,long,java.time.Instant)" class="member-name-link">selectEnd(long, long, long, Instant)</a> - Method in interface com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ArchiveMapper.html" title="interface in com.sca4d.im.mapper">ArchiveMapper</a></dt>
+<dd>
+<div class="block">在候选范围内选择最早不能跨越保留截止时间的消息序号。</div>
+</dd>
 <dt><a href="com/sca4d/im/mapper/ConversationMapper.html#selectForUpdate(long)" class="member-name-link">selectForUpdate(long)</a> - Method in interface com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ConversationMapper.html" title="interface in com.sca4d.im.mapper">ConversationMapper</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/mapper/ConversationMemberMapper.html#selectForUpdate(long)" class="member-name-link">selectForUpdate(long)</a> - Method in interface com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ConversationMemberMapper.html" title="interface in com.sca4d.im.mapper">ConversationMemberMapper</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/mapper/ConversationMapper.html#selectIdByPartyKey(java.lang.String)" class="member-name-link">selectIdByPartyKey(String)</a> - Method in interface com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ConversationMapper.html" title="interface in com.sca4d.im.mapper">ConversationMapper</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/mapper/ArchiveMapper.html#selectLastSeqForUpdate(long)" class="member-name-link">selectLastSeqForUpdate(long)</a> - Method in interface com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ArchiveMapper.html" title="interface in com.sca4d.im.mapper">ArchiveMapper</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/mapper/ArchiveMapper.html#selectMessages(long,long,long)" class="member-name-link">selectMessages(long, long, long)</a> - Method in interface com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ArchiveMapper.html" title="interface in com.sca4d.im.mapper">ArchiveMapper</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/mapper/MessageMapper.html#selectPage(long,java.lang.Long,java.lang.Long,int)" class="member-name-link">selectPage(long, Long, Long, int)</a> - Method in interface com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/MessageMapper.html" title="interface in com.sca4d.im.mapper">MessageMapper</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/mapper/ArchiveMapper.html#selectParticipants(long)" class="member-name-link">selectParticipants(long)</a> - Method in interface com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ArchiveMapper.html" title="interface in com.sca4d.im.mapper">ArchiveMapper</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/mapper/ArchiveMapper.html#selectPendingBefore(java.time.Instant)" class="member-name-link">selectPendingBefore(Instant)</a> - Method in interface com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ArchiveMapper.html" title="interface in com.sca4d.im.mapper">ArchiveMapper</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/mapper/ArchiveMapper.html#selectSegment(long,long)" class="member-name-link">selectSegment(long, long)</a> - Method in interface com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ArchiveMapper.html" title="interface in com.sca4d.im.mapper">ArchiveMapper</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/mapper/ConversationPartyMapper.html#selectUnreadSum(java.lang.String)" class="member-name-link">selectUnreadSum(String)</a> - Method in interface com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ConversationPartyMapper.html" title="interface in com.sca4d.im.mapper">ConversationPartyMapper</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/mapper/ArchiveMapper.html#selectWatermark(long)" class="member-name-link">selectWatermark(long)</a> - Method in interface com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ArchiveMapper.html" title="interface in com.sca4d.im.mapper">ArchiveMapper</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/MessageService.html#send(long,com.sca4d.im.Member,java.util.List,java.lang.String)" class="member-name-link">send(long, Member, List&lt;MessageContent&gt;, String)</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/MessageService.html" title="class in com.sca4d.im">MessageService</a></dt>
 <dd>
 <div class="block">以成员身份发送一条消息。同一成员在同一会话内用相同客户端消息号重复提交时，返回第一次保存的消息，
- 不分配新序号也不再推送。发送成员读到这条消息为止的全部消息记为已读。</div>
+ 不分配新序号也不再推送。消息已经归档后再次使用相同客户端消息号会返回消息已归档冲突，
+ 不会创建新消息。发送成员读到这条消息为止的全部消息记为已读。</div>
 </dd>
 <dt><a href="com/sca4d/im/Message.html#sender()" class="member-name-link">sender()</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/Message.html" title="class in com.sca4d.im">Message</a></dt>
 <dd>&nbsp;</dd>
@@ -524,6 +684,18 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/Message.html#seq()" class="member-name-link">seq()</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/Message.html" title="class in com.sca4d.im">Message</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/config/ImProperties.Archive.html#setBatchMessages(int)" class="member-name-link">setBatchMessages(int)</a> - Method in class com.sca4d.im.config.<a href="com/sca4d/im/config/ImProperties.Archive.html" title="class in com.sca4d.im.config">ImProperties.Archive</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/config/ImProperties.Archive.html#setContainer(java.lang.String)" class="member-name-link">setContainer(String)</a> - Method in class com.sca4d.im.config.<a href="com/sca4d/im/config/ImProperties.Archive.html" title="class in com.sca4d.im.config">ImProperties.Archive</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/config/ImProperties.Archive.html#setDedupRetention(java.time.Duration)" class="member-name-link">setDedupRetention(Duration)</a> - Method in class com.sca4d.im.config.<a href="com/sca4d/im/config/ImProperties.Archive.html" title="class in com.sca4d.im.config">ImProperties.Archive</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/config/ImProperties.Archive.html#setEnabled(boolean)" class="member-name-link">setEnabled(boolean)</a> - Method in class com.sca4d.im.config.<a href="com/sca4d/im/config/ImProperties.Archive.html" title="class in com.sca4d.im.config">ImProperties.Archive</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/config/ImProperties.Archive.html#setInterval(java.time.Duration)" class="member-name-link">setInterval(Duration)</a> - Method in class com.sca4d.im.config.<a href="com/sca4d/im/config/ImProperties.Archive.html" title="class in com.sca4d.im.config">ImProperties.Archive</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/config/ImProperties.Archive.html#setKeepRecentMessages(int)" class="member-name-link">setKeepRecentMessages(int)</a> - Method in class com.sca4d.im.config.<a href="com/sca4d/im/config/ImProperties.Archive.html" title="class in com.sca4d.im.config">ImProperties.Archive</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/config/ImProperties.html#setMaxContents(int)" class="member-name-link">setMaxContents(int)</a> - Method in class com.sca4d.im.config.<a href="com/sca4d/im/config/ImProperties.html" title="class in com.sca4d.im.config">ImProperties</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/config/ImProperties.html#setMaxPageSize(int)" class="member-name-link">setMaxPageSize(int)</a> - Method in class com.sca4d.im.config.<a href="com/sca4d/im/config/ImProperties.html" title="class in com.sca4d.im.config">ImProperties</a></dt>
@@ -532,10 +704,16 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/mapper/MessageMapper.html#setReadBit(long,int,long,long)" class="member-name-link">setReadBit(long, int, long, long)</a> - Method in interface com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/MessageMapper.html" title="interface in com.sca4d.im.mapper">MessageMapper</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/config/ImProperties.Archive.html#setRetention(java.time.Duration)" class="member-name-link">setRetention(Duration)</a> - Method in class com.sca4d.im.config.<a href="com/sca4d/im/config/ImProperties.Archive.html" title="class in com.sca4d.im.config">ImProperties.Archive</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/mapper/ArchiveSegment.html#sha256()" class="member-name-link">sha256()</a> - Method in class com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ArchiveSegment.html" title="class in com.sca4d.im.mapper">ArchiveSegment</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/ConversationRepository.html#show(long,com.sca4d.im.Party)" class="member-name-link">show(long, Party)</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/ConversationRepository.html" title="class in com.sca4d.im">ConversationRepository</a></dt>
 <dd>
 <div class="block">让参与方重新在列表中看到会话。</div>
 </dd>
+<dt><a href="com/sca4d/im/mapper/ArchiveSegment.html#sizeBytes()" class="member-name-link">sizeBytes()</a> - Method in class com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ArchiveSegment.html" title="class in com.sca4d.im.mapper">ArchiveSegment</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/ConversationMember.html#slot()" class="member-name-link">slot()</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/ConversationMember.html" title="class in com.sca4d.im">ConversationMember</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/mapper/MemberState.html#slot()" class="member-name-link">slot()</a> - Method in class com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/MemberState.html" title="class in com.sca4d.im.mapper">MemberState</a></dt>
@@ -559,6 +737,8 @@ loadScripts(document, 'script');</script>
 </dl>
 <h2 class="title" id="I:T">T</h2>
 <dl class="index">
+<dt><a href="com/sca4d/im/MessageArchiveJob.html#target(java.lang.Void)" class="member-name-link">target(Void)</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/MessageArchiveJob.html" title="class in com.sca4d.im">MessageArchiveJob</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/Party.html#toString()" class="member-name-link">toString()</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/Party.html" title="class in com.sca4d.im">Party</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/Party.html#type()" class="member-name-link">type()</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/Party.html" title="class in com.sca4d.im">Party</a></dt>
@@ -566,9 +746,9 @@ loadScripts(document, 'script');</script>
 </dl>
 <h2 class="title" id="I:U">U</h2>
 <dl class="index">
-<dt><a href="com/sca4d/im/ConversationService.html#unreadCount(com.sca4d.im.Party)" class="member-name-link">unreadCount(Party)</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/ConversationService.html" title="class in com.sca4d.im">ConversationService</a></dt>
+<dt><a href="com/sca4d/im/ConversationService.html#unreadCountFor(com.sca4d.im.Party)" class="member-name-link">unreadCountFor(Party)</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/ConversationService.html" title="class in com.sca4d.im">ConversationService</a></dt>
 <dd>
-<div class="block">汇总参与方全部未隐藏、未退出会话的未读消息数。</div>
+<div class="block">汇总参与方全部未隐藏、未退出会话的未读消息数。读取操作不改变已读水位。</div>
 </dd>
 <dt><a href="com/sca4d/im/Conversation.html#unreadFor(com.sca4d.im.Party)" class="member-name-link">unreadFor(Party)</a> - Method in class com.sca4d.im.<a href="com/sca4d/im/Conversation.html" title="class in com.sca4d.im">Conversation</a></dt>
 <dd>
@@ -582,11 +762,19 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/mapper/ConversationMemberMapper.html#updateRead(long,long,java.time.Instant)" class="member-name-link">updateRead(long, long, Instant)</a> - Method in interface com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ConversationMemberMapper.html" title="interface in com.sca4d.im.mapper">ConversationMemberMapper</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/mapper/ArchiveMapper.html#updateSegment(com.sca4d.im.mapper.ArchiveSegment,long,java.lang.String)" class="member-name-link">updateSegment(ArchiveSegment, long, String)</a> - Method in interface com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ArchiveMapper.html" title="interface in com.sca4d.im.mapper">ArchiveMapper</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/im/mapper/ConversationMapper.html#updateSubject(long,java.lang.String,java.lang.String)" class="member-name-link">updateSubject(long, String, String)</a> - Method in interface com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ConversationMapper.html" title="interface in com.sca4d.im.mapper">ConversationMapper</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/im/mapper/ArchiveMapper.html#upsertWatermark(com.sca4d.im.mapper.ArchiveSegment)" class="member-name-link">upsertWatermark(ArchiveSegment)</a> - Method in interface com.sca4d.im.mapper.<a href="com/sca4d/im/mapper/ArchiveMapper.html" title="interface in com.sca4d.im.mapper">ArchiveMapper</a></dt>
 <dd>&nbsp;</dd>
 </dl>
 <h2 class="title" id="I:V">V</h2>
 <dl class="index">
+<dt><a href="com/sca4d/im/config/ImProperties.Archive.html#validate()" class="member-name-link">validate()</a> - Method in class com.sca4d.im.config.<a href="com/sca4d/im/config/ImProperties.Archive.html" title="class in com.sca4d.im.config">ImProperties.Archive</a></dt>
+<dd>
+<div class="block">校验启用归档时的存储位置和批次边界。</div>
+</dd>
 <dt><a href="com/sca4d/im/ImErrorCode.html#valueOf(java.lang.String)" class="member-name-link">valueOf(String)</a> - Static method in enum class com.sca4d.im.<a href="com/sca4d/im/ImErrorCode.html" title="enum class in com.sca4d.im">ImErrorCode</a></dt>
 <dd>
 <div class="block">Returns the enum constant of this class with the specified name.</div>
@@ -597,7 +785,7 @@ loadScripts(document, 'script');</script>
 the order they are declared.</div>
 </dd>
 </dl>
-<a href="#I:A">A</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:F">F</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:H">H</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:J">J</a>&nbsp;<a href="#I:K">K</a>&nbsp;<a href="#I:L">L</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:P">P</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:T">T</a>&nbsp;<a href="#I:U">U</a>&nbsp;<a href="#I:V">V</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a><span class="vertical-separator">|</span><a href="constant-values.html">Constant&nbsp;Field&nbsp;Values</a></main>
+<a href="#I:A">A</a>&nbsp;<a href="#I:B">B</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:D">D</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:F">F</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:H">H</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:J">J</a>&nbsp;<a href="#I:K">K</a>&nbsp;<a href="#I:L">L</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:P">P</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:T">T</a>&nbsp;<a href="#I:U">U</a>&nbsp;<a href="#I:V">V</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a><span class="vertical-separator">|</span><a href="constant-values.html">Constant&nbsp;Field&nbsp;Values</a></main>
 </div>
 </div>
 </body>

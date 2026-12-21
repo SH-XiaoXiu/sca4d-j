@@ -55,6 +55,14 @@ loadScripts(document, 'script');</script>
 <div class="summary-table two-column-summary" aria-labelledby="all-classes-table-tab0">
 <div class="table-header col-first">Class</div>
 <div class="table-header col-last">Description</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="com/sca4d/im/mapper/ArchiveMapper.html" title="interface in com.sca4d.im.mapper">ArchiveMapper</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab1">
+<div class="block">读取连续消息范围、管理归档目录并按预期水位提交归档。所有写入方法由 MessageArchive 放在明确的短事务中调用。</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/im/mapper/ArchiveSegment.html" title="class in com.sca4d.im.mapper">ArchiveSegment</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">固定范围的消息归档段及其存储凭据。</div>
+</div>
 <div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/im/Conversation.html" title="class in com.sca4d.im">Conversation</a></div>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">一个会话：种类、当前关联的业务对象、参与方及其已读水位、已登记成员和最近一条消息。
@@ -111,40 +119,52 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">配置 IM 消息内容和分页的上限。</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/im/Member.html" title="class in com.sca4d.im">Member</a></div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/im/config/ImProperties.Archive.html" title="class in com.sca4d.im.config">ImProperties.Archive</a></div>
 <div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">按段写入私有文件存储的 IM 归档配置。</div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/im/Member.html" title="class in com.sca4d.im">Member</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">以某个参与方名义在会话中发言或阅读的 IAM 身份。Subject 必填；Account 和 Principal 按身份实际情况提供：
  企业接待成员以企业参与方的名义出现，带自己的成员 Principal；AI 助手是没有 Principal 的应用 Subject。</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/im/mapper/MemberState.html" title="class in com.sca4d.im.mapper">MemberState</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/im/mapper/MemberState.html" title="class in com.sca4d.im.mapper">MemberState</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">保存从 `im_conversation_member` 读取的一行。</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/im/Message.html" title="class in com.sca4d.im">Message</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/im/Message.html" title="class in com.sca4d.im">Message</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">会话中的一条消息：会话内序号、发送成员、内容和已读成员。内容复用 <code>MessageContent</code>，
  文字是内联文本，图片和文件是外部内容引用；一条消息可以同时携带多项内容。</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab1"><a href="com/sca4d/im/mapper/MessageMapper.html" title="interface in com.sca4d.im.mapper">MessageMapper</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab1">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/im/MessageArchive.html" title="class in com.sca4d.im">MessageArchive</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="block">将连续消息段写入私有存储，并按已提交水位导出历史消息。</div>
+</div>
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/im/MessageArchiveJob.html" title="class in com.sca4d.im">MessageArchiveJob</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="block">把 IM 归档扫描声明为由全部在线 Job worker 执行的无记录任务。</div>
+</div>
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab1"><a href="com/sca4d/im/mapper/MessageMapper.html" title="interface in com.sca4d.im.mapper">MessageMapper</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab1">
 <div class="block">读写 `im_message`：追加消息、按序号翻页和按成员槽位置已读位。</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/im/MessageService.html" title="class in com.sca4d.im">MessageService</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/im/MessageService.html" title="class in com.sca4d.im">MessageService</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">在会话中发送消息、按序号读取消息和推进成员已读水位，并在事务提交后把新消息和已读变化推送给各参与方。</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/im/mapper/MessageState.html" title="class in com.sca4d.im.mapper">MessageState</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/im/mapper/MessageState.html" title="class in com.sca4d.im.mapper">MessageState</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">保存从 `im_message` 读取的一行；内容是 JSON 文本，已读位图是由 0 和 1 组成的文本。</div>
 </div>
-<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/im/Party.html" title="class in com.sca4d.im">Party</a></div>
-<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/im/Party.html" title="class in com.sca4d.im">Party</a></div>
+<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
 <div class="block">会话的一方。它是一个 <code>Resource</code>：IAM 身份本身就是资源，类型为 <code>Principal.RESOURCE_TYPE</code>、
  <code>Subject.RESOURCE_TYPE</code> 或 <code>Account.RESOURCE_TYPE</code> 的参与方（如 `IAM/PRINCIPAL:123`）直接代表一个身份；
  具体应用声明的资源（如一家企业或平台客服）代表一组可以替它发言的身份。</div>
 </div>
-<div class="col-first even-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/im/mapper/PartyState.html" title="class in com.sca4d.im.mapper">PartyState</a></div>
-<div class="col-last even-row-color all-classes-table all-classes-table-tab2">
+<div class="col-first odd-row-color all-classes-table all-classes-table-tab2"><a href="com/sca4d/im/mapper/PartyState.html" title="class in com.sca4d.im.mapper">PartyState</a></div>
+<div class="col-last odd-row-color all-classes-table all-classes-table-tab2">
 <div class="block">保存从 `im_conversation_party` 读取的一行。</div>
 </div>
 </div>

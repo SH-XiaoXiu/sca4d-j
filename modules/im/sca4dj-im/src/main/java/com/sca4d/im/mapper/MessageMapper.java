@@ -54,4 +54,25 @@ public interface MessageMapper {
             @Param("slot") int slot,
             @Param("afterSeq") long afterSeq,
             @Param("upToSeq") long upToSeq);
+
+    /**
+     * 查询已归档客户端消息号。
+     *
+     * @param conversationId 会话标识
+     * @param memberId 发送成员标识
+     * @param clientMessageId 客户端消息号
+     * @return 已归档消息中存在相同组合返回 true，否则返回 false
+     */
+    boolean existsByArchivedClientId(
+            @Param("conversationId") long conversationId,
+            @Param("memberId") long memberId,
+            @Param("clientMessageId") @NotNull String clientMessageId);
+
+    /**
+     * 查询会话归档水位。
+     *
+     * @param conversationId 会话标识
+     * @return 已连续归档的最大消息序号，尚未归档时为 0
+     */
+    long selectArchivedThrough(@Param("conversationId") long conversationId);
 }

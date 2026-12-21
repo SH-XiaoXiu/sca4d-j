@@ -158,7 +158,7 @@ public class ConversationService {
     }
 
     /**
-     * 列出参与方没有隐藏的会话，按最近活动倒序。
+     * 列出参与方没有隐藏的会话，按最近活动倒序。重复读取不会改变会话状态。
      *
      * @param party 参与方
      * @param beforeActivityId 上一页最后一个会话的 {@link Conversation#activityId()}；为空从最新开始
@@ -168,7 +168,7 @@ public class ConversationService {
      */
     @Transactional(readOnly = true)
     @CheckReturnValue
-    public @NotNull @Unmodifiable List<@NotNull Conversation> listFor(
+    public @NotNull @Unmodifiable List<@NotNull Conversation> listVisibleFor(
             @NotNull Party party,
             @Nullable Long beforeActivityId,
             int limit) {
@@ -181,7 +181,7 @@ public class ConversationService {
     }
 
     /**
-     * 汇总参与方全部未隐藏、未退出会话的未读消息数。
+     * 汇总参与方全部未隐藏、未退出会话的未读消息数。读取操作不改变已读水位。
      *
      * <p>每个会话按 {@link Conversation#unreadFor(Party)} 的参与方水位计算，结果不受列表分页影响。
      * 调用方负责确认当前身份能够代表传入的参与方。
@@ -191,7 +191,7 @@ public class ConversationService {
      */
     @Transactional(readOnly = true)
     @CheckReturnValue
-    public long unreadCount(@NotNull Party party) {
+    public long unreadCountFor(@NotNull Party party) {
         long count = repository.sumUnreadFor(party);
         LOG.debug("汇总参与方未读消息 | party={} count={}", party.key(), count);
         return count;
@@ -199,11 +199,12 @@ public class ConversationService {
 
     /**
      * 让参与方不再在列表中看到会话。会话和消息都保留；会话有新消息或该参与方再次打开时重新出现。
+     * 重复调用仍保持隐藏状态，但会更新隐藏时间。
      *
      * @throws BusinessException 会话不存在或参与方不在会话中时为 {@link ImErrorCode#CONVERSATION_NOT_FOUND}
      */
     @Transactional
-    public void hide(long conversationId, @NotNull Party party) {
+    public void hideForParty(long conversationId, @NotNull Party party) {
         if (!repository.hide(conversationId, party, clock.instant())) {
             throw new BusinessException(ImErrorCode.CONVERSATION_NOT_FOUND);
         }

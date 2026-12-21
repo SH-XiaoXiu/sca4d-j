@@ -130,23 +130,24 @@ loadScripts(document, 'script');</script>
 <div class="block">读取会话，不检查调用者是否是参与方。只供具体应用自己完成授权的入口使用，例如判断调用者能否读取会话里的附件。</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="Conversation.html" title="class in com.sca4d.im">Conversation</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#get(long,com.sca4d.im.Party)" class="member-name-link">get</a><wbr>(long&nbsp;conversationId,
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getForParty(long,com.sca4d.im.Party)" class="member-name-link">getForParty</a><wbr>(long&nbsp;conversationId,
  @NotNull <a href="Party.html" title="class in com.sca4d.im">Party</a>&nbsp;reader)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">读取参与方所在的会话。</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hide(long,com.sca4d.im.Party)" class="member-name-link">hide</a><wbr>(long&nbsp;conversationId,
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#hideForParty(long,com.sca4d.im.Party)" class="member-name-link">hideForParty</a><wbr>(long&nbsp;conversationId,
  @NotNull <a href="Party.html" title="class in com.sca4d.im">Party</a>&nbsp;party)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">让参与方不再在列表中看到会话。会话和消息都保留；会话有新消息或该参与方再次打开时重新出现。</div>
+<div class="block">让参与方不再在列表中看到会话。会话和消息都保留；会话有新消息或该参与方再次打开时重新出现。
+ 重复调用仍保持隐藏状态，但会更新隐藏时间。</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull @Unmodifiable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;@NotNull <a href="Conversation.html" title="class in com.sca4d.im">Conversation</a>&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#listFor(com.sca4d.im.Party,java.lang.Long,int)" class="member-name-link">listFor</a><wbr>(@NotNull <a href="Party.html" title="class in com.sca4d.im">Party</a>&nbsp;party,
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#listVisibleFor(com.sca4d.im.Party,java.lang.Long,int)" class="member-name-link">listVisibleFor</a><wbr>(@NotNull <a href="Party.html" title="class in com.sca4d.im">Party</a>&nbsp;party,
  @Nullable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&nbsp;beforeActivityId,
  int&nbsp;limit)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">列出参与方没有隐藏的会话，按最近活动倒序。</div>
+<div class="block">列出参与方没有隐藏的会话，按最近活动倒序。重复读取不会改变会话状态。</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="Conversation.html" title="class in com.sca4d.im">Conversation</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#open(com.sca4d.core.api.name.code.TreeCode,java.util.List,com.sca4d.core.api.resource.Resource,com.sca4d.im.Member,java.util.List)" class="member-name-link">open</a><wbr>(@NotNull com.sca4d.core.api.name.code.TreeCode&nbsp;kind,
@@ -160,9 +161,9 @@ loadScripts(document, 'script');</script>
  关联对象为空时保持会话原有关联对象。</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>long</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#unreadCount(com.sca4d.im.Party)" class="member-name-link">unreadCount</a><wbr>(@NotNull <a href="Party.html" title="class in com.sca4d.im">Party</a>&nbsp;party)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#unreadCountFor(com.sca4d.im.Party)" class="member-name-link">unreadCountFor</a><wbr>(@NotNull <a href="Party.html" title="class in com.sca4d.im">Party</a>&nbsp;party)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">汇总参与方全部未隐藏、未退出会话的未读消息数。</div>
+<div class="block">汇总参与方全部未隐藏、未退出会话的未读消息数。读取操作不改变已读水位。</div>
 </div>
 </div>
 </div>
@@ -246,12 +247,12 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="get(long,com.sca4d.im.Party)">
-<h3>get</h3>
+<section class="detail" id="getForParty(long,com.sca4d.im.Party)">
+<h3>getForParty</h3>
 <div class="member-signature"><span class="annotations">@Transactional(readOnly=true)
 @CheckReturnValue
 @NotNull
-</span><span class="modifiers">public</span>&nbsp;<span class="return-type">@NotNull <a href="Conversation.html" title="class in com.sca4d.im">Conversation</a></span>&nbsp;<span class="element-name">get</span><wbr><span class="parameters">(long&nbsp;conversationId,
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type">@NotNull <a href="Conversation.html" title="class in com.sca4d.im">Conversation</a></span>&nbsp;<span class="element-name">getForParty</span><wbr><span class="parameters">(long&nbsp;conversationId,
  @NotNull
  @NotNull <a href="Party.html" title="class in com.sca4d.im">Party</a>&nbsp;reader)</span></div>
 <div class="block">读取参与方所在的会话。</div>
@@ -278,17 +279,17 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="listFor(com.sca4d.im.Party,java.lang.Long,int)">
-<h3>listFor</h3>
+<section class="detail" id="listVisibleFor(com.sca4d.im.Party,java.lang.Long,int)">
+<h3>listVisibleFor</h3>
 <div class="member-signature"><span class="annotations">@Transactional(readOnly=true)
 @CheckReturnValue
 @NotNull
-</span><span class="modifiers">public</span>&nbsp;<span class="return-type">@NotNull @Unmodifiable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;@NotNull <a href="Conversation.html" title="class in com.sca4d.im">Conversation</a>&gt;</span>&nbsp;<span class="element-name">listFor</span><wbr><span class="parameters">(@NotNull
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type">@NotNull @Unmodifiable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;@NotNull <a href="Conversation.html" title="class in com.sca4d.im">Conversation</a>&gt;</span>&nbsp;<span class="element-name">listVisibleFor</span><wbr><span class="parameters">(@NotNull
  @NotNull <a href="Party.html" title="class in com.sca4d.im">Party</a>&nbsp;party,
  @Nullable
  @Nullable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&nbsp;beforeActivityId,
  int&nbsp;limit)</span></div>
-<div class="block">列出参与方没有隐藏的会话，按最近活动倒序。</div>
+<div class="block">列出参与方没有隐藏的会话，按最近活动倒序。重复读取不会改变会话状态。</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>party</code> - 参与方</dd>
@@ -302,13 +303,13 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="unreadCount(com.sca4d.im.Party)">
-<h3>unreadCount</h3>
+<section class="detail" id="unreadCountFor(com.sca4d.im.Party)">
+<h3>unreadCountFor</h3>
 <div class="member-signature"><span class="annotations">@Transactional(readOnly=true)
 @CheckReturnValue
-</span><span class="modifiers">public</span>&nbsp;<span class="return-type">long</span>&nbsp;<span class="element-name">unreadCount</span><wbr><span class="parameters">(@NotNull
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type">long</span>&nbsp;<span class="element-name">unreadCountFor</span><wbr><span class="parameters">(@NotNull
  @NotNull <a href="Party.html" title="class in com.sca4d.im">Party</a>&nbsp;party)</span></div>
-<div class="block">汇总参与方全部未隐藏、未退出会话的未读消息数。
+<div class="block">汇总参与方全部未隐藏、未退出会话的未读消息数。读取操作不改变已读水位。
 
  <p>每个会话按 <a href="Conversation.html#unreadFor(com.sca4d.im.Party)"><code>Conversation.unreadFor(Party)</code></a> 的参与方水位计算，结果不受列表分页影响。
  调用方负责确认当前身份能够代表传入的参与方。</div>
@@ -321,13 +322,14 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="hide(long,com.sca4d.im.Party)">
-<h3>hide</h3>
+<section class="detail" id="hideForParty(long,com.sca4d.im.Party)">
+<h3>hideForParty</h3>
 <div class="member-signature"><span class="annotations">@Transactional
-</span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">hide</span><wbr><span class="parameters">(long&nbsp;conversationId,
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">hideForParty</span><wbr><span class="parameters">(long&nbsp;conversationId,
  @NotNull
  @NotNull <a href="Party.html" title="class in com.sca4d.im">Party</a>&nbsp;party)</span></div>
-<div class="block">让参与方不再在列表中看到会话。会话和消息都保留；会话有新消息或该参与方再次打开时重新出现。</div>
+<div class="block">让参与方不再在列表中看到会话。会话和消息都保留；会话有新消息或该参与方再次打开时重新出现。
+ 重复调用仍保持隐藏状态，但会更新隐藏时间。</div>
 <dl class="notes">
 <dt>Throws:</dt>
 <dd><code>com.sca4d.core.api.error.exception.BusinessException</code> - 会话不存在或参与方不在会话中时为 <a href="ImErrorCode.html#CONVERSATION_NOT_FOUND"><code>ImErrorCode.CONVERSATION_NOT_FOUND</code></a></dd>

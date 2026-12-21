@@ -93,7 +93,7 @@ loadScripts(document, 'script');</script>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
 <div class="block">在会话中发送消息、按序号读取消息和推进成员已读水位，并在事务提交后把新消息和已读变化推送给各参与方。
 
- <p>应用没有装配 <code>WebRealtimePublisher</code> 时不推送事件，其余行为不变；客户端按消息序号补拉新消息和已读变化。
+ <p>消息服务要求装配 <code>WebRealtimePublisher</code>，新消息和已读变化都在事务提交后推送；客户端仍可按消息序号补拉历史变化。
 
  <p>调用前，具体应用已经确认调用者可以代表传入成员的参与方行动，例如企业接待成员可以代表企业回复。
  这里只确认该参与方在会话中。</div>
@@ -108,11 +108,12 @@ loadScripts(document, 'script');</script>
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
-<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.sca4d.im.ConversationRepository,com.sca4d.core.api.webrealtime.WebRealtimePublisher,com.sca4d.core.api.id.IdGenerator,java.time.Clock,com.sca4d.im.config.ImProperties)" class="member-name-link">MessageService</a><wbr>(@NotNull <a href="ConversationRepository.html" title="class in com.sca4d.im">ConversationRepository</a>&nbsp;repository,
- @Nullable com.sca4d.core.api.webrealtime.WebRealtimePublisher&nbsp;realtime,
+<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.sca4d.im.ConversationRepository,com.sca4d.core.api.webrealtime.WebRealtimePublisher,com.sca4d.core.api.id.IdGenerator,java.time.Clock,com.sca4d.im.config.ImProperties,com.sca4d.im.MessageArchive)" class="member-name-link">MessageService</a><wbr>(@NotNull <a href="ConversationRepository.html" title="class in com.sca4d.im">ConversationRepository</a>&nbsp;repository,
+ @NotNull com.sca4d.core.api.webrealtime.WebRealtimePublisher&nbsp;realtime,
  @NotNull com.sca4d.core.api.id.IdGenerator&nbsp;ids,
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Clock.html" title="class or interface in java.time" class="external-link">Clock</a>&nbsp;clock,
- @NotNull <a href="config/ImProperties.html" title="class in com.sca4d.im.config">ImProperties</a>&nbsp;properties)</code></div>
+ @NotNull <a href="config/ImProperties.html" title="class in com.sca4d.im.config">ImProperties</a>&nbsp;properties,
+ @Nullable <a href="MessageArchive.html" title="class in com.sca4d.im">MessageArchive</a>&nbsp;archive)</code></div>
 <div class="col-last even-row-color">&nbsp;</div>
 </div>
 </section>
@@ -129,6 +130,24 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#exportArchive(long,java.io.OutputStream)" class="member-name-link">exportArchive</a><wbr>(long&nbsp;conversationId,
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/OutputStream.html" title="class or interface in java.io" class="external-link">OutputStream</a>&nbsp;output)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">导出指定会话已经归档的消息。调用方负责完成授权，并在异常时丢弃已经写出的字节。
+ 未启用归档时只返回空消息数组，已有归档水位但缺少归档服务时返回不可读取错误。
+ 重复调用只读取已经提交的归档段，不会改变在线消息和归档水位。</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull @Unmodifiable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;@NotNull <a href="Message.html" title="class in com.sca4d.im">Message</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#listForConversation(long,com.sca4d.im.Party,java.lang.Long,java.lang.Long,int)" class="member-name-link">listForConversation</a><wbr>(long&nbsp;conversationId,
+ @NotNull <a href="Party.html" title="class in com.sca4d.im">Party</a>&nbsp;reader,
+ @Nullable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&nbsp;afterSeq,
+ @Nullable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&nbsp;beforeSeq,
+ int&nbsp;limit)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">读取一页在线消息，结果按序号升序。afterSeq 用于断线后补拉，beforeSeq 用于向前翻历史，都为空时返回最新一页。
+ 重复调用只读取数据，不改变已读水位或消息状态。</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#markRead(long,com.sca4d.im.Member,long)" class="member-name-link">markRead</a><wbr>(long&nbsp;conversationId,
  @NotNull <a href="Member.html" title="class in com.sca4d.im">Member</a>&nbsp;reader,
  long&nbsp;upToSeq)</code></div>
@@ -136,23 +155,15 @@ loadScripts(document, 'script');</script>
 <div class="block">把成员的已读水位推进到 upToSeq。超过会话最大序号的部分按最大序号处理；不高于当前水位时不做任何修改。
  成员第一次阅读时在会话中登记并分配已读位图槽位。水位推进后，事务提交时向各参与方推送已读事件。</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull @Unmodifiable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;@NotNull <a href="Message.html" title="class in com.sca4d.im">Message</a>&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#messages(long,com.sca4d.im.Party,java.lang.Long,java.lang.Long,int)" class="member-name-link">messages</a><wbr>(long&nbsp;conversationId,
- @NotNull <a href="Party.html" title="class in com.sca4d.im">Party</a>&nbsp;reader,
- @Nullable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&nbsp;afterSeq,
- @Nullable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&nbsp;beforeSeq,
- int&nbsp;limit)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">读取一页消息，结果按序号升序。afterSeq 用于断线后补拉，beforeSeq 用于向前翻历史，都为空时返回最新一页。</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="Message.html" title="class in com.sca4d.im">Message</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#send(long,com.sca4d.im.Member,java.util.List,java.lang.String)" class="member-name-link">send</a><wbr>(long&nbsp;conversationId,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="Message.html" title="class in com.sca4d.im">Message</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#send(long,com.sca4d.im.Member,java.util.List,java.lang.String)" class="member-name-link">send</a><wbr>(long&nbsp;conversationId,
  @NotNull <a href="Member.html" title="class in com.sca4d.im">Member</a>&nbsp;sender,
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;@NotNull com.sca4d.core.api.message.MessageContent&gt;&nbsp;body,
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;clientMessageId)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">以成员身份发送一条消息。同一成员在同一会话内用相同客户端消息号重复提交时，返回第一次保存的消息，
- 不分配新序号也不再推送。发送成员读到这条消息为止的全部消息记为已读。</div>
+ 不分配新序号也不再推送。消息已经归档后再次使用相同客户端消息号会返回消息已归档冲突，
+ 不会创建新消息。发送成员读到这条消息为止的全部消息记为已读。</div>
 </div>
 </div>
 </div>
@@ -172,18 +183,20 @@ loadScripts(document, 'script');</script>
 <h2>Constructor Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="&lt;init&gt;(com.sca4d.im.ConversationRepository,com.sca4d.core.api.webrealtime.WebRealtimePublisher,com.sca4d.core.api.id.IdGenerator,java.time.Clock,com.sca4d.im.config.ImProperties)">
+<section class="detail" id="&lt;init&gt;(com.sca4d.im.ConversationRepository,com.sca4d.core.api.webrealtime.WebRealtimePublisher,com.sca4d.core.api.id.IdGenerator,java.time.Clock,com.sca4d.im.config.ImProperties,com.sca4d.im.MessageArchive)">
 <h3>MessageService</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">MessageService</span><wbr><span class="parameters">(@NotNull
  @NotNull <a href="ConversationRepository.html" title="class in com.sca4d.im">ConversationRepository</a>&nbsp;repository,
- @Nullable
- @Nullable com.sca4d.core.api.webrealtime.WebRealtimePublisher&nbsp;realtime,
+ @NotNull
+ @NotNull com.sca4d.core.api.webrealtime.WebRealtimePublisher&nbsp;realtime,
  @NotNull
  @NotNull com.sca4d.core.api.id.IdGenerator&nbsp;ids,
  @NotNull
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Clock.html" title="class or interface in java.time" class="external-link">Clock</a>&nbsp;clock,
  @NotNull
- @NotNull <a href="config/ImProperties.html" title="class in com.sca4d.im.config">ImProperties</a>&nbsp;properties)</span></div>
+ @NotNull <a href="config/ImProperties.html" title="class in com.sca4d.im.config">ImProperties</a>&nbsp;properties,
+ @Nullable
+ @Nullable <a href="MessageArchive.html" title="class in com.sca4d.im">MessageArchive</a>&nbsp;archive)</span></div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>repository</code> - 会话聚合仓储</dd>
@@ -191,6 +204,9 @@ loadScripts(document, 'script');</script>
 <dd><code>ids</code> - 生成消息标识</dd>
 <dd><code>clock</code> - 提供接收和已读时间</dd>
 <dd><code>properties</code> - 内容和分页上限</dd>
+<dd><code>archive</code> - 可选的归档服务；未启用归档时为空</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/NullPointerException.html" title="class or interface in java.lang" class="external-link">NullPointerException</a></code> - 必需依赖为空时抛出</dd>
 </dl>
 </section>
 </li>
@@ -202,6 +218,25 @@ loadScripts(document, 'script');</script>
 <section class="method-details" id="method-detail">
 <h2>Method Details</h2>
 <ul class="member-list">
+<li>
+<section class="detail" id="exportArchive(long,java.io.OutputStream)">
+<h3>exportArchive</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">exportArchive</span><wbr><span class="parameters">(long&nbsp;conversationId,
+ @NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/OutputStream.html" title="class or interface in java.io" class="external-link">OutputStream</a>&nbsp;output)</span></div>
+<div class="block">导出指定会话已经归档的消息。调用方负责完成授权，并在异常时丢弃已经写出的字节。
+ 未启用归档时只返回空消息数组，已有归档水位但缺少归档服务时返回不可读取错误。
+ 重复调用只读取已经提交的归档段，不会改变在线消息和归档水位。</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>conversationId</code> - 会话标识</dd>
+<dd><code>output</code> - 接收归档 JSON 的输出流，方法不会关闭它</dd>
+<dt>Throws:</dt>
+<dd><code>com.sca4d.core.api.error.exception.BusinessException</code> - 归档目录或对象校验失败时为 <a href="ImErrorCode.html#ARCHIVE_UNREADABLE"><code>ImErrorCode.ARCHIVE_UNREADABLE</code></a></dd>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/UncheckedIOException.html" title="class or interface in java.io" class="external-link">UncheckedIOException</a></code> - 输出流写入失败且归档服务未装配时抛出</dd>
+</dl>
+</section>
+</li>
 <li>
 <section class="detail" id="send(long,com.sca4d.im.Member,java.util.List,java.lang.String)">
 <h3>send</h3>
@@ -215,7 +250,8 @@ loadScripts(document, 'script');</script>
  @NotNull
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;clientMessageId)</span></div>
 <div class="block">以成员身份发送一条消息。同一成员在同一会话内用相同客户端消息号重复提交时，返回第一次保存的消息，
- 不分配新序号也不再推送。发送成员读到这条消息为止的全部消息记为已读。</div>
+ 不分配新序号也不再推送。消息已经归档后再次使用相同客户端消息号会返回消息已归档冲突，
+ 不会创建新消息。发送成员读到这条消息为止的全部消息记为已读。</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>conversationId</code> - 会话标识</dd>
@@ -231,12 +267,12 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
-<section class="detail" id="messages(long,com.sca4d.im.Party,java.lang.Long,java.lang.Long,int)">
-<h3>messages</h3>
+<section class="detail" id="listForConversation(long,com.sca4d.im.Party,java.lang.Long,java.lang.Long,int)">
+<h3>listForConversation</h3>
 <div class="member-signature"><span class="annotations">@Transactional(readOnly=true)
 @CheckReturnValue
 @NotNull
-</span><span class="modifiers">public</span>&nbsp;<span class="return-type">@NotNull @Unmodifiable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;@NotNull <a href="Message.html" title="class in com.sca4d.im">Message</a>&gt;</span>&nbsp;<span class="element-name">messages</span><wbr><span class="parameters">(long&nbsp;conversationId,
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type">@NotNull @Unmodifiable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;@NotNull <a href="Message.html" title="class in com.sca4d.im">Message</a>&gt;</span>&nbsp;<span class="element-name">listForConversation</span><wbr><span class="parameters">(long&nbsp;conversationId,
  @NotNull
  @NotNull <a href="Party.html" title="class in com.sca4d.im">Party</a>&nbsp;reader,
  @Nullable
@@ -244,7 +280,8 @@ loadScripts(document, 'script');</script>
  @Nullable
  @Nullable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&nbsp;beforeSeq,
  int&nbsp;limit)</span></div>
-<div class="block">读取一页消息，结果按序号升序。afterSeq 用于断线后补拉，beforeSeq 用于向前翻历史，都为空时返回最新一页。</div>
+<div class="block">读取一页在线消息，结果按序号升序。afterSeq 用于断线后补拉，beforeSeq 用于向前翻历史，都为空时返回最新一页。
+ 重复调用只读取数据，不改变已读水位或消息状态。</div>
 <dl class="notes">
 <dt>Parameters:</dt>
 <dd><code>conversationId</code> - 会话标识</dd>

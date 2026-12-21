@@ -38,4 +38,17 @@
                 #{slot}, 1)
         WHERE conversation_id = #{conversationId} AND seq &gt; #{afterSeq} AND seq &lt;= #{upToSeq}
     </update>
+    <select id="existsByArchivedClientId" resultType="boolean">
+        SELECT EXISTS (
+            SELECT 1 FROM im_archive_dedup
+            WHERE conversation_id = #{conversationId}
+              AND member_id = #{memberId}
+              AND client_message_id = #{clientMessageId}
+        )
+    </select>
+    <select id="selectArchivedThrough" resultType="long">
+        SELECT COALESCE(
+            (SELECT archived_up_to_seq FROM im_archive_watermark WHERE conversation_id = #{conversationId}),
+            0)
+    </select>
 </mapper>

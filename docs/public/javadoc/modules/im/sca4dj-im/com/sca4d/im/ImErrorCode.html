@@ -121,9 +121,17 @@ implements com.sca4d.core.api.error.ErrorCode</span></div>
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Enum Constant</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color"><code><a href="#CONVERSATION_NOT_FOUND" class="member-name-link">CONVERSATION_NOT_FOUND</a></code></div>
+<div class="col-first even-row-color"><code><a href="#ARCHIVE_UNREADABLE" class="member-name-link">ARCHIVE_UNREADABLE</a></code></div>
 <div class="col-last even-row-color">
+<div class="block">归档目录、对象内容或归档水位校验失败。</div>
+</div>
+<div class="col-first odd-row-color"><code><a href="#CONVERSATION_NOT_FOUND" class="member-name-link">CONVERSATION_NOT_FOUND</a></code></div>
+<div class="col-last odd-row-color">
 <div class="block">会话不存在，或调用方代表的参与方不在会话中；两种情况返回同一结果，不暴露会话是否存在。</div>
+</div>
+<div class="col-first even-row-color"><code><a href="#MESSAGE_ARCHIVED" class="member-name-link">MESSAGE_ARCHIVED</a></code></div>
+<div class="col-last even-row-color">
+<div class="block">客户端消息号已经进入归档且在线消息已删除，无法再按在线幂等记录重放。</div>
 </div>
 <div class="col-first odd-row-color"><code><a href="#MESSAGE_INVALID" class="member-name-link">MESSAGE_INVALID</a></code></div>
 <div class="col-last odd-row-color">
@@ -206,6 +214,20 @@ the order they are declared.</div>
 <h3>MESSAGE_INVALID</h3>
 <div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ImErrorCode.html" title="enum class in com.sca4d.im">ImErrorCode</a></span>&nbsp;<span class="element-name">MESSAGE_INVALID</span></div>
 <div class="block">消息没有内容、内容项过多、文字过长，或使用了不支持的内联二进制内容。</div>
+</section>
+</li>
+<li>
+<section class="detail" id="MESSAGE_ARCHIVED">
+<h3>MESSAGE_ARCHIVED</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ImErrorCode.html" title="enum class in com.sca4d.im">ImErrorCode</a></span>&nbsp;<span class="element-name">MESSAGE_ARCHIVED</span></div>
+<div class="block">客户端消息号已经进入归档且在线消息已删除，无法再按在线幂等记录重放。</div>
+</section>
+</li>
+<li>
+<section class="detail" id="ARCHIVE_UNREADABLE">
+<h3>ARCHIVE_UNREADABLE</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="ImErrorCode.html" title="enum class in com.sca4d.im">ImErrorCode</a></span>&nbsp;<span class="element-name">ARCHIVE_UNREADABLE</span></div>
+<div class="block">归档目录、对象内容或归档水位校验失败。</div>
 </section>
 </li>
 </ul>

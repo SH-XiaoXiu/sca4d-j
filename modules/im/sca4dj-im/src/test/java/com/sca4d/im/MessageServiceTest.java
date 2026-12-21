@@ -27,7 +27,8 @@ class MessageServiceTest {
             mock(WebRealtimePublisher.class),
             mock(IdGenerator.class),
             Clock.systemUTC(),
-            properties);
+            properties,
+            null);
 
     @Test
     @DisplayName("接受文字和存储引用，拒绝内联二进制、空白、超长和过多内容")

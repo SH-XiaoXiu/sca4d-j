@@ -45,6 +45,8 @@ public class Conversation {
 
     private final long lastSeq;
 
+    private final long archivedUpToSeq;
+
     /**
      * 创建会话快照。
      *
@@ -66,6 +68,19 @@ public class Conversation {
             @NotNull List<? extends @NotNull ConversationParty> parties,
             @NotNull List<? extends @NotNull ConversationMember> members,
             @NotNull Instant createdAt) {
+        this(id, kind, subject, lastSeq, lastMessage, parties, members, createdAt, 0);
+    }
+
+    Conversation(
+            long id,
+            @NotNull TreeCode kind,
+            @Nullable Resource subject,
+            long lastSeq,
+            @Nullable Message lastMessage,
+            @NotNull List<? extends @NotNull ConversationParty> parties,
+            @NotNull List<? extends @NotNull ConversationMember> members,
+            @NotNull Instant createdAt,
+            long archivedUpToSeq) {
         if (id <= 0 || lastSeq < 0) {
             throw new IllegalArgumentException("会话标识或序号不合法");
         }
@@ -77,6 +92,10 @@ public class Conversation {
         this.parties = List.copyOf(parties);
         this.members = List.copyOf(members);
         this.createdAt = Objects.requireNonNull(createdAt, "创建时间不能为空");
+        if (archivedUpToSeq < 0 || archivedUpToSeq > lastSeq) {
+            throw new IllegalArgumentException("归档水位不合法");
+        }
+        this.archivedUpToSeq = archivedUpToSeq;
     }
 
     /** @return 会话标识 */
@@ -101,6 +120,12 @@ public class Conversation {
     @Contract(pure = true)
     public long lastSeq() {
         return lastSeq;
+    }
+
+    /** @return 已连续转入归档的最大消息序号，尚未归档时为 0 */
+    @Contract(pure = true)
+    public long archivedUpToSeq() {
+        return archivedUpToSeq;
     }
 
     /** @return 最近一条消息；没有消息为空 */

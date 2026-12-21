@@ -2,7 +2,9 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.sca4d.im.mapper.ConversationMapper">
     <sql id="columns">
-        id, kind, subject_type, subject_id, last_seq, last_message_id, created_at
+        id, kind, subject_type, subject_id, last_seq, last_message_id, created_at,
+        COALESCE((SELECT archived_up_to_seq FROM im_archive_watermark WHERE conversation_id = im_conversation.id), 0)
+        AS archived_up_to_seq
     </sql>
     <select id="selectIdByPartyKey" resultType="long">
         SELECT id FROM im_conversation WHERE party_key = #{partyKey}

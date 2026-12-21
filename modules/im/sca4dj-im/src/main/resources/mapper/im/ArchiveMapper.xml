@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sca4d.im.mapper.ArchiveMapper">
+    <select id="selectCandidates" resultType="long">
+        SELECT c.id
+        FROM im_conversation c
+        LEFT JOIN im_archive_watermark w ON w.conversation_id = c.id
+        JOIN im_message m ON m.conversation_id = c.id AND m.seq = COALESCE(w.archived_up_to_seq, 0) + 1
+        WHERE m.seq &lt;= c.last_seq - #{keep}
+          AND m.sent_at &lt; #{cutoff}
+          AND NOT EXISTS (
+              SELECT 1 FROM im_archive_segment pending
+              WHERE pending.conversation_id = c.id
+                AND pending.status IN ('WRITING', 'DISCARDING'))
+        ORDER BY c.id
+        LIMIT 100
+        FOR UPDATE OF c SKIP LOCKED
+    </select>
+    <select id="selectWatermark" resultType="long" useCache="false">
+        SELECT COALESCE((SELECT archived_up_to_seq FROM im_archive_watermark WHERE conversation_id=#{id}),0)
+    </select>
+    <select id="selectLastSeqForUpdate" resultType="long" flushCache="true" useCache="false">
+        SELECT last_seq FROM im_conversation WHERE id=#{id} FOR UPDATE
+    </select>
+    <select id="selectEnd" resultType="long">
+        SELECT LEAST(MAX(seq), MIN(seq) FILTER (WHERE sent_at &gt;= #{cutoff}) - 1)
+        FROM im_message WHERE conversation_id=#{id} AND seq BETWEEN #{first} AND #{last}
+    </select>
+    <select id="selectParticipants" resultType="string">
+        SELECT jsonb_build_object('parties', (SELECT jsonb_agg(to_jsonb(p) ORDER BY p.id)
+                FROM im_conversation_party p WHERE p.conversation_id=#{id}),
+            'members', (SELECT jsonb_agg(to_jsonb(m) ORDER BY m.id)
+                FROM im_conversation_member m WHERE m.conversation_id=#{id}))::text
+    </select>
+    <select id="selectMessages" resultType="string">
+        SELECT jsonb_build_object('id',m.id,'seq',m.seq,'clientMessageId',m.client_message_id,
+            'sender',to_jsonb(sender),'sentAt',m.sent_at,'contents',m.contents,
+            'readers',ARRAY(SELECT u.id FROM im_conversation_member u
+                WHERE u.conversation_id=m.conversation_id AND substring(m.read_bits::text FROM u.slot+1 FOR 1)='1' ORDER BY u.id))::text
+        FROM im_message m JOIN im_conversation_member sender ON sender.id=m.member_id
+        WHERE m.conversation_id=#{id} AND m.seq BETWEEN #{first} AND #{last} ORDER BY m.seq
+    </select>
+    <sql id="columns">conversation_id,first_seq,last_seq,message_count,size_bytes,sha256,format_version,
+        archived_at,cutoff,backend_id,container,object_key</sql>
+    <insert id="insertSegment">
+        INSERT INTO im_archive_segment (<include refid="columns"/>,status)
+        VALUES (#{conversationId},#{firstSeq},#{lastSeq},#{messageCount},0,'',1,
+            #{archivedAt},#{cutoff},#{backendId},#{container},#{objectKey},'WRITING')
+        ON CONFLICT DO NOTHING
+    </insert>
+    <update id="updateSegment">
+        UPDATE im_archive_segment SET status='READY',size_bytes=#{size},sha256=#{digest}
+        WHERE conversation_id=#{segment.conversationId} AND first_seq=#{segment.firstSeq}
+            AND object_key=#{segment.objectKey} AND status='WRITING'
+    </update>
+    <insert id="upsertWatermark">
+        INSERT INTO im_archive_watermark (conversation_id,archived_up_to_seq) VALUES (#{conversationId},#{lastSeq})
+        ON CONFLICT (conversation_id) DO UPDATE SET archived_up_to_seq=EXCLUDED.archived_up_to_seq
+        WHERE im_archive_watermark.archived_up_to_seq=#{firstSeq}-1
+    </insert>
+    <insert id="insertDedup">
+        INSERT INTO im_archive_dedup (conversation_id,member_id,client_message_id,seq,archived_at)
+        SELECT conversation_id,member_id,client_message_id,seq,#{archivedAt} FROM im_message
+        WHERE conversation_id=#{conversationId} AND seq BETWEEN #{firstSeq} AND #{lastSeq}
+    </insert>
+    <delete id="deleteMessages">
+        DELETE FROM im_message WHERE conversation_id=#{conversationId} AND seq BETWEEN #{firstSeq} AND #{lastSeq}
+    </delete>
+    <select id="countSegmentsThrough" resultType="long">
+        SELECT count(*) FROM im_archive_segment WHERE conversation_id=#{id} AND first_seq &lt;= #{end} AND status='READY'
+    </select>
+    <update id="claimPending">
+        UPDATE im_archive_segment SET status='DISCARDING'
+        WHERE conversation_id=#{conversationId} AND first_seq=#{firstSeq} AND object_key=#{objectKey}
+          AND status IN ('WRITING','DISCARDING')
+    </update>
+    <delete id="deleteDedupBefore">DELETE FROM im_archive_dedup WHERE archived_at &lt; #{before}</delete>
+    <select id="selectSegment" resultType="com.sca4d.im.mapper.ArchiveSegment">
+        SELECT <include refid="columns"/> FROM im_archive_segment
+        WHERE conversation_id=#{id} AND first_seq=#{first} AND status='READY'
+    </select>
+    <select id="selectPendingBefore" resultType="com.sca4d.im.mapper.ArchiveSegment">
+        SELECT <include refid="columns"/> FROM im_archive_segment
+        WHERE status IN ('WRITING','DISCARDING') AND archived_at &lt; #{before} ORDER BY archived_at LIMIT 100
+    </select>
+    <delete id="deletePending">
+        DELETE FROM im_archive_segment WHERE conversation_id=#{conversationId} AND first_seq=#{firstSeq}
+            AND object_key=#{objectKey} AND status='DISCARDING'
+    </delete>
+</mapper>

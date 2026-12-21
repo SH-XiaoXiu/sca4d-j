@@ -13,11 +13,15 @@ import com.sca4d.core.api.messaging.DispatchPolicy;
 import com.sca4d.core.api.messaging.DispatchReceipt;
 import com.sca4d.core.api.name.code.TreeCode;
 import com.sca4d.core.api.resource.Resource;
+import com.sca4d.core.api.storage.StorageTransferSigner;
 import com.sca4d.core.api.webrealtime.WebRealtimePublisher;
 import com.sca4d.core.api.webrealtime.WebRealtimeTarget;
 import com.sca4d.core.spring.json.Sca4djMapper;
 import com.sca4d.im.config.ImProperties;
+import com.sca4d.im.mapper.ArchiveMapper;
 import com.sca4d.im.mapper.ConversationMapper;
+import com.sca4d.storage.local.LocalFileStorage;
+import com.sca4d.storage.local.LocalStorageProperties;
 import org.apache.ibatis.session.Configuration;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.jetbrains.annotations.NotNull;
@@ -26,6 +30,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.mybatis.spring.SqlSessionFactoryBean;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
@@ -43,7 +48,14 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
+import java.io.ByteArrayOutputStream;
+import java.io.OutputStream;
+import java.net.URI;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -84,6 +96,15 @@ class ConversationIntegrationTest {
     private static ConversationService conversations;
 
     private static MessageService messages;
+
+    private static MessageArchive archive;
+
+    private static LocalFileStorage storage;
+
+    private static final ImProperties properties = new ImProperties();
+
+    @TempDir
+    static Path archiveRoot;
 
     /** 记录一次提交后推送的目标和事件。 */
     @SuppressWarnings("ClassCanBeRecord") // 项目统一使用普通 class，不使用 Java record。
@@ -146,12 +167,38 @@ class ConversationIntegrationTest {
             public void revoke(@NotNull WebRealtimeTarget target) {
             }
         };
-        ImProperties properties = new ImProperties();
+        LocalStorageProperties local = new LocalStorageProperties();
+        local.setRoot(archiveRoot);
+        storage = new LocalFileStorage(local, new StorageTransferSigner() {
+            @Override
+            public @NotNull URI uploadUrl(long id, @NotNull Instant expiresAt) {
+                throw new AssertionError();
+            }
+
+            @Override
+            public @NotNull URI accessUrl(long id, @NotNull Instant expiresAt) {
+                throw new AssertionError();
+            }
+        });
+        properties.getArchive().setEnabled(true);
+        properties.getArchive().setContainer(storage.defaultContainer());
+        properties.getArchive().setRetention(Duration.ofDays(7));
+        properties.getArchive().setKeepRecentMessages(1);
+        properties.getArchive().setBatchMessages(2);
 
         context = new AnnotationConfigApplicationContext();
         context.register(PersistenceConfiguration.class);
         context.registerBean(SqlSessionFactory.class, () -> sessions);
         context.registerBean(PlatformTransactionManager.class, () -> new DataSourceTransactionManager(source));
+        context.registerBean(
+                MessageArchive.class,
+                () -> new MessageArchive(
+                        context.getBean(ArchiveMapper.class),
+                        storage,
+                        Clock.systemUTC(),
+                        new Sca4djMapper(),
+                        properties,
+                        context.getBean(PlatformTransactionManager.class)));
         context.registerBean(
                 ConversationRepository.class,
                 () -> new ConversationRepository(
@@ -168,7 +215,8 @@ class ConversationIntegrationTest {
                         realtime,
                         ids,
                         Clock.systemUTC(),
-                        properties));
+                        properties,
+                        context.getBean(MessageArchive.class)));
         context.registerBean(
                 ConversationService.class,
                 () -> new ConversationService(
@@ -178,6 +226,7 @@ class ConversationIntegrationTest {
                         Clock.systemUTC(),
                         properties));
         context.refresh();
+        archive = context.getBean(MessageArchive.class);
         conversations = context.getBean(ConversationService.class);
         messages = context.getBean(MessageService.class);
     }
@@ -191,8 +240,121 @@ class ConversationIntegrationTest {
 
     @BeforeEach
     void reset() {
-        jdbc.execute("TRUNCATE im_conversation, im_conversation_party, im_conversation_member, im_message");
+        jdbc.execute(
+                "TRUNCATE im_archive_dedup, im_archive_watermark, im_archive_segment, im_conversation, im_conversation_party, im_conversation_member, im_message");
         PUBLISHED.clear();
+    }
+
+    @Test
+    @DisplayName("按连续水位分段归档并保留最近消息，重复客户端消息号进入归档去重表")
+    void archivesMessages() throws Exception {
+        long id = conversations.open(DIRECT, List.of(BUYER, SELLER), null, BUYER_SELF, null).id();
+        for (int i = 1; i <= 6; i++) {
+            messages.send(id, BUYER_SELF, body("消息" + i), "client-" + i);
+        }
+        archive.runOnce();
+        assertThat(conversations.getForParty(id, SELLER).archivedUpToSeq()).isZero();
+
+        jdbc.update("UPDATE im_message SET sent_at=now()-interval '8 days'");
+        archive.runOnce();
+
+        Conversation after = conversations.getForParty(id, SELLER);
+        assertThat(after.archivedUpToSeq()).isEqualTo(5);
+        assertThat(after.lastSeq()).isEqualTo(6);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM im_message", Long.class)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM im_archive_segment", Long.class)).isEqualTo(3);
+        assertThatThrownBy(() -> messages.send(id, BUYER_SELF, body("重发"), "client-1"))
+                .isInstanceOfSatisfying(
+                        BusinessException.class,
+                        failure -> assertThat(failure.errorCode()).isEqualTo(ImErrorCode.MESSAGE_ARCHIVED));
+        assertThat(messages.send(id, SELLER_ALICE, body("回复"), "client-1").seq()).isEqualTo(7);
+
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        messages.exportArchive(id, output);
+        assertThat(new Sca4djMapper().readTree(output.toByteArray()).path("messages")).hasSize(5);
+    }
+
+    @Test
+    @DisplayName("两个归档执行实例通过数据库跳过锁并串行推进同一会话水位")
+    void concurrentArchive() throws Exception {
+        long id = conversations.open(DIRECT, List.of(BUYER, SELLER), null, BUYER_SELF, null).id();
+        messages.send(id, BUYER_SELF, body("长消息".repeat(1000)), "original");
+        jdbc.update("""
+                INSERT INTO im_message (id,conversation_id,seq,member_id,contents,read_bits,client_message_id,sent_at)
+                SELECT 9000000+n,conversation_id,n,member_id,contents,read_bits,'m-'||n,now()-interval '9 days'
+                FROM im_message CROSS JOIN generate_series(2,2001) n WHERE seq=1
+                """);
+        jdbc.update("UPDATE im_message SET sent_at=now()-interval '9 days' WHERE seq=1");
+        jdbc.update("UPDATE im_conversation SET last_seq=2001,last_message_id=9002001");
+        properties.getArchive().setBatchMessages(250);
+        try (ExecutorService pool = Executors.newFixedThreadPool(2)) {
+            MessageArchive second = new MessageArchive(
+                    context.getBean(ArchiveMapper.class),
+                    storage,
+                    Clock.systemUTC(),
+                    new Sca4djMapper(),
+                    properties,
+                    context.getBean(PlatformTransactionManager.class));
+            Future<?> first = pool.submit(archive::runOnce);
+            Future<?> other = pool.submit(second::runOnce);
+            first.get(60, TimeUnit.SECONDS);
+            other.get(60, TimeUnit.SECONDS);
+        } finally {
+            properties.getArchive().setBatchMessages(2);
+        }
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM im_archive_segment", Long.class)).isEqualTo(8);
+        assertThat(conversations.getForParty(id, BUYER).archivedUpToSeq()).isEqualTo(2000);
+        AtomicLong bytes = new AtomicLong();
+        messages.exportArchive(id, new OutputStream() {
+            @Override
+            public void write(int value) {
+                bytes.incrementAndGet();
+            }
+
+            @Override
+            public void write(byte[] data, int offset, int length) {
+                bytes.addAndGet(length);
+            }
+        });
+        assertThat(bytes.get()).isGreaterThan(18_000_000L);
+    }
+
+    @Test
+    @DisplayName("归档上传或最终删除失败时保留可恢复状态，清理后可以重试")
+    void retriesArchive() throws Exception {
+        long id = conversations.open(DIRECT, List.of(BUYER, SELLER), null, BUYER_SELF, null).id();
+        messages.send(id, BUYER_SELF, body("第一条"), "m1");
+        messages.send(id, BUYER_SELF, body("第二条"), "m2");
+        jdbc.update("UPDATE im_message SET sent_at=now()-interval '9 days'");
+
+        Path collision = archiveRoot.resolve("im/archive/" + id);
+        Files.createDirectories(collision.getParent());
+        Files.writeString(collision, "阻止建立目录");
+        assertThatThrownBy(archive::runOnce).isInstanceOf(RuntimeException.class);
+        Files.delete(collision);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM im_message", Long.class)).isEqualTo(2);
+
+        jdbc.update("UPDATE im_archive_segment SET archived_at=now()-interval '2 hours'");
+        jdbc.execute("CREATE RULE prevent_remove AS ON DELETE TO im_message DO INSTEAD NOTHING");
+        try {
+            assertThatThrownBy(archive::runOnce).isInstanceOf(BusinessException.class);
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM im_archive_dedup", Long.class)).isZero();
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM im_message", Long.class)).isEqualTo(2);
+            assertThat(conversations.getForParty(id, BUYER).archivedUpToSeq()).isZero();
+        } finally {
+            jdbc.execute("DROP RULE prevent_remove ON im_message");
+        }
+
+        Path abandoned = archiveRoot.resolve(
+                Objects.requireNonNull(jdbc.queryForObject("SELECT object_key FROM im_archive_segment", String.class)));
+        assertThat(abandoned).exists();
+        jdbc.update("UPDATE im_archive_segment SET archived_at=now()-interval '2 hours'");
+        archive.runOnce();
+        assertThat(abandoned).doesNotExist();
+        assertThat(conversations.getForParty(id, BUYER).archivedUpToSeq()).isEqualTo(1);
+        jdbc.update("UPDATE im_archive_dedup SET archived_at=now()-interval '31 days'");
+        archive.runOnce();
+        assertThat(messages.send(id, BUYER_SELF, body("重新发送"), "m1").seq()).isEqualTo(3);
     }
 
     @Test

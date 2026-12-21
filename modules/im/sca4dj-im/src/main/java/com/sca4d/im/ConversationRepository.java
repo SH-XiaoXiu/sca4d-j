@@ -57,6 +57,28 @@ public class ConversationRepository {
     private final @NotNull MessageContentCodec contents = new MessageContentCodec();
 
     /**
+     * 读取会话已经提交的连续归档水位。
+     *
+     * @param conversationId 会话标识
+     * @return 已归档的最大连续消息序号；没有归档记录时为 0
+     */
+    long archivedThrough(long conversationId) {
+        return messages.selectArchivedThrough(conversationId);
+    }
+
+    /**
+     * 检查归档去重表中是否已经保存客户端消息号。
+     *
+     * @param conversationId 会话标识
+     * @param memberId 发送成员标识
+     * @param clientMessageId 客户端消息号
+     * @return 已归档过返回 true，否则返回 false
+     */
+    boolean archived(long conversationId, long memberId, @NotNull String clientMessageId) {
+        return messages.existsByArchivedClientId(conversationId, memberId, clientMessageId);
+    }
+
+    /**
      * @param conversations 会话 Mapper
      * @param parties 参与方 Mapper
      * @param members 成员 Mapper
@@ -364,7 +386,8 @@ public class ConversationRepository {
                             last == null ? null : message(last, conversationMembers),
                             partiesById.getOrDefault(state.id(), List.of()),
                             conversationMembers,
-                            state.createdAt()));
+                            state.createdAt(),
+                            state.archivedUpToSeq()));
         }
         return assembled;
     }

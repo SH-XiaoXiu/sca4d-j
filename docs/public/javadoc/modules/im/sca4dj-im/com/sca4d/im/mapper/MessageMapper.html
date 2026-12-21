@@ -102,8 +102,15 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>int</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#insert(long,long,long,long,java.lang.String,java.lang.String,java.lang.String,java.time.Instant)" class="member-name-link">insert</a><wbr>(long&nbsp;id,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#existsByArchivedClientId(long,long,java.lang.String)" class="member-name-link">existsByArchivedClientId</a><wbr>(long&nbsp;conversationId,
+ long&nbsp;memberId,
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;clientMessageId)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">查询已归档客户端消息号。</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#insert(long,long,long,long,java.lang.String,java.lang.String,java.lang.String,java.time.Instant)" class="member-name-link">insert</a><wbr>(long&nbsp;id,
  long&nbsp;conversationId,
  long&nbsp;seq,
  long&nbsp;memberId,
@@ -111,7 +118,12 @@ loadScripts(document, 'script');</script>
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;readBits,
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;clientMessageId,
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;sentAt)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>long</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#selectArchivedThrough(long)" class="member-name-link">selectArchivedThrough</a><wbr>(long&nbsp;conversationId)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">查询会话归档水位。</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>@Nullable <a href="MessageState.html" title="class in com.sca4d.im.mapper">MessageState</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#selectByClientMessageId(long,long,java.lang.String)" class="member-name-link">selectByClientMessageId</a><wbr>(long&nbsp;conversationId,
  long&nbsp;memberId,
@@ -235,6 +247,40 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>本次置位的消息数，即序号在 (afterSeq, upToSeq] 内的消息数</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="existsByArchivedClientId(long,long,java.lang.String)">
+<h3>existsByArchivedClientId</h3>
+<div class="member-signature"><span class="return-type">boolean</span>&nbsp;<span class="element-name">existsByArchivedClientId</span><wbr><span class="parameters">(@Param("conversationId")
+ long&nbsp;conversationId,
+ @Param("memberId")
+ long&nbsp;memberId,
+ @Param("clientMessageId") @NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;clientMessageId)</span></div>
+<div class="block">查询已归档客户端消息号。</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>conversationId</code> - 会话标识</dd>
+<dd><code>memberId</code> - 发送成员标识</dd>
+<dd><code>clientMessageId</code> - 客户端消息号</dd>
+<dt>Returns:</dt>
+<dd>已归档消息中存在相同组合返回 true，否则返回 false</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="selectArchivedThrough(long)">
+<h3>selectArchivedThrough</h3>
+<div class="member-signature"><span class="return-type">long</span>&nbsp;<span class="element-name">selectArchivedThrough</span><wbr><span class="parameters">(@Param("conversationId")
+ long&nbsp;conversationId)</span></div>
+<div class="block">查询会话归档水位。</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>conversationId</code> - 会话标识</dd>
+<dt>Returns:</dt>
+<dd>已连续归档的最大消息序号，尚未归档时为 0</dd>
 </dl>
 </section>
 </li>

@@ -25,6 +25,8 @@ public class ConversationState {
 
     private final long lastSeq;
 
+    private final long archivedUpToSeq;
+
     /**
      * @param id 会话标识
      * @param kind 会话种类，冒号格式
@@ -33,6 +35,7 @@ public class ConversationState {
      * @param lastSeq 已分配的最大消息序号
      * @param lastMessageId 最近一条消息标识；没有消息为空
      * @param createdAt 创建时间
+     * @param archivedUpToSeq 已连续归档的最大消息序号，必须在 0 到 lastSeq 之间
      */
     public ConversationState(
             long id,
@@ -41,7 +44,8 @@ public class ConversationState {
             @Nullable String subjectId,
             long lastSeq,
             @Nullable Long lastMessageId,
-            @NotNull Instant createdAt) {
+            @NotNull Instant createdAt,
+            long archivedUpToSeq) {
         this.id = id;
         this.kind = Objects.requireNonNull(kind, "会话种类不能为空");
         this.subjectType = subjectType;
@@ -49,6 +53,10 @@ public class ConversationState {
         this.lastSeq = lastSeq;
         this.lastMessageId = lastMessageId;
         this.createdAt = Objects.requireNonNull(createdAt, "会话创建时间不能为空");
+        if (archivedUpToSeq < 0 || archivedUpToSeq > lastSeq) {
+            throw new IllegalArgumentException("归档水位不合法");
+        }
+        this.archivedUpToSeq = archivedUpToSeq;
     }
 
     /** @return 会话标识 */
@@ -91,5 +99,11 @@ public class ConversationState {
     @Contract(pure = true)
     public @NotNull Instant createdAt() {
         return createdAt;
+    }
+
+    /** @return 已连续转入归档的最大消息序号，尚未归档时为 0 */
+    @Contract(pure = true)
+    public long archivedUpToSeq() {
+        return archivedUpToSeq;
     }
 }

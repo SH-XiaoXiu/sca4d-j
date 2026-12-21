@@ -22,6 +22,10 @@ import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.IOException;
+import java.io.OutputStream;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
@@ -30,7 +34,7 @@ import java.util.Objects;
 /**
  * 在会话中发送消息、按序号读取消息和推进成员已读水位，并在事务提交后把新消息和已读变化推送给各参与方。
  *
- * <p>应用没有装配 {@link WebRealtimePublisher} 时不推送事件，其余行为不变；客户端按消息序号补拉新消息和已读变化。
+ * <p>消息服务要求装配 {@link WebRealtimePublisher}，新消息和已读变化都在事务提交后推送；客户端仍可按消息序号补拉历史变化。
  *
  * <p>调用前，具体应用已经确认调用者可以代表传入成员的参与方行动，例如企业接待成员可以代表企业回复。
  * 这里只确认该参与方在会话中。
@@ -53,29 +57,64 @@ public class MessageService {
 
     private final @NotNull MessageContentCodec contents = new MessageContentCodec();
 
+    private final @Nullable MessageArchive archive;
+
+    /**
+     * 导出指定会话已经归档的消息。调用方负责完成授权，并在异常时丢弃已经写出的字节。
+     * 未启用归档时只返回空消息数组，已有归档水位但缺少归档服务时返回不可读取错误。
+     * 重复调用只读取已经提交的归档段，不会改变在线消息和归档水位。
+     *
+     * @param conversationId 会话标识
+     * @param output 接收归档 JSON 的输出流，方法不会关闭它
+     * @throws BusinessException 归档目录或对象校验失败时为 {@link ImErrorCode#ARCHIVE_UNREADABLE}
+     * @throws UncheckedIOException 输出流写入失败且归档服务未装配时抛出
+     */
+    public void exportArchive(long conversationId, @NotNull OutputStream output) {
+        Objects.requireNonNull(output, "归档输出流不能为空");
+        if (archive != null) {
+            archive.export(conversationId, output);
+            return;
+        }
+        if (repository.archivedThrough(conversationId) > 0) {
+            throw new BusinessException(ImErrorCode.ARCHIVE_UNREADABLE);
+        }
+        try {
+            output.write(
+                    ("{\"formatVersion\":1,\"conversationId\":" + conversationId + ",\"messages\":[]}")
+                            .getBytes(StandardCharsets.UTF_8));
+        } catch (IOException failure) {
+            throw new UncheckedIOException(failure);
+        }
+    }
+
     /**
      * @param repository 会话聚合仓储
      * @param realtime 提交后推送事件；为空时不推送
      * @param ids 生成消息标识
      * @param clock 提供接收和已读时间
      * @param properties 内容和分页上限
+     * @param archive 可选的归档服务；未启用归档时为空
+     * @throws NullPointerException 必需依赖为空时抛出
      */
     public MessageService(
             @NotNull ConversationRepository repository,
             @NotNull WebRealtimePublisher realtime,
             @NotNull IdGenerator ids,
             @NotNull Clock clock,
-            @NotNull ImProperties properties) {
+            @NotNull ImProperties properties,
+            @Nullable MessageArchive archive) {
         this.repository = Objects.requireNonNull(repository, "ConversationRepository 不能为空");
         this.realtime = Objects.requireNonNull(realtime, "WebRealtimePublisher 不能为空");
         this.ids = Objects.requireNonNull(ids, "IdGenerator 不能为空");
         this.clock = Objects.requireNonNull(clock, "Clock 不能为空");
         this.properties = Objects.requireNonNull(properties, "ImProperties 不能为空");
+        this.archive = archive;
     }
 
     /**
      * 以成员身份发送一条消息。同一成员在同一会话内用相同客户端消息号重复提交时，返回第一次保存的消息，
-     * 不分配新序号也不再推送。发送成员读到这条消息为止的全部消息记为已读。
+     * 不分配新序号也不再推送。消息已经归档后再次使用相同客户端消息号会返回消息已归档冲突，
+     * 不会创建新消息。发送成员读到这条消息为止的全部消息记为已读。
      *
      * @param conversationId 会话标识
      * @param sender 发送成员；其参与方必须在会话中
@@ -103,7 +142,8 @@ public class MessageService {
     }
 
     /**
-     * 读取一页消息，结果按序号升序。afterSeq 用于断线后补拉，beforeSeq 用于向前翻历史，都为空时返回最新一页。
+     * 读取一页在线消息，结果按序号升序。afterSeq 用于断线后补拉，beforeSeq 用于向前翻历史，都为空时返回最新一页。
+     * 重复调用只读取数据，不改变已读水位或消息状态。
      *
      * @param conversationId 会话标识
      * @param reader 读取消息的参与方
@@ -116,7 +156,7 @@ public class MessageService {
      */
     @Transactional(readOnly = true)
     @CheckReturnValue
-    public @NotNull @Unmodifiable List<@NotNull Message> messages(
+    public @NotNull @Unmodifiable List<@NotNull Message> listForConversation(
             long conversationId,
             @NotNull Party reader,
             @Nullable Long afterSeq,
@@ -192,6 +232,11 @@ public class MessageService {
                     existing.id(),
                     existing.seq());
             return existing;
+        }
+
+        // 会话锁等待期间首段可能已经提交，查重必须同时检查在线表和归档去重表。
+        if (repository.archived(conversation.id(), member.id(), clientMessageId)) {
+            throw new BusinessException(ImErrorCode.MESSAGE_ARCHIVED);
         }
 
         // 保存消息，发送成员读到自己这条消息为止的全部消息；新消息事件已经表达这一点，不再单独推送已读事件。

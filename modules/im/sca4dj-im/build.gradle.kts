@@ -32,6 +32,7 @@ dependencies {
 
     testImplementation(libs.spring.boot.starter.test)
     testRuntimeOnly(libs.junit.platform.launcher)
+    add("integrationTestImplementation", project(":modules:storage:sca4dj-storage-local"))
     add("integrationTestImplementation", libs.spring.jdbc)
     add("integrationTestImplementation", libs.testcontainers.postgresql)
     add("integrationTestImplementation", libs.testcontainers.junit.jupiter)
