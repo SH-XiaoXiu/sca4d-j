@@ -6,7 +6,6 @@ import com.sca4d.core.api.storage.ContentDispositionHeader;
 import com.sca4d.core.api.storage.StorageObject;
 import com.sca4d.core.api.storage.StorageUpload;
 import com.sca4d.core.api.storage.testing.FileStorageContract;
-import io.minio.MinioClient;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -77,9 +76,7 @@ class MinioFileStorageIntegrationTest extends FileStorageContract {
         properties.setSecretKey(SECRET_KEY);
         properties.setBucket(BUCKET);
         properties.setCreateBucket(true);
-        MinioClient internal = client(properties.getEndpoint(), properties);
-        MinioClient publiclySigned = client(properties.getPublicEndpoint(), properties);
-        return new MinioFileStorage(properties, internal, publiclySigned, clock);
+        return new MinioFileStorage(properties);
     }
 
     @Override
@@ -176,11 +173,4 @@ class MinioFileStorageIntegrationTest extends FileStorageContract {
         }
     }
 
-    private static MinioClient client(String endpoint, MinioStorageProperties properties) {
-        return MinioClient.builder()
-                .endpoint(endpoint)
-                .region(properties.getRegion())
-                .credentials(properties.getAccessKey(), properties.getSecretKey())
-                .build();
-    }
 }

@@ -37,7 +37,6 @@ import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.lang.reflect.Field;
 import java.net.URI;
 import java.time.Clock;
 import java.time.Duration;
@@ -146,26 +145,15 @@ public class MinioFileStorage implements FileStorage, MultipartFileStorage {
         try {
             ListPartsArgs args = ListPartsArgs.builder()
                     .bucket(upload.object().container())
+                    .object(upload.object().objectKey())
                     .uploadId(upload.uploadId())
                     .build();
-            setListPartsObject(args, upload.object().objectKey());
             var response = asyncClient.listParts(args).get();
             return response.result().parts().stream()
                     .map(part -> new MultipartPart(part.partNumber(), part.etag(), part.partSize()))
                     .toList();
         } catch (Exception exception) {
             throw new StorageMinioException("无法读取 MinIO 已上传分片", exception);
-        }
-    }
-
-    /** MinIO 9.0.3 的 ListPartsArgs.Builder 未公开 object，适配层补入其父类字段。 */
-    private static void setListPartsObject(@NotNull ListPartsArgs args, @NotNull String objectKey) {
-        try {
-            Field field = io.minio.ObjectArgs.class.getDeclaredField("objectName");
-            field.setAccessible(true);
-            field.set(args, objectKey);
-        } catch (ReflectiveOperationException exception) {
-            throw new StorageMinioException("无法设置 MinIO 分片查询对象键", exception);
         }
     }
 
