@@ -8,6 +8,9 @@ public enum AttributeConstraint {
     /** 可以不携带，也可以携带多个属性值。 */
     OPTIONAL,
 
+    /** 可以不携带，但最多只能携带一个属性值。 */
+    OPTIONAL_EXCLUSIVE,
+
     /** 必须且只能携带一个属性值。 */
     REQUIRED_EXCLUSIVE
 }
