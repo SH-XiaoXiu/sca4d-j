@@ -4,6 +4,8 @@ import com.sca4d.core.api.name.code.TreeCode;
 import com.sca4d.core.api.setting.Setting;
 import com.sca4d.core.api.setting.value.SettingValue;
 import org.jetbrains.annotations.NotNull;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.Duration;
 import java.util.Map;
@@ -16,6 +18,7 @@ import java.util.function.BiConsumer;
 
 /** 轮询设置最终值并在值变化后回调。首次登记会立即交付当前值。 */
 public class SettingWatcher implements AutoCloseable {
+    private static final Logger LOG = LoggerFactory.getLogger(SettingWatcher.class);
     private final ScheduledExecutorService scheduler;
     private final Map<TreeCode, ScheduledFuture<?>> watches = new ConcurrentHashMap<>();
 
@@ -65,11 +68,22 @@ public class SettingWatcher implements AutoCloseable {
             this.listener = listener;
         }
         @Override public void run() {
-            SettingValue<T> current = setting.inspect();
-            if (!Objects.equals(previous.value(), current.value())) {
-                SettingValue<T> before = previous;
-                previous = current;
+            SettingValue<T> current;
+            try {
+                current = setting.inspect();
+            } catch (RuntimeException failure) {
+                LOG.warn("设置监听读取失败，下一轮继续重试 | setting={} errorType={}", setting.code(), failure.getClass().getSimpleName());
+                return;
+            }
+            if (Objects.equals(previous.value(), current.value())) {
+                return;
+            }
+            SettingValue<T> before = previous;
+            try {
                 listener.accept(before, current);
+                previous = current;
+            } catch (RuntimeException failure) {
+                LOG.warn("设置监听回调失败，下一轮继续重试 | setting={} errorType={}", setting.code(), failure.getClass().getSimpleName());
             }
         }
     }
