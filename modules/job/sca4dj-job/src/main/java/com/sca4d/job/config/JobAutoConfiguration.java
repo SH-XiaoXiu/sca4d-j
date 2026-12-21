@@ -7,7 +7,6 @@ import com.sca4d.core.api.job.Job;
 import com.sca4d.core.api.job.JobExecutor;
 import com.sca4d.core.api.job.JobHistory;
 import com.sca4d.core.api.job.JobKey;
-import com.sca4d.core.api.name.code.TreeCode;
 import com.sca4d.core.api.runtime.InstanceCapabilities;
 import com.sca4d.core.api.runtime.InstanceCapability;
 import com.sca4d.core.api.scheduling.IntervalSchedule;
@@ -54,7 +53,7 @@ public class JobAutoConfiguration {
     /** Job 工作线程属于 MAIN 自主身份，启用选择不影响 Job 提交入口。 */
     @Bean
     InstanceCapability jobWorkerCapability() {
-        return new InstanceCapability(TreeCode.ofColon("JOB:WORKER"), SystemPrincipals.MAIN, List.of());
+        return new InstanceCapability(Job.WORKER_CAPABILITY, SystemPrincipals.MAIN, List.of());
     }
 
     /** 创建 Job 模块自动配置。 */
@@ -144,7 +143,7 @@ public class JobAutoConfiguration {
         return DirectJob.unrecorded(
                 new JobKey("JOB/HISTORY/CLEANUP"),
                 1,
-                TreeCode.ofColon("JOB:WORKER"),
+                Job.WORKER_CAPABILITY,
                 task::execute);
     }
 

@@ -16,6 +16,9 @@ import org.jetbrains.annotations.NotNull;
  */
 public abstract class Job<I, O> {
 
+    /** 所有默认 Job worker 使用的实例能力编码。 */
+    public static final @NotNull TreeCode WORKER_CAPABILITY = TreeCode.ofColon("JOB:WORKER");
+
     /** 供具体 Job 定义初始化稳定元数据。 */
     protected Job() {
     }
@@ -59,7 +62,7 @@ public abstract class Job<I, O> {
      */
     @Contract(pure = true)
     public @NotNull TreeCode requiredCapability() {
-        return TreeCode.ofColon("JOB:WORKER");
+        return WORKER_CAPABILITY;
     }
 
     /**
