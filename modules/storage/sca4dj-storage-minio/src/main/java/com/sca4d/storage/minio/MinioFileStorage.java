@@ -2,15 +2,25 @@ package com.sca4d.storage.minio;
 
 import com.sca4d.core.api.storage.ContentDispositionHeader;
 import com.sca4d.core.api.storage.FileStorage;
+import com.sca4d.core.api.storage.MultipartFileStorage;
+import com.sca4d.core.api.storage.MultipartPart;
+import com.sca4d.core.api.storage.MultipartUpload;
 import com.sca4d.core.api.storage.StorageObject;
 import com.sca4d.core.api.storage.StorageObjectMetadata;
 import com.sca4d.core.api.storage.StorageUpload;
 import com.sca4d.storage.minio.exception.StorageMinioException;
 import io.minio.BucketExistsArgs;
 import io.minio.CopyObjectArgs;
+import io.minio.AbortMultipartUploadArgs;
+import io.minio.CompleteMultipartUploadArgs;
+import io.minio.CreateMultipartUploadArgs;
+import io.minio.ListPartsArgs;
 import io.minio.GetObjectArgs;
 import io.minio.GetPresignedObjectUrlArgs;
 import io.minio.Http.Method;
+import io.minio.Http.Headers;
+import io.minio.MinioAsyncClient;
+import io.minio.messages.Part;
 import io.minio.MakeBucketArgs;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
@@ -32,17 +42,24 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Map;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 
 /** 使用 MinIO 保存临时和正式对象，并生成浏览器直接使用的预签名地址。 */
-public class MinioFileStorage implements FileStorage {
+public class MinioFileStorage implements FileStorage, MultipartFileStorage {
     private static final Logger LOG = LoggerFactory.getLogger(MinioFileStorage.class);
 
     private final @NotNull MinioClient client;
 
     private final @NotNull MinioClient publicClient;
+
+    private final @NotNull MinioAsyncClient asyncClient;
 
     private final @NotNull MinioStorageProperties properties;
 
@@ -58,6 +75,7 @@ public class MinioFileStorage implements FileStorage {
                 properties,
                 client(properties.getEndpoint(), properties),
                 client(properties.getPublicEndpoint(), properties),
+                asyncClient(properties.getEndpoint(), properties),
                 Clock.systemUTC());
     }
 
@@ -66,11 +84,104 @@ public class MinioFileStorage implements FileStorage {
             @NotNull MinioStorageProperties properties,
             @NotNull MinioClient client,
             @NotNull MinioClient publicClient,
+            @NotNull MinioAsyncClient asyncClient,
             @NotNull Clock clock) {
         this.properties = Objects.requireNonNull(properties, "MinIO 配置不能为空");
         this.client = Objects.requireNonNull(client, "MinIO 内部客户端不能为空");
         this.publicClient = Objects.requireNonNull(publicClient, "MinIO 公开客户端不能为空");
+        this.asyncClient = Objects.requireNonNull(asyncClient, "MinIO 异步客户端不能为空");
         this.clock = Objects.requireNonNull(clock, "时钟不能为空");
+    }
+
+
+    @Override
+    public @NotNull MultipartUpload createMultipartUpload(
+            long fileId,
+            @NotNull StorageObject object,
+            @NotNull String contentType,
+            long sizeBytes,
+            @NotNull Instant expiresAt) {
+        if (fileId <= 0) throw new IllegalArgumentException("文件标识必须为正数");
+        if (sizeBytes <= 0) throw new IllegalArgumentException("文件字节数必须为正数");
+        try {
+            var response = asyncClient.createMultipartUpload(
+                    CreateMultipartUploadArgs.builder()
+                            .bucket(object.container())
+                            .object(object.objectKey())
+                            .headers(new Headers(Map.of("Content-Type", contentType)))
+                            .build()).get();
+            String uploadId = response.result().uploadId();
+            return new MultipartUpload(uploadId, object, contentType, sizeBytes, expiresAt);
+        } catch (Exception exception) {
+            throw new StorageMinioException("无法创建 MinIO 分片上传", exception);
+        }
+    }
+
+    @Override
+    public @NotNull StorageUpload preparePartUpload(
+            @NotNull MultipartUpload upload,
+            int partNumber,
+            @NotNull Instant expiresAt) {
+        if (partNumber <= 0) throw new IllegalArgumentException("分片序号必须为正数");
+        try {
+            String url = publicClient.getPresignedObjectUrl(
+                    GetPresignedObjectUrlArgs.builder()
+                            .method(Method.PUT)
+                            .bucket(upload.object().container())
+                            .object(upload.object().objectKey())
+                            .expiry(expirySeconds(expiresAt), TimeUnit.SECONDS)
+                            .extraQueryParams(Map.of(
+                                    "uploadId", upload.uploadId(),
+                                    "partNumber", Integer.toString(partNumber)))
+                            .build());
+            return new StorageUpload(URI.create(url), Map.of());
+        } catch (Exception exception) {
+            throw new StorageMinioException("无法生成 MinIO 分片上传地址", exception);
+        }
+    }
+
+    @Override
+    public @NotNull List<MultipartPart> listUploadedParts(@NotNull MultipartUpload upload) {
+        try {
+            throw new UnsupportedOperationException("当前 MinIO Java SDK 9.0.3 的 ListPartsArgs 未公开 object 设置器");
+        } catch (Exception exception) {
+            throw new StorageMinioException("无法读取 MinIO 已上传分片", exception);
+        }
+    }
+
+    @Override
+    public void completeMultipartUpload(@NotNull MultipartUpload upload, @NotNull List<MultipartPart> parts) {
+        List<MultipartPart> checked = new ArrayList<>(parts);
+        checked.sort(Comparator.comparingInt(MultipartPart::partNumber));
+        Set<Integer> numbers = new HashSet<>();
+        if (checked.isEmpty() || checked.stream().anyMatch(part -> !numbers.add(part.partNumber()))) {
+            throw new IllegalArgumentException("分片列表不能为空且不能包含重复序号");
+        }
+        try {
+            asyncClient.completeMultipartUpload(
+                    CompleteMultipartUploadArgs.builder()
+                            .bucket(upload.object().container())
+                            .object(upload.object().objectKey())
+                            .uploadId(upload.uploadId())
+                            .parts(checked.stream().map(part -> new Part(part.partNumber(), part.etag())).toArray(Part[]::new))
+                            .build()).get();
+        } catch (Exception exception) {
+            throw new StorageMinioException("无法完成 MinIO 分片合并", exception);
+        }
+    }
+
+    @Override
+    public void abortMultipartUpload(@NotNull MultipartUpload upload) {
+        try {
+            asyncClient.abortMultipartUpload(
+                    AbortMultipartUploadArgs.builder()
+                            .bucket(upload.object().container())
+                            .object(upload.object().objectKey())
+                            .uploadId(upload.uploadId())
+                            .build()).get();
+        } catch (Exception exception) {
+            throw new StorageMinioException("无法中止 MinIO 分片上传", exception);
+        }
     }
 
     @Override
@@ -306,6 +417,16 @@ public class MinioFileStorage implements FileStorage {
     }
 
     /** 创建使用配置凭据的 MinIO 客户端。 */
+    private static @NotNull MinioAsyncClient asyncClient(
+            @NotNull String endpoint,
+            @NotNull MinioStorageProperties properties) {
+        return MinioAsyncClient.builder()
+                .endpoint(endpoint)
+                .region(properties.getRegion())
+                .credentials(properties.getAccessKey(), properties.getSecretKey())
+                .build();
+    }
+
     private static @NotNull MinioClient client(
             @NotNull String endpoint,
             @NotNull MinioStorageProperties properties) {
