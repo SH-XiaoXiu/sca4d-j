@@ -105,19 +105,6 @@ class QueuedAuditRecorderTest {
         assertThat(restored.entry().operation()).isEqualTo("TEST/UPDATE");
     }
 
-    @Test
-    void decodesLegacyV1MessagesIntoCurrentAuditModel() {
-        AuditMessageCodec codec = new AuditMessageCodec(json);
-        AuditMessage source = new AuditMessage(repository.freeze(record(new Payload())));
-
-        AuditMessage restored = codec.decode(codec.encode(source));
-
-        assertThat(restored.protocolVersion()).isEqualTo(2);
-        assertThat(restored.entry().auditId()).isNotBlank();
-        assertThat(restored.entry().auditTrailId()).isEqualTo(restored.entry().auditId());
-        assertThat(restored.resources()).isEmpty();
-    }
-
     /** 创建固定操作及时间，确保异步消费者无需读取 Call。 */
     private static AuditRecord record(Payload payload) {
         return new AuditRecord(

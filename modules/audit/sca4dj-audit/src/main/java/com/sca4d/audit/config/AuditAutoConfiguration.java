@@ -126,14 +126,7 @@ public class AuditAutoConfiguration {
         return new QueuedAuditRecorder(repository, messages);
     }
 
-    /** 即使默认同步记录，也为局部队列声明安装编码器。 */
-    @Bean
-    @ConditionalOnBean(MessageBus.class)
-    AuditMessageCodec auditMessageCodecV1(@Sca4djJson Sca4djMapper json) {
-        return new AuditMessageCodec(json);
-    }
-
-    /** 当前审计消息写入版本；旧 v1 Codec 仅用于读取历史载荷。 */
+    /** 当前审计消息唯一 Codec；应用需要历史版本时在应用层自行扩展。 */
     @Bean
     @ConditionalOnBean(MessageBus.class)
     AuditMessageCodec auditMessageCodec(@Sca4djJson Sca4djMapper json) {
