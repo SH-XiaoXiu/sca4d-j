@@ -129,7 +129,8 @@ public class OpenTokenEndpointHandler {
         var verified = sharedSecrets.authenticate(account, new SharedSecretProof(credentials.secret));
 
         // 建立 Application Session，并按应用配置签发现有 Session Token 或独立 Open JWT。
-        EstablishedSession established = sessions.establish(account, List.of(verified.authentication()), client.clientId());
+        EstablishedSession established = sessions
+                .establish(account, List.of(verified.authentication()), client.clientId());
         List<OperationCode> operations = clients.operations(client.clientId());
         String scope = operations.stream().map(code -> code.format(COLON)).collect(Collectors.joining(" "));
         OpenTokenResponse response;
