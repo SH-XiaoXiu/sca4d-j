@@ -20,7 +20,7 @@ import java.util.List;
 @AutoConfiguration(afterName = "org.mybatis.spring.boot.autoconfigure.MybatisAutoConfiguration")
 @ConditionalOnClass(name = "org.mybatis.spring.SqlSessionFactoryBean")
 @MapperScan(basePackageClasses = SettingMapper.class)
-@EnableConfigurationProperties(EnvironmentPrefixProperties.class)
+@EnableConfigurationProperties({EnvironmentPrefixProperties.class, SettingCacheProperties.class})
 public class SettingsAutoConfiguration {
 
     public SettingsAutoConfiguration() {
@@ -54,6 +54,21 @@ public class SettingsAutoConfiguration {
             ObjectProvider<SecretKeyring> keyring,
             VersionConditions versionConditions) {
         return new DatabaseSettingStore(repository, keyring.getIfAvailable(), versionConditions);
+    }
+
+    /**
+     * 把数据库来源接入所有通过 Spring 注入的 SettingReader。
+     *
+     * <p>Setting 定义仍使用原有 Reader API，缓存只保留来源值和来源元数据，不改变继承、默认值和覆盖合并顺序。
+     * 写入失效由后续跨实例失效机制清理，TTL 作为本实例的最终兜底。
+     */
+    @Bean
+    @org.springframework.context.annotation.Primary
+    CachedSettingReader<String> cachedDatabaseSettingSource(
+            DatabaseSettingStore source,
+            ObjectProvider<java.time.Clock> clock,
+            SettingCacheProperties properties) {
+        return new CachedSettingReader<>(source, clock.getIfAvailable(java.time.Clock::systemUTC), properties.getTtl());
     }
 
     /** @return 只在指定初始化节点启用、由启动步骤执行器运行的 ENV 初始化步骤 */
