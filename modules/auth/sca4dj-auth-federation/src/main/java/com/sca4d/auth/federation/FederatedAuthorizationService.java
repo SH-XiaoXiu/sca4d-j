@@ -197,7 +197,13 @@ public class FederatedAuthorizationService {
         return completionId;
     }
 
-    /** 返回当前 Provider 的 callback 模式，供 HTTP 层选择读取查询参数或表单字段。 */
+    /**
+     * 返回当前 Provider 的 callback 模式，供 HTTP 层选择读取查询参数或表单字段。
+     *
+     * @param providerCode 已启用 Provider 编码
+     * @return Provider 要求的 callback 模式
+     * @throws BusinessException Provider 不存在、停用或协议配置无效时抛出
+     */
     public @NotNull FederatedCallbackMode callbackMode(@NotNull String providerCode) {
         FederatedProvider provider = providers.activeByCode(providerCode);
         FederatedProviderConfiguration config = authorizationConfiguration(provider);
@@ -205,7 +211,16 @@ public class FederatedAuthorizationService {
         return driver == null ? FederatedCallbackMode.QUERY : driver.callbackMode(config);
     }
 
-    /** 请求 Driver 撤销外部访问令牌；令牌只在当前调用中使用，不写入授权状态。 */
+    /**
+     * 请求 Driver 撤销外部访问令牌。
+     *
+     * <p>令牌只在当前调用中使用，不写入授权状态。重复调用不会在本地创建新的授权状态，是否幂等由上游撤销接口决定。
+     *
+     * @param providerCode 已启用 Provider 编码
+     * @param accessToken 需要撤销的短期访问令牌
+     * @throws IllegalArgumentException 令牌为空时抛出
+     * @throws BusinessException Provider 不支持撤销、Provider 不可用或上游拒绝时抛出
+     */
     public void revoke(@NotNull String providerCode, @NotNull String accessToken) {
         if (accessToken.isBlank()) {
             throw new IllegalArgumentException("外部访问令牌不能为空");

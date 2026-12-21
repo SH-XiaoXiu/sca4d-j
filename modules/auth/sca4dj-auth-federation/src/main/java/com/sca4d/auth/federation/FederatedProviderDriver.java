@@ -29,33 +29,72 @@ public interface FederatedProviderDriver {
     @NotNull
     TreeCode code();
 
-    /** 返回 Provider 初始协议配置；应用仍必须提供 clientId、Secret 和启停状态。 */
+    /**
+     * 返回 Provider 初始协议配置。
+     *
+     * <p>预设只包含协议端点、认证方式、scope 和字段映射。应用仍必须提供 clientId、Secret、Provider 展示信息和启停状态。
+     * 返回 null 表示 Driver 没有可复用的固定预设。
+     *
+     * @return 可选的协议初始配置
+     */
     default @Nullable FederatedProviderPreset preset() {
         return null;
     }
 
-    /** 校验 Driver 专属的协议约束。 */
+    /**
+     * 校验 Driver 专属的协议约束。
+     *
+     * @param configuration 待校验的 Provider 协议配置
+     * @throws BusinessException 配置不适合当前 Driver 时抛出 CONFIGURATION_INVALID
+     */
     default void validate(@NotNull FederatedProviderConfiguration configuration) {
     }
 
-    /** 返回授权请求使用的 scope，Driver 可以为固定协议提供默认值。 */
+    /**
+     * 返回授权请求使用的 scope，Driver 可以为固定协议提供默认值。
+     *
+     * @param configuration 当前 Provider 协议配置
+     * @return 不含空文本的 scope 列表
+     */
     default @NotNull List<String> authorizationScopes(@NotNull FederatedProviderConfiguration configuration) {
         return configuration.scopes();
     }
 
-    /** 修改授权请求参数，调用时已经放入标准参数和用户配置的附加参数。 */
+    /**
+     * 修改授权请求参数，调用时已经放入标准参数和用户配置的附加参数。
+     *
+     * <p>修改会直接作用于当前授权地址。Driver 可以替换非标准参数名，也可以删除当前 Provider 不接受的 PKCE 参数。
+     * 不应重新写入 state、redirect_uri 或 nonce 的安全值。
+     *
+     * @param configuration 当前 Provider 协议配置
+     * @param parameters 待发送的查询参数
+     */
     default void customizeAuthorizationParameters(
             @NotNull FederatedProviderConfiguration configuration,
             @NotNull Map<String, String> parameters) {
     }
 
-    /** 修改 Token 交换表单，调用时已经放入标准授权码、redirect_uri、client_id 和 PKCE 参数。 */
+    /**
+     * 修改 Token 交换表单，调用时已经放入标准授权码、redirect_uri、client_id 和 PKCE 参数。
+     *
+     * <p>修改会直接作用于当前请求。Driver 可以替换 client_id、client_secret 参数名，或删除 Provider 不接受的字段。
+     *
+     * @param configuration 当前 Provider 协议配置
+     * @param form 待发送的表单参数
+     */
     default void customizeTokenRequest(
             @NotNull FederatedProviderConfiguration configuration,
             @NotNull MultiValueMap<String, String> form) {
     }
 
-    /** 修改 UserInfo 地址，适用于需要把访问令牌或用户标识放在查询参数中的 Provider。 */
+    /**
+     * 修改 UserInfo 地址，适用于需要把访问令牌或用户标识放在查询参数中的 Provider。
+     *
+     * @param configuration 当前 Provider 协议配置
+     * @param token Token 端点返回的 JSON，不包含长期凭据
+     * @param endpoint 配置中的 UserInfo 地址
+     * @return 实际读取资料的地址
+     */
     default @NotNull String userInfoEndpoint(
             @NotNull FederatedProviderConfiguration configuration,
             @NotNull JsonNode token,
@@ -63,7 +102,12 @@ public interface FederatedProviderDriver {
         return endpoint;
     }
 
-    /** 返回 Driver 约定的 callback 传递模式。 */
+    /**
+     * 返回 Driver 约定的 callback 传递模式。
+     *
+     * @param configuration 当前 Provider 协议配置
+     * @return HTTP 层应读取的 callback 参数模式
+     */
     default @NotNull FederatedCallbackMode callbackMode(
             @NotNull FederatedProviderConfiguration configuration) {
         return "form_post".equalsIgnoreCase(configuration.authorizationParameters().get("response_mode"))
@@ -71,7 +115,17 @@ public interface FederatedProviderDriver {
                 : FederatedCallbackMode.QUERY;
     }
 
-    /** 撤销外部访问令牌；Provider 不支持撤销时抛出 CONFIGURATION_INVALID。 */
+    /**
+     * 撤销外部访问令牌。
+     *
+     * <p>方法只使用当前调用传入的令牌，不保存令牌。Provider 不支持撤销或凭据无效时抛出配置或上游异常。
+     * 是否幂等由 Provider 的撤销接口决定，重复调用不得在本地重复创建状态。
+     *
+     * @param configuration 当前 Provider 协议配置
+     * @param accessToken 需要撤销的短期访问令牌
+     * @param restClient 由联邦认证核心提供的 HTTP 客户端
+     * @throws BusinessException Provider 不支持撤销时抛出 CONFIGURATION_INVALID
+     */
     default void revoke(
             @NotNull FederatedProviderConfiguration configuration,
             @NotNull String accessToken,
