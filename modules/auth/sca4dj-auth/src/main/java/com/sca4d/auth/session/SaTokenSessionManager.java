@@ -243,7 +243,7 @@ public class SaTokenSessionManager {
      * @return 已登记的名称；索引不存在、Token 已失效或没有登记时为空
      */
     @CheckReturnValue
-    public @NotNull Optional<String> device(@NotNull SessionId sessionId) {
+    public @NotNull Optional<String> loginDevice(@NotNull SessionId sessionId) {
         return tokenIndex.find(Objects.requireNonNull(sessionId, "Session 标识不能为空"))
                 .map(stpLogic::getLoginDeviceTypeByToken)
                 .filter(device -> !device.isBlank());

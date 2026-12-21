@@ -123,7 +123,7 @@ public class IdentityRepository {
     @CheckReturnValue
     @NotNull
     @Unmodifiable
-    List<@NotNull Account> findAccounts(@NotNull Long subjectId) {
+    List<@NotNull Account> findAccountsBySubject(@NotNull Long subjectId) {
         return List.copyOf(mapper.selectAccounts(null, subjectId, null, null, null));
     }
 

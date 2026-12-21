@@ -107,14 +107,6 @@ public class SessionService implements SessionLifecycle {
      *                                             {@code sessions.establish} 拒绝建立 Session 时抛出；此时不签发 Token，
      *                                             Sa-Token 登录状态已由 {@code SaTokenSessionManager} 清理
      */
-    @CheckReturnValue
-    @Override
-    public @NotNull EstablishedSession establish(
-            @NotNull Account account,
-            @NotNull List<Authentication> authentications) {
-        return establish(account, authentications, null);
-    }
-
     /**
      * 使用至少一条成功认证建立 Session 并登记设备或客户端名称。
      *
@@ -132,7 +124,7 @@ public class SessionService implements SessionLifecycle {
     public @NotNull EstablishedSession establish(
             @NotNull Account account,
             @NotNull List<Authentication> authentications,
-            @Nullable String device) {
+            @Nullable String loginDevice) {
         Account checkedAccount = Objects.requireNonNull(account, "已认证账号不能为空");
         List<Authentication> checkedAuthentications = List.copyOf(Objects.requireNonNull(authentications, "认证记录不能为空"));
         if (checkedAuthentications.isEmpty()) {
@@ -161,11 +153,11 @@ public class SessionService implements SessionLifecycle {
                 resourceIds.load(loadedPrincipals),
                 now,
                 now.plus(sessionTtl));
-        String backingSessionToken = sessions.establish(session, sessionTtl, generation, device);
+        String backingSessionToken = sessions.establish(session, sessionTtl, generation, loginDevice);
         try {
             EstablishedSession establishment = new EstablishedSession(
-                    tokenProjection.issue(session, backingSessionToken),
-                    session);
+                    session,
+                    tokenProjection.issue(session, backingSessionToken));
             LOG.info(
                     "Session 建立完成 | accountId={} principalCount={} compactPrincipalCount={} expiresAt={}",
                     checkedAccount.accountId(),
@@ -215,8 +207,8 @@ public class SessionService implements SessionLifecycle {
     /** {@inheritDoc} */
     @Override
     @CheckReturnValue
-    public @NotNull Optional<String> device(@NotNull SessionId sessionId) {
-        return sessions.device(Objects.requireNonNull(sessionId, "Session 标识不能为空"));
+    public @NotNull Optional<String> loginDevice(@NotNull SessionId sessionId) {
+        return sessions.loginDevice(Objects.requireNonNull(sessionId, "Session 标识不能为空"));
     }
 
     /**

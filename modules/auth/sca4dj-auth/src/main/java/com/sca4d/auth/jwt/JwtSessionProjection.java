@@ -116,7 +116,7 @@ public class JwtSessionProjection {
                     checkedSessionToken,
                     checkedSession.expiresAt(),
                     null,
-                    checkedSession.id().value(),
+                    checkedSession.id(),
                     checkedSession.expiresAt());
         }
 
@@ -151,7 +151,7 @@ public class JwtSessionProjection {
                 token,
                 accessExpiresAt,
                 checkedSessionToken,
-                checkedSession.id().value(),
+                checkedSession.id(),
                 checkedSession.expiresAt());
     }
 

@@ -245,8 +245,8 @@ public class IdentityService {
      */
     @Transactional(readOnly = true)
     @CheckReturnValue
-    public @NotNull @Unmodifiable List<@NotNull Account> findAccounts(@NotNull Long subjectId) {
-        return repository.findAccounts(Objects.requireNonNull(subjectId, "接入者标识不能为空"));
+    public @NotNull @Unmodifiable List<@NotNull Account> findAccountsBySubject(@NotNull Long subjectId) {
+        return repository.findAccountsBySubject(Objects.requireNonNull(subjectId, "接入者标识不能为空"));
     }
 
     /** 按 Subject 标识批量读取 Account。 */
