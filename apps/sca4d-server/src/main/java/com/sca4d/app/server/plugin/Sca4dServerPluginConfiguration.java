@@ -30,9 +30,9 @@ public final class Sca4dServerPluginConfiguration implements PluginConfiguration
 
     private static final SettingOwner OWNER = new SettingOwner(TreeCode.of("PLUGIN:ARTIFACT"), "metadata");
 
-    private final Environment environment;
-
     private final SettingSourceCacheFactory cacheFactory;
+
+    private final Environment environment;
 
     private final YamlCodec<PluginDescriptor> metadata = new YamlCodec<>(new DescriptorCodec());
 
