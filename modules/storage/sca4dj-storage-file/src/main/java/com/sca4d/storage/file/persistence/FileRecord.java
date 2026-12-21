@@ -33,6 +33,8 @@ public class FileRecord {
 
     private final @NotNull String filename;
 
+    private final @Nullable String multipartUploadId;
+
     private final @Nullable String objectKey;
 
     private final @NotNull String scene;
@@ -40,8 +42,6 @@ public class FileRecord {
     private final @NotNull String targetResourceId;
 
     private final @NotNull String uploadObjectKey;
-
-    private final @Nullable String multipartUploadId;
 
     private final @NotNull TreeCode targetResourceType;
 

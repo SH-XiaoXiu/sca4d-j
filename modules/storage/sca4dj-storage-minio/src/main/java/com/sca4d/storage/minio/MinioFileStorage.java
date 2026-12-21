@@ -9,19 +9,18 @@ import com.sca4d.core.api.storage.StorageObject;
 import com.sca4d.core.api.storage.StorageObjectMetadata;
 import com.sca4d.core.api.storage.StorageUpload;
 import com.sca4d.storage.minio.exception.StorageMinioException;
-import io.minio.BucketExistsArgs;
-import io.minio.CopyObjectArgs;
 import io.minio.AbortMultipartUploadArgs;
+import io.minio.BucketExistsArgs;
 import io.minio.CompleteMultipartUploadArgs;
+import io.minio.CopyObjectArgs;
 import io.minio.CreateMultipartUploadArgs;
-import io.minio.ListPartsArgs;
 import io.minio.GetObjectArgs;
 import io.minio.GetPresignedObjectUrlArgs;
-import io.minio.Http.Method;
 import io.minio.Http.Headers;
-import io.minio.MinioAsyncClient;
-import io.minio.messages.Part;
+import io.minio.Http.Method;
+import io.minio.ListPartsArgs;
 import io.minio.MakeBucketArgs;
+import io.minio.MinioAsyncClient;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
 import io.minio.RemoveObjectArgs;
@@ -31,6 +30,7 @@ import io.minio.StatObjectResponse;
 import io.minio.errors.ErrorResponseException;
 import io.minio.errors.InsufficientDataException;
 import io.minio.errors.MinioException;
+import io.minio.messages.Part;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -41,25 +41,25 @@ import java.net.URI;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Map;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 /** 使用 MinIO 保存临时和正式对象，并生成浏览器直接使用的预签名地址。 */
 public class MinioFileStorage implements FileStorage, MultipartFileStorage {
     private static final Logger LOG = LoggerFactory.getLogger(MinioFileStorage.class);
 
+    private final @NotNull MinioAsyncClient asyncClient;
+
     private final @NotNull MinioClient client;
 
     private final @NotNull MinioClient publicClient;
-
-    private final @NotNull MinioAsyncClient asyncClient;
 
     private final @NotNull MinioStorageProperties properties;
 
@@ -93,7 +93,6 @@ public class MinioFileStorage implements FileStorage, MultipartFileStorage {
         this.clock = Objects.requireNonNull(clock, "时钟不能为空");
     }
 
-
     @Override
     public @NotNull MultipartUpload createMultipartUpload(
             long fileId,
@@ -101,15 +100,20 @@ public class MinioFileStorage implements FileStorage, MultipartFileStorage {
             @NotNull String contentType,
             long sizeBytes,
             @NotNull Instant expiresAt) {
-        if (fileId <= 0) throw new IllegalArgumentException("文件标识必须为正数");
-        if (sizeBytes <= 0) throw new IllegalArgumentException("文件字节数必须为正数");
+        if (fileId <= 0) {
+            throw new IllegalArgumentException("文件标识必须为正数");
+        }
+        if (sizeBytes <= 0) {
+            throw new IllegalArgumentException("文件字节数必须为正数");
+        }
         try {
             var response = asyncClient.createMultipartUpload(
                     CreateMultipartUploadArgs.builder()
                             .bucket(object.container())
                             .object(object.objectKey())
                             .headers(new Headers(Map.of("Content-Type", contentType)))
-                            .build()).get();
+                            .build())
+                    .get();
             String uploadId = response.result().uploadId();
             return new MultipartUpload(fileId, uploadId, contentType, sizeBytes, expiresAt);
         } catch (Exception exception) {
@@ -123,7 +127,9 @@ public class MinioFileStorage implements FileStorage, MultipartFileStorage {
             @NotNull StorageObject object,
             int partNumber,
             @NotNull Instant expiresAt) {
-        if (partNumber <= 0) throw new IllegalArgumentException("分片序号必须为正数");
+        if (partNumber <= 0) {
+            throw new IllegalArgumentException("分片序号必须为正数");
+        }
         try {
             String url = publicClient.getPresignedObjectUrl(
                     GetPresignedObjectUrlArgs.builder()
@@ -131,9 +137,12 @@ public class MinioFileStorage implements FileStorage, MultipartFileStorage {
                             .bucket(object.container())
                             .object(object.objectKey())
                             .expiry(expirySeconds(expiresAt), TimeUnit.SECONDS)
-                            .extraQueryParams(Map.of(
-                                    "uploadId", upload.uploadId(),
-                                    "partNumber", Integer.toString(partNumber)))
+                            .extraQueryParams(
+                                    Map.of(
+                                            "uploadId",
+                                            upload.uploadId(),
+                                            "partNumber",
+                                            Integer.toString(partNumber)))
                             .build());
             return new StorageUpload(URI.create(url), Map.of());
         } catch (Exception exception) {
@@ -152,7 +161,9 @@ public class MinioFileStorage implements FileStorage, MultipartFileStorage {
                     .uploadId(upload.uploadId())
                     .build();
             var response = asyncClient.listParts(args).get();
-            return response.result().parts().stream()
+            return response.result()
+                    .parts()
+                    .stream()
                     .map(part -> new MultipartPart(part.partNumber(), part.etag(), part.partSize()))
                     .toList();
         } catch (Exception exception) {
@@ -177,8 +188,12 @@ public class MinioFileStorage implements FileStorage, MultipartFileStorage {
                             .bucket(object.container())
                             .object(object.objectKey())
                             .uploadId(upload.uploadId())
-                            .parts(checked.stream().map(part -> new Part(part.partNumber(), part.etag())).toArray(Part[]::new))
-                            .build()).get();
+                            .parts(
+                                    checked.stream()
+                                            .map(part -> new Part(part.partNumber(), part.etag()))
+                                            .toArray(Part[]::new))
+                            .build())
+                    .get();
         } catch (Exception exception) {
             throw new StorageMinioException("无法完成 MinIO 分片合并", exception);
         }
@@ -192,7 +207,8 @@ public class MinioFileStorage implements FileStorage, MultipartFileStorage {
                             .bucket(object.container())
                             .object(object.objectKey())
                             .uploadId(upload.uploadId())
-                            .build()).get();
+                            .build())
+                    .get();
         } catch (Exception exception) {
             throw new StorageMinioException("无法中止 MinIO 分片上传", exception);
         }
