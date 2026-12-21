@@ -7,6 +7,7 @@ import com.sca4d.core.api.i18n.LocaleCatalog;
 import com.sca4d.core.api.i18n.LocalizedFields;
 import com.sca4d.core.api.i18n.LocalizedFieldsSchema;
 import com.sca4d.core.api.logging.LogMark;
+import com.sca4d.core.api.name.code.TreeCode;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -297,11 +298,12 @@ public class FederatedProviderService {
                 }
             });
         }
-        if (checked.driver() != null && !drivers.contains(checked.driver())) {
+        TreeCode driverCode = checked.driver();
+        if (driverCode != null && !drivers.contains(driverCode)) {
             throw new BusinessException(FederatedErrorCode.CONFIGURATION_INVALID);
         }
-        if (checked.driver() != null) {
-            drivers.require(checked.driver()).validate(checked);
+        if (driverCode != null) {
+            drivers.require(driverCode).validate(checked);
         }
         if (checked.clientAuthentication() == FederatedClientAuthentication.CLIENT_SECRET_SIGNED_JWT
                 && checked.driver() == null) {
