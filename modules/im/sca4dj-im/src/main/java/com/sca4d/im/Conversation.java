@@ -41,11 +41,11 @@ public class Conversation {
 
     private final @NotNull TreeCode kind;
 
+    private final long archivedUpToSeq;
+
     private final long id;
 
     private final long lastSeq;
-
-    private final long archivedUpToSeq;
 
     /**
      * 创建会话快照。

@@ -16,10 +16,10 @@ import com.sca4d.core.api.webrealtime.WebRealtimeTarget;
 import com.sca4d.im.config.ImProperties;
 import org.jetbrains.annotations.CheckReturnValue;
 import org.jetbrains.annotations.NotNull;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.Unmodifiable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
@@ -337,11 +337,8 @@ public class MessageService {
                         payload));
     }
 
-    /** 在事务提交后把事件推送给会话每个参与方的在线客户端；没有装配 {@link WebRealtimePublisher} 时不推送。 */
+    /** 在事务提交后把事件推送给会话每个参与方的在线客户端。 */
     private void announce(@NotNull Conversation conversation, @NotNull Event<ObjectNode> event) {
-        if (realtime == null) {
-            return;
-        }
         for (ConversationParty party : conversation.parties()) {
             realtime.publish(WebRealtimeTarget.resource(party.party()), event, DispatchPolicy.afterCommit());
         }

@@ -21,11 +21,11 @@ public class ConversationState {
 
     private final @Nullable String subjectType;
 
+    private final long archivedUpToSeq;
+
     private final long id;
 
     private final long lastSeq;
-
-    private final long archivedUpToSeq;
 
     /**
      * @param id 会话标识

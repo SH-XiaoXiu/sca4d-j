@@ -1,9 +1,8 @@
 package com.sca4d.im.config;
 
-import org.springframework.boot.context.properties.ConfigurationProperties;
-
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.springframework.boot.context.properties.ConfigurationProperties;
 
 import java.time.Duration;
 

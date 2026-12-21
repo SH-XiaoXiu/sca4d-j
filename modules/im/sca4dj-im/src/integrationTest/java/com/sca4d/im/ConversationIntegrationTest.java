@@ -450,7 +450,8 @@ class ConversationIntegrationTest {
                 null).id();
         messages.send(older, BUYER_SELF, body("最新"), "c-1");
 
-        assertThat(conversations.listVisibleFor(BUYER, null, 10)).extracting(Conversation::id).containsExactly(older, newer);
+        assertThat(conversations.listVisibleFor(BUYER, null, 10)).extracting(Conversation::id)
+                .containsExactly(older, newer);
         Conversation first = conversations.listVisibleFor(BUYER, null, 1).getFirst();
         assertThat(conversations.listVisibleFor(BUYER, first.activityId(), 10)).extracting(Conversation::id)
                 .containsExactly(newer);
@@ -458,7 +459,8 @@ class ConversationIntegrationTest {
         conversations.hideForParty(older, BUYER);
         assertThat(conversations.listVisibleFor(BUYER, null, 10)).extracting(Conversation::id).containsExactly(newer);
         messages.send(older, SELLER_ALICE, body("回复"), "c-2");
-        assertThat(conversations.listVisibleFor(BUYER, null, 10)).extracting(Conversation::id).containsExactly(older, newer);
+        assertThat(conversations.listVisibleFor(BUYER, null, 10)).extracting(Conversation::id)
+                .containsExactly(older, newer);
 
         assertThatThrownBy(() -> conversations.getForParty(older, other))
                 .isInstanceOfSatisfying(

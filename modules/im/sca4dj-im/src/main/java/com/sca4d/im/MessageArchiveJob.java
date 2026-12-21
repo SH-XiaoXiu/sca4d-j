@@ -1,7 +1,6 @@
 package com.sca4d.im;
 
 import com.sca4d.core.api.job.DirectJob;
-import com.sca4d.core.api.job.Job;
 import com.sca4d.core.api.job.JobExecution;
 import com.sca4d.core.api.job.JobKey;
 import com.sca4d.core.api.job.JobRunRecording;

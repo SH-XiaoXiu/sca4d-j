@@ -237,7 +237,8 @@ public class MessageArchive {
 
     /** 领取超时未完成段的清理权，在事务外幂等删除对象，再删除目录记录。 */
     private void discard(@NotNull ArchiveSegment pending) {
-        if (transactions.execute(status -> mapper.claimPending(pending)) != 1) {
+        Integer claimed = transactions.execute(status -> mapper.claimPending(pending));
+        if (!Integer.valueOf(1).equals(claimed)) {
             return;
         }
         storage.delete(object(pending));
