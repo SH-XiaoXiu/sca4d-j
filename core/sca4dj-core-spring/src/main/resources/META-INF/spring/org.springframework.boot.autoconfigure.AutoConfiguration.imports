@@ -14,3 +14,4 @@ com.sca4d.core.spring.bootstrap.BootstrapAutoConfiguration
 com.sca4d.core.spring.dictionary.DictionaryAutoConfiguration
 com.sca4d.core.spring.version.ApplicationVersionAutoConfiguration
 com.sca4d.core.spring.error.ErrorCodeCatalogAutoConfiguration
+com.sca4d.core.spring.resource.ResourceRelationsAutoConfiguration
