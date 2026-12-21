@@ -40,7 +40,6 @@ public final class SettingCacheRegistry {
         }
     }
 
-    @SuppressWarnings({"rawtypes", "unchecked"})
     private static void invalidate(
             CachedSettingReader<?> cache,
             TreeCode setting,
