@@ -300,20 +300,32 @@ public class DefaultFileService implements FileService {
     private @NotNull FileRecord requireMultipartOwner(
             @NotNull Principal uploader,
             @NotNull MultipartUpload upload) {
-        long principalId = Objects.requireNonNull(uploader, "上传 Principal 不能为空").principalId();
-        FileRecord record = find(upload.fileId());
-        if (record.uploaderPrincipalId() != principalId || record.status() != FileStatus.PENDING) {
+        FileRecord record = requireMultipartIdentity(uploader, upload);
+        if (record.status() != FileStatus.PENDING) {
             throw new BusinessException(FileErrorCode.STATE_CONFLICT);
         }
-        if (!record.uploadObjectKey().equals(uploadObject(record).objectKey())
-                || !record.containerName().equals(uploadObject(record).container())
+        if (!clock.instant().isBefore(record.uploadExpiresAt())) {
+            throw new BusinessException(FileErrorCode.UPLOAD_EXPIRED);
+        }
+        return record;
+    }
+
+    /** 校验上传 Principal、文件记录和 Multipart 上下文的一致性。 */
+    private @NotNull FileRecord requireMultipartIdentity(
+            @NotNull Principal uploader,
+            @NotNull MultipartUpload upload) {
+        long principalId = Objects.requireNonNull(uploader, "上传 Principal 不能为空").principalId();
+        FileRecord record = find(upload.fileId());
+        if (record.uploaderPrincipalId() != principalId) {
+            throw new BusinessException(FileErrorCode.STATE_CONFLICT);
+        }
+        StorageObject object = uploadObject(record);
+        if (!record.uploadObjectKey().equals(object.objectKey())
+                || !record.containerName().equals(object.container())
                 || !record.declaredContentType().equals(upload.contentType())
                 || record.declaredSizeBytes() != upload.sizeBytes()
                 || !Objects.equals(record.multipartUploadId(), upload.uploadId())) {
             throw new BusinessException(FileErrorCode.INVALID);
-        }
-        if (!clock.instant().isBefore(record.uploadExpiresAt())) {
-            throw new BusinessException(FileErrorCode.UPLOAD_EXPIRED);
         }
         return record;
     }
@@ -322,18 +334,7 @@ public class DefaultFileService implements FileService {
     private @NotNull FileRecord requireMultipartCompletion(
             @NotNull Principal uploader,
             @NotNull MultipartUpload upload) {
-        long principalId = Objects.requireNonNull(uploader, "上传 Principal 不能为空").principalId();
-        FileRecord record = find(upload.fileId());
-        if (record.uploaderPrincipalId() != principalId) {
-            throw new BusinessException(FileErrorCode.STATE_CONFLICT);
-        }
-        if (!record.uploadObjectKey().equals(uploadObject(record).objectKey())
-                || !record.containerName().equals(uploadObject(record).container())
-                || !record.declaredContentType().equals(upload.contentType())
-                || record.declaredSizeBytes() != upload.sizeBytes()
-                || !Objects.equals(record.multipartUploadId(), upload.uploadId())) {
-            throw new BusinessException(FileErrorCode.INVALID);
-        }
+        FileRecord record = requireMultipartIdentity(uploader, upload);
         if (record.status() == FileStatus.READY || record.status() == FileStatus.IN_USE) {
             return record;
         }
