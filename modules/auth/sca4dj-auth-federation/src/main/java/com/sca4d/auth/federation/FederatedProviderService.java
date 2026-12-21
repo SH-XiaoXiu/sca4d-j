@@ -300,6 +300,9 @@ public class FederatedProviderService {
         if (checked.driver() != null && !drivers.contains(checked.driver())) {
             throw new BusinessException(FederatedErrorCode.CONFIGURATION_INVALID);
         }
+        if (checked.driver() != null) {
+            drivers.require(checked.driver()).validate(checked);
+        }
         if (checked.clientAuthentication() == FederatedClientAuthentication.CLIENT_SECRET_SIGNED_JWT
                 && checked.driver() == null) {
             throw new BusinessException(FederatedErrorCode.CONFIGURATION_INVALID);

@@ -33,6 +33,9 @@ import java.text.ParseException;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.Base64;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /** 执行 OIDC/OAuth2 授权码、PKCE、Token 交换和用户资料标准化。 */
@@ -109,18 +112,25 @@ public class FederatedAuthorizationService {
         String challenge = Base64.getUrlEncoder()
                 .withoutPadding()
                 .encodeToString(DigestUtil.sha256(verifier.getBytes(StandardCharsets.US_ASCII)));
-        UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(discovery.authorizationEndpoint)
-                .queryParam("response_type", "code")
-                .queryParam("client_id", configured.clientId())
-                .queryParam("redirect_uri", redirectUri.toString())
-                .queryParam("scope", String.join(" ", configured.scopes()))
-                .queryParam("state", state)
-                .queryParam("code_challenge", challenge)
-                .queryParam("code_challenge_method", "S256");
+        FederatedProviderDriver driver = driver(configured);
+        Map<String, String> parameters = new LinkedHashMap<>();
+        parameters.put("response_type", "code");
+        parameters.put("client_id", configured.clientId());
+        parameters.put("redirect_uri", redirectUri.toString());
+        List<String> scopes = driver == null ? configured.scopes() : driver.authorizationScopes(configured);
+        parameters.put("scope", String.join(" ", scopes));
+        parameters.put("state", state);
+        parameters.put("code_challenge", challenge);
+        parameters.put("code_challenge_method", "S256");
         if (provider.protocol() == FederatedProviderProtocol.OIDC) {
-            builder.queryParam("nonce", nonce);
+            parameters.put("nonce", nonce);
         }
-        configured.authorizationParameters().forEach(builder::queryParam);
+        parameters.putAll(configured.authorizationParameters());
+        if (driver != null) {
+            driver.customizeAuthorizationParameters(configured, parameters);
+        }
+        UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(discovery.authorizationEndpoint);
+        parameters.forEach(builder::queryParam);
         LOG.debug(
                 "联邦授权地址已创建 | providerCode={} purpose={} ttlSeconds={}",
                 provider.code(),
@@ -185,6 +195,28 @@ public class FederatedAuthorizationService {
                 authorization.purpose(),
                 Duration.ofNanos(System.nanoTime() - startedAt).toMillis());
         return completionId;
+    }
+
+    /** 返回当前 Provider 的 callback 模式，供 HTTP 层选择读取查询参数或表单字段。 */
+    public @NotNull FederatedCallbackMode callbackMode(@NotNull String providerCode) {
+        FederatedProvider provider = providers.activeByCode(providerCode);
+        FederatedProviderConfiguration config = authorizationConfiguration(provider);
+        FederatedProviderDriver driver = driver(config);
+        return driver == null ? FederatedCallbackMode.QUERY : driver.callbackMode(config);
+    }
+
+    /** 请求 Driver 撤销外部访问令牌；令牌只在当前调用中使用，不写入授权状态。 */
+    public void revoke(@NotNull String providerCode, @NotNull String accessToken) {
+        if (accessToken.isBlank()) {
+            throw new IllegalArgumentException("外部访问令牌不能为空");
+        }
+        FederatedProvider provider = providers.activeByCode(providerCode);
+        FederatedProviderConfiguration config = authorizationConfiguration(provider);
+        FederatedProviderDriver driver = driver(config);
+        if (driver == null) {
+            throw new BusinessException(FederatedErrorCode.CONFIGURATION_INVALID);
+        }
+        driver.revoke(config, accessToken, restClient);
     }
 
     /**
@@ -266,6 +298,10 @@ public class FederatedAuthorizationService {
             request.header(HttpHeaders.AUTHORIZATION, "Basic " + value);
             form.remove("client_secret");
         }
+        FederatedProviderDriver driver = driver(config);
+        if (driver != null) {
+            driver.customizeTokenRequest(config, form);
+        }
         try {
             String body = request.body(form).retrieve().body(String.class);
             if (body == null || body.length() > MAX_RESPONSE_BYTES) {
@@ -317,8 +353,12 @@ public class FederatedAuthorizationService {
 
     /** 使用配置的字段映射读取 OAuth2 UserInfo，并转换为统一外部资料。 */
     private FederatedProfile oauth2Profile(FederatedProviderConfiguration config, JsonNode token) {
-        JsonNode profile = readUserInfo(config.userInfoEndpoint(), token.path("access_token").asText());
-        if (config.driver() != null) {
+        FederatedProviderDriver driver = driver(config);
+        String endpoint = driver == null
+                ? config.userInfoEndpoint()
+                : driver.userInfoEndpoint(config, token, config.userInfoEndpoint());
+        JsonNode profile = readUserInfo(endpoint, token.path("access_token").asText());
+        if (driver != null) {
             return driverProfile(config, profile);
         }
         String subjectPath = config.profileMapping().get("subject");
@@ -339,6 +379,11 @@ public class FederatedAuthorizationService {
     private FederatedProfile driverProfile(FederatedProviderConfiguration config, JsonNode claims) {
         LOG.trace("使用 Driver 转换外部资料 | driver={}", config.driver());
         return drivers.require(config.driver()).profile(new FederatedClaims(claims), config);
+    }
+
+    /** 读取配置选择的 Driver；未选择时返回 null。 */
+    private @Nullable FederatedProviderDriver driver(FederatedProviderConfiguration config) {
+        return config.driver() == null ? null : drivers.require(config.driver());
     }
 
     /** 从已经验证签名、受众和 nonce 的 OIDC Claims 转换统一外部资料。 */

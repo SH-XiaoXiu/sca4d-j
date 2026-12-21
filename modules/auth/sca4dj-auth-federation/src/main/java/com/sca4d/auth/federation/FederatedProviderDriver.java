@@ -1,8 +1,15 @@
 package com.sca4d.auth.federation;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.sca4d.core.api.error.exception.BusinessException;
 import com.sca4d.core.api.name.code.TreeCode;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import org.springframework.web.client.RestClient;
+import org.springframework.util.MultiValueMap;
+
+import java.util.List;
+import java.util.Map;
 
 /**
  * 把一类外部 Provider 返回的 claims 转换为 {@link FederatedProfile}。
@@ -21,6 +28,56 @@ public interface FederatedProviderDriver {
      */
     @NotNull
     TreeCode code();
+
+    /** 返回 Provider 初始协议配置；应用仍必须提供 clientId、Secret 和启停状态。 */
+    default @Nullable FederatedProviderPreset preset() {
+        return null;
+    }
+
+    /** 校验 Driver 专属的协议约束。 */
+    default void validate(@NotNull FederatedProviderConfiguration configuration) {
+    }
+
+    /** 返回授权请求使用的 scope，Driver 可以为固定协议提供默认值。 */
+    default @NotNull List<String> authorizationScopes(@NotNull FederatedProviderConfiguration configuration) {
+        return configuration.scopes();
+    }
+
+    /** 修改授权请求参数，调用时已经放入标准参数和用户配置的附加参数。 */
+    default void customizeAuthorizationParameters(
+            @NotNull FederatedProviderConfiguration configuration,
+            @NotNull Map<String, String> parameters) {
+    }
+
+    /** 修改 Token 交换表单，调用时已经放入标准授权码、redirect_uri、client_id 和 PKCE 参数。 */
+    default void customizeTokenRequest(
+            @NotNull FederatedProviderConfiguration configuration,
+            @NotNull MultiValueMap<String, String> form) {
+    }
+
+    /** 修改 UserInfo 地址，适用于需要把访问令牌或用户标识放在查询参数中的 Provider。 */
+    default @NotNull String userInfoEndpoint(
+            @NotNull FederatedProviderConfiguration configuration,
+            @NotNull JsonNode token,
+            @NotNull String endpoint) {
+        return endpoint;
+    }
+
+    /** 返回 Driver 约定的 callback 传递模式。 */
+    default @NotNull FederatedCallbackMode callbackMode(
+            @NotNull FederatedProviderConfiguration configuration) {
+        return "form_post".equalsIgnoreCase(configuration.authorizationParameters().get("response_mode"))
+                ? FederatedCallbackMode.FORM_POST
+                : FederatedCallbackMode.QUERY;
+    }
+
+    /** 撤销外部访问令牌；Provider 不支持撤销时抛出 CONFIGURATION_INVALID。 */
+    default void revoke(
+            @NotNull FederatedProviderConfiguration configuration,
+            @NotNull String accessToken,
+            @NotNull RestClient restClient) {
+        throw new BusinessException(FederatedErrorCode.CONFIGURATION_INVALID);
+    }
 
     /**
      * 校验并转换 claims。

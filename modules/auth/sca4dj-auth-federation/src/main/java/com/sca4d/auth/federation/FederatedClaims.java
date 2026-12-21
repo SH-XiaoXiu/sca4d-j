@@ -24,7 +24,10 @@ public final class FederatedClaims {
      * @return 去除首尾空白后的文本；claim 缺失、为 null、为空白或不是标量时返回 null
      */
     public @Nullable String text(@NotNull String name) {
-        JsonNode value = node.get(Objects.requireNonNull(name, "claim 名称不能为空"));
+        JsonNode value = node;
+        for (String part : Objects.requireNonNull(name, "claim 名称不能为空").split("\\.")) {
+            value = value == null ? null : value.get(part);
+        }
         if (value == null || !value.isValueNode() || value.isNull() || value.asText().isBlank()) {
             return null;
         }
@@ -48,7 +51,18 @@ public final class FederatedClaims {
      * @throws BusinessException 缺少 {@code sub} 时抛出 {@link FederatedErrorCode#PROFILE_INVALID}
      */
     public @NotNull String subject() {
-        String subject = text("sub");
+        return required("sub");
+    }
+
+    /**
+     * 读取 Provider 专属的必填用户标识。
+     *
+     * @param name claim 名称或点分隔的嵌套路径
+     * @return 非空 claim 文本
+     * @throws BusinessException claim 缺少或为空时抛出 PROFILE_INVALID
+     */
+    public @NotNull String required(@NotNull String name) {
+        String subject = text(name);
         if (subject == null) {
             throw new BusinessException(FederatedErrorCode.PROFILE_INVALID);
         }
