@@ -1,9 +1,13 @@
 package com.sca4d.core.spring.setting;
 
 import com.sca4d.core.api.concurrent.VersionConditions;
+import com.sca4d.core.api.name.Key;
 import com.sca4d.core.api.security.SecretKeyring;
 import com.sca4d.core.api.setting.Setting;
+import com.sca4d.core.spring.json.Sca4djJson;
+import com.sca4d.core.spring.json.Sca4djMapper;
 import com.sca4d.core.spring.persistence.batch.SqlBatches;
+import com.sca4d.core.spring.redis.Sca4djRedis;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
@@ -16,10 +20,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.DependsOn;
 import org.springframework.core.env.Environment;
-import com.sca4d.core.api.name.Key;
-import com.sca4d.core.spring.json.Sca4djJson;
-import com.sca4d.core.spring.json.Sca4djMapper;
-import com.sca4d.core.spring.redis.Sca4djRedis;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.listener.ChannelTopic;
@@ -91,10 +91,18 @@ public class SettingsAutoConfiguration {
     @Bean
     SettingSourceCacheFactory settingSourceCacheFactory(
             ObjectProvider<java.time.Clock> clock,
-            SettingCacheProperties properties) {
+            SettingCacheProperties properties,
+            SettingCacheRegistry registry) {
         return new SettingSourceCacheFactory(
                 clock.getIfAvailable(java.time.Clock::systemUTC),
-                properties.getTtl());
+                properties.getTtl(),
+                registry);
+    }
+
+    /** @return 当前应用全部设置来源缓存的注册表 */
+    @Bean
+    SettingCacheRegistry settingCacheRegistry() {
+        return new SettingCacheRegistry();
     }
 
     /** 在数据库设置写入成功后绑定本地和跨实例缓存失效动作。 */
@@ -102,9 +110,16 @@ public class SettingsAutoConfiguration {
     SettingCacheRegistration settingCacheRegistration(
             DatabaseSettingStore source,
             CachedSettingReader<String> cached,
+            SettingCacheRegistry registry,
+            SettingSourceCacheFactory factory,
             ObjectProvider<SettingCacheInvalidationPublisher> publisher) {
         source.attachCache(cached);
-        source.attachInvalidationPublisher(publisher.getIfAvailable());
+        SettingCacheInvalidationPublisher current = publisher.getIfAvailable();
+        registry.register(DatabaseSettingStore.SOURCE_CODE, cached);
+        if (current != null) {
+            source.attachInvalidationPublisher(current);
+            factory.attachPublisher(current);
+        }
         return new SettingCacheRegistration();
     }
 
@@ -123,8 +138,8 @@ public class SettingsAutoConfiguration {
         RedisSettingCacheInvalidation redisSettingCacheInvalidation(
                 @Sca4djRedis RedisTemplate<Key, String> redis,
                 @Sca4djJson Sca4djMapper mapper,
-                CachedSettingReader<String> cached) {
-            return new RedisSettingCacheInvalidation(redis, mapper, cached);
+                SettingCacheRegistry registry) {
+            return new RedisSettingCacheInvalidation(redis, mapper, registry);
         }
 
         /** 创建 Redis 频道监听容器，监听线程只做校验和本地缓存删除。 */

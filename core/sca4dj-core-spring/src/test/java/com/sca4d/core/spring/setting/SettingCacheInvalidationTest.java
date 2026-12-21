@@ -53,10 +53,12 @@ class SettingCacheInvalidationTest {
         assertThat(cache.read(SETTING, OWNER).value()).isEqualTo("first");
         value.set("second");
 
+        SettingCacheRegistry registry = new SettingCacheRegistry();
+        registry.register(DatabaseSettingStore.SOURCE_CODE, cache);
         RedisSettingCacheInvalidation listener = new RedisSettingCacheInvalidation(
                 redisTemplate(),
                 new Sca4djMapper(),
-                cache);
+                registry);
         String body = new Sca4djMapper().writeValueAsString(
                 new SettingCacheInvalidationMessage(DatabaseSettingStore.SOURCE_CODE, SETTING, OWNER));
         listener.onMessage(new DefaultMessage(new byte[0], body.getBytes()), new byte[0]);
@@ -74,10 +76,12 @@ class SettingCacheInvalidationTest {
         assertThat(cache.read(SETTING, OWNER).value()).isEqualTo("first");
         value.set("second");
 
+        SettingCacheRegistry registry = new SettingCacheRegistry();
+        registry.register(DatabaseSettingStore.SOURCE_CODE, cache);
         RedisSettingCacheInvalidation listener = new RedisSettingCacheInvalidation(
                 redisTemplate(),
                 new Sca4djMapper(),
-                cache);
+                registry);
         String body = new Sca4djMapper().writeValueAsString(
                 new SettingCacheInvalidationMessage(TreeCode.of("SETTING:FILE"), SETTING, OWNER));
         listener.onMessage(new DefaultMessage(new byte[0], body.getBytes()), new byte[0]);

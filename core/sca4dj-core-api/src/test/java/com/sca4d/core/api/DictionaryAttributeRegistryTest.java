@@ -7,10 +7,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.sca4d.core.api.dictionary.DictionaryAttributeRegistry;
 import com.sca4d.core.api.dictionary.DictionaryAttributeSource;
 import com.sca4d.core.api.dictionary.DictionaryAttributes;
+import com.sca4d.core.api.name.NameFormat;
 import com.sca4d.core.api.name.code.Attribute;
 import com.sca4d.core.api.name.code.AttributeAxis;
 import com.sca4d.core.api.name.code.AttributeConstraint;
-import com.sca4d.core.api.name.NameFormat;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -54,20 +54,22 @@ class DictionaryAttributeRegistryTest {
         assertThrows(
                 IllegalArgumentException.class,
                 () -> new DictionaryAttributeRegistry(
-                                List.<DictionaryAttributeSource>of(
-                                        () -> List.of(new DictionaryAttributes(
+                        List.<DictionaryAttributeSource>of(
+                                () -> List.of(
+                                        new DictionaryAttributes(
                                                 "example.missing",
                                                 new Attribute("CLASSIFICATION:PUBLIC")))),
-                                List.of(CLASSIFICATION, CHANNEL)));
+                        List.of(CLASSIFICATION, CHANNEL)));
 
         assertThrows(
                 IllegalArgumentException.class,
                 () -> new DictionaryAttributeRegistry(
-                                List.<DictionaryAttributeSource>of(
-                                        () -> List.of(new DictionaryAttributes(
+                        List.<DictionaryAttributeSource>of(
+                                () -> List.of(
+                                        new DictionaryAttributes(
                                                 "example.multiple",
                                                 new Attribute("CHANNEL:WEB"),
                                                 new Attribute("CHANNEL:APP")))),
-                                List.of(CHANNEL)));
+                        List.of(CHANNEL)));
     }
 }

@@ -1,7 +1,7 @@
 package com.sca4d.core.spring.setting;
 
-import com.sca4d.core.api.name.NameFormat;
 import com.sca4d.core.api.name.Key;
+import com.sca4d.core.api.name.NameFormat;
 import com.sca4d.core.api.name.code.TreeCode;
 import com.sca4d.core.api.setting.value.SettingOwner;
 import com.sca4d.core.spring.json.Sca4djMapper;
@@ -23,20 +23,20 @@ public final class RedisSettingCacheInvalidation extends SettingCacheInvalidatio
 
     private static final Logger LOG = LoggerFactory.getLogger(RedisSettingCacheInvalidation.class);
 
-    private final RedisTemplate<Key, String> redis;
-
     private final Sca4djMapper mapper;
 
-    private final CachedSettingReader<String> databaseCache;
+    private final SettingCacheRegistry registry;
+
+    private final RedisTemplate<Key, String> redis;
 
     /** 创建 Redis 失效发布器和监听器。 */
     public RedisSettingCacheInvalidation(
             @Sca4djRedis @NotNull RedisTemplate<Key, String> redis,
             @NotNull Sca4djMapper mapper,
-            @NotNull CachedSettingReader<String> databaseCache) {
+            @NotNull SettingCacheRegistry registry) {
         this.redis = Objects.requireNonNull(redis, "脚手架 Redis 模板不能为空");
         this.mapper = Objects.requireNonNull(mapper, "脚手架 JSON 映射器不能为空");
-        this.databaseCache = Objects.requireNonNull(databaseCache, "数据库设置缓存不能为空");
+        this.registry = Objects.requireNonNull(registry, "设置缓存注册表不能为空");
     }
 
     /** @return Redis Pub/Sub 频道的物理名称，包含应用隔离前缀 */
@@ -59,15 +59,12 @@ public final class RedisSettingCacheInvalidation extends SettingCacheInvalidatio
     }
 
     @Override
-    public void onMessage(@NotNull Message message, byte @NotNull [] pattern) {
+    public void onMessage(@NotNull Message message, byte[] pattern) {
         try {
             SettingCacheInvalidationMessage event = mapper.readValue(
                     message.getBody(),
                     SettingCacheInvalidationMessage.class);
-            if (!DatabaseSettingStore.SOURCE_CODE.equals(event.sourceCode())) {
-                return;
-            }
-            databaseCache.invalidate(event.settingCode(), event.owner());
+            registry.invalidate(event.sourceCode(), event.settingCode(), event.owner());
         } catch (Exception exception) {
             LOG.warn("设置来源缓存失效通知处理失败，忽略当前消息", exception);
         }

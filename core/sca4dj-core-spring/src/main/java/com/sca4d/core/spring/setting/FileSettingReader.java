@@ -10,18 +10,18 @@ import org.jetbrains.annotations.NotNull;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Objects;
-import java.util.function.BiFunction;
 import java.time.Clock;
 import java.time.Duration;
+import java.util.Objects;
+import java.util.function.BiFunction;
 
 /** 按明确所属读取手工维护的文件字节；字节内容由设置声明的 Codec 解释。 */
 public final class FileSettingReader implements SettingReader<byte[]> {
+    private final CachedSettingReader<byte[]> cache;
+
     private final BiFunction<TreeCode, SettingOwner, Path> location;
 
     private final Path root;
-
-    private final CachedSettingReader<byte[]> cache;
 
     /** location 按设置及归属定位文件；读取时拒绝根目录外的路径和符号链接。 */
     public FileSettingReader(@NotNull Path root, @NotNull BiFunction<TreeCode, SettingOwner, Path> location) {
@@ -45,8 +45,13 @@ public final class FileSettingReader implements SettingReader<byte[]> {
         this.root = root.toAbsolutePath().normalize();
         this.location = Objects.requireNonNull(location);
         this.cache = cacheFactory.wrap(new SettingReader<>() {
-            @Override public @NotNull TreeCode code() { return TreeCode.of("SETTING:FILE"); }
-            @Override public @NotNull SettingValue<byte[]> read(@NotNull TreeCode setting, @NotNull SettingOwner owner) {
+            @Override
+            public @NotNull TreeCode code() {
+                return TreeCode.of("SETTING:FILE");
+            }
+
+            @Override
+            public @NotNull SettingValue<byte[]> read(@NotNull TreeCode setting, @NotNull SettingOwner owner) {
                 return readUncached(setting, owner);
             }
         });

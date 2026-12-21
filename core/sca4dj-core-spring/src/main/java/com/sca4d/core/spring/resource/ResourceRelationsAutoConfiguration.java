@@ -1,17 +1,17 @@
 package com.sca4d.core.spring.resource;
 
-import com.sca4d.core.api.resource.relation.ResourceDeletionRelation;
-import com.sca4d.core.api.resource.relation.ResourceRelations;
-import com.sca4d.core.api.resource.relation.ResourceDeletionCallInterceptor;
 import com.sca4d.core.api.call.CallLifecycle;
 import com.sca4d.core.api.call.CallValueResolverLookup;
 import com.sca4d.core.api.call.SPICallValueResolver;
+import com.sca4d.core.api.resource.relation.ResourceDeletionCallInterceptor;
+import com.sca4d.core.api.resource.relation.ResourceDeletionRelation;
+import com.sca4d.core.api.resource.relation.ResourceRelations;
 import com.sca4d.core.spring.call.CallLifecycleAdvisor;
+import org.springframework.beans.factory.config.BeanDefinition;
+import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Role;
-import org.springframework.beans.factory.config.BeanDefinition;
-import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
 
 import java.util.List;
 

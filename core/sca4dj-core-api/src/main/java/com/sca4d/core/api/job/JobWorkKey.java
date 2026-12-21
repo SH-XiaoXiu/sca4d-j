@@ -1,10 +1,10 @@
 package com.sca4d.core.api.job;
 
+import com.sca4d.core.api.concurrent.LockKey;
 import com.sca4d.core.api.name.Key;
 import com.sca4d.core.api.name.NameFormat;
 import com.sca4d.core.api.name.code.Code;
 import com.sca4d.core.api.name.code.TreeCode;
-import com.sca4d.core.api.concurrent.LockKey;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 

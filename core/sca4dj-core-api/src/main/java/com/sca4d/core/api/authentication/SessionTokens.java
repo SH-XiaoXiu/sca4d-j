@@ -16,9 +16,9 @@ public class SessionTokens {
 
     private final Instant sessionExpiresAt;
 
-    private final String accessToken;
-
     private final SessionId sessionId;
+
+    private final String accessToken;
 
     private final @Nullable String sessionToken;
 

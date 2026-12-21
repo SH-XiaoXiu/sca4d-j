@@ -5,13 +5,11 @@ import com.sca4d.core.api.annotation.DeleteTarget;
 import com.sca4d.core.api.call.CallExecution;
 import com.sca4d.core.api.call.CallLifecycle;
 import com.sca4d.core.api.call.CallValueResolverLookup;
-import com.sca4d.core.api.call.NoCallValueResolver;
 import com.sca4d.core.api.call.SPICallValueResolver;
 import com.sca4d.core.api.name.code.TreeCode;
 import com.sca4d.core.api.resource.Resource;
 import org.jetbrains.annotations.NotNull;
 
-import java.lang.annotation.Annotation;
 import java.lang.reflect.Method;
 import java.lang.reflect.Parameter;
 import java.util.Objects;
@@ -19,8 +17,11 @@ import java.util.Objects;
 /** 解析删除目标并在业务方法执行前检查资源关联关系。 */
 public class ResourceDeletionCallInterceptor implements CallLifecycle.Before {
     public static final TreeCode CODE = TreeCode.of("CALL/RESOURCE_DELETE");
-    private final ResourceRelations relations;
+
     private final CallValueResolverLookup resolverLookup;
+
+    private final ResourceRelations relations;
+
     private final SPICallValueResolver expressionResolver;
 
     public ResourceDeletionCallInterceptor(
@@ -32,15 +33,24 @@ public class ResourceDeletionCallInterceptor implements CallLifecycle.Before {
         this.expressionResolver = Objects.requireNonNull(expressionResolver, "表达式解析器不能为空");
     }
 
-    @Override public @NotNull TreeCode code() { return CODE; }
-    @Override public boolean supports(@NotNull CallExecution execution) { return execution.declaration(DeleteResource.class).isPresent(); }
+    @Override
+    public @NotNull TreeCode code() {
+        return CODE;
+    }
+
+    @Override
+    public boolean supports(@NotNull CallExecution execution) {
+        return execution.declaration(DeleteResource.class).isPresent();
+    }
 
     @Override
     public void before(@NotNull CallExecution execution) {
         DeleteResource declaration = execution.declaration(DeleteResource.class).orElseThrow();
         Resource.Ref target = resolveTarget(execution, declaration);
         ResourceDeletionAnalysis analysis = relations.analyzeDeletion(target);
-        if (!analysis.canDelete()) throw new ResourceDeletionBlockedException(analysis);
+        if (!analysis.canDelete()) {
+            throw new ResourceDeletionBlockedException(analysis);
+        }
     }
 
     private Resource.Ref resolveTarget(CallExecution execution, DeleteResource declaration) {
@@ -52,9 +62,11 @@ public class ResourceDeletionCallInterceptor implements CallLifecycle.Before {
             throw new IllegalStateException("@DeleteResource 必须且只能声明一种删除目标：@DeleteTarget 参数、SpEL 或自定义解析器");
         }
         Object value;
-        if (expression) value = expressionResolver.resolve(declaration.target(), execution);
-        else if (custom) value = resolverLookup.resolver(declaration.resolver()).resolve(execution);
-        else {
+        if (expression) {
+            value = expressionResolver.resolve(declaration.target(), execution);
+        } else if (custom) {
+            value = resolverLookup.resolver(declaration.resolver()).resolve(execution);
+        } else {
             Parameter parameterDeclaration = targetParameter(execution);
             int index = parameterIndex(execution, parameterDeclaration);
             value = execution.arguments()[index];
@@ -71,7 +83,9 @@ public class ResourceDeletionCallInterceptor implements CallLifecycle.Before {
         Parameter found = null;
         for (Parameter parameter : parameters) {
             if (parameter.isAnnotationPresent(DeleteTarget.class)) {
-                if (found != null) throw new IllegalStateException("@DeleteTarget 只能标注一个参数");
+                if (found != null) {
+                    throw new IllegalStateException("@DeleteTarget 只能标注一个参数");
+                }
                 found = parameter;
             }
         }
@@ -88,7 +102,9 @@ public class ResourceDeletionCallInterceptor implements CallLifecycle.Before {
         Parameter found = null;
         for (Parameter parameter : parameters) {
             if (parameter.isAnnotationPresent(DeleteTarget.class)) {
-                if (found != null) throw new IllegalStateException("@DeleteTarget 只能标注一个参数");
+                if (found != null) {
+                    throw new IllegalStateException("@DeleteTarget 只能标注一个参数");
+                }
                 found = parameter;
             }
         }
@@ -97,7 +113,11 @@ public class ResourceDeletionCallInterceptor implements CallLifecycle.Before {
 
     private static int parameterIndex(CallExecution execution, Parameter target) {
         Parameter[] parameters = execution.method().getParameters();
-        for (int index = 0; index < parameters.length; index++) if (parameters[index].equals(target)) return index;
+        for (int index = 0; index < parameters.length; index++) {
+            if (parameters[index].equals(target)) {
+                return index;
+            }
+        }
         throw new IllegalStateException("删除目标参数不属于当前方法");
     }
 }

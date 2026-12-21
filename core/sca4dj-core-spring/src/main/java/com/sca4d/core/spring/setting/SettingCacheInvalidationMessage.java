@@ -8,6 +8,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Objects;
 
 /** Redis Pub/Sub 传输的设置来源缓存失效消息。 */
+@SuppressWarnings("unused") // Jackson 通过无参构造器和 setter 反序列化 Pub/Sub 消息。
 public final class SettingCacheInvalidationMessage {
 
     private String source;

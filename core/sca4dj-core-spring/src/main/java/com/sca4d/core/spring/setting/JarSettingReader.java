@@ -9,20 +9,20 @@ import org.jetbrains.annotations.NotNull;
 
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.Objects;
-import java.util.jar.JarFile;
 import java.time.Clock;
 import java.time.Duration;
+import java.util.Objects;
+import java.util.jar.JarFile;
 
 /** 只从指定 JAR 读取配置资源，避免多个插件的同名资源在全局 classpath 中混淆。 */
 public final class JarSettingReader implements SettingReader<byte[]> {
+    private final CachedSettingReader<byte[]> cache;
+
     private final Path artifact;
 
     private final SettingOwner owner;
 
     private final String resource;
-
-    private final CachedSettingReader<byte[]> cache;
 
     /** 固定不可变构件、资源路径和所属；读取其他 owner 时失败。 */
     public JarSettingReader(@NotNull Path artifact, @NotNull String resource, @NotNull SettingOwner owner) {
@@ -49,8 +49,13 @@ public final class JarSettingReader implements SettingReader<byte[]> {
         this.resource = Objects.requireNonNull(resource);
         this.owner = Objects.requireNonNull(owner);
         this.cache = cacheFactory.wrap(new SettingReader<>() {
-            @Override public @NotNull TreeCode code() { return TreeCode.of("SETTING:JAR"); }
-            @Override public @NotNull SettingValue<byte[]> read(@NotNull TreeCode setting, @NotNull SettingOwner requested) {
+            @Override
+            public @NotNull TreeCode code() {
+                return TreeCode.of("SETTING:JAR");
+            }
+
+            @Override
+            public @NotNull SettingValue<byte[]> read(@NotNull TreeCode setting, @NotNull SettingOwner requested) {
                 return readUncached(setting, requested);
             }
         });

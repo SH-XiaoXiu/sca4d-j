@@ -9,5 +9,6 @@ import org.jetbrains.annotations.NotNull;
 @FunctionalInterface
 public interface ResourceDeletionTargetResolver extends CallValueResolver<Resource.Ref> {
     /** 解析本次调用将要删除的资源。 */
-    @NotNull Resource.Ref resolve(@NotNull CallExecution execution);
+    @NotNull
+    Resource.Ref resolve(@NotNull CallExecution execution);
 }

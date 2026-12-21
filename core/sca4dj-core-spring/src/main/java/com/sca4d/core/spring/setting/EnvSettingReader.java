@@ -7,18 +7,18 @@ import com.sca4d.core.api.setting.value.SettingValue;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.core.env.Environment;
 
-import java.util.Objects;
-import java.util.function.Function;
 import java.time.Clock;
 import java.time.Duration;
+import java.util.Objects;
+import java.util.function.Function;
 
 /** 从显式 ENV 名称读取 System 所属文本，不隐式覆盖其他 owner 或写入数据库。 */
 public final class EnvSettingReader implements SettingReader<String> {
+    private final CachedSettingReader<String> cache;
+
     private final Environment environment;
 
     private final Function<TreeCode, String> variable;
-
-    private final CachedSettingReader<String> cache;
 
     /** 保存 ENV 来源和设置到变量名的明确映射。 */
     public EnvSettingReader(@NotNull Environment environment, @NotNull Function<TreeCode, String> variable) {
@@ -42,8 +42,13 @@ public final class EnvSettingReader implements SettingReader<String> {
         this.environment = Objects.requireNonNull(environment);
         this.variable = Objects.requireNonNull(variable);
         this.cache = cacheFactory.wrap(new SettingReader<>() {
-            @Override public @NotNull TreeCode code() { return TreeCode.of("SETTING:ENV"); }
-            @Override public @NotNull SettingValue<String> read(@NotNull TreeCode setting, @NotNull SettingOwner owner) {
+            @Override
+            public @NotNull TreeCode code() {
+                return TreeCode.of("SETTING:ENV");
+            }
+
+            @Override
+            public @NotNull SettingValue<String> read(@NotNull TreeCode setting, @NotNull SettingOwner owner) {
                 return readUncached(setting, owner);
             }
         });

@@ -26,14 +26,18 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.time.Duration;
 import java.time.Clock;
+import java.time.Duration;
 import java.util.Objects;
 import java.util.function.BiFunction;
 
 /** 把所属、版本及内容作为同一个文档原子保存；文件格式由传入 Codec 决定。 */
 public final class FileSettingStore implements SettingReader<JsonNode>, SettingWriter<JsonNode> {
     private static final Logger LOG = LoggerFactory.getLogger(FileSettingStore.class);
+
+    private final CachedSettingReader<JsonNode> cache;
+
+    private final SettingSourceCacheFactory cacheFactory;
 
     private final BiFunction<TreeCode, SettingOwner, Path> location;
 
@@ -44,8 +48,6 @@ public final class FileSettingStore implements SettingReader<JsonNode>, SettingW
     private final Path root;
 
     private final SecretKeyring keyring;
-
-    private final CachedSettingReader<JsonNode> cache;
 
     /** 所有实例必须共享目录及锁；App 明确提供 owner 到文件位置的映射。 */
     public FileSettingStore(
@@ -82,9 +84,15 @@ public final class FileSettingStore implements SettingReader<JsonNode>, SettingW
         this.format = Objects.requireNonNull(format);
         this.lock = Objects.requireNonNull(lock);
         this.keyring = keyring;
-        this.cache = cacheFactory.wrap(new SettingReader<>() {
-            @Override public @NotNull TreeCode code() { return TreeCode.of("SETTING:FILE_STORE"); }
-            @Override public @NotNull SettingValue<JsonNode> read(@NotNull TreeCode setting, @NotNull SettingOwner owner) {
+        this.cacheFactory = Objects.requireNonNull(cacheFactory, "设置缓存工厂不能为空");
+        this.cache = this.cacheFactory.wrap(new SettingReader<>() {
+            @Override
+            public @NotNull TreeCode code() {
+                return TreeCode.of("SETTING:FILE_STORE");
+            }
+
+            @Override
+            public @NotNull SettingValue<JsonNode> read(@NotNull TreeCode setting, @NotNull SettingOwner owner) {
                 return readUncached(setting, owner);
             }
         });
@@ -197,6 +205,7 @@ public final class FileSettingStore implements SettingReader<JsonNode>, SettingW
                     return null;
                 });
         cache.invalidate(setting, owner);
+        cacheFactory.publish(code(), setting, owner);
     }
 
     /**
@@ -265,6 +274,7 @@ public final class FileSettingStore implements SettingReader<JsonNode>, SettingW
                                 StandardCopyOption.REPLACE_EXISTING);
                         LOG.debug("设置文件已保存 | settingCode={} revision={}", setting, expected.value() + 1);
                         cache.invalidate(setting, owner);
+                        cacheFactory.publish(code(), setting, owner);
                         return null;
                     } catch (IOException failure) {
                         throw new CoreSpringException("设置文件原子保存失败", failure);

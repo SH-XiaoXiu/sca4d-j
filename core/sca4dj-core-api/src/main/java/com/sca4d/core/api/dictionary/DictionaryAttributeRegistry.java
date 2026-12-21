@@ -48,7 +48,7 @@ public class DictionaryAttributeRegistry {
                     throw new IllegalArgumentException("字典属性被声明多次 | key=" + checked.key());
                 }
                 for (Attribute attribute : checked.attributes()) {
-                    matchingAxis(attribute);
+                    validateAxis(attribute);
                 }
                 validateConstraints(checked.attributes());
             }
@@ -79,7 +79,7 @@ public class DictionaryAttributeRegistry {
         return byKey.containsKey(Objects.requireNonNull(key, "字典键不能为空"));
     }
 
-    private @NotNull AttributeAxis matchingAxis(@NotNull Attribute attribute) {
+    private void validateAxis(@NotNull Attribute attribute) {
         List<AttributeAxis> matches = axes.stream().filter(axis -> axis.contains(attribute)).toList();
         if (matches.isEmpty()) {
             throw new IllegalArgumentException("字典属性不在登记的轴上 | attribute=" + attribute);
@@ -87,7 +87,6 @@ public class DictionaryAttributeRegistry {
         if (matches.size() > 1) {
             throw new IllegalArgumentException("字典属性匹配多个属性轴 | attribute=" + attribute);
         }
-        return matches.getFirst();
     }
 
     private void validateConstraints(@NotNull List<Attribute> attributes) {

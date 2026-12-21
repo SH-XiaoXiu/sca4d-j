@@ -12,7 +12,9 @@ import java.util.Set;
 public class SafeTextValidator implements ConstraintValidator<SafeText, String> {
 
     private int max;
+
     private Set<SafeTextCharacter> characters;
+
     private boolean multiline;
 
     @Override
@@ -56,25 +58,33 @@ public class SafeTextValidator implements ConstraintValidator<SafeText, String> 
             return characters.contains(SafeTextCharacter.WHITESPACE);
         }
         int type = Character.getType(codePoint);
-        if (Character.isLetter(codePoint)) return characters.contains(SafeTextCharacter.LETTER);
+        if (Character.isLetter(codePoint)) {
+            return characters.contains(SafeTextCharacter.LETTER);
+        }
         if (Character.isDigit(codePoint) || type == Character.LETTER_NUMBER || type == Character.OTHER_NUMBER) {
             return characters.contains(SafeTextCharacter.NUMBER);
         }
-        if (type == Character.NON_SPACING_MARK || type == Character.COMBINING_SPACING_MARK || type == Character.ENCLOSING_MARK) {
+        if (type == Character.NON_SPACING_MARK
+                || type == Character.COMBINING_SPACING_MARK
+                || type == Character.ENCLOSING_MARK) {
             return characters.contains(SafeTextCharacter.MARK);
         }
         if (type >= Character.CONNECTOR_PUNCTUATION && type <= Character.OTHER_PUNCTUATION) {
             return characters.contains(SafeTextCharacter.PUNCTUATION);
         }
         if (type >= Character.MATH_SYMBOL && type <= Character.OTHER_SYMBOL) {
-            return characters.contains(SafeTextCharacter.SYMBOL) || characters.contains(SafeTextCharacter.EMOJI) && isEmoji(codePoint);
+            return characters.contains(SafeTextCharacter.SYMBOL)
+                    || (characters.contains(SafeTextCharacter.EMOJI) && isEmoji(codePoint));
         }
         return characters.contains(SafeTextCharacter.EMOJI) && isEmoji(codePoint);
     }
 
     private static boolean isEmoji(int codePoint) {
-        return codePoint >= 0x1F000 && codePoint <= 0x1FAFF
-                || codePoint >= 0x2600 && codePoint <= 0x27BF
-                || codePoint == 0x00A9 || codePoint == 0x00AE || codePoint == 0x203C || codePoint == 0x2049;
+        return (codePoint >= 0x1F000 && codePoint <= 0x1FAFF)
+                || (codePoint >= 0x2600 && codePoint <= 0x27BF)
+                || codePoint == 0x00A9
+                || codePoint == 0x00AE
+                || codePoint == 0x203C
+                || codePoint == 0x2049;
     }
 }

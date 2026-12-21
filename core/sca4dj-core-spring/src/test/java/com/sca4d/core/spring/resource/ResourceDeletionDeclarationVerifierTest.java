@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.support.DefaultListableBeanFactory;
 
 /** 验证资源删除声明在单例装配完成时就拒绝缺少目标的业务方法。 */
+@SuppressWarnings("unused") // 测试方法由 JUnit 反射调用，测试夹具参数由声明校验读取。
 class ResourceDeletionDeclarationVerifierTest {
 
     @Test
