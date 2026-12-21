@@ -9,6 +9,7 @@ import org.jetbrains.annotations.Unmodifiable;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 
@@ -27,6 +28,42 @@ public interface FileService {
     @NotNull
     @CheckReturnValue
     FileUpload createUpload(@NotNull Principal uploader, @NotNull FileUploadIntent intent);
+
+    /** 创建对象存储原生分片上传上下文。 */
+    @NotNull
+    @CheckReturnValue
+    default MultipartUpload createMultipartUpload(@NotNull Principal uploader, @NotNull FileUploadIntent intent) {
+        throw new UnsupportedOperationException("当前文件服务未启用原生分片上传");
+    }
+
+    /** 为已经申请的分片上传生成一个分片直传地址。 */
+    @NotNull
+    @CheckReturnValue
+    default StorageUpload prepareMultipartPart(
+            @NotNull Principal uploader,
+            @NotNull MultipartUpload upload,
+            int partNumber,
+            @NotNull Instant expiresAt) {
+        throw new UnsupportedOperationException("当前文件服务未启用原生分片上传");
+    }
+
+    /** 查询对象存储已接收的分片。 */
+    @NotNull
+    @CheckReturnValue
+    default List<@NotNull MultipartPart> listMultipartParts(
+            @NotNull Principal uploader,
+            @NotNull MultipartUpload upload) {
+        throw new UnsupportedOperationException("当前文件服务未启用原生分片上传");
+    }
+
+    /** 使用客户端返回的 ETag 完成分片合并并确认文件。 */
+    @NotNull
+    default StoredFile completeMultipartUpload(
+            @NotNull Principal uploader,
+            @NotNull MultipartUpload upload,
+            @NotNull List<@NotNull MultipartPart> parts) {
+        throw new UnsupportedOperationException("当前文件服务未启用原生分片上传");
+    }
 
     /**
      * 把服务端持有的内容流写入存储并转为可绑定文件。

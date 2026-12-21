@@ -18,6 +18,9 @@ import com.sca4d.core.api.storage.FileErrorCode;
 import com.sca4d.core.api.storage.FileService;
 import com.sca4d.core.api.storage.FileStatus;
 import com.sca4d.core.api.storage.FileStorage;
+import com.sca4d.core.api.storage.MultipartFileStorage;
+import com.sca4d.core.api.storage.MultipartPart;
+import com.sca4d.core.api.storage.MultipartUpload;
 import com.sca4d.core.api.storage.FileUpload;
 import com.sca4d.core.api.storage.FileUploadIntent;
 import com.sca4d.core.api.storage.FileUse;
@@ -167,6 +170,98 @@ public class DefaultFileService implements FileService {
                 upload.url(),
                 upload.headers(),
                 record.uploadExpiresAt());
+    }
+
+    @Override
+    @CheckReturnValue
+    public @NotNull MultipartUpload createMultipartUpload(
+            @NotNull Principal uploader,
+            @NotNull FileUploadIntent intent) {
+        FileRecord record = createPending(uploader, intent);
+        FileStorage storage = storages.storage(record.backendId());
+        if (!(storage instanceof MultipartFileStorage multipart)) {
+            throw new BusinessException(FileErrorCode.BACKEND_UNAVAILABLE);
+        }
+        try {
+            return multipart.createMultipartUpload(
+                    record.id(),
+                    uploadObject(record),
+                    record.declaredContentType(),
+                    record.declaredSizeBytes(),
+                    record.uploadExpiresAt());
+        } catch (BusinessException exception) {
+            throw exception;
+        } catch (RuntimeException exception) {
+            LOG.warn(
+                    "文件存储无法创建分片上传 | fileId={} backendId={} errorType={}",
+                    record.id(),
+                    record.backendId(),
+                    exception.getClass().getSimpleName());
+            throw new BusinessException(FileErrorCode.BACKEND_UNAVAILABLE, exception);
+        }
+    }
+
+    @Override
+    @CheckReturnValue
+    public @NotNull StorageUpload prepareMultipartPart(
+            @NotNull Principal uploader,
+            @NotNull MultipartUpload upload,
+            int partNumber,
+            @NotNull Instant expiresAt) {
+        FileRecord record = requireMultipartOwner(uploader, upload);
+        FileStorage storage = storages.storage(record.backendId());
+        if (!(storage instanceof MultipartFileStorage multipart)) {
+            throw new BusinessException(FileErrorCode.BACKEND_UNAVAILABLE);
+        }
+        Instant effectiveExpiry = expiresAt.isBefore(record.uploadExpiresAt()) ? expiresAt : record.uploadExpiresAt();
+        return multipart.preparePartUpload(upload, partNumber, effectiveExpiry);
+    }
+
+    @Override
+    @CheckReturnValue
+    public @NotNull List<MultipartPart> listMultipartParts(
+            @NotNull Principal uploader,
+            @NotNull MultipartUpload upload) {
+        FileRecord record = requireMultipartOwner(uploader, upload);
+        FileStorage storage = storages.storage(record.backendId());
+        if (!(storage instanceof MultipartFileStorage multipart)) {
+            throw new BusinessException(FileErrorCode.BACKEND_UNAVAILABLE);
+        }
+        return multipart.listUploadedParts(upload);
+    }
+
+    @Override
+    public @NotNull StoredFile completeMultipartUpload(
+            @NotNull Principal uploader,
+            @NotNull MultipartUpload upload,
+            @NotNull List<MultipartPart> parts) {
+        FileRecord record = requireMultipartOwner(uploader, upload);
+        FileStorage storage = storages.storage(record.backendId());
+        if (!(storage instanceof MultipartFileStorage multipart)) {
+            throw new BusinessException(FileErrorCode.BACKEND_UNAVAILABLE);
+        }
+        multipart.completeMultipartUpload(upload, parts);
+        return completeUpload(record.id(), uploader);
+    }
+
+    private @NotNull FileRecord requireMultipartOwner(
+            @NotNull Principal uploader,
+            @NotNull MultipartUpload upload) {
+        long principalId = Objects.requireNonNull(uploader, "上传 Principal 不能为空").principalId();
+        FileRecord record = find(upload.fileId());
+        if (record.uploaderPrincipalId() != principalId || record.status() != FileStatus.PENDING) {
+            throw new BusinessException(FileErrorCode.STATE_CONFLICT);
+        }
+        if (!record.uploadObjectKey().equals(upload.object().objectKey())
+                || !record.containerName().equals(upload.object().container())
+                || !record.declaredContentType().equals(upload.contentType())
+                || record.declaredSizeBytes() != upload.sizeBytes()) {
+            throw new BusinessException(FileErrorCode.INVALID);
+        }
+        if (!clock.instant().isBefore(record.uploadExpiresAt())) {
+            throw new BusinessException(FileErrorCode.UPLOAD_EXPIRED);
+        }
+        return record;
     }
 
     @Override

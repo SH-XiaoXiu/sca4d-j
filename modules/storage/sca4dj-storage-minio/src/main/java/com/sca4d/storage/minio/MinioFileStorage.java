@@ -112,7 +112,7 @@ public class MinioFileStorage implements FileStorage, MultipartFileStorage {
                             .headers(new Headers(Map.of("Content-Type", contentType)))
                             .build()).get();
             String uploadId = response.result().uploadId();
-            return new MultipartUpload(uploadId, object, contentType, sizeBytes, expiresAt);
+            return new MultipartUpload(fileId, uploadId, object, contentType, sizeBytes, expiresAt);
         } catch (Exception exception) {
             throw new StorageMinioException("无法创建 MinIO 分片上传", exception);
         }

@@ -7,6 +7,7 @@ import java.util.Objects;
 
 /** 保存一次对象存储原生分片上传的服务端上下文。 */
 public final class MultipartUpload {
+    private final long fileId;
     private final String uploadId;
     private final StorageObject object;
     private final String contentType;
@@ -14,11 +15,14 @@ public final class MultipartUpload {
     private final Instant expiresAt;
 
     public MultipartUpload(
+            long fileId,
             @NotNull String uploadId,
             @NotNull StorageObject object,
             @NotNull String contentType,
             long sizeBytes,
             @NotNull Instant expiresAt) {
+        if (fileId <= 0) throw new IllegalArgumentException("文件标识必须为正数");
+        this.fileId = fileId;
         this.uploadId = requireText(uploadId, "UploadId");
         this.object = Objects.requireNonNull(object, "分片对象不能为空");
         this.contentType = requireText(contentType, "Content-Type");
@@ -26,6 +30,7 @@ public final class MultipartUpload {
         this.sizeBytes = sizeBytes;
         this.expiresAt = Objects.requireNonNull(expiresAt, "分片上传过期时间不能为空");
     }
+    public long fileId() { return fileId; }
     public @NotNull String uploadId() { return uploadId; }
     public @NotNull StorageObject object() { return object; }
     public @NotNull String contentType() { return contentType; }
