@@ -1,45 +1,80 @@
 package com.sca4d.core.spring.validation;
 
-import static com.sca4d.core.spring.validation.ValidationPatterns.SAFE_TEXT;
-
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-/** 执行 SafeText 声明的长度和控制字符检查。 */
+import java.util.EnumSet;
+import java.util.Set;
+
+/** 按 Unicode 码点检查 SafeText 的长度和字符类别。 */
 public class SafeTextValidator implements ConstraintValidator<SafeText, String> {
 
     private int max;
+    private Set<SafeTextCharacter> characters;
+    private boolean multiline;
 
-    public SafeTextValidator() {
-    }
-
-    /**
-     * 读取普通文本允许的最大字符数。
-     *
-     * @param annotation 普通文本约束
-     * @throws IllegalArgumentException 最大字符数为负数时抛出
-     */
     @Override
     public void initialize(@NotNull SafeText annotation) {
         if (annotation.max() < 0) {
             throw new IllegalArgumentException("@SafeText max 不能小于 0");
         }
         max = annotation.max();
+        characters = annotation.characters().length == 0
+                ? EnumSet.noneOf(SafeTextCharacter.class)
+                : EnumSet.copyOf(Set.of(annotation.characters()));
+        multiline = annotation.multiline();
+        if (multiline) {
+            characters.add(SafeTextCharacter.WHITESPACE);
+        }
     }
 
-    /**
-     * 检查非空白文本的字符数和控制字符。
-     *
-     * @param value 待校验普通文本
-     * @param context Bean Validation 上下文
-     * @return 空白值或文本符合约束时返回 {@code true}
-     */
     @Override
     public boolean isValid(@Nullable String value, @Nullable ConstraintValidatorContext context) {
-        return value == null
-                || value.isBlank()
-                || (value.length() <= max && value.matches(SAFE_TEXT));
+        if (value == null || value.isBlank()) {
+            return true;
+        }
+        if (value.codePointCount(0, value.length()) > max) {
+            return false;
+        }
+        for (int offset = 0; offset < value.length();) {
+            int codePoint = value.codePointAt(offset);
+            if (!allowed(codePoint)) {
+                return false;
+            }
+            offset += Character.charCount(codePoint);
+        }
+        return true;
+    }
+
+    private boolean allowed(int codePoint) {
+        if (codePoint == '\n' || codePoint == '\r') {
+            return multiline;
+        }
+        if (Character.isWhitespace(codePoint)) {
+            return characters.contains(SafeTextCharacter.WHITESPACE);
+        }
+        int type = Character.getType(codePoint);
+        if (Character.isLetter(codePoint)) return characters.contains(SafeTextCharacter.LETTER);
+        if (Character.isDigit(codePoint) || type == Character.LETTER_NUMBER || type == Character.OTHER_NUMBER) {
+            return characters.contains(SafeTextCharacter.NUMBER);
+        }
+        if (type == Character.NON_SPACING_MARK || type == Character.COMBINING_SPACING_MARK || type == Character.ENCLOSING_MARK) {
+            return characters.contains(SafeTextCharacter.MARK);
+        }
+        if (type >= Character.CONNECTOR_PUNCTUATION && type <= Character.OTHER_PUNCTUATION) {
+            return characters.contains(SafeTextCharacter.PUNCTUATION);
+        }
+        if (type >= Character.MATH_SYMBOL && type <= Character.OTHER_SYMBOL) {
+            return characters.contains(SafeTextCharacter.SYMBOL) || characters.contains(SafeTextCharacter.EMOJI) && isEmoji(codePoint);
+        }
+        return characters.contains(SafeTextCharacter.EMOJI) && isEmoji(codePoint);
+    }
+
+    private static boolean isEmoji(int codePoint) {
+        return codePoint >= 0x1F000 && codePoint <= 0x1FAFF
+                || codePoint >= 0x2600 && codePoint <= 0x27BF
+                || codePoint == 0x00A9 || codePoint == 0x00AE || codePoint == 0x203C || codePoint == 0x2049;
     }
 }

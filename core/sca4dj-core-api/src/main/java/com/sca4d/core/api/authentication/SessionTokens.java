@@ -18,7 +18,7 @@ public class SessionTokens {
 
     private final String accessToken;
 
-    private final String sessionId;
+    private final SessionId sessionId;
 
     private final @Nullable String sessionToken;
 
@@ -41,14 +41,14 @@ public class SessionTokens {
             @NotNull String accessToken,
             @NotNull Instant accessTokenExpiresAt,
             @Nullable String sessionToken,
-            @NotNull String sessionId,
+            @NotNull SessionId sessionId,
             @NotNull Instant sessionExpiresAt) {
         this.tokenMode = Objects.requireNonNull(tokenMode, "Token 模式不能为空");
         this.tokenType = requireText(tokenType, "Token 类型");
         this.accessToken = requireText(accessToken, "access Token");
         this.accessTokenExpiresAt = Objects.requireNonNull(accessTokenExpiresAt, "access Token 过期时间不能为空");
         this.sessionToken = sessionToken == null ? null : requireText(sessionToken, "Session Token");
-        this.sessionId = requireText(sessionId, "Session 标识");
+        this.sessionId = Objects.requireNonNull(sessionId, "Session 标识不能为空");
         this.sessionExpiresAt = Objects.requireNonNull(sessionExpiresAt, "Session 过期时间不能为空");
         if (this.accessTokenExpiresAt.isAfter(this.sessionExpiresAt)) {
             throw new IllegalArgumentException("access Token 不能晚于 backing Session 过期");
@@ -87,7 +87,7 @@ public class SessionTokens {
     }
 
     /** @return backing Session 标识 */
-    public @NotNull String sessionId() {
+    public @NotNull SessionId sessionId() {
         return sessionId;
     }
 

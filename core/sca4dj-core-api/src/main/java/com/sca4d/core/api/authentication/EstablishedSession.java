@@ -6,7 +6,7 @@ import java.util.Objects;
 
 /** 保存一次成功登录建立的 Session 和仅向调用方返回一次的 Token 集合。 */
 @SuppressWarnings("ClassCanBeRecord") // 项目统一使用普通 class，不使用 Java record。
-public class EstablishedSession {
+public final class EstablishedSession {
 
     private final Session session;
 
@@ -15,13 +15,13 @@ public class EstablishedSession {
     /**
      * 保存一次登录建立的 Session 及其访问 Token。
      *
-     * @param tokens 向本次登录调用方交付的 Token 集合
      * @param session 已建立的认证 Session
+     * @param tokens 向本次登录调用方交付的 Token 集合
      */
-    public EstablishedSession(@NotNull SessionTokens tokens, @NotNull Session session) {
+    public EstablishedSession(@NotNull Session session, @NotNull SessionTokens tokens) {
         this.tokens = Objects.requireNonNull(tokens, "Session Token 集合不能为空");
         this.session = Objects.requireNonNull(session, "Session 不能为空");
-        if (!tokens.sessionId().equals(session.id().value())
+        if (!tokens.sessionId().equals(session.id())
                 || !tokens.sessionExpiresAt().equals(session.expiresAt())) {
             throw new IllegalArgumentException("Token 集合与 Session 不匹配");
         }

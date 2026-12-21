@@ -34,6 +34,13 @@ public interface NotificationDelivery extends Delivery<Notification> {
         return RetryRule.once();
     }
 
+    /** 判断当前冻结通知是否仍需要投递，返回 false 时由路由器确认并跳过渠道。 */
+    default boolean shouldDeliver(
+            @NotNull Id messageId,
+            @NotNull Notification notification) {
+        return true;
+    }
+
     /**
      * 同步投递通知，正常返回表示具体提供方已经接受。
      *
