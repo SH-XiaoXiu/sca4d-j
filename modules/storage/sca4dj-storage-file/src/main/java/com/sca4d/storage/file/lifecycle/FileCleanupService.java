@@ -103,10 +103,10 @@ public class FileCleanupService {
                         new MultipartUpload(
                                 record.id(),
                                 record.multipartUploadId(),
-                                new StorageObject(record.containerName(), record.uploadObjectKey()),
                                 record.declaredContentType(),
                                 record.declaredSizeBytes(),
-                                record.uploadExpiresAt()));
+                                record.uploadExpiresAt()),
+                        new StorageObject(record.containerName(), record.uploadObjectKey()));
             }
             storage.delete(new StorageObject(record.containerName(), record.uploadObjectKey()));
             transactions.executeWithoutResult(status -> repository.markUploadObjectCleaned(record.id()));

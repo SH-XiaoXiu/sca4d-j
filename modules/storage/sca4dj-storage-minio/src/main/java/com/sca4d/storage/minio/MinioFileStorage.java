@@ -111,7 +111,7 @@ public class MinioFileStorage implements FileStorage, MultipartFileStorage {
                             .headers(new Headers(Map.of("Content-Type", contentType)))
                             .build()).get();
             String uploadId = response.result().uploadId();
-            return new MultipartUpload(fileId, uploadId, object, contentType, sizeBytes, expiresAt);
+            return new MultipartUpload(fileId, uploadId, contentType, sizeBytes, expiresAt);
         } catch (Exception exception) {
             throw new StorageMinioException("无法创建 MinIO 分片上传", exception);
         }
@@ -120,6 +120,7 @@ public class MinioFileStorage implements FileStorage, MultipartFileStorage {
     @Override
     public @NotNull StorageUpload preparePartUpload(
             @NotNull MultipartUpload upload,
+            @NotNull StorageObject object,
             int partNumber,
             @NotNull Instant expiresAt) {
         if (partNumber <= 0) throw new IllegalArgumentException("分片序号必须为正数");
@@ -127,8 +128,8 @@ public class MinioFileStorage implements FileStorage, MultipartFileStorage {
             String url = publicClient.getPresignedObjectUrl(
                     GetPresignedObjectUrlArgs.builder()
                             .method(Method.PUT)
-                            .bucket(upload.object().container())
-                            .object(upload.object().objectKey())
+                            .bucket(object.container())
+                            .object(object.objectKey())
                             .expiry(expirySeconds(expiresAt), TimeUnit.SECONDS)
                             .extraQueryParams(Map.of(
                                     "uploadId", upload.uploadId(),
@@ -141,11 +142,13 @@ public class MinioFileStorage implements FileStorage, MultipartFileStorage {
     }
 
     @Override
-    public @NotNull List<MultipartPart> listUploadedParts(@NotNull MultipartUpload upload) {
+    public @NotNull List<MultipartPart> listUploadedParts(
+            @NotNull MultipartUpload upload,
+            @NotNull StorageObject object) {
         try {
             ListPartsArgs args = ListPartsArgs.builder()
-                    .bucket(upload.object().container())
-                    .object(upload.object().objectKey())
+                    .bucket(object.container())
+                    .object(object.objectKey())
                     .uploadId(upload.uploadId())
                     .build();
             var response = asyncClient.listParts(args).get();
@@ -158,7 +161,10 @@ public class MinioFileStorage implements FileStorage, MultipartFileStorage {
     }
 
     @Override
-    public void completeMultipartUpload(@NotNull MultipartUpload upload, @NotNull List<MultipartPart> parts) {
+    public void completeMultipartUpload(
+            @NotNull MultipartUpload upload,
+            @NotNull StorageObject object,
+            @NotNull List<MultipartPart> parts) {
         List<MultipartPart> checked = new ArrayList<>(parts);
         checked.sort(Comparator.comparingInt(MultipartPart::partNumber));
         Set<Integer> numbers = new HashSet<>();
@@ -168,8 +174,8 @@ public class MinioFileStorage implements FileStorage, MultipartFileStorage {
         try {
             asyncClient.completeMultipartUpload(
                     CompleteMultipartUploadArgs.builder()
-                            .bucket(upload.object().container())
-                            .object(upload.object().objectKey())
+                            .bucket(object.container())
+                            .object(object.objectKey())
                             .uploadId(upload.uploadId())
                             .parts(checked.stream().map(part -> new Part(part.partNumber(), part.etag())).toArray(Part[]::new))
                             .build()).get();
@@ -179,12 +185,12 @@ public class MinioFileStorage implements FileStorage, MultipartFileStorage {
     }
 
     @Override
-    public void abortMultipartUpload(@NotNull MultipartUpload upload) {
+    public void abortMultipartUpload(@NotNull MultipartUpload upload, @NotNull StorageObject object) {
         try {
             asyncClient.abortMultipartUpload(
                     AbortMultipartUploadArgs.builder()
-                            .bucket(upload.object().container())
-                            .object(upload.object().objectKey())
+                            .bucket(object.container())
+                            .object(object.objectKey())
                             .uploadId(upload.uploadId())
                             .build()).get();
         } catch (Exception exception) {

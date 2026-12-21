@@ -5,26 +5,32 @@ import org.jetbrains.annotations.NotNull;
 import java.time.Instant;
 import java.util.Objects;
 
-/** 保存一次对象存储原生分片上传的服务端上下文。 */
+/** 保存一次原生分片上传的业务上下文，不暴露对象存储容器和对象键。 */
 public final class MultipartUpload {
     private final long fileId;
     private final String uploadId;
-    private final StorageObject object;
     private final String contentType;
     private final long sizeBytes;
     private final Instant expiresAt;
 
+    /**
+     * 创建分片上传上下文。
+     *
+     * @param fileId 文件记录标识
+     * @param uploadId 对象存储返回的原生 UploadId，仅由服务端存储适配器使用
+     * @param contentType 上传申请声明的媒体类型
+     * @param sizeBytes 上传申请声明的总字节数
+     * @param expiresAt 上传上下文过期时间
+     */
     public MultipartUpload(
             long fileId,
             @NotNull String uploadId,
-            @NotNull StorageObject object,
             @NotNull String contentType,
             long sizeBytes,
             @NotNull Instant expiresAt) {
         if (fileId <= 0) throw new IllegalArgumentException("文件标识必须为正数");
         this.fileId = fileId;
         this.uploadId = requireText(uploadId, "UploadId");
-        this.object = Objects.requireNonNull(object, "分片对象不能为空");
         this.contentType = requireText(contentType, "Content-Type");
         if (sizeBytes <= 0) throw new IllegalArgumentException("文件字节数必须为正数");
         this.sizeBytes = sizeBytes;
@@ -32,7 +38,6 @@ public final class MultipartUpload {
     }
     public long fileId() { return fileId; }
     public @NotNull String uploadId() { return uploadId; }
-    public @NotNull StorageObject object() { return object; }
     public @NotNull String contentType() { return contentType; }
     public long sizeBytes() { return sizeBytes; }
     public @NotNull Instant expiresAt() { return expiresAt; }

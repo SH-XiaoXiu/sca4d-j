@@ -192,7 +192,7 @@ public class DefaultFileService implements FileService {
             boolean saved = Boolean.TRUE.equals(
                     transactions.execute(status -> repository.saveMultipartUploadId(record.id(), upload.uploadId())));
             if (!saved) {
-                multipart.abortMultipartUpload(upload);
+                multipart.abortMultipartUpload(upload, uploadObject(record));
                 throw new BusinessException(FileErrorCode.STATE_CONFLICT);
             }
             return upload;
@@ -221,7 +221,7 @@ public class DefaultFileService implements FileService {
             throw new BusinessException(FileErrorCode.BACKEND_UNAVAILABLE);
         }
         Instant effectiveExpiry = expiresAt.isBefore(record.uploadExpiresAt()) ? expiresAt : record.uploadExpiresAt();
-        return multipart.preparePartUpload(upload, partNumber, effectiveExpiry);
+        return multipart.preparePartUpload(upload, uploadObject(record), partNumber, effectiveExpiry);
     }
 
     @Override
@@ -234,7 +234,7 @@ public class DefaultFileService implements FileService {
         if (!(storage instanceof MultipartFileStorage multipart)) {
             throw new BusinessException(FileErrorCode.BACKEND_UNAVAILABLE);
         }
-        return multipart.listUploadedParts(upload);
+        return multipart.listUploadedParts(upload, uploadObject(record));
     }
 
     @Override
@@ -250,7 +250,10 @@ public class DefaultFileService implements FileService {
         if (!(storage instanceof MultipartFileStorage multipart)) {
             throw new BusinessException(FileErrorCode.BACKEND_UNAVAILABLE);
         }
-        multipart.completeMultipartUpload(upload, checkedMultipartParts(multipart, upload, record, parts));
+        multipart.completeMultipartUpload(
+                upload,
+                uploadObject(record),
+                checkedMultipartParts(multipart, upload, record, parts));
         return completeUpload(record.id(), uploader);
     }
 
@@ -276,7 +279,7 @@ public class DefaultFileService implements FileService {
             throw new BusinessException(FileErrorCode.CONTENT_MISMATCH);
         }
         Map<Integer, MultipartPart> uploaded = new LinkedHashMap<>();
-        for (MultipartPart part : storage.listUploadedParts(upload)) {
+        for (MultipartPart part : storage.listUploadedParts(upload, uploadObject(record))) {
             if (uploaded.putIfAbsent(part.partNumber(), part) != null) {
                 throw new BusinessException(FileErrorCode.INVALID);
             }
@@ -302,8 +305,8 @@ public class DefaultFileService implements FileService {
         if (record.uploaderPrincipalId() != principalId || record.status() != FileStatus.PENDING) {
             throw new BusinessException(FileErrorCode.STATE_CONFLICT);
         }
-        if (!record.uploadObjectKey().equals(upload.object().objectKey())
-                || !record.containerName().equals(upload.object().container())
+        if (!record.uploadObjectKey().equals(uploadObject(record).objectKey())
+                || !record.containerName().equals(uploadObject(record).container())
                 || !record.declaredContentType().equals(upload.contentType())
                 || record.declaredSizeBytes() != upload.sizeBytes()
                 || !Objects.equals(record.multipartUploadId(), upload.uploadId())) {
@@ -324,8 +327,8 @@ public class DefaultFileService implements FileService {
         if (record.uploaderPrincipalId() != principalId) {
             throw new BusinessException(FileErrorCode.STATE_CONFLICT);
         }
-        if (!record.uploadObjectKey().equals(upload.object().objectKey())
-                || !record.containerName().equals(upload.object().container())
+        if (!record.uploadObjectKey().equals(uploadObject(record).objectKey())
+                || !record.containerName().equals(uploadObject(record).container())
                 || !record.declaredContentType().equals(upload.contentType())
                 || record.declaredSizeBytes() != upload.sizeBytes()
                 || !Objects.equals(record.multipartUploadId(), upload.uploadId())) {
