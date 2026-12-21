@@ -11,16 +11,25 @@ import java.util.Objects;
 /** Driver 提供的 Provider 初始协议配置，不包含 clientId、clientSecret 和启停状态。 */
 public final class FederatedProviderPreset {
 
-    private final FederatedProviderProtocol protocol;
-    private final String issuer;
-    private final String authorizationEndpoint;
-    private final String tokenEndpoint;
-    private final String userInfoEndpoint;
-    private final String jwksEndpoint;
     private final FederatedClientAuthentication clientAuthentication;
+
+    private final FederatedProviderProtocol protocol;
+
     private final List<String> scopes;
-    private final Map<String, String> profileMapping;
+
     private final Map<String, String> authorizationParameters;
+
+    private final Map<String, String> profileMapping;
+
+    private final String authorizationEndpoint;
+
+    private final String issuer;
+
+    private final String jwksEndpoint;
+
+    private final String tokenEndpoint;
+
+    private final String userInfoEndpoint;
 
     /**
      * 创建 Driver 的协议初始值。

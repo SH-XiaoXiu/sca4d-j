@@ -1,12 +1,12 @@
 package com.sca4d.auth.google;
 
 import com.sca4d.auth.federation.FederatedClaims;
+import com.sca4d.auth.federation.FederatedClientAuthentication;
 import com.sca4d.auth.federation.FederatedErrorCode;
 import com.sca4d.auth.federation.FederatedProfile;
 import com.sca4d.auth.federation.FederatedProviderConfiguration;
 import com.sca4d.auth.federation.FederatedProviderDriver;
 import com.sca4d.auth.federation.FederatedProviderPreset;
-import com.sca4d.auth.federation.FederatedClientAuthentication;
 import com.sca4d.auth.federation.FederatedProviderProtocol;
 import com.sca4d.core.api.error.exception.BusinessException;
 import com.sca4d.core.api.name.code.TreeCode;

@@ -26,9 +26,10 @@ class WeChatProviderDriverTest {
         assertThat(driver.authorizationScopes(configuration)).containsExactly("snsapi_login");
 
         FederatedProfile profile = driver.profile(
-                new FederatedClaims(new ObjectMapper().readTree(
-                        "{\"openid\":\"open-1\",\"unionid\":\"union-1\",\"nickname\":\"Ada\","
-                                + "\"headimgurl\":\"https://example.com/a.png\"}")),
+                new FederatedClaims(
+                        new ObjectMapper().readTree(
+                                "{\"openid\":\"open-1\",\"unionid\":\"union-1\",\"nickname\":\"Ada\","
+                                        + "\"headimgurl\":\"https://example.com/a.png\"}")),
                 configuration);
         assertThat(profile.subject()).isEqualTo("union-1");
         assertThat(profile.displayName()).isEqualTo("Ada");

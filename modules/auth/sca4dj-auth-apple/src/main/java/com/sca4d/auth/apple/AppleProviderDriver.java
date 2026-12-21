@@ -1,20 +1,20 @@
 package com.sca4d.auth.apple;
 
 import com.sca4d.auth.federation.FederatedClaims;
+import com.sca4d.auth.federation.FederatedClientAuthentication;
 import com.sca4d.auth.federation.FederatedProfile;
 import com.sca4d.auth.federation.FederatedProviderConfiguration;
 import com.sca4d.auth.federation.FederatedProviderDriver;
 import com.sca4d.auth.federation.FederatedProviderPreset;
-import com.sca4d.auth.federation.FederatedClientAuthentication;
 import com.sca4d.auth.federation.FederatedProviderProtocol;
 import com.sca4d.core.api.error.exception.BusinessException;
 import com.sca4d.core.api.name.code.TreeCode;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.Objects;
 import org.springframework.http.MediaType;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.web.client.RestClient;
+
+import java.util.Objects;
 
 /**
  * 把 Apple ID Token 的 claims 转换为联邦资料，并为 Token 端点签发 {@code client_secret}。

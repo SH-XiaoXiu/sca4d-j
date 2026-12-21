@@ -19,9 +19,10 @@ class FacebookProviderDriverTest {
     @Test
     void mapsGraphProfile() throws Exception {
         FederatedProfile profile = new FacebookProviderDriver().profile(
-                new FederatedClaims(new ObjectMapper().readTree(
-                        "{\"id\":\"fb-1\",\"name\":\"Ada\",\"email\":\"ada@example.com\","
-                                + "\"picture\":{\"data\":{\"url\":\"https://example.com/a.png\"}}}")),
+                new FederatedClaims(
+                        new ObjectMapper().readTree(
+                                "{\"id\":\"fb-1\",\"name\":\"Ada\",\"email\":\"ada@example.com\","
+                                        + "\"picture\":{\"data\":{\"url\":\"https://example.com/a.png\"}}}")),
                 configuration());
 
         assertThat(profile.subject()).isEqualTo("fb-1");

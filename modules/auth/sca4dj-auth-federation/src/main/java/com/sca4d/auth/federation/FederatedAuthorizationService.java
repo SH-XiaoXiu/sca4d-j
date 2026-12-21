@@ -15,6 +15,7 @@ import com.nimbusds.openid.connect.sdk.Nonce;
 import com.nimbusds.openid.connect.sdk.claims.IDTokenClaimsSet;
 import com.nimbusds.openid.connect.sdk.validators.IDTokenValidator;
 import com.sca4d.core.api.error.exception.BusinessException;
+import com.sca4d.core.api.name.code.TreeCode;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
@@ -204,6 +205,7 @@ public class FederatedAuthorizationService {
      * @return Provider 要求的 callback 模式
      * @throws BusinessException Provider 不存在、停用或协议配置无效时抛出
      */
+    @SuppressWarnings("unused") // 供 HTTP 层在需要区分查询参数和表单回调时读取。
     public @NotNull FederatedCallbackMode callbackMode(@NotNull String providerCode) {
         FederatedProvider provider = providers.activeByCode(providerCode);
         FederatedProviderConfiguration config = authorizationConfiguration(provider);
@@ -243,9 +245,7 @@ public class FederatedAuthorizationService {
         if (config == null) {
             throw new BusinessException(FederatedErrorCode.PROVIDER_UNAVAILABLE);
         }
-        if (config.driver() != null) {
-            drivers.require(config.driver());
-        }
+        driver(config);
         return config;
     }
 
@@ -300,8 +300,13 @@ public class FederatedAuthorizationService {
             if (config.driver() == null) {
                 throw new BusinessException(FederatedErrorCode.CONFIGURATION_INVALID);
             }
-            LOG.trace("使用 Driver 签发 client_secret | driver={}", config.driver());
-            form.add("client_secret", drivers.require(config.driver()).clientSecret(config));
+            TreeCode driverCode = config.driver();
+            FederatedProviderDriver selected = driver(config);
+            if (selected == null) {
+                throw new BusinessException(FederatedErrorCode.CONFIGURATION_INVALID);
+            }
+            LOG.trace("使用 Driver 签发 client_secret | driver={}", driverCode);
+            form.add("client_secret", selected.clientSecret(config));
         }
         RestClient.RequestBodySpec request = restClient.post()
                 .uri(URI.create(tokenEndpoint))
@@ -393,12 +398,17 @@ public class FederatedAuthorizationService {
     /** 使用 Provider 配置选择的 Driver 转换已经完成协议校验的 claims。 */
     private FederatedProfile driverProfile(FederatedProviderConfiguration config, JsonNode claims) {
         LOG.trace("使用 Driver 转换外部资料 | driver={}", config.driver());
-        return drivers.require(config.driver()).profile(new FederatedClaims(claims), config);
+        FederatedProviderDriver selected = driver(config);
+        if (selected == null) {
+            throw new BusinessException(FederatedErrorCode.CONFIGURATION_INVALID);
+        }
+        return selected.profile(new FederatedClaims(claims), config);
     }
 
     /** 读取配置选择的 Driver；未选择时返回 null。 */
     private @Nullable FederatedProviderDriver driver(FederatedProviderConfiguration config) {
-        return config.driver() == null ? null : drivers.require(config.driver());
+        TreeCode driverCode = config.driver();
+        return driverCode == null ? null : drivers.require(driverCode);
     }
 
     /** 从已经验证签名、受众和 nonce 的 OIDC Claims 转换统一外部资料。 */
