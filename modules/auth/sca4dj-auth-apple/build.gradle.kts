@@ -18,6 +18,7 @@ dependencyManagement {
 dependencies {
     api(project(":modules:auth:sca4dj-auth-federation"))
     implementation(libs.spring.boot.autoconfigure)
+    implementation(libs.spring.webmvc)
     implementation(libs.oauth2.oidc.sdk)
     implementation(libs.slf4j.api)
     testImplementation(project(":core:sca4dj-core-spring"))
