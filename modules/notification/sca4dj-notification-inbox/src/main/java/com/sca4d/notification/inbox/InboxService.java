@@ -86,6 +86,21 @@ public class InboxService {
         }
     }
 
+    /** 把指定 Account 的多条站内信标记已读，并只在实际发生变化时推送一次。 */
+    @Transactional
+    public void markRead(
+            long accountId,
+            @NotNull Collection<Long> inboxMessageIds) {
+        List<Long> ids = inboxMessageIds.stream().filter(Objects::nonNull).distinct().toList();
+        if (ids.isEmpty()) {
+            return;
+        }
+        int changed = repository.markRead(accountId, ids, clock.instant());
+        if (changed > 0) {
+            publish(accountId);
+        }
+    }
+
     /** 把当前 Account 全部站内信标记已读，并在状态变化后提示在线客户端刷新。 */
     @Transactional
     public void markAllRead(long accountId) {

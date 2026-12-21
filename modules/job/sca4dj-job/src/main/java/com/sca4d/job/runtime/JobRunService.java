@@ -386,11 +386,7 @@ public class JobRunService {
             @NotNull Job<?, ?> job,
             @NotNull TreeCode systemIdentity,
             @NotNull JobWorkKey workKey) {
-        return new LockKey(
-                TreeCode.ofColon("JOB:WORK"),
-                systemIdentity.format(NameFormat.COLON),
-                job.key().format(NameFormat.COLON),
-                workKey.value());
+        return workKey.lockKey(systemIdentity, job.key());
     }
 
     /** 查询当前 App 隔离名称的根运行。 */

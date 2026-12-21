@@ -76,6 +76,17 @@ public class InboxRepository {
         return mapper.markRead(accountId, inboxMessageId, readAt, version) == 1;
     }
 
+    /** 按账号和消息标识批量标记未读站内信，返回实际变化数量。 */
+    public int markRead(
+            long accountId,
+            @NotNull Collection<Long> inboxMessageIds,
+            @NotNull Instant readAt) {
+        if (accountId <= 0) {
+            throw new IllegalArgumentException("Account 标识必须为正数");
+        }
+        return mapper.markReadBatch(accountId, inboxMessageIds, readAt);
+    }
+
     /** @return 本次被批量标记已读的数量 */
     public int markAllRead(long accountId, @NotNull Instant readAt) {
         return mapper.markAllRead(accountId, readAt);

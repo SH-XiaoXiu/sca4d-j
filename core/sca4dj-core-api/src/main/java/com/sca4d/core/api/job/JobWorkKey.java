@@ -4,6 +4,7 @@ import com.sca4d.core.api.name.Key;
 import com.sca4d.core.api.name.NameFormat;
 import com.sca4d.core.api.name.code.Code;
 import com.sca4d.core.api.name.code.TreeCode;
+import com.sca4d.core.api.concurrent.LockKey;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 
@@ -12,6 +13,8 @@ import java.util.Objects;
 
 /** 标识同一 Job 下参与并发控制的具体工作对象。 */
 public final class JobWorkKey extends Key {
+
+    private static final @NotNull TreeCode WORK_LOCK = TreeCode.ofColon("JOB:WORK");
 
     private JobWorkKey(@NotNull Key key) {
         super(key);
@@ -53,6 +56,18 @@ public final class JobWorkKey extends Key {
     @Contract(pure = true)
     public static @NotNull JobWorkKey fixed(@NotNull JobKey jobKey) {
         return new JobWorkKey(Key.of(Objects.requireNonNull(jobKey, "JobKey 不能为空")));
+    }
+
+    /** 创建同一系统身份、Job 和工作键共用的分布式锁键。 */
+    @Contract(pure = true)
+    public @NotNull LockKey lockKey(
+            @NotNull TreeCode systemIdentity,
+            @NotNull JobKey jobKey) {
+        return new LockKey(
+                WORK_LOCK,
+                Objects.requireNonNull(systemIdentity, "系统身份编码不能为空").format(NameFormat.COLON),
+                Objects.requireNonNull(jobKey, "JobKey 不能为空").format(NameFormat.COLON),
+                value());
     }
 
     /** 返回已编码且不含 App 前缀的数据库工作键。 */

@@ -75,6 +75,10 @@ public class NotificationDeliveryRouter {
         if (delivery == null || !delivery.available(checked)) {
             throw new NotificationException("通知渠道在消费时不可用: " + checkedChannel);
         }
-        return delivery.deliver(Objects.requireNonNull(messageId, "通知消息标识不能为空"), checked);
+        Id checkedMessageId = Objects.requireNonNull(messageId, "通知消息标识不能为空");
+        if (!delivery.shouldDeliver(checkedMessageId, checked)) {
+            return DeliveryOutcome.confirmed();
+        }
+        return delivery.deliver(checkedMessageId, checked);
     }
 }

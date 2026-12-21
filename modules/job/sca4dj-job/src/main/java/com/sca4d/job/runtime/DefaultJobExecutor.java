@@ -244,7 +244,7 @@ public class DefaultJobExecutor implements JobExecutor {
             return true;
         }
         var principal = SystemPrincipals.require(capability.systemIdentity());
-        var lockKey = JobRunService.workLock(registered, principal.code(), workKey);
+        var lockKey = workKey.lockKey(principal.code(), registered.key());
         if (overlapPolicy == OverlapPolicy.ALLOW) {
             runUnrecorded(directJob, input, principal, registered.requiredCapability());
             return true;

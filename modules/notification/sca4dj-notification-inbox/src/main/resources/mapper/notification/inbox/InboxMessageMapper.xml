@@ -52,4 +52,12 @@
         SET read_at = #{readAt}, version = version + 1
         WHERE account_id = #{accountId} AND read_at IS NULL
     </update>
+    <update id="markReadBatch">
+        UPDATE notification_inbox_message
+        SET read_at = #{readAt}, version = version + 1
+        WHERE account_id = #{accountId}
+          AND read_at IS NULL
+          AND id IN
+          <foreach collection="inboxMessageIds" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </update>
 </mapper>

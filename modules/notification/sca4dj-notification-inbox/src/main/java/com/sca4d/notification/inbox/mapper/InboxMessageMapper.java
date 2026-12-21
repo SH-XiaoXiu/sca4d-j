@@ -60,6 +60,12 @@ public interface InboxMessageMapper {
             @Param("readAt") @NotNull Instant readAt,
             @Param("expectedVersion") @NotNull Version expectedVersion);
 
+    /** @return 当前 Account 本次批量标记已读的行数 */
+    int markReadBatch(
+            @Param("accountId") long accountId,
+            @Param("inboxMessageIds") @NotNull Collection<Long> inboxMessageIds,
+            @Param("readAt") @NotNull Instant readAt);
+
     /**
      * @return 当前 Account 本次批量标记已读的行数
      */
