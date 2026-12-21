@@ -66,17 +66,28 @@ public final class FileSettingStore implements SettingReader<JsonNode>, SettingW
             @Nullable SecretKeyring keyring,
             @NotNull Clock clock,
             @NotNull Duration ttl) {
+        this(root, location, format, lock, keyring, new SettingSourceCacheFactory(clock, ttl));
+    }
+
+    /** 使用 Spring 自动装配的统一来源缓存工厂。 */
+    public FileSettingStore(
+            @NotNull Path root,
+            @NotNull BiFunction<TreeCode, SettingOwner, Path> location,
+            @NotNull Codec<JsonNode, byte[]> format,
+            @NotNull DistributedLock lock,
+            @Nullable SecretKeyring keyring,
+            @NotNull SettingSourceCacheFactory cacheFactory) {
         this.root = root.toAbsolutePath().normalize();
         this.location = Objects.requireNonNull(location);
         this.format = Objects.requireNonNull(format);
         this.lock = Objects.requireNonNull(lock);
         this.keyring = keyring;
-        this.cache = new CachedSettingReader<>(new SettingReader<>() {
+        this.cache = cacheFactory.wrap(new SettingReader<>() {
             @Override public @NotNull TreeCode code() { return TreeCode.of("SETTING:FILE_STORE"); }
             @Override public @NotNull SettingValue<JsonNode> read(@NotNull TreeCode setting, @NotNull SettingOwner owner) {
                 return readUncached(setting, owner);
             }
-        }, clock, ttl);
+        });
     }
 
     @Override

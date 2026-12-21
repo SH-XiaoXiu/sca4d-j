@@ -31,14 +31,22 @@ public final class EnvSettingReader implements SettingReader<String> {
             @NotNull Function<TreeCode, String> variable,
             @NotNull Clock clock,
             @NotNull Duration ttl) {
+        this(environment, variable, new SettingSourceCacheFactory(clock, ttl));
+    }
+
+    /** 使用 Spring 自动装配的统一来源缓存工厂。 */
+    public EnvSettingReader(
+            @NotNull Environment environment,
+            @NotNull Function<TreeCode, String> variable,
+            @NotNull SettingSourceCacheFactory cacheFactory) {
         this.environment = Objects.requireNonNull(environment);
         this.variable = Objects.requireNonNull(variable);
-        this.cache = new CachedSettingReader<>(new SettingReader<>() {
+        this.cache = cacheFactory.wrap(new SettingReader<>() {
             @Override public @NotNull TreeCode code() { return TreeCode.of("SETTING:ENV"); }
             @Override public @NotNull SettingValue<String> read(@NotNull TreeCode setting, @NotNull SettingOwner owner) {
                 return readUncached(setting, owner);
             }
-        }, clock, ttl);
+        });
     }
 
     @Override

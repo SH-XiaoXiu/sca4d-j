@@ -36,15 +36,24 @@ public final class JarSettingReader implements SettingReader<byte[]> {
             @NotNull SettingOwner owner,
             @NotNull Clock clock,
             @NotNull Duration ttl) {
+        this(artifact, resource, owner, new SettingSourceCacheFactory(clock, ttl));
+    }
+
+    /** 使用 Spring 自动装配的统一来源缓存工厂。 */
+    public JarSettingReader(
+            @NotNull Path artifact,
+            @NotNull String resource,
+            @NotNull SettingOwner owner,
+            @NotNull SettingSourceCacheFactory cacheFactory) {
         this.artifact = Objects.requireNonNull(artifact);
         this.resource = Objects.requireNonNull(resource);
         this.owner = Objects.requireNonNull(owner);
-        this.cache = new CachedSettingReader<>(new SettingReader<>() {
+        this.cache = cacheFactory.wrap(new SettingReader<>() {
             @Override public @NotNull TreeCode code() { return TreeCode.of("SETTING:JAR"); }
             @Override public @NotNull SettingValue<byte[]> read(@NotNull TreeCode setting, @NotNull SettingOwner requested) {
                 return readUncached(setting, requested);
             }
-        }, clock, ttl);
+        });
     }
 
     @Override

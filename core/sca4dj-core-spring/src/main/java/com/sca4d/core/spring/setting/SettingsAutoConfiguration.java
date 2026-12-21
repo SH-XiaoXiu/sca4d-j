@@ -87,6 +87,16 @@ public class SettingsAutoConfiguration {
         return cached;
     }
 
+    /** @return 所有手工创建设置来源复用的统一缓存工厂 */
+    @Bean
+    SettingSourceCacheFactory settingSourceCacheFactory(
+            ObjectProvider<java.time.Clock> clock,
+            SettingCacheProperties properties) {
+        return new SettingSourceCacheFactory(
+                clock.getIfAvailable(java.time.Clock::systemUTC),
+                properties.getTtl());
+    }
+
     /** 在数据库设置写入成功后绑定本地和跨实例缓存失效动作。 */
     @Bean
     SettingCacheRegistration settingCacheRegistration(

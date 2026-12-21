@@ -34,14 +34,22 @@ public final class FileSettingReader implements SettingReader<byte[]> {
             @NotNull BiFunction<TreeCode, SettingOwner, Path> location,
             @NotNull Clock clock,
             @NotNull Duration ttl) {
+        this(root, location, new SettingSourceCacheFactory(clock, ttl));
+    }
+
+    /** 使用 Spring 自动装配的统一来源缓存工厂。 */
+    public FileSettingReader(
+            @NotNull Path root,
+            @NotNull BiFunction<TreeCode, SettingOwner, Path> location,
+            @NotNull SettingSourceCacheFactory cacheFactory) {
         this.root = root.toAbsolutePath().normalize();
         this.location = Objects.requireNonNull(location);
-        this.cache = new CachedSettingReader<>(new SettingReader<>() {
+        this.cache = cacheFactory.wrap(new SettingReader<>() {
             @Override public @NotNull TreeCode code() { return TreeCode.of("SETTING:FILE"); }
             @Override public @NotNull SettingValue<byte[]> read(@NotNull TreeCode setting, @NotNull SettingOwner owner) {
                 return readUncached(setting, owner);
             }
-        }, clock, ttl);
+        });
     }
 
     @Override

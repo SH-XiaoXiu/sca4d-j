@@ -10,6 +10,7 @@ import com.sca4d.core.api.plugin.PluginConfigurationSnapshot;
 import com.sca4d.core.api.plugin.PluginDescriptor;
 import com.sca4d.core.api.setting.value.SettingOwner;
 import com.sca4d.core.spring.setting.JarSettingReader;
+import com.sca4d.core.spring.setting.SettingSourceCacheFactory;
 import com.sca4d.core.spring.setting.YamlCodec;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
@@ -31,10 +32,15 @@ public final class Sca4dServerPluginConfiguration implements PluginConfiguration
 
     private final Environment environment;
 
+    private final SettingSourceCacheFactory cacheFactory;
+
     private final YamlCodec<PluginDescriptor> metadata = new YamlCodec<>(new DescriptorCodec());
 
-    public Sca4dServerPluginConfiguration(@NotNull Environment environment) {
+    public Sca4dServerPluginConfiguration(
+            @NotNull Environment environment,
+            @NotNull SettingSourceCacheFactory cacheFactory) {
         this.environment = Objects.requireNonNull(environment);
+        this.cacheFactory = Objects.requireNonNull(cacheFactory);
     }
 
     @Override
@@ -45,7 +51,7 @@ public final class Sca4dServerPluginConfiguration implements PluginConfiguration
     @Override
     public @NotNull PluginConfigurationSnapshot<Sca4dServerPluginSettings> load(@NotNull Path artifact) {
         // 元信息只从候选 JAR 读取，插件私有字段由插件自己的解析器解释。
-        var document = new JarSettingReader(artifact, "plugin.yml", OWNER).read(METADATA, OWNER);
+        var document = new JarSettingReader(artifact, "plugin.yml", OWNER, cacheFactory).read(METADATA, OWNER);
         if (!document.present()) {
             throw new IllegalArgumentException("Server 插件缺少 plugin.yml");
         }
