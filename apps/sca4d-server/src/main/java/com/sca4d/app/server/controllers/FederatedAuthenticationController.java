@@ -109,7 +109,9 @@ public class FederatedAuthenticationController {
     }
 
     /** 接收上游 callback，并将一次性 completion id 放入前端完成地址。 */
-    @GetMapping("/login/federated-authorizations/callback")
+    @RequestMapping(
+            value = "/login/federated-authorizations/callback",
+            method = {RequestMethod.GET, RequestMethod.POST})
     @AnonymousAccess
     @Operation(summary = "接收联邦 Provider 回调")
     public ResponseEntity<Void> callback(
