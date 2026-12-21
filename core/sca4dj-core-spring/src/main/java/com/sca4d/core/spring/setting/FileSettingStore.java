@@ -27,6 +27,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.Duration;
+import java.time.Clock;
 import java.util.Objects;
 import java.util.function.BiFunction;
 
@@ -44,6 +45,8 @@ public final class FileSettingStore implements SettingReader<JsonNode>, SettingW
 
     private final SecretKeyring keyring;
 
+    private final CachedSettingReader<JsonNode> cache;
+
     /** 所有实例必须共享目录及锁；App 明确提供 owner 到文件位置的映射。 */
     public FileSettingStore(
             @NotNull Path root,
@@ -51,11 +54,29 @@ public final class FileSettingStore implements SettingReader<JsonNode>, SettingW
             @NotNull Codec<JsonNode, byte[]> format,
             @NotNull DistributedLock lock,
             @Nullable SecretKeyring keyring) {
+        this(root, location, format, lock, keyring, Clock.systemUTC(), Duration.ofSeconds(1));
+    }
+
+    /** 创建带明确缓存时钟和 TTL 的文件设置存储。 */
+    public FileSettingStore(
+            @NotNull Path root,
+            @NotNull BiFunction<TreeCode, SettingOwner, Path> location,
+            @NotNull Codec<JsonNode, byte[]> format,
+            @NotNull DistributedLock lock,
+            @Nullable SecretKeyring keyring,
+            @NotNull Clock clock,
+            @NotNull Duration ttl) {
         this.root = root.toAbsolutePath().normalize();
         this.location = Objects.requireNonNull(location);
         this.format = Objects.requireNonNull(format);
         this.lock = Objects.requireNonNull(lock);
         this.keyring = keyring;
+        this.cache = new CachedSettingReader<>(new SettingReader<>() {
+            @Override public @NotNull TreeCode code() { return TreeCode.of("SETTING:FILE_STORE"); }
+            @Override public @NotNull SettingValue<JsonNode> read(@NotNull TreeCode setting, @NotNull SettingOwner owner) {
+                return readUncached(setting, owner);
+            }
+        }, clock, ttl);
     }
 
     @Override
@@ -73,6 +94,12 @@ public final class FileSettingStore implements SettingReader<JsonNode>, SettingW
      */
     @Override
     public @NotNull SettingValue<JsonNode> read(@NotNull TreeCode setting, @NotNull SettingOwner owner) {
+        return cache.read(setting, owner);
+    }
+
+    private @NotNull SettingValue<JsonNode> readUncached(
+            @NotNull TreeCode setting,
+            @NotNull SettingOwner owner) {
         Path path = path(setting, owner);
         try {
             if (!Files.exists(path)) {
@@ -158,6 +185,7 @@ public final class FileSettingStore implements SettingReader<JsonNode>, SettingW
                     }
                     return null;
                 });
+        cache.invalidate(setting, owner);
     }
 
     /**
@@ -225,6 +253,7 @@ public final class FileSettingStore implements SettingReader<JsonNode>, SettingW
                                 StandardCopyOption.ATOMIC_MOVE,
                                 StandardCopyOption.REPLACE_EXISTING);
                         LOG.debug("设置文件已保存 | settingCode={} revision={}", setting, expected.value() + 1);
+                        cache.invalidate(setting, owner);
                         return null;
                     } catch (IOException failure) {
                         throw new CoreSpringException("设置文件原子保存失败", failure);

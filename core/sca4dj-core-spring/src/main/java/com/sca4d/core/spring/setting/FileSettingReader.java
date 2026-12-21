@@ -12,6 +12,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Objects;
 import java.util.function.BiFunction;
+import java.time.Clock;
+import java.time.Duration;
 
 /** 按明确所属读取手工维护的文件字节；字节内容由设置声明的 Codec 解释。 */
 public final class FileSettingReader implements SettingReader<byte[]> {
@@ -19,10 +21,27 @@ public final class FileSettingReader implements SettingReader<byte[]> {
 
     private final Path root;
 
+    private final CachedSettingReader<byte[]> cache;
+
     /** location 按设置及归属定位文件；读取时拒绝根目录外的路径和符号链接。 */
     public FileSettingReader(@NotNull Path root, @NotNull BiFunction<TreeCode, SettingOwner, Path> location) {
+        this(root, location, Clock.systemUTC(), Duration.ofSeconds(1));
+    }
+
+    /** 创建带明确缓存时钟和 TTL 的文件来源。 */
+    public FileSettingReader(
+            @NotNull Path root,
+            @NotNull BiFunction<TreeCode, SettingOwner, Path> location,
+            @NotNull Clock clock,
+            @NotNull Duration ttl) {
         this.root = root.toAbsolutePath().normalize();
         this.location = Objects.requireNonNull(location);
+        this.cache = new CachedSettingReader<>(new SettingReader<>() {
+            @Override public @NotNull TreeCode code() { return TreeCode.of("SETTING:FILE"); }
+            @Override public @NotNull SettingValue<byte[]> read(@NotNull TreeCode setting, @NotNull SettingOwner owner) {
+                return readUncached(setting, owner);
+            }
+        }, clock, ttl);
     }
 
     @Override
@@ -38,6 +57,12 @@ public final class FileSettingReader implements SettingReader<byte[]> {
      */
     @Override
     public @NotNull SettingValue<byte[]> read(@NotNull TreeCode setting, @NotNull SettingOwner owner) {
+        return cache.read(setting, owner);
+    }
+
+    private @NotNull SettingValue<byte[]> readUncached(
+            @NotNull TreeCode setting,
+            @NotNull SettingOwner owner) {
         Path path = checkedPath(root, location.apply(setting, owner));
         try {
             if (!Files.exists(path)) {

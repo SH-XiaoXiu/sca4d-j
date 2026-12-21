@@ -9,6 +9,8 @@ import org.springframework.core.env.Environment;
 
 import java.util.Objects;
 import java.util.function.Function;
+import java.time.Clock;
+import java.time.Duration;
 
 /** 从显式 ENV 名称读取 System 所属文本，不隐式覆盖其他 owner 或写入数据库。 */
 public final class EnvSettingReader implements SettingReader<String> {
@@ -16,10 +18,27 @@ public final class EnvSettingReader implements SettingReader<String> {
 
     private final Function<TreeCode, String> variable;
 
+    private final CachedSettingReader<String> cache;
+
     /** 保存 ENV 来源和设置到变量名的明确映射。 */
     public EnvSettingReader(@NotNull Environment environment, @NotNull Function<TreeCode, String> variable) {
+        this(environment, variable, Clock.systemUTC(), Duration.ofSeconds(1));
+    }
+
+    /** 创建带明确缓存时钟和 TTL 的 ENV 来源。 */
+    public EnvSettingReader(
+            @NotNull Environment environment,
+            @NotNull Function<TreeCode, String> variable,
+            @NotNull Clock clock,
+            @NotNull Duration ttl) {
         this.environment = Objects.requireNonNull(environment);
         this.variable = Objects.requireNonNull(variable);
+        this.cache = new CachedSettingReader<>(new SettingReader<>() {
+            @Override public @NotNull TreeCode code() { return TreeCode.of("SETTING:ENV"); }
+            @Override public @NotNull SettingValue<String> read(@NotNull TreeCode setting, @NotNull SettingOwner owner) {
+                return readUncached(setting, owner);
+            }
+        }, clock, ttl);
     }
 
     @Override
@@ -34,6 +53,12 @@ public final class EnvSettingReader implements SettingReader<String> {
      */
     @Override
     public @NotNull SettingValue<String> read(@NotNull TreeCode setting, @NotNull SettingOwner owner) {
+        return cache.read(setting, owner);
+    }
+
+    private @NotNull SettingValue<String> readUncached(
+            @NotNull TreeCode setting,
+            @NotNull SettingOwner owner) {
         if (!SettingOwner.system().equals(owner)) {
             throw new IllegalArgumentException("ENV Source 必须读取 System owner，其他 owner 应明确声明继承");
         }

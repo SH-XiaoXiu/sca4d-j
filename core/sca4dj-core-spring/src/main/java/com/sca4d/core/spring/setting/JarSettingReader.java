@@ -11,6 +11,8 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Objects;
 import java.util.jar.JarFile;
+import java.time.Clock;
+import java.time.Duration;
 
 /** 只从指定 JAR 读取配置资源，避免多个插件的同名资源在全局 classpath 中混淆。 */
 public final class JarSettingReader implements SettingReader<byte[]> {
@@ -20,11 +22,29 @@ public final class JarSettingReader implements SettingReader<byte[]> {
 
     private final String resource;
 
+    private final CachedSettingReader<byte[]> cache;
+
     /** 固定不可变构件、资源路径和所属；读取其他 owner 时失败。 */
     public JarSettingReader(@NotNull Path artifact, @NotNull String resource, @NotNull SettingOwner owner) {
+        this(artifact, resource, owner, Clock.systemUTC(), Duration.ofSeconds(1));
+    }
+
+    /** 创建带明确缓存时钟和 TTL 的 JAR 来源。 */
+    public JarSettingReader(
+            @NotNull Path artifact,
+            @NotNull String resource,
+            @NotNull SettingOwner owner,
+            @NotNull Clock clock,
+            @NotNull Duration ttl) {
         this.artifact = Objects.requireNonNull(artifact);
         this.resource = Objects.requireNonNull(resource);
         this.owner = Objects.requireNonNull(owner);
+        this.cache = new CachedSettingReader<>(new SettingReader<>() {
+            @Override public @NotNull TreeCode code() { return TreeCode.of("SETTING:JAR"); }
+            @Override public @NotNull SettingValue<byte[]> read(@NotNull TreeCode setting, @NotNull SettingOwner requested) {
+                return readUncached(setting, requested);
+            }
+        }, clock, ttl);
     }
 
     @Override
@@ -41,6 +61,12 @@ public final class JarSettingReader implements SettingReader<byte[]> {
      */
     @Override
     public @NotNull SettingValue<byte[]> read(@NotNull TreeCode setting, @NotNull SettingOwner requested) {
+        return cache.read(setting, requested);
+    }
+
+    private @NotNull SettingValue<byte[]> readUncached(
+            @NotNull TreeCode setting,
+            @NotNull SettingOwner requested) {
         if (!owner.equals(requested)) {
             throw new IllegalArgumentException("JAR 配置 owner 不一致");
         }
