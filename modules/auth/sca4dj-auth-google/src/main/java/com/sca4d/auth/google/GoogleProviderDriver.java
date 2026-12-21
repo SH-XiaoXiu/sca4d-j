@@ -5,11 +5,17 @@ import com.sca4d.auth.federation.FederatedErrorCode;
 import com.sca4d.auth.federation.FederatedProfile;
 import com.sca4d.auth.federation.FederatedProviderConfiguration;
 import com.sca4d.auth.federation.FederatedProviderDriver;
+import com.sca4d.auth.federation.FederatedProviderPreset;
+import com.sca4d.auth.federation.FederatedClientAuthentication;
+import com.sca4d.auth.federation.FederatedProviderProtocol;
 import com.sca4d.core.api.error.exception.BusinessException;
 import com.sca4d.core.api.name.code.TreeCode;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.MediaType;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.web.client.RestClient;
 
 /**
  * 把 Google ID Token 的 claims 转换为联邦资料。
@@ -27,6 +33,36 @@ public final class GoogleProviderDriver implements FederatedProviderDriver {
     @Override
     public @NotNull TreeCode code() {
         return CODE;
+    }
+
+    @Override
+    public @NotNull FederatedProviderPreset preset() {
+        return new FederatedProviderPreset(
+                FederatedProviderProtocol.OIDC,
+                "https://accounts.google.com",
+                null,
+                null,
+                null,
+                null,
+                FederatedClientAuthentication.CLIENT_SECRET_POST,
+                java.util.List.of("openid", "profile", "email"),
+                java.util.Map.of(),
+                java.util.Map.of());
+    }
+
+    @Override
+    public void revoke(
+            @NotNull FederatedProviderConfiguration configuration,
+            @NotNull String accessToken,
+            @NotNull RestClient restClient) {
+        var form = new LinkedMultiValueMap<String, String>();
+        form.add("token", accessToken);
+        restClient.post()
+                .uri("https://oauth2.googleapis.com/revoke")
+                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                .body(form)
+                .retrieve()
+                .toBodilessEntity();
     }
 
     /**
