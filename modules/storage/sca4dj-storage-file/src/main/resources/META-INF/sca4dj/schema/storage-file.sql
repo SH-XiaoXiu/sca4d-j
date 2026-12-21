@@ -7,6 +7,7 @@ CREATE TABLE storage_file (
     backend_id VARCHAR(64) NOT NULL,
     container_name VARCHAR(128) NOT NULL,
     upload_object_key VARCHAR(512) NOT NULL,
+    multipart_upload_id VARCHAR(256),
     object_key VARCHAR(512),
     filename VARCHAR(255) NOT NULL,
     declared_content_type VARCHAR(128) NOT NULL,
@@ -41,6 +42,7 @@ COMMENT ON COLUMN storage_file.target_resource_id IS '文件准备绑定或已�
 COMMENT ON COLUMN storage_file.backend_id IS '创建文件时选择的稳定存储实现标识';
 COMMENT ON COLUMN storage_file.container_name IS '存储实现内保存对象的容器或 Bucket 名称';
 COMMENT ON COLUMN storage_file.upload_object_key IS '客户端或服务端上传内容时使用的临时对象键';
+COMMENT ON COLUMN storage_file.multipart_upload_id IS '对象存储原生 Multipart Upload 的服务端 UploadId；普通上传为空';
 COMMENT ON COLUMN storage_file.object_key IS '创建上传记录时预分配、完成后用于读取的正式对象键';
 COMMENT ON COLUMN storage_file.filename IS '调用方提交并完成安全清理的原始文件名';
 COMMENT ON COLUMN storage_file.declared_content_type IS '创建上传意图时声明的媒体类型';

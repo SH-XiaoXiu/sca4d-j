@@ -20,6 +20,9 @@ public interface FileMapper {
      */
     int insert(@Param("row") @NotNull FileRecord row);
 
+    /** 保存尚未完成文件的原生 Multipart UploadId；重复写入不覆盖已有上下文。 */
+    int updateMultipartUploadId(@Param("id") long id, @Param("uploadId") @NotNull String uploadId);
+
     /**
      * 按主键集合读取文件字段。
      *

@@ -488,6 +488,7 @@ class FileServiceIntegrationTest {
                 "test",
                 "files",
                 "storage-test:sca4dj:storage/uploads/" + id,
+                null,
                 "storage-test:sca4dj:storage/objects/" + id,
                 "test.bin",
                 "application/octet-stream",

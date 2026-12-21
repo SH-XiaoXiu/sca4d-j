@@ -8,6 +8,8 @@ import com.sca4d.core.api.retry.RetryPolicy;
 import com.sca4d.core.api.retry.RetryRule;
 import com.sca4d.core.api.storage.FileStatus;
 import com.sca4d.core.api.storage.FileStorage;
+import com.sca4d.core.api.storage.MultipartFileStorage;
+import com.sca4d.core.api.storage.MultipartUpload;
 import com.sca4d.core.api.storage.StorageObject;
 import com.sca4d.storage.file.config.FileProperties;
 import com.sca4d.storage.file.persistence.FileRecord;
@@ -95,9 +97,18 @@ public class FileCleanupService {
     /** 删除上传签名到期后的临时对象，并记录临时对象已经清理。 */
     private void cleanupTemporary(@NotNull FileRecord record) {
         try {
-            storages.storage(record.backendId())
-                    .delete(
-                            new StorageObject(record.containerName(), record.uploadObjectKey()));
+            FileStorage storage = storages.storage(record.backendId());
+            if (record.multipartUploadId() != null && storage instanceof MultipartFileStorage multipart) {
+                multipart.abortMultipartUpload(
+                        new MultipartUpload(
+                                record.id(),
+                                record.multipartUploadId(),
+                                new StorageObject(record.containerName(), record.uploadObjectKey()),
+                                record.declaredContentType(),
+                                record.declaredSizeBytes(),
+                                record.uploadExpiresAt()));
+            }
+            storage.delete(new StorageObject(record.containerName(), record.uploadObjectKey()));
             transactions.executeWithoutResult(status -> repository.markUploadObjectCleaned(record.id()));
         } catch (RuntimeException exception) {
             LOG.warn(

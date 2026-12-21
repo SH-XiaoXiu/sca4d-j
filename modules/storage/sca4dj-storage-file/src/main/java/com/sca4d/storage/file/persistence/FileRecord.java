@@ -41,6 +41,8 @@ public class FileRecord {
 
     private final @NotNull String uploadObjectKey;
 
+    private final @Nullable String multipartUploadId;
+
     private final @NotNull TreeCode targetResourceType;
 
     private final boolean uploadObjectCleaned;
@@ -63,6 +65,7 @@ public class FileRecord {
             @NotNull String backendId,
             @NotNull String containerName,
             @NotNull String uploadObjectKey,
+            @Nullable String multipartUploadId,
             @Nullable String objectKey,
             @NotNull String filename,
             @NotNull String declaredContentType,
@@ -81,6 +84,7 @@ public class FileRecord {
         this.backendId = Objects.requireNonNull(backendId, "存储实现标识不能为空");
         this.containerName = Objects.requireNonNull(containerName, "存储容器不能为空");
         this.uploadObjectKey = Objects.requireNonNull(uploadObjectKey, "上传对象键不能为空");
+        this.multipartUploadId = multipartUploadId;
         this.objectKey = objectKey;
         this.filename = Objects.requireNonNull(filename, "文件名不能为空");
         this.declaredContentType = Objects.requireNonNull(declaredContentType, "声明媒体类型不能为空");
@@ -137,6 +141,12 @@ public class FileRecord {
     @NotNull
     public String uploadObjectKey() {
         return uploadObjectKey;
+    }
+
+    /** @return 对象存储原生 Multipart UploadId；普通上传或尚未创建分片上传时为空 */
+    @Nullable
+    public String multipartUploadId() {
+        return multipartUploadId;
     }
 
     /** @return 上传完成后的正式对象键，尚未完成时为空 */
@@ -213,6 +223,7 @@ public class FileRecord {
                 backendId,
                 containerName,
                 uploadObjectKey,
+                multipartUploadId,
                 actualObjectKey,
                 filename,
                 declaredContentType,
@@ -237,6 +248,7 @@ public class FileRecord {
                 backendId,
                 containerName,
                 uploadObjectKey,
+                multipartUploadId,
                 objectKey,
                 filename,
                 declaredContentType,

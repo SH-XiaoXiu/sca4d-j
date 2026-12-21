@@ -183,12 +183,19 @@ public class DefaultFileService implements FileService {
             throw new BusinessException(FileErrorCode.BACKEND_UNAVAILABLE);
         }
         try {
-            return multipart.createMultipartUpload(
+            MultipartUpload upload = multipart.createMultipartUpload(
                     record.id(),
                     uploadObject(record),
                     record.declaredContentType(),
                     record.declaredSizeBytes(),
                     record.uploadExpiresAt());
+            boolean saved = Boolean.TRUE.equals(
+                    transactions.execute(status -> repository.saveMultipartUploadId(record.id(), upload.uploadId())));
+            if (!saved) {
+                multipart.abortMultipartUpload(upload);
+                throw new BusinessException(FileErrorCode.STATE_CONFLICT);
+            }
+            return upload;
         } catch (BusinessException exception) {
             throw exception;
         } catch (RuntimeException exception) {
@@ -298,7 +305,8 @@ public class DefaultFileService implements FileService {
         if (!record.uploadObjectKey().equals(upload.object().objectKey())
                 || !record.containerName().equals(upload.object().container())
                 || !record.declaredContentType().equals(upload.contentType())
-                || record.declaredSizeBytes() != upload.sizeBytes()) {
+                || record.declaredSizeBytes() != upload.sizeBytes()
+                || !Objects.equals(record.multipartUploadId(), upload.uploadId())) {
             throw new BusinessException(FileErrorCode.INVALID);
         }
         if (!clock.instant().isBefore(record.uploadExpiresAt())) {
@@ -319,7 +327,8 @@ public class DefaultFileService implements FileService {
         if (!record.uploadObjectKey().equals(upload.object().objectKey())
                 || !record.containerName().equals(upload.object().container())
                 || !record.declaredContentType().equals(upload.contentType())
-                || record.declaredSizeBytes() != upload.sizeBytes()) {
+                || record.declaredSizeBytes() != upload.sizeBytes()
+                || !Objects.equals(record.multipartUploadId(), upload.uploadId())) {
             throw new BusinessException(FileErrorCode.INVALID);
         }
         if (record.status() == FileStatus.READY || record.status() == FileStatus.IN_USE) {
@@ -463,6 +472,7 @@ public class DefaultFileService implements FileService {
                 storage.backendId(),
                 storage.defaultContainer(),
                 Key.of(TreeCode.of("STORAGE:UPLOADS")).part(fileId).part(nonce).format(SLASH),
+                null,
                 objectKey,
                 checked.filename(),
                 checked.contentType(),

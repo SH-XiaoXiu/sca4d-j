@@ -39,6 +39,11 @@ public class FileRepository {
         mapper.insert(record);
     }
 
+    /** 持久化原生 Multipart UploadId，文件状态或上下文已变化时返回 false。 */
+    public boolean saveMultipartUploadId(long id, @NotNull String uploadId) {
+        return AffectedRowCounts.changed(mapper.updateMultipartUploadId(id, uploadId), "保存 Multipart UploadId");
+    }
+
     /** 按标识读取文件记录。 */
     @NotNull
     public Optional<FileRecord> find(long id) {

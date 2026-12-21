@@ -3,23 +3,29 @@
 <mapper namespace="com.sca4d.storage.file.persistence.mapper.FileMapper">
     <sql id="columns">id, uploader_principal_id, scene, target_resource_type, target_resource_id,
         backend_id, container_name,
-        upload_object_key, object_key, filename, declared_content_type, declared_size_bytes,
+        upload_object_key, multipart_upload_id, object_key, filename, declared_content_type, declared_size_bytes,
         content_type, size_bytes, status, upload_expires_at, ready_expires_at, upload_object_cleaned
     </sql>
 
     <insert id="insert">
         INSERT INTO storage_file
         (id, uploader_principal_id, scene, target_resource_type, target_resource_id,
-        backend_id, container_name, upload_object_key,
+        backend_id, container_name, upload_object_key, multipart_upload_id,
         object_key, filename, declared_content_type, declared_size_bytes, content_type, size_bytes,
         status, upload_expires_at, ready_expires_at, upload_object_cleaned)
         VALUES (#{row.id}, #{row.uploaderPrincipalId}, #{row.scene},
         #{row.targetResourceType}, #{row.targetResourceId}, #{row.backendId},
-        #{row.containerName}, #{row.uploadObjectKey}, #{row.objectKey}, #{row.filename},
+        #{row.containerName}, #{row.uploadObjectKey}, #{row.multipartUploadId}, #{row.objectKey}, #{row.filename},
         #{row.declaredContentType}, #{row.declaredSizeBytes}, #{row.contentType}, #{row.sizeBytes},
         #{row.status}, #{row.uploadExpiresAt}, #{row.readyExpiresAt},
         CASE WHEN #{row.uploadObjectCleaned} THEN 1 ELSE 0 END)
     </insert>
+
+    <update id="updateMultipartUploadId">
+        UPDATE storage_file
+        SET multipart_upload_id = #{uploadId}
+        WHERE id = #{id} AND status = 'PENDING' AND multipart_upload_id IS NULL
+    </update>
 
     <select id="selectByIds" resultType="com.sca4d.storage.file.persistence.FileRecord">
         SELECT
@@ -85,7 +91,7 @@
               AND (file.delete_lease_until IS NULL OR file.delete_lease_until &lt;= #{now})
             RETURNING file.id, file.uploader_principal_id, file.scene,
                       file.target_resource_type, file.target_resource_id,
-                      file.backend_id, file.container_name, file.upload_object_key,
+                      file.backend_id, file.container_name, file.upload_object_key, file.multipart_upload_id,
                       file.object_key, file.filename, file.declared_content_type,
                       file.declared_size_bytes, file.content_type, file.size_bytes,
                       file.status, file.upload_expires_at, file.ready_expires_at,
