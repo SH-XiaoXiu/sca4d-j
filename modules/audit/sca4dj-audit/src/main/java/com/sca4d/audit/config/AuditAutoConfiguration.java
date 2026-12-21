@@ -8,7 +8,6 @@ import com.sca4d.audit.recording.AfterCommitAuditRecorder;
 import com.sca4d.audit.recording.AuditMessage;
 import com.sca4d.audit.recording.AuditMessageCodec;
 import com.sca4d.audit.recording.AuditMessageHandler;
-import com.sca4d.audit.recording.AuditMessageCodec;
 import com.sca4d.audit.recording.AuditRepository;
 import com.sca4d.audit.recording.DatabaseAuditRecorder;
 import com.sca4d.audit.recording.QueuedAuditRecorder;
