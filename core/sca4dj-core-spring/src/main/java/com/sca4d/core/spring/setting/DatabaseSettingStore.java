@@ -14,6 +14,7 @@ import com.sca4d.core.api.setting.access.SettingWriter;
 import com.sca4d.core.api.setting.exception.SettingReadOnlyException;
 import com.sca4d.core.api.setting.value.SettingOwner;
 import com.sca4d.core.api.setting.value.SettingValue;
+import com.sca4d.core.spring.transaction.TransactionCallbacks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,6 +24,9 @@ import java.util.Objects;
 
 /** 按 owner 和规范编码读写 sys_setting，保留来源版本及敏感值用途绑定。 */
 public class DatabaseSettingStore implements SettingReader<String>, SettingWriter<String> {
+    /** 数据库设置来源的稳定编码。 */
+    public static final TreeCode SOURCE_CODE = TreeCode.of("SETTING:DATABASE");
+
     private final SettingRepository repository;
 
     private final SecretKeyring keyring;
@@ -30,6 +34,8 @@ public class DatabaseSettingStore implements SettingReader<String>, SettingWrite
     private final VersionConditions versionConditions;
 
     private @Nullable CachedSettingReader<String> cache;
+
+    private @Nullable SettingCacheInvalidationPublisher invalidationPublisher;
 
     /**
      * 创建数据库设置存储。
@@ -47,12 +53,17 @@ public class DatabaseSettingStore implements SettingReader<String>, SettingWrite
 
     @Override
     public @NotNull TreeCode code() {
-        return TreeCode.of("SETTING:DATABASE");
+        return SOURCE_CODE;
     }
 
     /** 绑定本实例读取缓存；仅由设置自动配置调用，避免写入后继续返回旧值。 */
     void attachCache(@NotNull CachedSettingReader<String> cache) {
         this.cache = Objects.requireNonNull(cache, "设置缓存不能为空");
+    }
+
+    /** 绑定可选的跨实例失效发布器；数据库写入仍由本地缓存直接兜底。 */
+    void attachInvalidationPublisher(@Nullable SettingCacheInvalidationPublisher publisher) {
+        this.invalidationPublisher = publisher;
     }
 
     @Override
@@ -137,9 +148,14 @@ public class DatabaseSettingStore implements SettingReader<String>, SettingWrite
     }
 
     private void invalidate(@NotNull TreeCode setting, @NotNull SettingOwner owner) {
-        if (cache != null) {
-            cache.invalidate(setting, owner);
-        }
+        TransactionCallbacks.afterCommitOrNow(() -> {
+            if (cache != null) {
+                cache.invalidate(setting, owner);
+            }
+            if (invalidationPublisher != null) {
+                invalidationPublisher.publish(SOURCE_CODE, setting, owner);
+            }
+        });
     }
 
     /**

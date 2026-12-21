@@ -7,12 +7,23 @@ import com.sca4d.core.spring.persistence.batch.SqlBatches;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.DependsOn;
 import org.springframework.core.env.Environment;
+import com.sca4d.core.api.name.Key;
+import com.sca4d.core.spring.json.Sca4djJson;
+import com.sca4d.core.spring.json.Sca4djMapper;
+import com.sca4d.core.spring.redis.Sca4djRedis;
+import org.springframework.data.redis.connection.RedisConnectionFactory;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.listener.ChannelTopic;
+import org.springframework.data.redis.listener.RedisMessageListenerContainer;
 
 import java.util.List;
 
@@ -60,7 +71,7 @@ public class SettingsAutoConfiguration {
      * 把数据库来源接入所有通过 Spring 注入的 SettingReader。
      *
      * <p>Setting 定义仍使用原有 Reader API，缓存只保留来源值和来源元数据，不改变继承、默认值和覆盖合并顺序。
-     * 写入失效由后续跨实例失效机制清理，TTL 作为本实例的最终兜底。
+     * 写入失效由事务提交后的本地动作清理；安装 Redis 时同时向其他实例发送失效通知，TTL 作为最终兜底。
      */
     @Bean
     @org.springframework.context.annotation.Primary
@@ -74,6 +85,55 @@ public class SettingsAutoConfiguration {
                 properties.getTtl());
         source.attachCache(cached);
         return cached;
+    }
+
+    /** 在数据库设置写入成功后绑定本地和跨实例缓存失效动作。 */
+    @Bean
+    SettingCacheRegistration settingCacheRegistration(
+            DatabaseSettingStore source,
+            CachedSettingReader<String> cached,
+            ObjectProvider<SettingCacheInvalidationPublisher> publisher) {
+        source.attachCache(cached);
+        source.attachInvalidationPublisher(publisher.getIfAvailable());
+        return new SettingCacheRegistration();
+    }
+
+    /** 可选的 Redis 设置缓存失效配置，未安装 Redis 时不影响本地来源缓存。 */
+    @Configuration(proxyBeanMethods = false)
+    @ConditionalOnClass(name = {
+            "org.springframework.data.redis.connection.RedisConnectionFactory",
+            "org.springframework.data.redis.listener.RedisMessageListenerContainer"})
+    @ConditionalOnBean(RedisConnectionFactory.class)
+    static class RedisSettingCacheConfiguration {
+
+        /** 创建 Redis Pub/Sub 设置缓存失效处理器。 */
+        @Bean
+        @DependsOn("sca4djAppName")
+        @ConditionalOnBean({RedisTemplate.class, Sca4djMapper.class, CachedSettingReader.class})
+        RedisSettingCacheInvalidation redisSettingCacheInvalidation(
+                @Sca4djRedis RedisTemplate<Key, String> redis,
+                @Sca4djJson Sca4djMapper mapper,
+                CachedSettingReader<String> cached) {
+            return new RedisSettingCacheInvalidation(redis, mapper, cached);
+        }
+
+        /** 创建 Redis 频道监听容器，监听线程只做校验和本地缓存删除。 */
+        @Bean(destroyMethod = "destroy")
+        @ConditionalOnBean(RedisSettingCacheInvalidation.class)
+        RedisMessageListenerContainer settingCacheInvalidationContainer(
+                RedisConnectionFactory connectionFactory,
+                RedisSettingCacheInvalidation invalidation) {
+            RedisMessageListenerContainer container = new RedisMessageListenerContainer();
+            container.setConnectionFactory(connectionFactory);
+            container.addMessageListener(
+                    invalidation,
+                    new ChannelTopic(invalidation.channel()));
+            return container;
+        }
+    }
+
+    /** 保存设置缓存绑定关系，确保自动配置在 Bean 创建阶段完成 attach。 */
+    static final class SettingCacheRegistration {
     }
 
     /** @return 只在指定初始化节点启用、由启动步骤执行器运行的 ENV 初始化步骤 */
