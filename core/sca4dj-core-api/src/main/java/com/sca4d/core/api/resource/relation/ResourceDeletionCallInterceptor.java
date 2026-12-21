@@ -12,6 +12,7 @@ import com.sca4d.core.api.resource.Resource;
 import org.jetbrains.annotations.NotNull;
 
 import java.lang.annotation.Annotation;
+import java.lang.reflect.Method;
 import java.lang.reflect.Parameter;
 import java.util.Objects;
 
@@ -43,6 +44,7 @@ public class ResourceDeletionCallInterceptor implements CallLifecycle.Before {
     }
 
     private Resource.Ref resolveTarget(CallExecution execution, DeleteResource declaration) {
+        validateDeclaration(execution.method(), declaration);
         boolean expression = !declaration.target().isBlank();
         boolean custom = declaration.resolver() != DeleteResource.NoDeleteResourceTargetResolver.class;
         boolean parameter = targetParameter(execution) != null;
@@ -61,6 +63,24 @@ public class ResourceDeletionCallInterceptor implements CallLifecycle.Before {
             throw new IllegalStateException("删除目标必须是 Resource 或 Resource.Ref");
         }
         return Resource.Ref.of(resource);
+    }
+
+    /** 启动期和运行期共用删除声明校验，保证缺失目标不会等到真实删除请求才暴露。 */
+    public static void validateDeclaration(@NotNull Method method, @NotNull DeleteResource declaration) {
+        Parameter[] parameters = method.getParameters();
+        Parameter found = null;
+        for (Parameter parameter : parameters) {
+            if (parameter.isAnnotationPresent(DeleteTarget.class)) {
+                if (found != null) throw new IllegalStateException("@DeleteTarget 只能标注一个参数");
+                found = parameter;
+            }
+        }
+        boolean expression = !declaration.target().isBlank();
+        boolean custom = declaration.resolver() != DeleteResource.NoDeleteResourceTargetResolver.class;
+        if ((expression ? 1 : 0) + (custom ? 1 : 0) + (found == null ? 0 : 1) != 1) {
+            throw new IllegalStateException(
+                    "@DeleteResource 必须且只能声明一种删除目标：@DeleteTarget 参数、SpEL 或自定义解析器: " + method);
+        }
     }
 
     private static Parameter targetParameter(CallExecution execution) {

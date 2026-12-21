@@ -11,6 +11,7 @@ import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Role;
 import org.springframework.beans.factory.config.BeanDefinition;
+import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
 
 import java.util.List;
 
@@ -34,5 +35,12 @@ public class ResourceRelationsAutoConfiguration {
     @Role(BeanDefinition.ROLE_INFRASTRUCTURE)
     CallLifecycleAdvisor.AnnotationBinding<com.sca4d.core.api.annotation.DeleteResource> deleteResourceCallBinding() {
         return () -> com.sca4d.core.api.annotation.DeleteResource.class;
+    }
+
+    /** 在所有业务单例装配完成后校验删除目标声明。 */
+    @Bean
+    ResourceDeletionDeclarationVerifier resourceDeletionDeclarationVerifier(
+            ConfigurableListableBeanFactory beanFactory) {
+        return new ResourceDeletionDeclarationVerifier(beanFactory);
     }
 }
