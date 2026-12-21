@@ -29,6 +29,8 @@ public class DatabaseSettingStore implements SettingReader<String>, SettingWrite
 
     private final VersionConditions versionConditions;
 
+    private @Nullable CachedSettingReader<String> cache;
+
     /**
      * 创建数据库设置存储。
      *
@@ -46,6 +48,11 @@ public class DatabaseSettingStore implements SettingReader<String>, SettingWrite
     @Override
     public @NotNull TreeCode code() {
         return TreeCode.of("SETTING:DATABASE");
+    }
+
+    /** 绑定本实例读取缓存；仅由设置自动配置调用，避免写入后继续返回旧值。 */
+    void attachCache(@NotNull CachedSettingReader<String> cache) {
+        this.cache = Objects.requireNonNull(cache, "设置缓存不能为空");
     }
 
     @Override
@@ -97,6 +104,7 @@ public class DatabaseSettingStore implements SettingReader<String>, SettingWrite
                 encoded.ciphertext(),
                 encoded.encryptionContextVersion(),
                 condition);
+        invalidate(setting, owner);
     }
 
     @Override
@@ -118,12 +126,20 @@ public class DatabaseSettingStore implements SettingReader<String>, SettingWrite
             return;
         }
         repository.reset(owner, setting.format(NameFormat.COLON), codecVersion, condition);
+        invalidate(setting, owner);
     }
 
     @Override
     @Transactional
     public void erase(@NotNull TreeCode setting, @NotNull SettingOwner owner) {
         repository.erase(owner, setting.format(NameFormat.COLON));
+        invalidate(setting, owner);
+    }
+
+    private void invalidate(@NotNull TreeCode setting, @NotNull SettingOwner owner) {
+        if (cache != null) {
+            cache.invalidate(setting, owner);
+        }
     }
 
     /**

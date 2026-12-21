@@ -68,7 +68,12 @@ public class SettingsAutoConfiguration {
             DatabaseSettingStore source,
             ObjectProvider<java.time.Clock> clock,
             SettingCacheProperties properties) {
-        return new CachedSettingReader<>(source, clock.getIfAvailable(java.time.Clock::systemUTC), properties.getTtl());
+        CachedSettingReader<String> cached = new CachedSettingReader<>(
+                source,
+                clock.getIfAvailable(java.time.Clock::systemUTC),
+                properties.getTtl());
+        source.attachCache(cached);
+        return cached;
     }
 
     /** @return 只在指定初始化节点启用、由启动步骤执行器运行的 ENV 初始化步骤 */
