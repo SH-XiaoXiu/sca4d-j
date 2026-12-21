@@ -22,7 +22,7 @@ public class IotDeviceSessionView {
     private IotDeviceSessionView(@NotNull EstablishedSession establishment) {
         SessionTokens tokens = Objects.requireNonNull(establishment, "Session 建立结果不能为空").tokens();
         this.mqttToken = tokens.accessToken();
-        this.sessionId = tokens.sessionId();
+        this.sessionId = tokens.sessionId().value();
         this.expiresAt = tokens.sessionExpiresAt();
     }
 

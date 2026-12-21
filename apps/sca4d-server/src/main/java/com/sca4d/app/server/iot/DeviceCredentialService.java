@@ -281,7 +281,7 @@ public class DeviceCredentialService {
      */
     @CheckReturnValue
     public @NotNull Optional<Account> findAccount(long deviceId) {
-        return identities.findAccounts(deviceId)
+        return identities.findAccountsBySubject(deviceId)
                 .stream()
                 .filter(account -> DEVICE_REALM.equals(account.realmKey()))
                 .findFirst();

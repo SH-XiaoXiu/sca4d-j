@@ -112,7 +112,7 @@ public class SessionService implements SessionLifecycle {
      *
      * @param account 已认证账号
      * @param authentications 登录步骤接受的认证记录
-     * @param device 登录所用的设备或客户端名称，写入 Sa-Token 登录设备；为空时不登记
+     * @param loginDevice 登录所用的设备或客户端名称，写入 Sa-Token 登录设备；为空时不登记
      * @return 新 Session 及当前 Token 模式需要返回的 Token
      * @throws IllegalArgumentException 认证列表为空或包含其他账号的记录时抛出
      * @throws SessionIdentityUnavailableException 身份、Principal 或 Resource 装载期间 Account 失效代次发生变化，

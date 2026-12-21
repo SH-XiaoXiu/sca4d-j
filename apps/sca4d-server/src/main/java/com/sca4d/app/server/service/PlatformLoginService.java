@@ -80,6 +80,6 @@ public class PlatformLoginService {
         // 至少一条认证存在时才装载身份并建立 Session；建立结果由 Session 服务记录。
         return new LoginResult(
                 progress,
-                sessions.establish(completion.account(), completion.authentications()));
+                sessions.establish(completion.account(), completion.authentications(), null));
     }
 }

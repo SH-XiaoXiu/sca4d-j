@@ -101,7 +101,7 @@ public class Sca4dDeviceConnectionAdmission implements DeviceConnectionAdmission
     /** 要求 Device 的 Subject 和固定 Realm Account 均处于可用状态。 */
     private @NotNull Account activeAccount(@NotNull Device device) {
         Subject subject = activeDeviceSubject(device.id());
-        Account account = identities.findAccounts(subject.subjectId())
+        Account account = identities.findAccountsBySubject(subject.subjectId())
                 .stream()
                 .filter(value -> DeviceCredentialService.DEVICE_REALM.equals(value.realmKey()))
                 .findFirst()

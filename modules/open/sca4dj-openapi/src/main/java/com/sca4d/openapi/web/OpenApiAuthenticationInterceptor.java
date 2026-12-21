@@ -116,7 +116,8 @@ public class OpenApiAuthenticationInterceptor extends HttpCallHandlerInterceptor
         }
         EstablishedSession established = sessions.establish(
                 verification.account(),
-                List.of(verification.authentication()));
+                List.of(verification.authentication()),
+                clientId);
         call.authenticate(established.session());
     }
 

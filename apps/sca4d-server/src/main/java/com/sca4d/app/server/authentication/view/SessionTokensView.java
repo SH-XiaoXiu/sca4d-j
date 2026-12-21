@@ -33,7 +33,7 @@ public class SessionTokensView {
         this.accessToken = tokens.accessToken();
         this.accessTokenExpiresAt = tokens.accessTokenExpiresAt();
         this.sessionToken = tokens.sessionToken();
-        this.sessionId = tokens.sessionId();
+        this.sessionId = tokens.sessionId().value();
         this.sessionExpiresAt = tokens.sessionExpiresAt();
     }
 

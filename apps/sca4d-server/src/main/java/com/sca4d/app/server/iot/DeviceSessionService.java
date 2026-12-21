@@ -73,7 +73,7 @@ public class DeviceSessionService {
             if (subject.type() != SubjectType.DEVICE) {
                 throw new BusinessException(IotErrorCode.DEVICE_AUTHENTICATION_FAILED);
             }
-            Account account = identities.findAccounts(subject.subjectId())
+            Account account = identities.findAccountsBySubject(subject.subjectId())
                     .stream()
                     .filter(value -> DeviceCredentialService.DEVICE_REALM.equals(value.realmKey()))
                     .findFirst()
@@ -98,7 +98,8 @@ public class DeviceSessionService {
         }
         EstablishedSession established = sessions.establish(
                 verification.account(),
-                List.of(verification.authentication()));
+                List.of(verification.authentication()),
+                Long.toString(device.id()));
         LOG.info(
                 "IoT HMAC Session 已建立 | deviceId={} accountId={} sessionId={}",
                 device.id(),
