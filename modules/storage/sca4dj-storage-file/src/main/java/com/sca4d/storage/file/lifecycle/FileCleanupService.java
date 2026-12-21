@@ -98,11 +98,12 @@ public class FileCleanupService {
     private void cleanupTemporary(@NotNull FileRecord record) {
         try {
             FileStorage storage = storages.storage(record.backendId());
-            if (record.multipartUploadId() != null && storage instanceof MultipartFileStorage multipart) {
+            String uploadId = record.multipartUploadId();
+            if (uploadId != null && storage instanceof MultipartFileStorage multipart) {
                 multipart.abortMultipartUpload(
                         new MultipartUpload(
                                 record.id(),
-                                record.multipartUploadId(),
+                                uploadId,
                                 record.declaredContentType(),
                                 record.declaredSizeBytes(),
                                 record.uploadExpiresAt()),

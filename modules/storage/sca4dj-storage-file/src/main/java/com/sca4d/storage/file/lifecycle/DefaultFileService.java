@@ -992,12 +992,13 @@ public class DefaultFileService implements FileService {
                     sizeBytes != null);
             throw new BusinessException(FileErrorCode.NOT_FOUND);
         }
+        Instant readyExpiresAt = record.readyExpiresAt();
         if (record.status() == FileStatus.READY
-                && (record.readyExpiresAt() == null || !clock.instant().isBefore(record.readyExpiresAt()))) {
+                && (readyExpiresAt == null || !clock.instant().isBefore(readyExpiresAt))) {
             LOG.trace(
                     "READY 文件保留期已结束，不能打开内容流 | fileId={} readyExpiresAt={}",
                     fileId,
-                    record.readyExpiresAt());
+                    readyExpiresAt);
             throw new BusinessException(FileErrorCode.NOT_FOUND);
         }
         try {
