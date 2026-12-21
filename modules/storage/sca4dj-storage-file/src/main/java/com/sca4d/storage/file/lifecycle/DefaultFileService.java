@@ -235,13 +235,56 @@ public class DefaultFileService implements FileService {
             @NotNull Principal uploader,
             @NotNull MultipartUpload upload,
             @NotNull List<MultipartPart> parts) {
-        FileRecord record = requireMultipartOwner(uploader, upload);
+        FileRecord record = requireMultipartCompletion(uploader, upload);
+        if (record.status() == FileStatus.READY || record.status() == FileStatus.IN_USE) {
+            return view(record);
+        }
         FileStorage storage = storages.storage(record.backendId());
         if (!(storage instanceof MultipartFileStorage multipart)) {
             throw new BusinessException(FileErrorCode.BACKEND_UNAVAILABLE);
         }
-        multipart.completeMultipartUpload(upload, parts);
+        multipart.completeMultipartUpload(upload, checkedMultipartParts(multipart, upload, record, parts));
         return completeUpload(record.id(), uploader);
+    }
+
+    /** 校验客户端提交的分片必须与对象存储已经接收的序号、ETag、大小和总大小一致。 */
+    private @NotNull List<MultipartPart> checkedMultipartParts(
+            @NotNull MultipartFileStorage storage,
+            @NotNull MultipartUpload upload,
+            @NotNull FileRecord record,
+            @NotNull List<MultipartPart> parts) {
+        List<MultipartPart> checked = List.copyOf(Objects.requireNonNull(parts, "分片列表不能为空"));
+        if (checked.isEmpty()) {
+            throw new BusinessException(FileErrorCode.INVALID);
+        }
+        Map<Integer, MultipartPart> submitted = new LinkedHashMap<>();
+        long total = 0;
+        for (MultipartPart part : checked) {
+            if (submitted.putIfAbsent(part.partNumber(), part) != null) {
+                throw new BusinessException(FileErrorCode.INVALID);
+            }
+            total = Math.addExact(total, part.sizeBytes());
+        }
+        if (total != record.declaredSizeBytes()) {
+            throw new BusinessException(FileErrorCode.CONTENT_MISMATCH);
+        }
+        Map<Integer, MultipartPart> uploaded = new LinkedHashMap<>();
+        for (MultipartPart part : storage.listUploadedParts(upload)) {
+            if (uploaded.putIfAbsent(part.partNumber(), part) != null) {
+                throw new BusinessException(FileErrorCode.INVALID);
+            }
+        }
+        if (!uploaded.keySet().equals(submitted.keySet())) {
+            throw new BusinessException(FileErrorCode.CONTENT_MISMATCH);
+        }
+        for (Map.Entry<Integer, MultipartPart> entry : uploaded.entrySet()) {
+            MultipartPart actual = entry.getValue();
+            MultipartPart expected = submitted.get(entry.getKey());
+            if (actual.sizeBytes() != expected.sizeBytes() || !actual.etag().equals(expected.etag())) {
+                throw new BusinessException(FileErrorCode.CONTENT_MISMATCH);
+            }
+        }
+        return checked.stream().sorted(java.util.Comparator.comparingInt(MultipartPart::partNumber)).toList();
     }
 
     private @NotNull FileRecord requireMultipartOwner(
@@ -257,6 +300,33 @@ public class DefaultFileService implements FileService {
                 || !record.declaredContentType().equals(upload.contentType())
                 || record.declaredSizeBytes() != upload.sizeBytes()) {
             throw new BusinessException(FileErrorCode.INVALID);
+        }
+        if (!clock.instant().isBefore(record.uploadExpiresAt())) {
+            throw new BusinessException(FileErrorCode.UPLOAD_EXPIRED);
+        }
+        return record;
+    }
+
+    /** 校验完成入口的 Multipart 上下文；已完成文件返回现有记录以支持幂等重复完成。 */
+    private @NotNull FileRecord requireMultipartCompletion(
+            @NotNull Principal uploader,
+            @NotNull MultipartUpload upload) {
+        long principalId = Objects.requireNonNull(uploader, "上传 Principal 不能为空").principalId();
+        FileRecord record = find(upload.fileId());
+        if (record.uploaderPrincipalId() != principalId) {
+            throw new BusinessException(FileErrorCode.STATE_CONFLICT);
+        }
+        if (!record.uploadObjectKey().equals(upload.object().objectKey())
+                || !record.containerName().equals(upload.object().container())
+                || !record.declaredContentType().equals(upload.contentType())
+                || record.declaredSizeBytes() != upload.sizeBytes()) {
+            throw new BusinessException(FileErrorCode.INVALID);
+        }
+        if (record.status() == FileStatus.READY || record.status() == FileStatus.IN_USE) {
+            return record;
+        }
+        if (record.status() != FileStatus.PENDING) {
+            throw new BusinessException(FileErrorCode.STATE_CONFLICT);
         }
         if (!clock.instant().isBefore(record.uploadExpiresAt())) {
             throw new BusinessException(FileErrorCode.UPLOAD_EXPIRED);
