@@ -140,7 +140,7 @@ public class ConversationService {
      */
     @Transactional(readOnly = true)
     @CheckReturnValue
-    public @NotNull Conversation get(long conversationId, @NotNull Party reader) {
+    public @NotNull Conversation getForParty(long conversationId, @NotNull Party reader) {
         return repository.find(conversationId)
                 .filter(found -> found.party(reader).isPresent())
                 .orElseThrow(() -> new BusinessException(ImErrorCode.CONVERSATION_NOT_FOUND));

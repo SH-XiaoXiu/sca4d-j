@@ -262,12 +262,12 @@ class ConversationIntegrationTest {
         messages.markRead(id, SELLER_BOB, 99);
         messages.markRead(id, SELLER_ALICE, 1);
 
-        List<Message> page = messages.messages(id, SELLER, null, null, 50);
+        List<Message> page = messages.listForConversation(id, SELLER, null, null, 50);
         assertThat(page).extracting(Message::seq).containsExactly(1L, 2L, 3L);
         assertThat(page.get(0).readers()).extracting(Member::principalId).containsExactly(101L, 201L, 202L);
         assertThat(page.get(1).readers()).extracting(Member::principalId).containsExactly(101L, 201L, 202L);
         assertThat(page.get(2).readers()).extracting(Member::principalId).containsExactly(101L, 202L);
-        Conversation conversation = conversations.get(id, SELLER);
+        Conversation conversation = conversations.getForParty(id, SELLER);
         assertThat(conversation.unreadFor(SELLER)).isZero();
         assertThat(conversation.members()).extracting(ConversationMember::slot).containsExactly(0, 1, 2);
         assertThat(PUBLISHED)
@@ -288,17 +288,17 @@ class ConversationIntegrationTest {
                 null).id();
         messages.send(older, BUYER_SELF, body("最新"), "c-1");
 
-        assertThat(conversations.listFor(BUYER, null, 10)).extracting(Conversation::id).containsExactly(older, newer);
-        Conversation first = conversations.listFor(BUYER, null, 1).getFirst();
-        assertThat(conversations.listFor(BUYER, first.activityId(), 10)).extracting(Conversation::id)
+        assertThat(conversations.listVisibleFor(BUYER, null, 10)).extracting(Conversation::id).containsExactly(older, newer);
+        Conversation first = conversations.listVisibleFor(BUYER, null, 1).getFirst();
+        assertThat(conversations.listVisibleFor(BUYER, first.activityId(), 10)).extracting(Conversation::id)
                 .containsExactly(newer);
 
-        conversations.hide(older, BUYER);
-        assertThat(conversations.listFor(BUYER, null, 10)).extracting(Conversation::id).containsExactly(newer);
+        conversations.hideForParty(older, BUYER);
+        assertThat(conversations.listVisibleFor(BUYER, null, 10)).extracting(Conversation::id).containsExactly(newer);
         messages.send(older, SELLER_ALICE, body("回复"), "c-2");
-        assertThat(conversations.listFor(BUYER, null, 10)).extracting(Conversation::id).containsExactly(older, newer);
+        assertThat(conversations.listVisibleFor(BUYER, null, 10)).extracting(Conversation::id).containsExactly(older, newer);
 
-        assertThatThrownBy(() -> conversations.get(older, other))
+        assertThatThrownBy(() -> conversations.getForParty(older, other))
                 .isInstanceOfSatisfying(
                         BusinessException.class,
                         error -> assertThat(error.errorCode()).isEqualTo(ImErrorCode.CONVERSATION_NOT_FOUND));
@@ -309,7 +309,7 @@ class ConversationIntegrationTest {
     @Test
     @DisplayName("未读汇总覆盖全部会话，隔离参与方并排除隐藏和退出，重复已读不回退")
     void sumsUnreadAcrossAllVisibleConversations() {
-        assertThat(conversations.unreadCount(BUYER)).isZero();
+        assertThat(conversations.unreadCountFor(BUYER)).isZero();
         long first = conversations.open(DIRECT, List.of(BUYER, SELLER), null, BUYER_SELF, null).id();
         messages.send(first, SELLER_ALICE, body("一"), "sum-1");
         messages.send(first, SELLER_ALICE, body("二"), "sum-2");
@@ -318,39 +318,39 @@ class ConversationIntegrationTest {
         long second = conversations.open(DIRECT, List.of(BUYER, other), null, BUYER_SELF, null).id();
         messages.send(second, otherMember, body("三"), "sum-3");
 
-        assertThat(conversations.listFor(BUYER, null, 1)).hasSize(1);
-        assertThat(conversations.unreadCount(BUYER)).isEqualTo(3);
-        assertThat(conversations.unreadCount(SELLER)).isZero();
-        assertThat(conversations.unreadCount(Party.principal(999))).isZero();
-        assertThat(conversations.unreadCount(BUYER)).isEqualTo(
-                conversations.listFor(BUYER, null, 10)
+        assertThat(conversations.listVisibleFor(BUYER, null, 1)).hasSize(1);
+        assertThat(conversations.unreadCountFor(BUYER)).isEqualTo(3);
+        assertThat(conversations.unreadCountFor(SELLER)).isZero();
+        assertThat(conversations.unreadCountFor(Party.principal(999))).isZero();
+        assertThat(conversations.unreadCountFor(BUYER)).isEqualTo(
+                conversations.listVisibleFor(BUYER, null, 10)
                         .stream()
                         .mapToLong(item -> item.unreadFor(BUYER))
                         .sum());
 
         messages.markRead(first, BUYER_SELF, 1);
         messages.markRead(first, BUYER_SELF, 1);
-        assertThat(conversations.unreadCount(BUYER)).isEqualTo(2);
-        conversations.hide(first, BUYER);
-        assertThat(conversations.unreadCount(BUYER)).isEqualTo(1);
+        assertThat(conversations.unreadCountFor(BUYER)).isEqualTo(2);
+        conversations.hideForParty(first, BUYER);
+        assertThat(conversations.unreadCountFor(BUYER)).isEqualTo(1);
         messages.send(first, SELLER_BOB, body("四"), "sum-4");
-        assertThat(conversations.unreadCount(BUYER)).isEqualTo(3);
+        assertThat(conversations.unreadCountFor(BUYER)).isEqualTo(3);
         messages.markRead(first, BUYER_SELF, Long.MAX_VALUE);
         messages.markRead(first, BUYER_SELF, 1);
-        assertThat(conversations.unreadCount(BUYER)).isEqualTo(1);
+        assertThat(conversations.unreadCountFor(BUYER)).isEqualTo(1);
 
         // 退出目前由应用管理；按正式参与方状态验证汇总与列表都排除该行。
         jdbc.update(
                 "UPDATE im_conversation_party SET left_at = CURRENT_TIMESTAMP WHERE conversation_id = ? AND party_key = ?",
                 second,
                 BUYER.key());
-        assertThat(conversations.unreadCount(BUYER)).isZero();
-        assertThat(conversations.listFor(BUYER, null, 10)).extracting(Conversation::id).containsExactly(first);
+        assertThat(conversations.unreadCountFor(BUYER)).isZero();
+        assertThat(conversations.listVisibleFor(BUYER, null, 10)).extracting(Conversation::id).containsExactly(first);
         jdbc.update(
                 "UPDATE im_conversation_party SET last_read_seq = 100 WHERE conversation_id = ? AND party_key = ?",
                 first,
                 BUYER.key());
-        assertThat(conversations.unreadCount(BUYER)).isZero();
+        assertThat(conversations.unreadCountFor(BUYER)).isZero();
     }
 
     @Test
@@ -376,15 +376,15 @@ class ConversationIntegrationTest {
             }));
             try {
                 assertThat(written.await(10, TimeUnit.SECONDS)).isTrue();
-                assertThat(conversations.unreadCount(BUYER)).isEqualTo(1);
+                assertThat(conversations.unreadCountFor(BUYER)).isEqualTo(1);
             } finally {
                 commit.countDown();
             }
             writer.get(10, TimeUnit.SECONDS);
         }
-        assertThat(conversations.unreadCount(BUYER)).isEqualTo(2);
+        assertThat(conversations.unreadCountFor(BUYER)).isEqualTo(2);
         messages.markRead(id, BUYER_SELF, 2);
-        assertThat(conversations.unreadCount(BUYER)).isZero();
+        assertThat(conversations.unreadCountFor(BUYER)).isZero();
     }
 
     private static Resource info(String id) {
