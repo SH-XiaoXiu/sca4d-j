@@ -86,7 +86,11 @@ Settings 默认只读取数据库覆盖值或 Java 默认值，不把普通运�
 
 ## Messaging 与 RabbitMQ
 
-RabbitMQ 连接默认值来自 `application.yml`：主机 `localhost`、端口 `5672`、虚拟主机 `/`、账号与密码均为 `sca4dj`。多个应用共用同一个 RabbitMQ 时，用 `SCA4DJ_RABBITMQ_VHOST` 为每个应用指定独立的虚拟主机，STOMP 中继的虚拟主机默认跟随它；Compose 启动 RabbitMQ 时按该值创建虚拟主机，部署环境的虚拟主机需要在启动应用前创建，并授予应用账号权限。多个应用共用同一个 Redis 时，用 `SCA4DJ_REDIS_DATABASE` 为每个应用指定不同的逻辑库编号，默认 `0`。App 固定启用 correlated publisher confirm 和 publisher returns；这些示例凭据只适合本地。
+RabbitMQ 连接默认值来自 `application.yml`：主机 `localhost`、端口 `5672`、虚拟主机 `/`、账号与密码均为 `sca4dj`。多个应用共用同一个 RabbitMQ 时，用 `SCA4DJ_RABBITMQ_VHOST` 为每个应用指定独立的虚拟主机，STOMP 中继的虚拟主机默认跟随它；Compose 启动 RabbitMQ 时按该值创建虚拟主机，部署环境的虚拟主机需要在启动应用前创建，并授予应用账号权限。App 固定启用 correlated publisher confirm 和 publisher returns；这些示例凭据只适合本地。
+
+Server 默认连接 Redis Cluster。`SCA4DJ_REDIS_CLUSTER_NODES` 接受逗号分隔的入口地址，默认值为 `127.0.0.1:6379,127.0.0.1:6380,127.0.0.1:6381`。Lettuce 和 Redisson 根据入口发现集群，所有节点公布的客户端地址都必须能从 Server 访问。集群只使用 DB 0，共享集群的应用应使用不同的 `spring.application.name`。集成测试使用 `integration` 配置，由测试容器提供连接参数。
+
+本地 Compose 在一个容器内运行三个主节点，供宿主机上的 Server 使用。生产环境需要高可用时，为每个主节点配置跨故障域的副本。Lettuce 启用自适应刷新，每 5 秒刷新一次拓扑。扩容时先将新主节点加入集群，确认各实例的 Lettuce 和 Redisson 已发现新地址，再迁移槽位并配置副本。过早迁槽可能触发 `UnknownPartitionException`。检查 `CLUSTER INFO` 中的 `cluster_state:ok` 和 `cluster_slots_ok:16384`，确认客户端能读写迁移前后的数据。
 
 `sca4dj.messaging` 通过 `SCA4DJ_MESSAGING_*` 配置 confirm timeout、派发间隔、批量、租约、初始/最大退避、已发送保留期和清理批量。完整变量示例在 `.env/rabbitmq.env.example`。
 
@@ -228,7 +232,7 @@ SCA4DJ_IOT_TIMESCALE_MAX_QUERY_RESULTS=1000
 
 ## 本地 Compose
 
-根 `docker-compose.yml` 提供 PostgreSQL 17、Redis 7.2.14、RabbitMQ 4 Management、MinIO 和 Mailpit。默认都只绑定环回地址：PostgreSQL `127.0.0.1:5432`、Redis `127.0.0.1:6379`、RabbitMQ AMQP/Management/STOMP 为 `5672`/`15672`/`61613`、MinIO API/Console 为 `9000`/`9001`、Mailpit SMTP/UI 为 `1025`/`8025`。主库、Redis、RabbitMQ 和 MinIO 数据写到 `docker-data/`；Mailpit 仅作为本地测试收件箱。
+根 `docker-compose.yml` 提供 PostgreSQL 17、Redis 7.2.14、RabbitMQ 4 Management、MinIO 和 Mailpit。默认都只绑定环回地址：PostgreSQL `127.0.0.1:5432`、Redis Cluster `127.0.0.1:6379–6381`、RabbitMQ AMQP/Management/STOMP 为 `5672`/`15672`/`61613`、MinIO API/Console 为 `9000`/`9001`、Mailpit SMTP/UI 为 `1025`/`8025`。主库、Redis、RabbitMQ 和 MinIO 数据写到 `docker-data/`；Mailpit 仅作为本地测试收件箱。
 
 叠加 `docker-compose.iot.yml` 才启动 EMQX 与 TimescaleDB。必须保留以下宿主机目录材料：
 

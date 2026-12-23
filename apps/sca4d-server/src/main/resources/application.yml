@@ -26,11 +26,6 @@ spring:
           username: ${SCA4DJ_IOT_TIMESCALE_USERNAME:sca4dj}
           password: ${SCA4DJ_IOT_TIMESCALE_PASSWORD:sca4dj}
           driver-class-name: org.postgresql.Driver
-  data:
-    redis:
-      host: ${SCA4DJ_REDIS_HOST:localhost}
-      port: ${SCA4DJ_REDIS_PORT:6379}
-      database: ${SCA4DJ_REDIS_DATABASE:0}
   rabbitmq:
     host: ${SCA4DJ_RABBITMQ_HOST:localhost}
     port: ${SCA4DJ_RABBITMQ_PORT:5672}
@@ -316,3 +311,19 @@ sa-token:
   token-name: ${SCA4DJ_AUTH_TOKEN_NAME:Authorization}
   timeout: ${SCA4DJ_SA_TOKEN_TIMEOUT:2592000}
   is-read-header: true
+
+---
+spring:
+  config:
+    activate:
+      on-profile: "!integration"
+  data:
+    redis:
+      cluster:
+        nodes: ${SCA4DJ_REDIS_CLUSTER_NODES:127.0.0.1:6379,127.0.0.1:6380,127.0.0.1:6381}
+        max-redirects: 5
+      lettuce:
+        cluster:
+          refresh:
+            adaptive: true
+            period: 5s
