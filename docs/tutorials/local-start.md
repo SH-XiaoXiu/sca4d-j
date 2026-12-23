@@ -104,6 +104,12 @@ docker compose \
 
 输出必须包含 `postgresql`、`redis`、`rabbitmq`、`minio`、`mailpit`、`iot-emqx` 与 `iot-timescaledb`。这一步只确认容器状态，不代表 Server 已经启动。
 
+Compose 的 `redis` 服务在一个开发容器中启动三个主节点。首次启动自动分配 16384 个槽，三个节点都报告槽位正常后，容器才显示 `healthy`。单独启动并等待就绪可运行 `docker compose up -d --wait redis`。在宿主机启动 Server 前，确认回环地址的 6379、6380、6381 端口都可用。
+
+每个节点在 `docker-data/redis-cluster/<端口>/` 下保存节点身份和 AOF。旧单机目录 `docker-data/redis/` 会保留，新集群从空数据开始，登录会话、缓存和设备状态需要重新建立。已有本地配置可移除旧的 Redis 主机、端口、绑定地址和逻辑库变量。使用默认端口时可以省略 `SCA4DJ_REDIS_CLUSTER_NODES`。
+
+用 `docker compose logs redis` 查看启动失败原因，用 `docker compose exec redis redis-cli --cluster check 127.0.0.1:6379` 检查槽位。开发集群没有副本，单节点退出后容器会停止其余节点。数据完整时重新启动服务即可。节点目录缺失或建群中断时，先保留现场并检查日志，从同一份备份恢复三个节点。需要重新初始化时，停止服务并把整个集群目录移到备份位置，再启动服务。
+
 Mailpit 的 SMTP 地址为 `localhost:1025`，收件箱为 `http://localhost:8025`，只用于本机查看邮件。
 
 ### 4. 启动 Gateway

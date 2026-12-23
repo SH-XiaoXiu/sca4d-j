@@ -230,28 +230,47 @@ public class RedisConnectionRegistry implements ConnectionRegistry {
 
     /** 延长连接元数据和当前全部目标成员的租约。 */
     public boolean renew(@NotNull ConnectionId connectionId) {
-        Instant expiresAt = clock.instant().plus(properties.getLeaseDuration());
-        Long result = redis.execute(
-                RENEW,
-                List.of(
-                        connectionKey(connectionId),
-                        connectionTargetsKey(connectionId),
-                        connectionSubscriptionsKey(connectionId)),
-                connectionId.value(),
-                Long.toString(expiresAt.toEpochMilli()),
-                Long.toString(properties.getLeaseDuration().toMillis()));
-        return Long.valueOf(1).equals(result);
+        return updateTargets(connectionId, RENEW);
     }
 
-    /** 从全部目标 SET 和连接元数据中删除指定连接。 */
+    /** 从全部目标索引和连接元数据中删除指定连接。 */
     public void unregister(@NotNull ConnectionId connectionId) {
-        redis.execute(
-                UNREGISTER,
-                List.of(
-                        connectionKey(connectionId),
-                        connectionTargetsKey(connectionId),
-                        connectionSubscriptionsKey(connectionId)),
-                connectionId.value());
+        updateTargets(connectionId, UNREGISTER);
+    }
+
+    /** 续租和注销都要原子更新当前全部目标。订阅集合持续变化时抛出异常，避免只更新部分索引。 */
+    private boolean updateTargets(@NotNull ConnectionId connectionId, @NotNull DefaultRedisScript<Long> script) {
+        Key targets = connectionTargetsKey(connectionId);
+        for (int attempt = 0; attempt < 3; attempt++) {
+            List<Key> keys = new ArrayList<>();
+            keys.add(connectionKey(connectionId));
+            keys.add(targets);
+            keys.add(connectionSubscriptionsKey(connectionId));
+            for (String target : Objects.requireNonNull(redis.opsForSet().members(targets))) {
+                keys.add(storedTarget(target));
+            }
+
+            // Lua 在写入前检查目标集合，订阅发生变化时重新读取。
+            long result = Objects.requireNonNull(
+                    redis.execute(
+                            script,
+                            keys,
+                            connectionId.value(),
+                            Long.toString(clock.instant().plus(properties.getLeaseDuration()).toEpochMilli()),
+                            Long.toString(properties.getLeaseDuration().toMillis())));
+            if (result != -1) {
+                return result == 1;
+            }
+        }
+        throw new IllegalStateException("连接目标持续变化，无法更新连接索引");
+    }
+
+    /** 按模板的应用前缀和同槽规则还原订阅索引中保存的物理键。 */
+    private @NotNull Key storedTarget(@NotNull String target) {
+        if (!(redis.getKeySerializer() instanceof KeyRedisSerializer serializer)) {
+            throw new IllegalStateException("连接索引需要 KeyRedisSerializer");
+        }
+        return Objects.requireNonNull(serializer.deserialize(target.getBytes(StandardCharsets.UTF_8)));
     }
 
     /** 为 STOMP subscription ID 登记已经由具体应用授权的 Resource 或 Topic 目标。 */
@@ -284,11 +303,24 @@ public class RedisConnectionRegistry implements ConnectionRegistry {
 
     /** 删除一个 STOMP subscription ID 对应的动态 Resource 或 Topic 订阅。 */
     public void unsubscribe(@NotNull ConnectionId connectionId, @NotNull String subscriptionId) {
-        redis.execute(
-                UNSUBSCRIBE,
-                List.of(connectionTargetsKey(connectionId), connectionSubscriptionsKey(connectionId)),
-                connectionId.value(),
-                Objects.requireNonNull(subscriptionId, "STOMP subscription ID 不能为空"));
+        Key subscriptions = connectionSubscriptionsKey(connectionId);
+        Objects.requireNonNull(subscriptionId, "STOMP subscription ID 不能为空");
+        for (int attempt = 0; attempt < 3; attempt++) {
+            Object target = redis.opsForHash().get(subscriptions, subscriptionId);
+            if (target == null) {
+                return;
+            }
+            long result = Objects.requireNonNull(
+                    redis.execute(
+                            UNSUBSCRIBE,
+                            List.of(connectionTargetsKey(connectionId), subscriptions, storedTarget(target.toString())),
+                            connectionId.value(),
+                            subscriptionId));
+            if (result != -1) {
+                return;
+            }
+        }
+        throw new IllegalStateException("订阅目标持续变化，无法取消订阅");
     }
 
     /** 删除到期成员，并把仍有连接元数据的 ConnectionId 按持有节点分组。 */

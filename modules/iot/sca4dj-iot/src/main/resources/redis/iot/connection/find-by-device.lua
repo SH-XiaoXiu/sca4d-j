@@ -1,24 +1,22 @@
--- KEYS 是一批 Device 的连接索引，返回值与 KEYS 顺序一一对应；每项是该 Device 的平铺连接字段列表。
--- 一次调用处理一批 Device，把 EVAL 分派开销摊到整批上，避免 Redis 单线程被逐设备脚本调用占满。
-local connection_prefix = ARGV[1]
-local now = tonumber(ARGV[2])
-
--- 与 TreeCode.childValue 一致，按 UTF-8 字节编码动态标识。
-local function identifier(value)
-    return 'V_' .. (string.gsub(value, '.', function(byte)
-        return string.format('%02X', string.byte(byte))
-    end))
+-- 前 count 个键是设备索引，后续连接键按 ARGV 中的连接标识顺序排列。
+local now = tonumber(ARGV[1])
+local count = tonumber(ARGV[2])
+local connections = {}
+for i = 3, #ARGV do
+    connections[ARGV[i]] = KEYS[count + i - 2]
 end
 
 local batch = {}
-for position, index_key in ipairs(KEYS) do
+for position = 1, count do
+    local index_key = KEYS[position]
     redis.call('ZREMRANGEBYSCORE', index_key, '-inf', now)
     local ids = redis.call('ZRANGEBYSCORE', index_key, now, '+inf')
     local result = {}
     for _, id in ipairs(ids) do
+        if not connections[id] then return {} end
         local fields = redis.call(
             'HMGET',
-            connection_prefix .. identifier(id),
+            connections[id],
             'deviceId',
             'protocol',
             'sessionId',

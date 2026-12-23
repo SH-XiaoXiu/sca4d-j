@@ -23,6 +23,7 @@ import org.springframework.boot.autoconfigure.jackson.JacksonAutoConfiguration;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.DependsOn;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -158,6 +159,7 @@ class CoreRedisAutoConfigurationTest {
         /** @return 应用显式声明的脚手架 Redis 模板 */
         @Bean
         @Sca4djRedis
+        @DependsOn("sca4djAppName")
         RedisTemplate<Key, String> customSca4djRedisTemplate() {
             return new CoreRedisAutoConfiguration().sca4djRedisTemplate(
                     mock(RedisConnectionFactory.class),

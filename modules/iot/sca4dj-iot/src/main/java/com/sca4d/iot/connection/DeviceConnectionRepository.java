@@ -5,6 +5,7 @@ import static com.sca4d.core.api.name.NameFormat.COLON;
 import com.sca4d.core.api.authentication.SessionId;
 import com.sca4d.core.api.event.Event;
 import com.sca4d.core.api.messaging.DispatchPolicy;
+import com.sca4d.core.api.messaging.DispatchReceipt;
 import com.sca4d.core.api.messaging.MessageBus;
 import com.sca4d.core.api.name.Key;
 import com.sca4d.core.api.name.code.TreeCode;
@@ -187,14 +188,32 @@ public class DeviceConnectionRepository implements DeviceConnectionReceiver, Dev
             @Nullable String reason) {
         DeviceConnectionProtocol checkedProtocol = Objects.requireNonNull(protocol, "DeviceConnectionProtocol 不能为空");
         DeviceConnectionId checkedId = Objects.requireNonNull(connectionId, "DeviceConnectionId 不能为空");
-        long changedDeviceId = Objects.requireNonNull(
-                redis.execute(
-                        DISCONNECT,
-                        List.of(connectionKey(checkedId), protocolKey(checkedProtocol)),
-                        checkedProtocol.code(),
-                        KeyRedisSerializer.keyText(redis, devicePrefix) + ":",
-                        checkedId.value()),
-                "断开 Redis Lua 脚本没有返回设备标识");
+        Key connection = connectionKey(checkedId);
+        long changedDeviceId = -1;
+        for (int attempt = 0; attempt < 3; attempt++) {
+            Object deviceId = redis.opsForHash().get(connection, "deviceId");
+            if (deviceId == null) {
+                return false;
+            }
+
+            // 断开前再次核对设备归属，避免误删已经移到其他设备的连接索引。
+            changedDeviceId = Objects.requireNonNull(
+                    redis.execute(
+                            DISCONNECT,
+                            List.of(
+                                    connection,
+                                    protocolKey(checkedProtocol),
+                                    deviceKey(Long.parseLong(deviceId.toString()))),
+                            checkedProtocol.code(),
+                            deviceId.toString(),
+                            checkedId.value()));
+            if (changedDeviceId >= 0) {
+                break;
+            }
+        }
+        if (changedDeviceId < 0) {
+            throw new IllegalStateException("连接所属设备持续变化，无法断开连接");
+        }
         if (changedDeviceId > 0) {
             refreshOnlineIndex(changedDeviceId, DeviceOnlineIndex.Mode.SET);
             Instant now = clock.instant();
@@ -216,13 +235,20 @@ public class DeviceConnectionRepository implements DeviceConnectionReceiver, Dev
             @Nullable String reason,
             @NotNull Instant now) {
         try {
-            messages.dispatch(
+            DispatchReceipt receipt = messages.dispatch(
                     new Event<>(
                             IotMessageTypes.CONNECTION_CHANGED,
                             null,
                             now,
                             new DeviceConnectionChanged(deviceId, connectionId, state, reason, now)),
                     DispatchPolicy.immediate());
+            if (LOG.isTraceEnabled()) {
+                LOG.trace(
+                        "设备连接事件分发结果 | deviceId={} messageId={} status={}",
+                        deviceId,
+                        receipt.messageId(),
+                        receipt.status());
+            }
         } catch (RuntimeException exception) {
             LOG.warn(
                     "Device 连接变化事件发布失败 | deviceId={} connectionId={} state={}",
@@ -262,31 +288,52 @@ public class DeviceConnectionRepository implements DeviceConnectionReceiver, Dev
     public @NotNull @Unmodifiable Map<@NotNull Long, @NotNull List<@NotNull DeviceConnection>> connections(
             @NotNull Collection<@NotNull Long> deviceIds) {
         // 校验并按首次出现顺序合并 Device，确保每个输入标识都有一个返回项。
-        LinkedHashSet<Long> unique = new LinkedHashSet<>();
-        for (Long deviceId : Objects.requireNonNull(deviceIds, "Device 标识集合不能为空")) {
-            Long checkedId = Objects.requireNonNull(deviceId, "Device 标识不能为空");
-            if (checkedId <= 0) {
-                throw new IllegalArgumentException("Device 标识必须为正数");
-            }
-            unique.add(checkedId);
-        }
+        Set<Long> unique = distinctDeviceIds(deviceIds);
         if (unique.isEmpty()) {
             return Map.of();
         }
         List<Long> ordered = List.copyOf(unique);
-        String observedAt = Long.toString(clock.millis());
+        long observedAt = clock.millis();
         LinkedHashMap<Long, List<DeviceConnection>> result = new LinkedHashMap<>();
 
-        // 每个 Lua 调用处理一批 Device 并清理它们的失效索引；整批只占一次脚本分派，
-        // 全部网关的在线查询不会按设备逐个调用脚本而占满 Redis 单线程。
+        // 批量预读索引，脚本只访问声明过的连接键。出现新连接时重新读取本批索引。
         for (int offset = 0; offset < ordered.size(); offset += FIND_BATCH_SIZE) {
             List<Long> batch = ordered.subList(offset, Math.min(offset + FIND_BATCH_SIZE, ordered.size()));
-            List<Object> rows = redis.execute(
-                    FIND_BY_DEVICE,
-                    batch.stream().map(this::deviceKey).toList(),
-                    KeyRedisSerializer.keyText(redis, connectionPrefix) + ":",
-                    observedAt);
-            if (rows == null || rows.size() != batch.size()) {
+            List<Key> indexes = batch.stream().map(this::deviceKey).toList();
+            List<Object> rows = List.of();
+            for (int attempt = 0; attempt < 3; attempt++) {
+                Set<String> ids = new LinkedHashSet<>();
+                redisBatches.forEach(indexes, 1, group -> {
+                    List<Object> members = redis.executePipelined((RedisCallback<Object>) connection -> {
+                        for (Key key : group) {
+                            connection.zSetCommands()
+                                    .zRangeByScore(
+                                            KeyRedisSerializer.keyBytes(redis, key),
+                                            observedAt,
+                                            Double.POSITIVE_INFINITY);
+                        }
+                        return null;
+                    });
+                    for (Object member : members) {
+                        for (Object id : (Collection<?>) member) {
+                            ids.add(id.toString());
+                        }
+                    }
+                });
+                List<Key> keys = new ArrayList<>(indexes);
+                List<String> arguments = new ArrayList<>();
+                arguments.add(Long.toString(observedAt));
+                arguments.add(Integer.toString(batch.size()));
+                for (String id : ids) {
+                    keys.add(connectionKey(new DeviceConnectionId(id)));
+                    arguments.add(id);
+                }
+                rows = redis.execute(FIND_BY_DEVICE, keys, arguments.toArray());
+                if (!rows.isEmpty()) {
+                    break;
+                }
+            }
+            if (rows.size() != batch.size()) {
                 throw new IllegalStateException("Connection Redis 批量脚本返回数量与请求不一致");
             }
 
@@ -358,9 +405,8 @@ public class DeviceConnectionRepository implements DeviceConnectionReceiver, Dev
         return result;
     }
 
-    /** 索引启用且策略支持截止时间时只读索引，否则返回空 Optional 让调用方走精确路径。 */
-    @Override
-    public @NotNull Optional<@Unmodifiable Set<Long>> onlineDeviceIds(@NotNull Collection<@NotNull Long> deviceIds) {
+    /** 按首次出现的顺序保留设备标识。遇到空值或非正数时，在访问 Redis 前拒绝整个请求。 */
+    private static @NotNull Set<@NotNull Long> distinctDeviceIds(@NotNull Collection<@NotNull Long> deviceIds) {
         LinkedHashSet<Long> unique = new LinkedHashSet<>();
         for (Long deviceId : Objects.requireNonNull(deviceIds, "Device 标识集合不能为空")) {
             Long checkedId = Objects.requireNonNull(deviceId, "Device 标识不能为空");
@@ -369,6 +415,13 @@ public class DeviceConnectionRepository implements DeviceConnectionReceiver, Dev
             }
             unique.add(checkedId);
         }
+        return unique;
+    }
+
+    /** 索引启用且策略支持截止时间时只读索引，否则返回空 Optional 让调用方走精确路径。 */
+    @Override
+    public @NotNull Optional<@Unmodifiable Set<Long>> onlineDeviceIds(@NotNull Collection<@NotNull Long> deviceIds) {
+        Set<Long> unique = distinctDeviceIds(deviceIds);
         if (!onlineIndexReadable) {
             return Optional.empty();
         }

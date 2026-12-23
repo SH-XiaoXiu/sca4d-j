@@ -2,7 +2,6 @@ package com.sca4d.iot.emqx.connection;
 
 import com.sca4d.core.api.name.Key;
 import com.sca4d.core.api.name.code.TreeCode;
-import com.sca4d.core.spring.redis.KeyRedisSerializer;
 import com.sca4d.core.spring.redis.RedisBatches;
 import com.sca4d.iot.api.connection.DeviceConnectionId;
 import com.sca4d.iot.emqx.exception.IotEmqxException;
@@ -15,7 +14,6 @@ import org.springframework.data.redis.core.SessionCallback;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -33,7 +31,7 @@ public class EmqxConnectionRepository {
 
     private static final DefaultRedisScript<Long> REMOVE = script("remove.lua");
 
-    private static final DefaultRedisScript<String> DISCONNECT_CLIENT = disconnectClientScript();
+    private static final DefaultRedisScript<Long> DISCONNECT_CLIENT = script("disconnect-client.lua");
 
     private static final DefaultRedisScript<Long> CLEANUP_CLIENT = script("cleanup-client.lua");
 
@@ -96,12 +94,23 @@ public class EmqxConnectionRepository {
     /** 删除指定连接代次；旧连接断线不会删除同一 Client ID 的较新连接。 */
     public boolean disconnected(@NotNull DeviceConnectionId connectionId) {
         DeviceConnectionId checked = Objects.requireNonNull(connectionId, "DeviceConnectionId 不能为空");
-        Long removed = redis.execute(
-                REMOVE,
-                List.of(connectionKey(checked), connectionIdsKey, clientIdsKey),
-                KeyRedisSerializer.keyText(redis, clientPrefix) + ":",
-                checked.value());
-        return Long.valueOf(1).equals(removed);
+        for (int attempt = 0; attempt < 3; attempt++) {
+            String client = findClientId(checked).orElse("");
+            long removed = Objects.requireNonNull(
+                    redis.execute(
+                            REMOVE,
+                            List.of(
+                                    connectionKey(checked),
+                                    connectionIdsKey,
+                                    clientIdsKey,
+                                    client.isEmpty() ? clientIdsKey : clientKey(client)),
+                            client,
+                            checked.value()));
+            if (removed != -1) {
+                return removed == 1;
+            }
+        }
+        throw new IllegalStateException("连接对应的 Client ID 持续变化，无法删除连接");
     }
 
     /**
@@ -115,15 +124,24 @@ public class EmqxConnectionRepository {
             @NotNull String clientId,
             @NotNull Instant observedAt) {
         String checkedClientId = Objects.requireNonNull(clientId, "MQTT Client ID 不能为空");
-        String removed = redis.execute(
-                DISCONNECT_CLIENT,
-                List.of(clientKey(checkedClientId), connectionIdsKey, clientIdsKey),
-                KeyRedisSerializer.keyText(redis, connectionPrefix) + ":",
-                checkedClientId,
-                Long.toString(Objects.requireNonNull(observedAt, "EMQX 断线观察时间不能为空").toEpochMilli()));
-        return Optional.of(removed)
-                .filter(value -> !value.isBlank())
-                .map(DeviceConnectionId::new);
+        String observed = Long.toString(Objects.requireNonNull(observedAt, "EMQX 断线观察时间不能为空").toEpochMilli());
+        for (int attempt = 0; attempt < 3; attempt++) {
+            Optional<DeviceConnectionId> expected = findConnectionId(checkedClientId);
+            long removed = redis.execute(
+                    DISCONNECT_CLIENT,
+                    List.of(
+                            clientKey(checkedClientId),
+                            connectionIdsKey,
+                            clientIdsKey,
+                            expected.map(this::connectionKey).orElse(connectionIdsKey)),
+                    expected.map(DeviceConnectionId::value).orElse(""),
+                    checkedClientId,
+                    observed);
+            if (removed != -1) {
+                return removed == 1 ? expected : Optional.empty();
+            }
+        }
+        throw new IllegalStateException("Client ID 的连接代次持续变化，无法确认离线");
     }
 
     /**
@@ -229,15 +247,15 @@ public class EmqxConnectionRepository {
                     .filter(id -> !retained.contains(id))
                     .toList();
             List<Map<Object, Object>> hashes = connectionHashes(candidates);
-            List<DeviceConnectionId> expired = new ArrayList<>();
+            Map<DeviceConnectionId, String> expired = new LinkedHashMap<>();
             for (int index = 0; index < candidates.size(); index++) {
                 Map<Object, Object> fields = hashes.get(index);
                 Object projectedAt = fields.get("projectedAtMillis");
                 if (projectedAt == null || Long.parseLong(projectedAt.toString()) <= cutoff.toEpochMilli()) {
-                    expired.add(candidates.get(index));
+                    expired.put(candidates.get(index), Objects.toString(fields.get("clientId"), ""));
                 }
             }
-            removeAll(expired);
+            removeAll(expired, cutoff);
         }
 
         // 对全部 Client 反向索引执行同一观察时间清理脚本，新事件写入的索引会由脚本保留。
@@ -249,30 +267,28 @@ public class EmqxConnectionRepository {
 
     /** 按 Redis 批次分批使用 pipeline 执行快照中全部连接投影脚本。 */
     private void projectAll(@NotNull List<EmqxClientConnection> connections, @NotNull Instant observedAt) {
-        redisBatches.forEach(connections, 1, batch -> {
-            redis.executePipelined(new SessionCallback<>() {
-                @Override
-                @SuppressWarnings("unchecked")
-                public <K, V> Object execute(@NotNull RedisOperations<K, V> operations) {
-                    for (EmqxClientConnection connection : batch) {
-                        DeviceConnectionId connectionId = connection.connectionId();
-                        operations.execute(
-                                PROJECT,
-                                List.of(
-                                        (K) connectionKey(connectionId),
-                                        (K) clientKey(connection.clientId()),
-                                        (K) connectionIdsKey,
-                                        (K) clientIdsKey),
-                                connection.clientId(),
-                                connection.brokerNode(),
-                                Long.toString(connection.connectedAt().toEpochMilli()),
-                                Long.toString(observedAt.toEpochMilli()),
-                                connectionId.value());
-                    }
-                    return null;
+        redisBatches.forEach(connections, 1, batch -> redis.executePipelined(new SessionCallback<>() {
+            @Override
+            @SuppressWarnings("unchecked")
+            public <K, V> Object execute(@NotNull RedisOperations<K, V> operations) {
+                for (EmqxClientConnection connection : batch) {
+                    DeviceConnectionId connectionId = connection.connectionId();
+                    operations.execute(
+                            PROJECT,
+                            List.of(
+                                    (K) connectionKey(connectionId),
+                                    (K) clientKey(connection.clientId()),
+                                    (K) connectionIdsKey,
+                                    (K) clientIdsKey),
+                            connection.clientId(),
+                            connection.brokerNode(),
+                            Long.toString(connection.connectedAt().toEpochMilli()),
+                            Long.toString(observedAt.toEpochMilli()),
+                            connectionId.value());
                 }
-            });
-        });
+                return null;
+            }
+        }));
     }
 
     /** 按 Redis 批次分批使用 pipeline 读取候选连接 Hash，并保持输入顺序。 */
@@ -294,43 +310,45 @@ public class EmqxConnectionRepository {
     }
 
     /** 按 Redis 批次分批使用 pipeline 删除已经确认过期的连接代次。 */
-    private void removeAll(@NotNull List<DeviceConnectionId> connectionIds) {
-        redisBatches.forEach(connectionIds, 1, batch -> {
-            redis.executePipelined(new SessionCallback<>() {
-                @Override
-                @SuppressWarnings("unchecked")
-                public <K, V> Object execute(@NotNull RedisOperations<K, V> operations) {
-                    for (DeviceConnectionId connectionId : batch) {
-                        operations.execute(
-                                REMOVE,
-                                List.of((K) connectionKey(connectionId), (K) connectionIdsKey, (K) clientIdsKey),
-                                KeyRedisSerializer.keyText(redis, clientPrefix) + ":",
-                                connectionId.value());
-                    }
-                    return null;
+    private void removeAll(@NotNull Map<DeviceConnectionId, String> expired, @NotNull Instant cutoff) {
+        redisBatches.forEach(List.copyOf(expired.keySet()), 1, batch -> redis.executePipelined(new SessionCallback<>() {
+            @Override
+            @SuppressWarnings("unchecked")
+            public <K, V> Object execute(@NotNull RedisOperations<K, V> operations) {
+                for (DeviceConnectionId connectionId : batch) {
+                    String client = expired.get(connectionId);
+                    operations.execute(
+                            REMOVE,
+                            List.of(
+                                    (K) connectionKey(connectionId),
+                                    (K) connectionIdsKey,
+                                    (K) clientIdsKey,
+                                    (K) (client.isEmpty() ? clientIdsKey : clientKey(client))),
+                            client,
+                            connectionId.value(),
+                            Long.toString(cutoff.toEpochMilli()));
                 }
-            });
-        });
+                return null;
+            }
+        }));
     }
 
     /** 按 Redis 批次分批使用 pipeline 清理全部 Client 反向索引中的旧观察结果。 */
     private void cleanupClients(@NotNull Set<String> clientIds, @NotNull Instant cutoff) {
-        redisBatches.forEach(clientIds, 1, batch -> {
-            redis.executePipelined(new SessionCallback<>() {
-                @Override
-                @SuppressWarnings("unchecked")
-                public <K, V> Object execute(@NotNull RedisOperations<K, V> operations) {
-                    for (String clientId : batch) {
-                        operations.execute(
-                                CLEANUP_CLIENT,
-                                List.of((K) clientKey(clientId), (K) clientIdsKey),
-                                clientId,
-                                Long.toString(cutoff.toEpochMilli()));
-                    }
-                    return null;
+        redisBatches.forEach(clientIds, 1, batch -> redis.executePipelined(new SessionCallback<>() {
+            @Override
+            @SuppressWarnings("unchecked")
+            public <K, V> Object execute(@NotNull RedisOperations<K, V> operations) {
+                for (String clientId : batch) {
+                    operations.execute(
+                            CLEANUP_CLIENT,
+                            List.of((K) clientKey(clientId), (K) clientIdsKey),
+                            clientId,
+                            Long.toString(cutoff.toEpochMilli()));
                 }
-            });
-        });
+                return null;
+            }
+        }));
     }
 
     /** 把 pipeline 返回值恢复为 Redis Hash 字段。 */
@@ -360,17 +378,6 @@ public class EmqxConnectionRepository {
                         "redis/iot/emqx-connection/" + fileName,
                         EmqxConnectionRepository.class.getClassLoader()));
         script.setResultType(Long.class);
-        return script;
-    }
-
-    /** 从 classpath 加载返回连接代次字符串的 Client 断线脚本。 */
-    private static @NotNull DefaultRedisScript<String> disconnectClientScript() {
-        DefaultRedisScript<String> script = new DefaultRedisScript<>();
-        script.setLocation(
-                new ClassPathResource(
-                        "redis/iot/emqx-connection/disconnect-client.lua",
-                        EmqxConnectionRepository.class.getClassLoader()));
-        script.setResultType(String.class);
         return script;
     }
 }

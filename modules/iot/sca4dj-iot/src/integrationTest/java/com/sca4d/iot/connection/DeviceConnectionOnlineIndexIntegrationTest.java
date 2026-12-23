@@ -73,9 +73,7 @@ class DeviceConnectionOnlineIndexIntegrationTest {
         redis = new RedisTemplate<>();
         redis.setConnectionFactory(connectionFactory);
         redis.setKeySerializer(new KeyRedisSerializer(List.of(new RedisHashTag(TreeCode.of("IOT")))));
-        redis.setValueSerializer(UTF_8);
-        redis.setHashKeySerializer(UTF_8);
-        redis.setHashValueSerializer(UTF_8);
+        redis.setDefaultSerializer(UTF_8);
         redis.afterPropertiesSet();
     }
 
@@ -90,7 +88,7 @@ class DeviceConnectionOnlineIndexIntegrationTest {
             connection.serverCommands().flushDb();
             return null;
         });
-        repository = repository();
+        repository = repository(true, TTL);
     }
 
     @Test
@@ -116,6 +114,7 @@ class DeviceConnectionOnlineIndexIntegrationTest {
 
         assertThat(connectionIds(71L)).containsExactlyInAnyOrder("a", "b");
         assertThat(connectionIds(72L)).containsExactly("c");
+        assertThat(indexScore(72L)).isEqualTo(clock.millis() + TTL.toMillis());
         assertThat(connectionIds(73L)).isEmpty();
     }
 
@@ -182,7 +181,7 @@ class DeviceConnectionOnlineIndexIntegrationTest {
     @Test
     @DisplayName("索引关闭时返回空 Optional，开启时与精确路径在同一数据上结果一致")
     void indexAndExactPathsAgreeOnTheSameData() {
-        DeviceConnectionRepository disabled = repository(false);
+        DeviceConnectionRepository disabled = repository(false, TTL);
         for (long deviceId = 1; deviceId <= 60; deviceId++) {
             repository.connected(connection(deviceId, "c" + deviceId));
             if (deviceId % 3 == 0) {
@@ -267,6 +266,8 @@ class DeviceConnectionOnlineIndexIntegrationTest {
     @Test
     @DisplayName("5800 台 Device：逐 Device Lua 精确路径与索引 ZMSCORE/ZRANGEBYSCORE 结果一致并输出耗时")
     void measuresExactPathAgainstTheIndex() {
+        // 大批量写入可能超过一分钟，确保测量时最早写入的连接仍在租约内。
+        repository = repository(true, Duration.ofMinutes(10));
         List<Long> ids = LongStream.rangeClosed(1, 5_800).boxed().toList();
         for (long deviceId : ids) {
             if (deviceId % 10 != 0) {
@@ -276,8 +277,8 @@ class DeviceConnectionOnlineIndexIntegrationTest {
 
         // 预热 JIT 和连接。
         exactOnline(ids);
-        repository.onlineDeviceIds(ids);
-        repository.allOnlineDeviceIds();
+        repository.onlineDeviceIds(ids).orElseThrow();
+        repository.allOnlineDeviceIds().orElseThrow();
 
         long evalsBefore = commandCalls("evalsha") + commandCalls("eval");
         long exactStart = System.nanoTime();
@@ -323,11 +324,18 @@ class DeviceConnectionOnlineIndexIntegrationTest {
     private static long commandCalls(String command) {
         Properties stats = redis.execute(
                 (RedisCallback<Properties>) connection -> connection.serverCommands().info("commandstats"));
-        String line = stats == null ? null : stats.getProperty("cmdstat_" + command);
-        if (line == null) {
+        if (stats == null) {
             return 0;
         }
-        return Long.parseLong(line.substring(line.indexOf('=') + 1, line.indexOf(',')));
+
+        // Lettuce 为集群中各节点的统计字段加上地址前缀。
+        String field = "cmdstat_" + command;
+        return stats.stringPropertyNames()
+                .stream()
+                .filter(name -> name.equals(field) || name.endsWith("." + field))
+                .map(stats::getProperty)
+                .mapToLong(line -> Long.parseLong(line.substring(line.indexOf('=') + 1, line.indexOf(','))))
+                .sum();
     }
 
     /** 读取 Device 在线索引 score，不在索引中时为空。 */
@@ -351,18 +359,13 @@ class DeviceConnectionOnlineIndexIntegrationTest {
         return ids;
     }
 
-    /** 创建使用可推进时钟和一分钟 TTL 的 Repository。 */
-    private DeviceConnectionRepository repository() {
-        return repository(true);
-    }
-
     /** 创建指定在线设备索引读取开关的 Repository。 */
-    private DeviceConnectionRepository repository(boolean indexEnabled) {
+    private DeviceConnectionRepository repository(boolean indexEnabled, Duration ttl) {
         return new DeviceConnectionRepository(
                 redis,
                 clock,
-                TTL,
-                new DeviceChangeNotifier(() -> List.of()),
+                ttl,
+                new DeviceChangeNotifier(List::of),
                 new RedisBatches(new RedisPipelineProperties()),
                 mock(MessageBus.class),
                 new ConnectionPresentDeviceOnlinePolicy(),

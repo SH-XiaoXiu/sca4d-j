@@ -74,6 +74,10 @@ flowchart TB
 
 图中的 `AppName` 在 `sca4djAppName` Bean 创建时发布。`Key` 在写入 Redis、JSON 和 MyBatis 时都调用 `format(NameFormat.COLON)`，因此这些位置输出的 `Key` 文本包含 App 前缀。`Code` 在同样的位置输出时不包含前缀。
 
+Redis Cluster 使用 DB 0。模块用 `RedisHashTag` 声明需要同槽的名称根，`KeyRedisSerializer` 在序列化时加入应用前缀和同槽标记。同一应用的 IAM RBAC 缓存、IoT 数据和 Web Realtime 连接索引各自集中在一个槽内。增加主节点可以迁移整个槽，单个槽内的数据仍由一个主节点负责。
+
+多键原子操作要求全部键同槽。调用 Lua 时把访问的键逐个传入 `KEYS`。连接索引需要预读关联键时，脚本写入前核对关联关系，发生并发变化时重新读取。独立命令可以分批放入 pipeline，调用方按输入顺序合并结果。
+
 ## 配置
 
 | 配置键 | 默认值 | 作用 |

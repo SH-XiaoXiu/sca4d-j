@@ -18,10 +18,18 @@ services:
 
   redis:
     image: redis:7.2.14-alpine
+    command: ["sh", "/start-cluster.sh"]
     ports:
-      - "${SCA4DJ_REDIS_BIND:-127.0.0.1:6379}:6379"
+      - "127.0.0.1:6379-6381:6379-6381"
     volumes:
-      - ./docker-data/redis:/data
+      - ./docker/redis/start-cluster.sh:/start-cluster.sh:ro
+      - ./docker-data/redis-cluster:/data
+    healthcheck:
+      test: ["CMD", "sh", "/start-cluster.sh", "health"]
+      interval: 5s
+      timeout: 3s
+      start_period: 45s
+      retries: 3
 
   rabbitmq:
     image: rabbitmq:4-management-alpine
