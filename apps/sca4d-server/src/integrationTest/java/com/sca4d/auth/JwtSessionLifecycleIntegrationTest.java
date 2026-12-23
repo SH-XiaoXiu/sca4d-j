@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sca4d.MessagingTestBroker;
 import com.sca4d.app.server.Sca4dApplication;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -21,7 +22,6 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.containers.RabbitMQContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
@@ -59,9 +59,7 @@ class JwtSessionLifecycleIntegrationTest {
             .withExposedPorts(6379);
 
     @Container
-    static final RabbitMQContainer RABBITMQ = new RabbitMQContainer("rabbitmq:4-alpine")
-            .withAdminUser("sca4dj")
-            .withAdminPassword("sca4dj");
+    static final GenericContainer<?> MQ = MessagingTestBroker.create();
 
     @DynamicPropertySource
     static void infrastructureProperties(DynamicPropertyRegistry registry) {
@@ -70,10 +68,7 @@ class JwtSessionLifecycleIntegrationTest {
         registry.add("spring.datasource.password", POSTGRES::getPassword);
         registry.add("spring.data.redis.host", REDIS::getHost);
         registry.add("spring.data.redis.port", () -> REDIS.getMappedPort(6379));
-        registry.add("spring.rabbitmq.host", RABBITMQ::getHost);
-        registry.add("spring.rabbitmq.port", RABBITMQ::getAmqpPort);
-        registry.add("spring.rabbitmq.username", () -> "sca4dj");
-        registry.add("spring.rabbitmq.password", () -> "sca4dj");
+        MessagingTestBroker.register(MQ, registry);
     }
 
     @Autowired

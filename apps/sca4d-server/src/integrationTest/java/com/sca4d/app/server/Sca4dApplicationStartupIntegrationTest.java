@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.baomidou.dynamic.datasource.DynamicRoutingDataSource;
 import com.baomidou.dynamic.datasource.toolkit.DynamicDataSourceContextHolder;
+import com.sca4d.MessagingTestBroker;
 import com.sca4d.app.server.authentication.AccountAuthenticationSettingConfiguration;
 import com.sca4d.app.server.authentication.AccountAuthenticationSettings;
 import com.sca4d.app.server.authentication.AuthenticationMethodSettings;
@@ -48,7 +49,6 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.containers.RabbitMQContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -56,6 +56,7 @@ import org.testcontainers.utility.DockerImageName;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.GenericArrayType;
+import java.lang.reflect.Method;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.lang.reflect.WildcardType;
@@ -94,9 +95,7 @@ class Sca4dApplicationStartupIntegrationTest {
             .withExposedPorts(6379);
 
     @Container
-    static final RabbitMQContainer RABBITMQ = new RabbitMQContainer("rabbitmq:4-alpine")
-            .withAdminUser("sca4dj")
-            .withAdminPassword("sca4dj");
+    static final GenericContainer<?> MQ = MessagingTestBroker.create();
 
     @Container
     @SuppressWarnings("resource")
@@ -118,10 +117,7 @@ class Sca4dApplicationStartupIntegrationTest {
 
         registry.add("spring.data.redis.host", REDIS::getHost);
         registry.add("spring.data.redis.port", () -> REDIS.getMappedPort(6379));
-        registry.add("spring.rabbitmq.host", RABBITMQ::getHost);
-        registry.add("spring.rabbitmq.port", RABBITMQ::getAmqpPort);
-        registry.add("spring.rabbitmq.username", () -> "sca4dj");
-        registry.add("spring.rabbitmq.password", () -> "sca4dj");
+        MessagingTestBroker.register(MQ, registry);
 
         registry.add("sca4dj.iot.emqx.enabled", () -> true);
         registry.add("sca4dj.iot.emqx.host", EMQX::getHost);
@@ -478,7 +474,7 @@ class Sca4dApplicationStartupIntegrationTest {
         assertThat(configuration.isArgNameBasedConstructorAutoMapping()).isTrue();
 
         for (Class<?> mapper : configuration.getMapperRegistry().getMappers()) {
-            for (java.lang.reflect.Method method : mapper.getMethods()) {
+            for (Method method : mapper.getMethods()) {
                 Class<?> returnType = method.getReturnType();
                 assertThat(returnType.isArray() && returnType != byte[].class)
                         .as("Mapper 只能用 List 返回集合: %s#%s", mapper.getName(), method.getName())

@@ -140,6 +140,10 @@ sca4dj:
   id:
     node-id: ${SCA4DJ_ID_NODE_ID:0}
   messaging:
+    pulsar:
+      service-url: ${SCA4DJ_PULSAR_SERVICE_URL:pulsar://localhost:6650}
+      namespace: ${SCA4DJ_PULSAR_NAMESPACE:public/default}
+      token: ${SCA4DJ_PULSAR_TOKEN:}
     confirm-timeout: ${SCA4DJ_MESSAGING_CONFIRM_TIMEOUT:PT10S}
     dispatch-interval: ${SCA4DJ_MESSAGING_DISPATCH_INTERVAL:PT1S}
     dispatch-batch-size: ${SCA4DJ_MESSAGING_DISPATCH_BATCH_SIZE:100}
@@ -170,7 +174,7 @@ sca4dj:
       cluster-checkin-interval: ${SCA4DJ_QUARTZ_CLUSTER_CHECKIN_INTERVAL:PT15S}
   web-realtime:
     node:
-      transport: ${SCA4DJ_WEB_REALTIME_NODE_TRANSPORT:LOCAL}
+      transport: ${SCA4DJ_WEB_REALTIME_NODE_TRANSPORT:MQ}
     lease-renew-interval: ${SCA4DJ_WEB_REALTIME_LEASE_RENEW_INTERVAL:PT30S}
     lease-duration: ${SCA4DJ_WEB_REALTIME_LEASE_DURATION:PT90S}
     routing-batch-size: ${SCA4DJ_WEB_REALTIME_ROUTING_BATCH_SIZE:500}

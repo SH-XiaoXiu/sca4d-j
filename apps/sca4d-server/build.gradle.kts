@@ -12,6 +12,9 @@ plugins {
 
 val buildVersion = rootProject.extra["sca4dBuildVersion"] as String
 
+val mq = providers.gradleProperty("mq").orElse("pulsar").get()
+require(mq in setOf("pulsar", "rabbitmq")) { "mq 只支持 pulsar 和 rabbitmq" }
+
 dependencies {
     implementation(project(":modules:plugin:sca4dj-plugin-spring"))
     add("pluginShared", project(":core:sca4dj-core-api"))
@@ -64,7 +67,12 @@ dependencies {
     implementation(libs.swagger.annotations)
     implementation(libs.swagger.models)
     implementation(project(":modules:audit:sca4dj-audit"))
-    runtimeOnly(project(":modules:messaging:sca4dj-messaging"))
+    runtimeOnly(project(":modules:messaging:sca4dj-messaging-$mq"))
+    if (mq == "pulsar") {
+        // Pulsar 的证书解析依赖须与应用实际加载的加密提供者版本一致。
+        runtimeOnly("org.bouncycastle:bcutil-jdk18on:1.86")
+        runtimeOnly("org.bouncycastle:bcpkix-jdk18on:1.86")
+    }
     runtimeOnly(project(":modules:job:sca4dj-job"))
     runtimeOnly(project(":modules:scheduling:sca4dj-scheduling-quartz"))
     implementation(project(":modules:web-realtime:sca4dj-web-realtime"))
@@ -122,6 +130,7 @@ tasks.named<BootJar>("bootJar") {
 }
 
 tasks.withType<Test>().configureEach {
+    systemProperty("sca4dj.test.mq", mq)
     dependsOn(":apps:sca4d-server-mfa-plugin:pluginJar")
     systemProperty(
         "sca4dj.plugin.artifacts[0]",

@@ -8,6 +8,7 @@ import com.google.zxing.DecodeHintType;
 import com.google.zxing.MultiFormatReader;
 import com.google.zxing.client.j2se.BufferedImageLuminanceSource;
 import com.google.zxing.common.HybridBinarizer;
+import com.sca4d.MessagingTestBroker;
 import com.sca4d.app.server.Sca4dApplication;
 import com.sca4d.app.server.authentication.AuthenticationHttpContract;
 import com.sca4d.auth.email.EmailCodeAuthenticationMethod;
@@ -49,7 +50,6 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.PostgreSQLContainer;
-import org.testcontainers.containers.RabbitMQContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
@@ -101,9 +101,7 @@ class SessionLifecycleIntegrationTest {
             .withExposedPorts(6379);
 
     @Container
-    static final RabbitMQContainer RABBITMQ = new RabbitMQContainer("rabbitmq:4-alpine")
-            .withAdminUser("sca4dj")
-            .withAdminPassword("sca4dj");
+    static final GenericContainer<?> MQ = MessagingTestBroker.create();
 
     @DynamicPropertySource
     static void infrastructureProperties(DynamicPropertyRegistry registry) {
@@ -112,10 +110,7 @@ class SessionLifecycleIntegrationTest {
         registry.add("spring.datasource.password", POSTGRES::getPassword);
         registry.add("spring.data.redis.host", REDIS::getHost);
         registry.add("spring.data.redis.port", () -> REDIS.getMappedPort(6379));
-        registry.add("spring.rabbitmq.host", RABBITMQ::getHost);
-        registry.add("spring.rabbitmq.port", RABBITMQ::getAmqpPort);
-        registry.add("spring.rabbitmq.username", () -> "sca4dj");
-        registry.add("spring.rabbitmq.password", () -> "sca4dj");
+        MessagingTestBroker.register(MQ, registry);
     }
 
     @Autowired
