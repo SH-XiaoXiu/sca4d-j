@@ -82,7 +82,7 @@ loadScripts(document, 'script');</script>
 <!-- ======== START OF CLASS DATA ======== -->
 <div class="header">
 <div class="sub-title"><span class="package-label-in-type">Package</span>&nbsp;<a href="package-summary.html">com.sca4d.core.api.messaging</a></div>
-<h1 title="Class JacksonMessageCodec" class="title">Class JacksonMessageCodec&lt;M extends <a href="../message/Message.html" title="class in com.sca4d.core.api.message">Message</a>&gt;</h1>
+<h1 title="Class JacksonMessageCodec" class="title">Class JacksonMessageCodec&lt;M extends <a href="../message/Message.html" title="interface in com.sca4d.core.api.message">Message</a>&gt;</h1>
 </div>
 <div class="inheritance" title="Inheritance Tree"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">java.lang.Object</a>
 <div class="inheritance">com.sca4d.core.api.messaging.JacksonMessageCodec&lt;M&gt;</div>
@@ -93,7 +93,7 @@ loadScripts(document, 'script');</script>
 <dd><code><a href="../codec/Codec.html" title="interface in com.sca4d.core.api.codec">Codec</a>&lt;M,<wbr>byte[]&gt;</code>, <code><a href="../codec/VersionedCodec.html" title="interface in com.sca4d.core.api.codec">VersionedCodec</a>&lt;M,<wbr>byte[]&gt;</code>, <code><a href="MessageCodec.html" title="interface in com.sca4d.core.api.messaging">MessageCodec</a>&lt;M&gt;</code></dd>
 </dl>
 <hr>
-<div class="type-signature"><span class="modifiers">public class </span><span class="element-name type-name-label">JacksonMessageCodec&lt;M extends <a href="../message/Message.html" title="class in com.sca4d.core.api.message">Message</a>&gt;</span>
+<div class="type-signature"><span class="modifiers">public class </span><span class="element-name type-name-label">JacksonMessageCodec&lt;M extends <a href="../message/Message.html" title="interface in com.sca4d.core.api.message">Message</a>&gt;</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>
 implements <a href="MessageCodec.html" title="interface in com.sca4d.core.api.messaging">MessageCodec</a>&lt;M&gt;</span></div>
 <div class="block">使用项目统一 ObjectMapper 编解码一个具有固定 TreeCode 和版本的 Message 类型。</div>
@@ -150,6 +150,9 @@ implements <a href="MessageCodec.html" title="interface in com.sca4d.core.api.me
 <div class="inherited-list">
 <h3 id="methods-inherited-from-class-java.lang.Object">Methods inherited from class&nbsp;java.lang.<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></h3>
 <code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#clone()" title="class or interface in java.lang" class="external-link">clone</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#equals(java.lang.Object)" title="class or interface in java.lang" class="external-link">equals</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#finalize()" title="class or interface in java.lang" class="external-link">finalize</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#getClass()" title="class or interface in java.lang" class="external-link">getClass</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#hashCode()" title="class or interface in java.lang" class="external-link">hashCode</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#notify()" title="class or interface in java.lang" class="external-link">notify</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#notifyAll()" title="class or interface in java.lang" class="external-link">notifyAll</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#toString()" title="class or interface in java.lang" class="external-link">toString</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#wait()" title="class or interface in java.lang" class="external-link">wait</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#wait(long)" title="class or interface in java.lang" class="external-link">wait</a>, <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html#wait(long,int)" title="class or interface in java.lang" class="external-link">wait</a></code></div>
+<div class="inherited-list">
+<h3 id="methods-inherited-from-class-com.sca4d.core.api.messaging.MessageCodec">Methods inherited from interface&nbsp;com.sca4d.core.api.messaging.<a href="MessageCodec.html" title="interface in com.sca4d.core.api.messaging">MessageCodec</a></h3>
+<code><a href="MessageCodec.html#messageType()">messageType</a>, <a href="MessageCodec.html#validateOutbox(M)">validateOutbox</a></code></div>
 </section>
 </li>
 </ul>
@@ -198,7 +201,7 @@ implements <a href="MessageCodec.html" title="interface in com.sca4d.core.api.me
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">@NotNull <a href="../name/code/TreeCode.html" title="class in com.sca4d.core.api.name.code">TreeCode</a></span>&nbsp;<span class="element-name">code</span>()</div>
 <dl class="notes">
 <dt>Specified by:</dt>
-<dd><code><a href="../codec/VersionedCodec.html#code()">code</a></code>&nbsp;in interface&nbsp;<code><a href="../codec/VersionedCodec.html" title="interface in com.sca4d.core.api.codec">VersionedCodec</a>&lt;<a href="JacksonMessageCodec.html" title="type parameter in JacksonMessageCodec">M</a> extends <a href="../message/Message.html" title="class in com.sca4d.core.api.message">Message</a>,<wbr>byte[]&gt;</code></dd>
+<dd><code><a href="../codec/VersionedCodec.html#code()">code</a></code>&nbsp;in interface&nbsp;<code><a href="../codec/VersionedCodec.html" title="interface in com.sca4d.core.api.codec">VersionedCodec</a>&lt;<a href="JacksonMessageCodec.html" title="type parameter in JacksonMessageCodec">M</a> extends <a href="../message/Message.html" title="interface in com.sca4d.core.api.message">Message</a>,<wbr>byte[]&gt;</code></dd>
 <dt>Returns:</dt>
 <dd>跨部署保持稳定的层级编码</dd>
 </dl>
@@ -210,7 +213,7 @@ implements <a href="MessageCodec.html" title="interface in com.sca4d.core.api.me
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">int</span>&nbsp;<span class="element-name">version</span>()</div>
 <dl class="notes">
 <dt>Specified by:</dt>
-<dd><code><a href="../codec/VersionedCodec.html#version()">version</a></code>&nbsp;in interface&nbsp;<code><a href="../codec/VersionedCodec.html" title="interface in com.sca4d.core.api.codec">VersionedCodec</a>&lt;<a href="JacksonMessageCodec.html" title="type parameter in JacksonMessageCodec">M</a> extends <a href="../message/Message.html" title="class in com.sca4d.core.api.message">Message</a>,<wbr>byte[]&gt;</code></dd>
+<dd><code><a href="../codec/VersionedCodec.html#version()">version</a></code>&nbsp;in interface&nbsp;<code><a href="../codec/VersionedCodec.html" title="interface in com.sca4d.core.api.codec">VersionedCodec</a>&lt;<a href="JacksonMessageCodec.html" title="type parameter in JacksonMessageCodec">M</a> extends <a href="../message/Message.html" title="interface in com.sca4d.core.api.message">Message</a>,<wbr>byte[]&gt;</code></dd>
 <dt>Returns:</dt>
 <dd>当前外部表示的正数版本</dd>
 </dl>
@@ -223,7 +226,7 @@ implements <a href="MessageCodec.html" title="interface in com.sca4d.core.api.me
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a>&lt;<a href="JacksonMessageCodec.html" title="type parameter in JacksonMessageCodec">M</a>&gt;</span>&nbsp;<span class="element-name">valueType</span>()</div>
 <dl class="notes">
 <dt>Specified by:</dt>
-<dd><code><a href="../codec/VersionedCodec.html#valueType()">valueType</a></code>&nbsp;in interface&nbsp;<code><a href="../codec/VersionedCodec.html" title="interface in com.sca4d.core.api.codec">VersionedCodec</a>&lt;<a href="JacksonMessageCodec.html" title="type parameter in JacksonMessageCodec">M</a> extends <a href="../message/Message.html" title="class in com.sca4d.core.api.message">Message</a>,<wbr>byte[]&gt;</code></dd>
+<dd><code><a href="../codec/VersionedCodec.html#valueType()">valueType</a></code>&nbsp;in interface&nbsp;<code><a href="../codec/VersionedCodec.html" title="interface in com.sca4d.core.api.codec">VersionedCodec</a>&lt;<a href="JacksonMessageCodec.html" title="type parameter in JacksonMessageCodec">M</a> extends <a href="../message/Message.html" title="interface in com.sca4d.core.api.message">Message</a>,<wbr>byte[]&gt;</code></dd>
 <dt>Returns:</dt>
 <dd>当前 Codec 接受的具体 Java 类型</dd>
 </dl>
@@ -236,7 +239,7 @@ implements <a href="MessageCodec.html" title="interface in com.sca4d.core.api.me
  <a href="JacksonMessageCodec.html" title="type parameter in JacksonMessageCodec">M</a>&nbsp;value)</span></div>
 <dl class="notes">
 <dt>Specified by:</dt>
-<dd><code><a href="../codec/Codec.html#encode(V)">encode</a></code>&nbsp;in interface&nbsp;<code><a href="../codec/Codec.html" title="interface in com.sca4d.core.api.codec">Codec</a>&lt;<a href="JacksonMessageCodec.html" title="type parameter in JacksonMessageCodec">M</a> extends <a href="../message/Message.html" title="class in com.sca4d.core.api.message">Message</a>,<wbr>byte[]&gt;</code></dd>
+<dd><code><a href="../codec/Codec.html#encode(V)">encode</a></code>&nbsp;in interface&nbsp;<code><a href="../codec/Codec.html" title="interface in com.sca4d.core.api.codec">Codec</a>&lt;<a href="JacksonMessageCodec.html" title="type parameter in JacksonMessageCodec">M</a> extends <a href="../message/Message.html" title="interface in com.sca4d.core.api.message">Message</a>,<wbr>byte[]&gt;</code></dd>
 <dt>Returns:</dt>
 <dd>value 对应的外部表示</dd>
 </dl>
@@ -249,7 +252,7 @@ implements <a href="MessageCodec.html" title="interface in com.sca4d.core.api.me
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="JacksonMessageCodec.html" title="type parameter in JacksonMessageCodec">M</a></span>&nbsp;<span class="element-name">decode</span><wbr><span class="parameters">(byte @NotNull []&nbsp;wire)</span></div>
 <dl class="notes">
 <dt>Specified by:</dt>
-<dd><code><a href="../codec/Codec.html#decode(W)">decode</a></code>&nbsp;in interface&nbsp;<code><a href="../codec/Codec.html" title="interface in com.sca4d.core.api.codec">Codec</a>&lt;<a href="JacksonMessageCodec.html" title="type parameter in JacksonMessageCodec">M</a> extends <a href="../message/Message.html" title="class in com.sca4d.core.api.message">Message</a>,<wbr>byte[]&gt;</code></dd>
+<dd><code><a href="../codec/Codec.html#decode(W)">decode</a></code>&nbsp;in interface&nbsp;<code><a href="../codec/Codec.html" title="interface in com.sca4d.core.api.codec">Codec</a>&lt;<a href="JacksonMessageCodec.html" title="type parameter in JacksonMessageCodec">M</a> extends <a href="../message/Message.html" title="interface in com.sca4d.core.api.message">Message</a>,<wbr>byte[]&gt;</code></dd>
 <dt>Returns:</dt>
 <dd>wire 恢复出的领域值</dd>
 </dl>

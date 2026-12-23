@@ -89,7 +89,7 @@ loadScripts(document, 'script');</script>
 </div>
 <section class="class-description" id="class-description">
 <hr>
-<div class="type-signature"><span class="modifiers">public class </span><span class="element-name type-name-label">EstablishedSession</span>
+<div class="type-signature"><span class="modifiers">public final class </span><span class="element-name type-name-label">EstablishedSession</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
 <div class="block">保存一次成功登录建立的 Session 和仅向调用方返回一次的 Token 集合。</div>
 </section>
@@ -103,8 +103,8 @@ loadScripts(document, 'script');</script>
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
-<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.sca4d.core.api.authentication.SessionTokens,com.sca4d.core.api.authentication.Session)" class="member-name-link">EstablishedSession</a><wbr>(@NotNull <a href="SessionTokens.html" title="class in com.sca4d.core.api.authentication">SessionTokens</a>&nbsp;tokens,
- @NotNull <a href="Session.html" title="class in com.sca4d.core.api.authentication">Session</a>&nbsp;session)</code></div>
+<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.sca4d.core.api.authentication.Session,com.sca4d.core.api.authentication.SessionTokens)" class="member-name-link">EstablishedSession</a><wbr>(@NotNull <a href="Session.html" title="class in com.sca4d.core.api.authentication">Session</a>&nbsp;session,
+ @NotNull <a href="SessionTokens.html" title="class in com.sca4d.core.api.authentication">SessionTokens</a>&nbsp;tokens)</code></div>
 <div class="col-last even-row-color">
 <div class="block">保存一次登录建立的 Session 及其访问 Token。</div>
 </div>
@@ -148,17 +148,17 @@ loadScripts(document, 'script');</script>
 <h2>Constructor Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="&lt;init&gt;(com.sca4d.core.api.authentication.SessionTokens,com.sca4d.core.api.authentication.Session)">
+<section class="detail" id="&lt;init&gt;(com.sca4d.core.api.authentication.Session,com.sca4d.core.api.authentication.SessionTokens)">
 <h3>EstablishedSession</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">EstablishedSession</span><wbr><span class="parameters">(@NotNull
- @NotNull <a href="SessionTokens.html" title="class in com.sca4d.core.api.authentication">SessionTokens</a>&nbsp;tokens,
+ @NotNull <a href="Session.html" title="class in com.sca4d.core.api.authentication">Session</a>&nbsp;session,
  @NotNull
- @NotNull <a href="Session.html" title="class in com.sca4d.core.api.authentication">Session</a>&nbsp;session)</span></div>
+ @NotNull <a href="SessionTokens.html" title="class in com.sca4d.core.api.authentication">SessionTokens</a>&nbsp;tokens)</span></div>
 <div class="block">保存一次登录建立的 Session 及其访问 Token。</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>tokens</code> - 向本次登录调用方交付的 Token 集合</dd>
 <dd><code>session</code> - 已建立的认证 Session</dd>
+<dd><code>tokens</code> - 向本次登录调用方交付的 Token 集合</dd>
 </dl>
 </section>
 </li>

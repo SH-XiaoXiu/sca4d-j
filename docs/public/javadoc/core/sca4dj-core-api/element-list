@@ -44,6 +44,7 @@ com.sca4d.core.api.query
 com.sca4d.core.api.region
 com.sca4d.core.api.render
 com.sca4d.core.api.resource
+com.sca4d.core.api.resource.relation
 com.sca4d.core.api.retry
 com.sca4d.core.api.retry.exception
 com.sca4d.core.api.runtime

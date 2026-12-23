@@ -221,6 +221,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">把尚未附着的版本条件登记到处理 `@IfMatch` 的方法执行。</div>
 </dd>
+<dt><a href="com/sca4d/core/spring/setting/SettingSourceCacheFactory.html#attachPublisher(com.sca4d.core.spring.setting.SettingCacheInvalidationPublisher)" class="member-name-link">attachPublisher(SettingCacheInvalidationPublisher)</a> - Method in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingSourceCacheFactory.html" title="class in com.sca4d.core.spring.setting">SettingSourceCacheFactory</a></dt>
+<dd>
+<div class="block">绑定可选的跨实例失效发布器。</div>
+</dd>
 </dl>
 <h2 class="title" id="I:B">B</h2>
 <dl class="index">
@@ -347,6 +351,12 @@ loadScripts(document, 'script');</script>
 </dl>
 <h2 class="title" id="I:C">C</h2>
 <dl class="index">
+<dt><a href="com/sca4d/core/spring/setting/CachedSettingReader.html" class="type-name-link" title="class in com.sca4d.core.spring.setting">CachedSettingReader&lt;W&gt;</a> - Class in <a href="com/sca4d/core/spring/setting/package-summary.html">com.sca4d.core.spring.setting</a></dt>
+<dd>
+<div class="block">为单个设置来源增加按设置键和 owner 分组的短期读取缓存。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/setting/CachedSettingReader.html#%3Cinit%3E(com.sca4d.core.api.setting.access.SettingReader,java.time.Clock,java.time.Duration)" class="member-name-link">CachedSettingReader(SettingReader&lt;W&gt;, Clock, Duration)</a> - Constructor for class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/CachedSettingReader.html" title="class in com.sca4d.core.spring.setting">CachedSettingReader</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/web/HttpConstants.html#CALL_ID_HEADER" class="member-name-link">CALL_ID_HEADER</a> - Static variable in class com.sca4d.core.spring.web.<a href="com/sca4d/core/spring/web/HttpConstants.html" title="class in com.sca4d.core.spring.web">HttpConstants</a></dt>
 <dd>
 <div class="block">请求和响应使用的调用标识 Header。</div>
@@ -411,6 +421,16 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/sca4d/core/spring/web/HttpErrorCode.html#category()" class="member-name-link">category()</a> - Method in enum class com.sca4d.core.spring.web.<a href="com/sca4d/core/spring/web/HttpErrorCode.html" title="enum class in com.sca4d.core.spring.web">HttpErrorCode</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/core/spring/setting/RedisSettingCacheInvalidation.html#channel()" class="member-name-link">channel()</a> - Method in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/RedisSettingCacheInvalidation.html" title="class in com.sca4d.core.spring.setting">RedisSettingCacheInvalidation</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/core/spring/setting/RedisSettingCacheInvalidation.html#CHANNEL_CODE" class="member-name-link">CHANNEL_CODE</a> - Static variable in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/RedisSettingCacheInvalidation.html" title="class in com.sca4d.core.spring.setting">RedisSettingCacheInvalidation</a></dt>
+<dd>
+<div class="block">设置来源缓存失效频道。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/validation/SafeText.html#characters()" class="member-name-link">characters()</a> - Element in annotation interface com.sca4d.core.spring.validation.<a href="com/sca4d/core/spring/validation/SafeText.html" title="annotation interface in com.sca4d.core.spring.validation">SafeText</a></dt>
+<dd>
+<div class="block">指定允许的字符类别。默认允许文字、标记、数字、标点、符号和空格，包含中文和常见符号。</div>
+</dd>
 <dt><a href="com/sca4d/core/spring/dictionary/DatabaseDictionaries.html#children(java.lang.String,java.lang.Long,boolean,int,int)" class="member-name-link">children(String, Long, boolean, int, int)</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DatabaseDictionaries.html" title="class in com.sca4d.core.spring.dictionary">DatabaseDictionaries</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/bootstrap/SeedResource.html#classpath(java.lang.String)" class="member-name-link">classpath(String)</a> - Static method in class com.sca4d.core.spring.bootstrap.<a href="com/sca4d/core/spring/bootstrap/SeedResource.html" title="class in com.sca4d.core.spring.bootstrap">SeedResource</a></dt>
@@ -504,11 +524,17 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/sca4d/core/spring/version/ClientVersionResolver.html#%3Cinit%3E()" class="member-name-link">ClientVersionResolver()</a> - Constructor for class com.sca4d.core.spring.version.<a href="com/sca4d/core/spring/version/ClientVersionResolver.html" title="class in com.sca4d.core.spring.version">ClientVersionResolver</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/core/spring/setting/SettingSourceCacheFactory.html#clock()" class="member-name-link">clock()</a> - Method in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingSourceCacheFactory.html" title="class in com.sca4d.core.spring.setting">SettingSourceCacheFactory</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/core/spring/setting/SettingWatcher.html#close()" class="member-name-link">close()</a> - Method in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingWatcher.html" title="class in com.sca4d.core.spring.setting">SettingWatcher</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/bootstrap/Seed.html#code()" class="member-name-link">code()</a> - Method in class com.sca4d.core.spring.bootstrap.<a href="com/sca4d/core/spring/bootstrap/Seed.html" title="class in com.sca4d.core.spring.bootstrap">Seed</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/identity/PrincipalSelectionCallInterceptor.html#code()" class="member-name-link">code()</a> - Method in class com.sca4d.core.spring.identity.<a href="com/sca4d/core/spring/identity/PrincipalSelectionCallInterceptor.html" title="class in com.sca4d.core.spring.identity">PrincipalSelectionCallInterceptor</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/retry/RetryRuleCodec.html#code()" class="member-name-link">code()</a> - Method in class com.sca4d.core.spring.retry.<a href="com/sca4d/core/spring/retry/RetryRuleCodec.html" title="class in com.sca4d.core.spring.retry">RetryRuleCodec</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/core/spring/setting/CachedSettingReader.html#code()" class="member-name-link">code()</a> - Method in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/CachedSettingReader.html" title="class in com.sca4d.core.spring.setting">CachedSettingReader</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/setting/DatabaseSettingStore.html#code()" class="member-name-link">code()</a> - Method in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/DatabaseSettingStore.html" title="class in com.sca4d.core.spring.setting">DatabaseSettingStore</a></dt>
 <dd>&nbsp;</dd>
@@ -610,6 +636,8 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">基于 Redis 提供跨应用实例的分布式锁和共享限流。</div>
 </dd>
+<dt><a href="com/sca4d/core/spring/resource/package-summary.html">com.sca4d.core.spring.resource</a> - package com.sca4d.core.spring.resource</dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/retry/package-summary.html">com.sca4d.core.spring.retry</a> - package com.sca4d.core.spring.retry</dt>
 <dd>
 <div class="block">把 Core 重试规则接入 Spring 重试执行器，并提供 RetryRule 与字符串之间的编解码。</div>
@@ -1054,6 +1082,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">编辑当前对象或指定点分路径子对象。</div>
 </dd>
+<dt><a href="com/sca4d/core/spring/validation/SafeTextCharacter.html#EMOJI" class="member-name-link">EMOJI</a> - Enum constant in enum class com.sca4d.core.spring.validation.<a href="com/sca4d/core/spring/validation/SafeTextCharacter.html" title="enum class in com.sca4d.core.spring.validation">SafeTextCharacter</a></dt>
+<dd>
+<div class="block">常见 Unicode Emoji 码点。</div>
+</dd>
 <dt><a href="com/sca4d/core/spring/dictionary/DatabaseDictionaryOption.html#enabled()" class="member-name-link">enabled()</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DatabaseDictionaryOption.html" title="class in com.sca4d.core.spring.dictionary">DatabaseDictionaryOption</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/dictionary/DynamicDictionary.html#enabled()" class="member-name-link">enabled()</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DynamicDictionary.html" title="class in com.sca4d.core.spring.dictionary">DynamicDictionary</a></dt>
@@ -1095,6 +1127,14 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sca4d/core/spring/setting/EnvSettingReader.html#%3Cinit%3E(org.springframework.core.env.Environment,java.util.function.Function)" class="member-name-link">EnvSettingReader(Environment, Function&lt;TreeCode, String&gt;)</a> - Constructor for class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/EnvSettingReader.html" title="class in com.sca4d.core.spring.setting">EnvSettingReader</a></dt>
 <dd>
 <div class="block">保存 ENV 来源和设置到变量名的明确映射。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/setting/EnvSettingReader.html#%3Cinit%3E(org.springframework.core.env.Environment,java.util.function.Function,com.sca4d.core.spring.setting.SettingSourceCacheFactory)" class="member-name-link">EnvSettingReader(Environment, Function&lt;TreeCode, String&gt;, SettingSourceCacheFactory)</a> - Constructor for class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/EnvSettingReader.html" title="class in com.sca4d.core.spring.setting">EnvSettingReader</a></dt>
+<dd>
+<div class="block">使用 Spring 自动装配的统一来源缓存工厂。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/setting/EnvSettingReader.html#%3Cinit%3E(org.springframework.core.env.Environment,java.util.function.Function,java.time.Clock,java.time.Duration)" class="member-name-link">EnvSettingReader(Environment, Function&lt;TreeCode, String&gt;, Clock, Duration)</a> - Constructor for class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/EnvSettingReader.html" title="class in com.sca4d.core.spring.setting">EnvSettingReader</a></dt>
+<dd>
+<div class="block">创建带明确缓存时钟和 TTL 的 ENV 来源。</div>
 </dd>
 <dt><a href="com/sca4d/core/spring/web/clientstate/ClientStateTarget.html#equals(java.lang.Object)" class="member-name-link">equals(Object)</a> - Method in class com.sca4d.core.spring.web.clientstate.<a href="com/sca4d/core/spring/web/clientstate/ClientStateTarget.html" title="class in com.sca4d.core.spring.web.clientstate">ClientStateTarget</a></dt>
 <dd>&nbsp;</dd>
@@ -1200,6 +1240,14 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">location 按设置及归属定位文件；读取时拒绝根目录外的路径和符号链接。</div>
 </dd>
+<dt><a href="com/sca4d/core/spring/setting/FileSettingReader.html#%3Cinit%3E(java.nio.file.Path,java.util.function.BiFunction,com.sca4d.core.spring.setting.SettingSourceCacheFactory)" class="member-name-link">FileSettingReader(Path, BiFunction&lt;TreeCode, SettingOwner, Path&gt;, SettingSourceCacheFactory)</a> - Constructor for class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/FileSettingReader.html" title="class in com.sca4d.core.spring.setting">FileSettingReader</a></dt>
+<dd>
+<div class="block">使用 Spring 自动装配的统一来源缓存工厂。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/setting/FileSettingReader.html#%3Cinit%3E(java.nio.file.Path,java.util.function.BiFunction,java.time.Clock,java.time.Duration)" class="member-name-link">FileSettingReader(Path, BiFunction&lt;TreeCode, SettingOwner, Path&gt;, Clock, Duration)</a> - Constructor for class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/FileSettingReader.html" title="class in com.sca4d.core.spring.setting">FileSettingReader</a></dt>
+<dd>
+<div class="block">创建带明确缓存时钟和 TTL 的文件来源。</div>
+</dd>
 <dt><a href="com/sca4d/core/spring/setting/FileSettingStore.html" class="type-name-link" title="class in com.sca4d.core.spring.setting">FileSettingStore</a> - Class in <a href="com/sca4d/core/spring/setting/package-summary.html">com.sca4d.core.spring.setting</a></dt>
 <dd>
 <div class="block">把所属、版本及内容作为同一个文档原子保存；文件格式由传入 Codec 决定。</div>
@@ -1207,6 +1255,14 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sca4d/core/spring/setting/FileSettingStore.html#%3Cinit%3E(java.nio.file.Path,java.util.function.BiFunction,com.sca4d.core.api.codec.Codec,com.sca4d.core.api.concurrent.DistributedLock,com.sca4d.core.api.security.SecretKeyring)" class="member-name-link">FileSettingStore(Path, BiFunction&lt;TreeCode, SettingOwner, Path&gt;, Codec&lt;JsonNode, byte[]&gt;, DistributedLock, SecretKeyring)</a> - Constructor for class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/FileSettingStore.html" title="class in com.sca4d.core.spring.setting">FileSettingStore</a></dt>
 <dd>
 <div class="block">所有实例必须共享目录及锁；App 明确提供 owner 到文件位置的映射。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/setting/FileSettingStore.html#%3Cinit%3E(java.nio.file.Path,java.util.function.BiFunction,com.sca4d.core.api.codec.Codec,com.sca4d.core.api.concurrent.DistributedLock,com.sca4d.core.api.security.SecretKeyring,com.sca4d.core.spring.setting.SettingSourceCacheFactory)" class="member-name-link">FileSettingStore(Path, BiFunction&lt;TreeCode, SettingOwner, Path&gt;, Codec&lt;JsonNode, byte[]&gt;, DistributedLock, SecretKeyring, SettingSourceCacheFactory)</a> - Constructor for class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/FileSettingStore.html" title="class in com.sca4d.core.spring.setting">FileSettingStore</a></dt>
+<dd>
+<div class="block">使用 Spring 自动装配的统一来源缓存工厂。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/setting/FileSettingStore.html#%3Cinit%3E(java.nio.file.Path,java.util.function.BiFunction,com.sca4d.core.api.codec.Codec,com.sca4d.core.api.concurrent.DistributedLock,com.sca4d.core.api.security.SecretKeyring,java.time.Clock,java.time.Duration)" class="member-name-link">FileSettingStore(Path, BiFunction&lt;TreeCode, SettingOwner, Path&gt;, Codec&lt;JsonNode, byte[]&gt;, DistributedLock, SecretKeyring, Clock, Duration)</a> - Constructor for class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/FileSettingStore.html" title="class in com.sca4d.core.spring.setting">FileSettingStore</a></dt>
+<dd>
+<div class="block">创建带明确缓存时钟和 TTL 的文件设置存储。</div>
 </dd>
 <dt><a href="com/sca4d/core/spring/setting/SettingRepository.html#find(com.sca4d.core.api.setting.value.SettingOwner,java.lang.String)" class="member-name-link">find(SettingOwner, String)</a> - Method in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingRepository.html" title="class in com.sca4d.core.spring.setting">SettingRepository</a></dt>
 <dd>
@@ -1415,6 +1471,10 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/config/InstanceEnvironmentPostProcessor.html#getOrder()" class="member-name-link">getOrder()</a> - Method in class com.sca4d.core.spring.config.<a href="com/sca4d/core/spring/config/InstanceEnvironmentPostProcessor.html" title="class in com.sca4d.core.spring.config">InstanceEnvironmentPostProcessor</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/core/spring/setting/SettingCacheInvalidationMessage.html#getOwnerId()" class="member-name-link">getOwnerId()</a> - Method in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingCacheInvalidationMessage.html" title="class in com.sca4d.core.spring.setting">SettingCacheInvalidationMessage</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/core/spring/setting/SettingCacheInvalidationMessage.html#getOwnerType()" class="member-name-link">getOwnerType()</a> - Method in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingCacheInvalidationMessage.html" title="class in com.sca4d.core.spring.setting">SettingCacheInvalidationMessage</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/config/CoreSpringProperties.html#getPageDefaultSize()" class="member-name-link">getPageDefaultSize()</a> - Method in class com.sca4d.core.spring.config.<a href="com/sca4d/core/spring/config/CoreSpringProperties.html" title="class in com.sca4d.core.spring.config">CoreSpringProperties</a></dt>
 <dd>
 <div class="block">默认每页数量。</div>
@@ -1451,12 +1511,16 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/gateway/GatewayRegistrationProperties.html#getServerBaseUrl()" class="member-name-link">getServerBaseUrl()</a> - Method in class com.sca4d.core.spring.gateway.<a href="com/sca4d/core/spring/gateway/GatewayRegistrationProperties.html" title="class in com.sca4d.core.spring.gateway">GatewayRegistrationProperties</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/core/spring/setting/SettingCacheInvalidationMessage.html#getSetting()" class="member-name-link">getSetting()</a> - Method in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingCacheInvalidationMessage.html" title="class in com.sca4d.core.spring.setting">SettingCacheInvalidationMessage</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/config/WebRequestProperties.html#getSlowRequestThreshold()" class="member-name-link">getSlowRequestThreshold()</a> - Method in class com.sca4d.core.spring.config.<a href="com/sca4d/core/spring/config/WebRequestProperties.html" title="class in com.sca4d.core.spring.config">WebRequestProperties</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/config/CoreSpringProperties.html#getSortMaxFields()" class="member-name-link">getSortMaxFields()</a> - Method in class com.sca4d.core.spring.config.<a href="com/sca4d/core/spring/config/CoreSpringProperties.html" title="class in com.sca4d.core.spring.config">CoreSpringProperties</a></dt>
 <dd>
 <div class="block">一个列表请求允许的最大排序字段数量。</div>
 </dd>
+<dt><a href="com/sca4d/core/spring/setting/SettingCacheInvalidationMessage.html#getSource()" class="member-name-link">getSource()</a> - Method in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingCacheInvalidationMessage.html" title="class in com.sca4d.core.spring.setting">SettingCacheInvalidationMessage</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/i18n/I18nProperties.html#getSupportedLocales()" class="member-name-link">getSupportedLocales()</a> - Method in class com.sca4d.core.spring.i18n.<a href="com/sca4d/core/spring/i18n/I18nProperties.html" title="class in com.sca4d.core.spring.i18n">I18nProperties</a></dt>
 <dd>
 <div class="block">读取 Accept-Language 匹配时使用的标签及优先级。</div>
@@ -1465,6 +1529,8 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">返回响应创建时间。</div>
 </dd>
+<dt><a href="com/sca4d/core/spring/setting/SettingCacheProperties.html#getTtl()" class="member-name-link">getTtl()</a> - Method in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingCacheProperties.html" title="class in com.sca4d.core.spring.setting">SettingCacheProperties</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/web/GlobalExceptionHandler.html" class="type-name-link" title="class in com.sca4d.core.spring.web">GlobalExceptionHandler</a> - Class in <a href="com/sca4d/core/spring/web/package-summary.html">com.sca4d.core.spring.web</a></dt>
 <dd>
 <div class="block">将业务异常和 Spring MVC 请求异常转换为携带错误码与消息参数的 <a href="com/sca4d/core/spring/web/ApiResponse.html" title="class in com.sca4d.core.spring.web"><code>ApiResponse</code></a>。</div>
@@ -1650,9 +1716,7 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sca4d/core/spring/validation/PhoneNumberValidator.html#initialize(com.sca4d.core.spring.validation.PhoneNumber)" class="member-name-link">initialize(PhoneNumber)</a> - Method in class com.sca4d.core.spring.validation.<a href="com/sca4d/core/spring/validation/PhoneNumberValidator.html" title="class in com.sca4d.core.spring.validation">PhoneNumberValidator</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/validation/SafeTextValidator.html#initialize(com.sca4d.core.spring.validation.SafeText)" class="member-name-link">initialize(SafeText)</a> - Method in class com.sca4d.core.spring.validation.<a href="com/sca4d/core/spring/validation/SafeTextValidator.html" title="class in com.sca4d.core.spring.validation">SafeTextValidator</a></dt>
-<dd>
-<div class="block">读取普通文本允许的最大字符数。</div>
-</dd>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/validation/TimeRangeValidator.html#initialize(com.sca4d.core.spring.validation.TimeRange)" class="member-name-link">initialize(TimeRange)</a> - Method in class com.sca4d.core.spring.validation.<a href="com/sca4d/core/spring/validation/TimeRangeValidator.html" title="class in com.sca4d.core.spring.validation">TimeRangeValidator</a></dt>
 <dd>
 <div class="block">读取开始和结束属性名。</div>
@@ -1719,6 +1783,18 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">在 Repository 方法执行期间建立影响行数声明。</div>
 </dd>
+<dt><a href="com/sca4d/core/spring/setting/SettingCacheRegistry.html#invalidate(com.sca4d.core.api.name.code.TreeCode,com.sca4d.core.api.name.code.TreeCode,com.sca4d.core.api.setting.value.SettingOwner)" class="member-name-link">invalidate(TreeCode, TreeCode, SettingOwner)</a> - Method in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingCacheRegistry.html" title="class in com.sca4d.core.spring.setting">SettingCacheRegistry</a></dt>
+<dd>
+<div class="block">清理指定来源、设置编码和 owner 的全部本地缓存。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/setting/CachedSettingReader.html#invalidate(com.sca4d.core.api.name.code.TreeCode,com.sca4d.core.api.setting.value.SettingOwner)" class="member-name-link">invalidate(TreeCode, SettingOwner)</a> - Method in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/CachedSettingReader.html" title="class in com.sca4d.core.spring.setting">CachedSettingReader</a></dt>
+<dd>
+<div class="block">清除指定设置和 owner 的缓存。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/setting/CachedSettingReader.html#invalidateAll()" class="member-name-link">invalidateAll()</a> - Method in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/CachedSettingReader.html" title="class in com.sca4d.core.spring.setting">CachedSettingReader</a></dt>
+<dd>
+<div class="block">清除该来源的全部缓存。</div>
+</dd>
 <dt><a href="com/sca4d/core/spring/validation/ValidationPatterns.html#isBizCode(java.lang.String)" class="member-name-link">isBizCode(String)</a> - Static method in class com.sca4d.core.spring.validation.<a href="com/sca4d/core/spring/validation/ValidationPatterns.html" title="class in com.sca4d.core.spring.validation">ValidationPatterns</a></dt>
 <dd>
 <div class="block">检查完整文本是否符合业务编码格式。</div>
@@ -1764,9 +1840,7 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sca4d/core/spring/validation/PhoneNumberValidator.html#isValid(java.lang.String,jakarta.validation.ConstraintValidatorContext)" class="member-name-link">isValid(String, ConstraintValidatorContext)</a> - Method in class com.sca4d.core.spring.validation.<a href="com/sca4d/core/spring/validation/PhoneNumberValidator.html" title="class in com.sca4d.core.spring.validation">PhoneNumberValidator</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/validation/SafeTextValidator.html#isValid(java.lang.String,jakarta.validation.ConstraintValidatorContext)" class="member-name-link">isValid(String, ConstraintValidatorContext)</a> - Method in class com.sca4d.core.spring.validation.<a href="com/sca4d/core/spring/validation/SafeTextValidator.html" title="class in com.sca4d.core.spring.validation">SafeTextValidator</a></dt>
-<dd>
-<div class="block">检查非空白文本的字符数和控制字符。</div>
-</dd>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/bootstrap/Seed.html#items()" class="member-name-link">items()</a> - Method in class com.sca4d.core.spring.bootstrap.<a href="com/sca4d/core/spring/bootstrap/Seed.html" title="class in com.sca4d.core.spring.bootstrap">Seed</a></dt>
 <dd>
 <div class="block">返回声明的全部条目，每次执行读取一次。</div>
@@ -1781,6 +1855,14 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sca4d/core/spring/setting/JarSettingReader.html#%3Cinit%3E(java.nio.file.Path,java.lang.String,com.sca4d.core.api.setting.value.SettingOwner)" class="member-name-link">JarSettingReader(Path, String, SettingOwner)</a> - Constructor for class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/JarSettingReader.html" title="class in com.sca4d.core.spring.setting">JarSettingReader</a></dt>
 <dd>
 <div class="block">固定不可变构件、资源路径和所属；读取其他 owner 时失败。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/setting/JarSettingReader.html#%3Cinit%3E(java.nio.file.Path,java.lang.String,com.sca4d.core.api.setting.value.SettingOwner,com.sca4d.core.spring.setting.SettingSourceCacheFactory)" class="member-name-link">JarSettingReader(Path, String, SettingOwner, SettingSourceCacheFactory)</a> - Constructor for class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/JarSettingReader.html" title="class in com.sca4d.core.spring.setting">JarSettingReader</a></dt>
+<dd>
+<div class="block">使用 Spring 自动装配的统一来源缓存工厂。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/setting/JarSettingReader.html#%3Cinit%3E(java.nio.file.Path,java.lang.String,com.sca4d.core.api.setting.value.SettingOwner,java.time.Clock,java.time.Duration)" class="member-name-link">JarSettingReader(Path, String, SettingOwner, Clock, Duration)</a> - Constructor for class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/JarSettingReader.html" title="class in com.sca4d.core.spring.setting">JarSettingReader</a></dt>
+<dd>
+<div class="block">创建带明确缓存时钟和 TTL 的 JAR 来源。</div>
 </dd>
 <dt><a href="com/sca4d/core/spring/web/view/BaseView.html#json(java.util.function.Consumer)" class="member-name-link">json(Consumer&lt;ViewJson&gt;)</a> - Method in class com.sca4d.core.spring.web.view.<a href="com/sca4d/core/spring/web/view/BaseView.html" title="class in com.sca4d.core.spring.web.view">BaseView</a></dt>
 <dd>
@@ -1829,6 +1911,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sca4d/core/spring/bootstrap/Seed.html#label(T)" class="member-name-link">label(T)</a> - Method in class com.sca4d.core.spring.bootstrap.<a href="com/sca4d/core/spring/bootstrap/Seed.html" title="class in com.sca4d.core.spring.bootstrap">Seed</a></dt>
 <dd>
 <div class="block">返回日志中标识条目的文本。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/validation/SafeTextCharacter.html#LETTER" class="member-name-link">LETTER</a> - Enum constant in enum class com.sca4d.core.spring.validation.<a href="com/sca4d/core/spring/validation/SafeTextCharacter.html" title="enum class in com.sca4d.core.spring.validation">SafeTextCharacter</a></dt>
+<dd>
+<div class="block">字母，包括中文、日文、韩文等文字。</div>
 </dd>
 <dt><a href="com/sca4d/core/spring/dictionary/DatabaseDictionaryOption.html#level()" class="member-name-link">level()</a> - Method in class com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DatabaseDictionaryOption.html" title="class in com.sca4d.core.spring.dictionary">DatabaseDictionaryOption</a></dt>
 <dd>&nbsp;</dd>
@@ -1928,6 +2014,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sca4d/core/spring/identity/PrincipalSelection.html#mapParameterType()" class="member-name-link">mapParameterType()</a> - Static method in interface com.sca4d.core.spring.identity.<a href="com/sca4d/core/spring/identity/PrincipalSelection.html" title="interface in com.sca4d.core.spring.identity">PrincipalSelection</a></dt>
 <dd>
 <div class="block">返回不声明专用参数类时使用的 Map 类型。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/validation/SafeTextCharacter.html#MARK" class="member-name-link">MARK</a> - Enum constant in enum class com.sca4d.core.spring.validation.<a href="com/sca4d/core/spring/validation/SafeTextCharacter.html" title="enum class in com.sca4d.core.spring.validation">SafeTextCharacter</a></dt>
+<dd>
+<div class="block">组合标记，例如重音符号。</div>
 </dd>
 <dt><a href="com/sca4d/core/spring/security/Argon2SecretHasher.html#matches(java.lang.String,java.lang.String)" class="member-name-link">matches(String, String)</a> - Method in class com.sca4d.core.spring.security.<a href="com/sca4d/core/spring/security/Argon2SecretHasher.html" title="class in com.sca4d.core.spring.security">Argon2SecretHasher</a></dt>
 <dd>&nbsp;</dd>
@@ -2053,6 +2143,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">把选项连同它的整棵子树移到另一个父选项下，并重算后代的 <code>level</code> 和 <code>path</code>。</div>
 </dd>
+<dt><a href="com/sca4d/core/spring/validation/SafeText.html#multiline()" class="member-name-link">multiline()</a> - Element in annotation interface com.sca4d.core.spring.validation.<a href="com/sca4d/core/spring/validation/SafeText.html" title="annotation interface in com.sca4d.core.spring.validation">SafeText</a></dt>
+<dd>
+<div class="block">是否允许换行和回车。启用后允许 LF、CRLF 和制表符。</div>
+</dd>
 </dl>
 <h2 class="title" id="I:N">N</h2>
 <dl class="index">
@@ -2136,6 +2230,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">正整数 ID。</div>
 </dd>
+<dt><a href="com/sca4d/core/spring/validation/SafeTextCharacter.html#NUMBER" class="member-name-link">NUMBER</a> - Enum constant in enum class com.sca4d.core.spring.validation.<a href="com/sca4d/core/spring/validation/SafeTextCharacter.html" title="enum class in com.sca4d.core.spring.validation">SafeTextCharacter</a></dt>
+<dd>
+<div class="block">十进制数字及其他 Unicode 数字。</div>
+</dd>
 </dl>
 <h2 class="title" id="I:O">O</h2>
 <dl class="index">
@@ -2151,6 +2249,8 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">创建 200 成功响应。</div>
 </dd>
+<dt><a href="com/sca4d/core/spring/setting/RedisSettingCacheInvalidation.html#onMessage(org.springframework.data.redis.connection.Message,byte%5B%5D)" class="member-name-link">onMessage(Message, byte[])</a> - Method in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/RedisSettingCacheInvalidation.html" title="class in com.sca4d.core.spring.setting">RedisSettingCacheInvalidation</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/bootstrap/SeedResource.html#open()" class="member-name-link">open()</a> - Method in class com.sca4d.core.spring.bootstrap.<a href="com/sca4d/core/spring/bootstrap/SeedResource.html" title="class in com.sca4d.core.spring.bootstrap">SeedResource</a></dt>
 <dd>
 <div class="block">打开资源内容。</div>
@@ -2173,6 +2273,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">把版本检查排在权限检查之后、幂等检查之前。
  对应参与者未注册时该约束不生效。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/setting/SettingCacheInvalidationMessage.html#owner()" class="member-name-link">owner()</a> - Method in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingCacheInvalidationMessage.html" title="class in com.sca4d.core.spring.setting">SettingCacheInvalidationMessage</a></dt>
+<dd>
+<div class="block">将消息恢复为设置 owner。</div>
 </dd>
 <dt><a href="com/sca4d/core/spring/setting/SettingSecretCodecV1.html#owner()" class="member-name-link">owner()</a> - Method in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingSecretCodecV1.html" title="class in com.sca4d.core.spring.setting">SettingSecretCodecV1</a></dt>
 <dd>&nbsp;</dd>
@@ -2368,6 +2472,20 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/sca4d/core/spring/identity/PrincipalSelectionInvoker.html#%3Cinit%3E()" class="member-name-link">PrincipalSelectionInvoker()</a> - Constructor for class com.sca4d.core.spring.identity.<a href="com/sca4d/core/spring/identity/PrincipalSelectionInvoker.html" title="class in com.sca4d.core.spring.identity">PrincipalSelectionInvoker</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/core/spring/setting/RedisSettingCacheInvalidation.html#publish(com.sca4d.core.api.name.code.TreeCode,com.sca4d.core.api.name.code.TreeCode,com.sca4d.core.api.setting.value.SettingOwner)" class="member-name-link">publish(TreeCode, TreeCode, SettingOwner)</a> - Method in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/RedisSettingCacheInvalidation.html" title="class in com.sca4d.core.spring.setting">RedisSettingCacheInvalidation</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/core/spring/setting/SettingCacheInvalidationPublisher.html#publish(com.sca4d.core.api.name.code.TreeCode,com.sca4d.core.api.name.code.TreeCode,com.sca4d.core.api.setting.value.SettingOwner)" class="member-name-link">publish(TreeCode, TreeCode, SettingOwner)</a> - Method in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingCacheInvalidationPublisher.html" title="class in com.sca4d.core.spring.setting">SettingCacheInvalidationPublisher</a></dt>
+<dd>
+<div class="block">发布一次设置来源失效通知。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/setting/SettingSourceCacheFactory.html#publish(com.sca4d.core.api.name.code.TreeCode,com.sca4d.core.api.name.code.TreeCode,com.sca4d.core.api.setting.value.SettingOwner)" class="member-name-link">publish(TreeCode, TreeCode, SettingOwner)</a> - Method in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingSourceCacheFactory.html" title="class in com.sca4d.core.spring.setting">SettingSourceCacheFactory</a></dt>
+<dd>
+<div class="block">在事务提交后通知其他实例清理指定来源缓存；未配置发布器时只保留本地失效。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/validation/SafeTextCharacter.html#PUNCTUATION" class="member-name-link">PUNCTUATION</a> - Enum constant in enum class com.sca4d.core.spring.validation.<a href="com/sca4d/core/spring/validation/SafeTextCharacter.html" title="enum class in com.sca4d.core.spring.validation">SafeTextCharacter</a></dt>
+<dd>
+<div class="block">标点符号。</div>
+</dd>
 <dt><a href="com/sca4d/core/spring/call/CallHolder.html#push(com.sca4d.core.api.call.CallExecution)" class="member-name-link">push(CallExecution)</a> - Static method in class com.sca4d.core.spring.call.<a href="com/sca4d/core/spring/call/CallHolder.html" title="class in com.sca4d.core.spring.call">CallHolder</a></dt>
 <dd>
 <div class="block">把即将开始执行的方法执行压入当前线程的执行栈，栈顶为最内层方法。</div>
@@ -2394,6 +2512,8 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">处理令牌桶额度已经耗尽的调用。</div>
 </dd>
+<dt><a href="com/sca4d/core/spring/setting/CachedSettingReader.html#read(com.sca4d.core.api.name.code.TreeCode,com.sca4d.core.api.setting.value.SettingOwner)" class="member-name-link">read(TreeCode, SettingOwner)</a> - Method in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/CachedSettingReader.html" title="class in com.sca4d.core.spring.setting">CachedSettingReader</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/setting/DatabaseSettingStore.html#read(com.sca4d.core.api.name.code.TreeCode,com.sca4d.core.api.setting.value.SettingOwner)" class="member-name-link">read(TreeCode, SettingOwner)</a> - Method in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/DatabaseSettingStore.html" title="class in com.sca4d.core.spring.setting">DatabaseSettingStore</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/setting/EnvSettingReader.html#read(com.sca4d.core.api.name.code.TreeCode,com.sca4d.core.api.setting.value.SettingOwner)" class="member-name-link">read(TreeCode, SettingOwner)</a> - Method in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/EnvSettingReader.html" title="class in com.sca4d.core.spring.setting">EnvSettingReader</a></dt>
@@ -2482,6 +2602,14 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/sca4d/core/spring/redis/RedisRateLimitProperties.html#%3Cinit%3E()" class="member-name-link">RedisRateLimitProperties()</a> - Constructor for class com.sca4d.core.spring.redis.<a href="com/sca4d/core/spring/redis/RedisRateLimitProperties.html" title="class in com.sca4d.core.spring.redis">RedisRateLimitProperties</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/core/spring/setting/RedisSettingCacheInvalidation.html" class="type-name-link" title="class in com.sca4d.core.spring.setting">RedisSettingCacheInvalidation</a> - Class in <a href="com/sca4d/core/spring/setting/package-summary.html">com.sca4d.core.spring.setting</a></dt>
+<dd>
+<div class="block">使用 Redis Pub/Sub 在应用实例之间传播设置来源缓存失效。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/setting/RedisSettingCacheInvalidation.html#%3Cinit%3E(org.springframework.data.redis.core.RedisTemplate,com.sca4d.core.spring.json.Sca4djMapper,com.sca4d.core.spring.setting.SettingCacheRegistry)" class="member-name-link">RedisSettingCacheInvalidation(RedisTemplate&lt;Key, String&gt;, Sca4djMapper, SettingCacheRegistry)</a> - Constructor for class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/RedisSettingCacheInvalidation.html" title="class in com.sca4d.core.spring.setting">RedisSettingCacheInvalidation</a></dt>
+<dd>
+<div class="block">创建 Redis 失效发布器和监听器。</div>
+</dd>
 <dt><a href="com/sca4d/core/spring/web/clientstate/ClientState.html#refresh(com.sca4d.core.spring.web.clientstate.ClientStateTarget)" class="member-name-link">refresh(ClientStateTarget)</a> - Static method in class com.sca4d.core.spring.web.clientstate.<a href="com/sca4d/core/spring/web/clientstate/ClientState.html" title="class in com.sca4d.core.spring.web.clientstate">ClientState</a></dt>
 <dd>
 <div class="block">把状态目标记入当前线程的变化集合，同一目标重复登记只保留一次。
@@ -2494,6 +2622,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sca4d/core/spring/validation/PhoneNumber.Rule.html#regions()" class="member-name-link">regions()</a> - Element in annotation interface com.sca4d.core.spring.validation.<a href="com/sca4d/core/spring/validation/PhoneNumber.Rule.html" title="annotation interface in com.sca4d.core.spring.validation">PhoneNumber.Rule</a></dt>
 <dd>
 <div class="block">限制号码可以属于的 libphonenumber 地区。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/setting/SettingCacheRegistry.html#register(com.sca4d.core.api.name.code.TreeCode,com.sca4d.core.spring.setting.CachedSettingReader)" class="member-name-link">register(TreeCode, CachedSettingReader&lt;?&gt;)</a> - Method in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingCacheRegistry.html" title="class in com.sca4d.core.spring.setting">SettingCacheRegistry</a></dt>
+<dd>
+<div class="block">登记一个来源缓存；同一缓存重复登记不会产生重复清理。</div>
 </dd>
 <dt><a href="com/sca4d/core/spring/redis/RedisIdempotencyStore.html#release(com.sca4d.core.api.concurrent.IdempotencyKey,java.lang.String)" class="member-name-link">release(IdempotencyKey, String)</a> - Method in class com.sca4d.core.spring.redis.<a href="com/sca4d/core/spring/redis/RedisIdempotencyStore.html" title="class in com.sca4d.core.spring.redis">RedisIdempotencyStore</a></dt>
 <dd>&nbsp;</dd>
@@ -2641,6 +2773,12 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">各模块和应用登记错误码枚举的资源路径。</div>
 </dd>
+<dt><a href="com/sca4d/core/spring/resource/ResourceRelationsAutoConfiguration.html" class="type-name-link" title="class in com.sca4d.core.spring.resource">ResourceRelationsAutoConfiguration</a> - Class in <a href="com/sca4d/core/spring/resource/package-summary.html">com.sca4d.core.spring.resource</a></dt>
+<dd>
+<div class="block">自动收集应用注册的资源关系，提供删除前分析入口。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/resource/ResourceRelationsAutoConfiguration.html#%3Cinit%3E()" class="member-name-link">ResourceRelationsAutoConfiguration()</a> - Constructor for class com.sca4d.core.spring.resource.<a href="com/sca4d/core/spring/resource/ResourceRelationsAutoConfiguration.html" title="class in com.sca4d.core.spring.resource">ResourceRelationsAutoConfiguration</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/web/ResponseETagContractValidator.html" class="type-name-link" title="class in com.sca4d.core.spring.web">ResponseETagContractValidator</a> - Class in <a href="com/sca4d/core/spring/web/package-summary.html">com.sca4d.core.spring.web</a></dt>
 <dd>
 <div class="block">在应用启动时校验 Controller 返回的顶层响应数据 ETag 声明。</div>
@@ -2705,9 +2843,13 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">校验备注、描述等普通文本的长度和控制字符，不检查业务敏感词。</div>
 </dd>
+<dt><a href="com/sca4d/core/spring/validation/SafeTextCharacter.html" class="type-name-link" title="enum class in com.sca4d.core.spring.validation">SafeTextCharacter</a> - Enum Class in <a href="com/sca4d/core/spring/validation/package-summary.html">com.sca4d.core.spring.validation</a></dt>
+<dd>
+<div class="block">SafeText 可允许的字符类别。类别按 Unicode 码点判断。</div>
+</dd>
 <dt><a href="com/sca4d/core/spring/validation/SafeTextValidator.html" class="type-name-link" title="class in com.sca4d.core.spring.validation">SafeTextValidator</a> - Class in <a href="com/sca4d/core/spring/validation/package-summary.html">com.sca4d.core.spring.validation</a></dt>
 <dd>
-<div class="block">执行 SafeText 声明的长度和控制字符检查。</div>
+<div class="block">按 Unicode 码点检查 SafeText 的长度和字符类别。</div>
 </dd>
 <dt><a href="com/sca4d/core/spring/validation/SafeTextValidator.html#%3Cinit%3E()" class="member-name-link">SafeTextValidator()</a> - Constructor for class com.sca4d.core.spring.validation.<a href="com/sca4d/core/spring/validation/SafeTextValidator.html" title="class in com.sca4d.core.spring.validation">SafeTextValidator</a></dt>
 <dd>&nbsp;</dd>
@@ -2931,6 +3073,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">设置是否注册 OpenAPI 基础配置。</div>
 </dd>
+<dt><a href="com/sca4d/core/spring/setting/SettingCacheInvalidationMessage.html#setOwnerId(java.lang.String)" class="member-name-link">setOwnerId(String)</a> - Method in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingCacheInvalidationMessage.html" title="class in com.sca4d.core.spring.setting">SettingCacheInvalidationMessage</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/core/spring/setting/SettingCacheInvalidationMessage.html#setOwnerType(java.lang.String)" class="member-name-link">setOwnerType(String)</a> - Method in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingCacheInvalidationMessage.html" title="class in com.sca4d.core.spring.setting">SettingCacheInvalidationMessage</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/config/CoreSpringProperties.html#setPageDefaultSize(int)" class="member-name-link">setPageDefaultSize(int)</a> - Method in class com.sca4d.core.spring.config.<a href="com/sca4d/core/spring/config/CoreSpringProperties.html" title="class in com.sca4d.core.spring.config">CoreSpringProperties</a></dt>
 <dd>
 <div class="block">设置默认每页数量。</div>
@@ -2967,12 +3113,16 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/gateway/GatewayRegistrationProperties.html#setServerBaseUrl(java.net.URI)" class="member-name-link">setServerBaseUrl(URI)</a> - Method in class com.sca4d.core.spring.gateway.<a href="com/sca4d/core/spring/gateway/GatewayRegistrationProperties.html" title="class in com.sca4d.core.spring.gateway">GatewayRegistrationProperties</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/core/spring/setting/SettingCacheInvalidationMessage.html#setSetting(java.lang.String)" class="member-name-link">setSetting(String)</a> - Method in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingCacheInvalidationMessage.html" title="class in com.sca4d.core.spring.setting">SettingCacheInvalidationMessage</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/config/WebRequestProperties.html#setSlowRequestThreshold(java.time.Duration)" class="member-name-link">setSlowRequestThreshold(Duration)</a> - Method in class com.sca4d.core.spring.config.<a href="com/sca4d/core/spring/config/WebRequestProperties.html" title="class in com.sca4d.core.spring.config">WebRequestProperties</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/config/CoreSpringProperties.html#setSortMaxFields(int)" class="member-name-link">setSortMaxFields(int)</a> - Method in class com.sca4d.core.spring.config.<a href="com/sca4d/core/spring/config/CoreSpringProperties.html" title="class in com.sca4d.core.spring.config">CoreSpringProperties</a></dt>
 <dd>
 <div class="block">设置一个列表请求允许的最大排序字段数量。</div>
 </dd>
+<dt><a href="com/sca4d/core/spring/setting/SettingCacheInvalidationMessage.html#setSource(java.lang.String)" class="member-name-link">setSource(String)</a> - Method in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingCacheInvalidationMessage.html" title="class in com.sca4d.core.spring.setting">SettingCacheInvalidationMessage</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/config/HttpInputValidationProperties.html#setStringSizeEnabled(boolean)" class="member-name-link">setStringSizeEnabled(boolean)</a> - Method in class com.sca4d.core.spring.config.<a href="com/sca4d/core/spring/config/HttpInputValidationProperties.html" title="class in com.sca4d.core.spring.config">HttpInputValidationProperties</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/i18n/I18nProperties.html#setSupportedLocales(java.util.List)" class="member-name-link">setSupportedLocales(List&lt;String&gt;)</a> - Method in class com.sca4d.core.spring.i18n.<a href="com/sca4d/core/spring/i18n/I18nProperties.html" title="class in com.sca4d.core.spring.i18n">I18nProperties</a></dt>
@@ -2987,6 +3137,36 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">创建 Settings ENV 初始化器。`keyring` 可以为 null，但初始化敏感设置时必须提供。</div>
 </dd>
+<dt><a href="com/sca4d/core/spring/setting/SettingCacheInvalidationMessage.html" class="type-name-link" title="class in com.sca4d.core.spring.setting">SettingCacheInvalidationMessage</a> - Class in <a href="com/sca4d/core/spring/setting/package-summary.html">com.sca4d.core.spring.setting</a></dt>
+<dd>
+<div class="block">Redis Pub/Sub 传输的设置来源缓存失效消息。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/setting/SettingCacheInvalidationMessage.html#%3Cinit%3E()" class="member-name-link">SettingCacheInvalidationMessage()</a> - Constructor for class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingCacheInvalidationMessage.html" title="class in com.sca4d.core.spring.setting">SettingCacheInvalidationMessage</a></dt>
+<dd>
+<div class="block">Jackson 反序列化使用的空构造器。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/setting/SettingCacheInvalidationMessage.html#%3Cinit%3E(com.sca4d.core.api.name.code.TreeCode,com.sca4d.core.api.name.code.TreeCode,com.sca4d.core.api.setting.value.SettingOwner)" class="member-name-link">SettingCacheInvalidationMessage(TreeCode, TreeCode, SettingOwner)</a> - Constructor for class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingCacheInvalidationMessage.html" title="class in com.sca4d.core.spring.setting">SettingCacheInvalidationMessage</a></dt>
+<dd>
+<div class="block">创建包含来源、设置键和 owner 的失效消息。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/setting/SettingCacheInvalidationPublisher.html" class="type-name-link" title="class in com.sca4d.core.spring.setting">SettingCacheInvalidationPublisher</a> - Class in <a href="com/sca4d/core/spring/setting/package-summary.html">com.sca4d.core.spring.setting</a></dt>
+<dd>
+<div class="block">在设置成功提交后通知其他实例清理来源缓存。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/setting/SettingCacheInvalidationPublisher.html#%3Cinit%3E()" class="member-name-link">SettingCacheInvalidationPublisher()</a> - Constructor for class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingCacheInvalidationPublisher.html" title="class in com.sca4d.core.spring.setting">SettingCacheInvalidationPublisher</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/core/spring/setting/SettingCacheProperties.html" class="type-name-link" title="class in com.sca4d.core.spring.setting">SettingCacheProperties</a> - Class in <a href="com/sca4d/core/spring/setting/package-summary.html">com.sca4d.core.spring.setting</a></dt>
+<dd>
+<div class="block">配置设置来源读取缓存的有效期。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/setting/SettingCacheProperties.html#%3Cinit%3E()" class="member-name-link">SettingCacheProperties()</a> - Constructor for class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingCacheProperties.html" title="class in com.sca4d.core.spring.setting">SettingCacheProperties</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/core/spring/setting/SettingCacheRegistry.html" class="type-name-link" title="class in com.sca4d.core.spring.setting">SettingCacheRegistry</a> - Class in <a href="com/sca4d/core/spring/setting/package-summary.html">com.sca4d.core.spring.setting</a></dt>
+<dd>
+<div class="block">登记各设置来源的缓存，并按来源处理跨实例失效消息。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/setting/SettingCacheRegistry.html#%3Cinit%3E()" class="member-name-link">SettingCacheRegistry()</a> - Constructor for class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingCacheRegistry.html" title="class in com.sca4d.core.spring.setting">SettingCacheRegistry</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/setting/SettingCatalog.html" class="type-name-link" title="class in com.sca4d.core.spring.setting">SettingCatalog</a> - Class in <a href="com/sca4d/core/spring/setting/package-summary.html">com.sca4d.core.spring.setting</a></dt>
 <dd>
 <div class="block">校验并保存当前应用注册的全部 Setting 定义。</div>
@@ -2994,6 +3174,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sca4d/core/spring/setting/SettingCatalog.html#%3Cinit%3E(java.util.Collection)" class="member-name-link">SettingCatalog(Collection&lt;? extends Setting&lt;?&gt;&gt;)</a> - Constructor for class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingCatalog.html" title="class in com.sca4d.core.spring.setting">SettingCatalog</a></dt>
 <dd>
 <div class="block">创建设置目录并拒绝重复 key、重复 SystemSetting ENV 和冲突分组。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/setting/SettingCacheInvalidationMessage.html#settingCode()" class="member-name-link">settingCode()</a> - Method in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingCacheInvalidationMessage.html" title="class in com.sca4d.core.spring.setting">SettingCacheInvalidationMessage</a></dt>
+<dd>
+<div class="block">将消息恢复为设置编码。</div>
 </dd>
 <dt><a href="com/sca4d/core/spring/setting/SettingMapper.html" class="type-name-link" title="interface in com.sca4d.core.spring.setting">SettingMapper</a> - Interface in <a href="com/sca4d/core/spring/setting/package-summary.html">com.sca4d.core.spring.setting</a></dt>
 <dd>
@@ -3037,6 +3221,26 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">创建绑定 owner、Setting key 和密钥的 V2 Secret Codec。</div>
 </dd>
+<dt><a href="com/sca4d/core/spring/setting/SettingSourceCacheFactory.html" class="type-name-link" title="class in com.sca4d.core.spring.setting">SettingSourceCacheFactory</a> - Class in <a href="com/sca4d/core/spring/setting/package-summary.html">com.sca4d.core.spring.setting</a></dt>
+<dd>
+<div class="block">统一创建设置来源缓存，保证数据库、ENV、文件和 JAR 来源使用相同的 Clock 与 TTL。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/setting/SettingSourceCacheFactory.html#%3Cinit%3E(java.time.Clock,java.time.Duration)" class="member-name-link">SettingSourceCacheFactory(Clock, Duration)</a> - Constructor for class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingSourceCacheFactory.html" title="class in com.sca4d.core.spring.setting">SettingSourceCacheFactory</a></dt>
+<dd>
+<div class="block">创建统一来源缓存工厂。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/setting/SettingSourceCacheFactory.html#%3Cinit%3E(java.time.Clock,java.time.Duration,com.sca4d.core.spring.setting.SettingCacheRegistry)" class="member-name-link">SettingSourceCacheFactory(Clock, Duration, SettingCacheRegistry)</a> - Constructor for class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingSourceCacheFactory.html" title="class in com.sca4d.core.spring.setting">SettingSourceCacheFactory</a></dt>
+<dd>
+<div class="block">创建带来源注册表的统一缓存工厂。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/setting/SettingWatcher.html" class="type-name-link" title="class in com.sca4d.core.spring.setting">SettingWatcher</a> - Class in <a href="com/sca4d/core/spring/setting/package-summary.html">com.sca4d.core.spring.setting</a></dt>
+<dd>
+<div class="block">轮询设置最终值并在值变化后回调。首次登记会立即交付当前值。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/setting/SettingWatcher.html#%3Cinit%3E(java.util.concurrent.ScheduledExecutorService)" class="member-name-link">SettingWatcher(ScheduledExecutorService)</a> - Constructor for class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingWatcher.html" title="class in com.sca4d.core.spring.setting">SettingWatcher</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/core/spring/setting/SettingCacheProperties.html#setTtl(java.time.Duration)" class="member-name-link">setTtl(Duration)</a> - Method in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingCacheProperties.html" title="class in com.sca4d.core.spring.setting">SettingCacheProperties</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/bootstrap/SeedResource.html#sizeBytes()" class="member-name-link">sizeBytes()</a> - Method in class com.sca4d.core.spring.bootstrap.<a href="com/sca4d/core/spring/bootstrap/SeedResource.html" title="class in com.sca4d.core.spring.bootstrap">SeedResource</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/id/SnowflakeIdGenerator.html" class="type-name-link" title="class in com.sca4d.core.spring.id">SnowflakeIdGenerator</a> - Class in <a href="com/sca4d/core/spring/id/package-summary.html">com.sca4d.core.spring.id</a></dt>
@@ -3054,6 +3258,14 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sca4d/core/spring/web/view/Localize.html#source()" class="member-name-link">source()</a> - Element in annotation interface com.sca4d.core.spring.web.view.<a href="com/sca4d/core/spring/web/view/Localize.html" title="annotation interface in com.sca4d.core.spring.web.view">Localize</a></dt>
 <dd>
 <div class="block">指定 BaseViewSerializer 在 HTTP 序列化时调用的文本来源方法。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/setting/DatabaseSettingStore.html#SOURCE_CODE" class="member-name-link">SOURCE_CODE</a> - Static variable in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/DatabaseSettingStore.html" title="class in com.sca4d.core.spring.setting">DatabaseSettingStore</a></dt>
+<dd>
+<div class="block">数据库设置来源的稳定编码。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/setting/SettingCacheInvalidationMessage.html#sourceCode()" class="member-name-link">sourceCode()</a> - Method in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingCacheInvalidationMessage.html" title="class in com.sca4d.core.spring.setting">SettingCacheInvalidationMessage</a></dt>
+<dd>
+<div class="block">将消息恢复为设置来源缓存的逻辑键。</div>
 </dd>
 <dt><a href="com/sca4d/core/spring/call/SpelCallValueResolver.html" class="type-name-link" title="class in com.sca4d.core.spring.call">SpelCallValueResolver</a> - Class in <a href="com/sca4d/core/spring/call/package-summary.html">com.sca4d.core.spring.call</a></dt>
 <dd>
@@ -3136,6 +3348,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sca4d/core/spring/identity/PrincipalSelection.html#supportsSelectionBeforeArgumentBinding()" class="member-name-link">supportsSelectionBeforeArgumentBinding()</a> - Method in interface com.sca4d.core.spring.identity.<a href="com/sca4d/core/spring/identity/PrincipalSelection.html" title="interface in com.sca4d.core.spring.identity">PrincipalSelection</a></dt>
 <dd>
 <div class="block">判断当前选择器能否在 Controller 参数绑定前完成选择。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/validation/SafeTextCharacter.html#SYMBOL" class="member-name-link">SYMBOL</a> - Enum constant in enum class com.sca4d.core.spring.validation.<a href="com/sca4d/core/spring/validation/SafeTextCharacter.html" title="enum class in com.sca4d.core.spring.validation">SafeTextCharacter</a></dt>
+<dd>
+<div class="block">数学、货币、装饰等符号。</div>
 </dd>
 <dt><a href="com/sca4d/core/spring/setting/StoredSetting.html#synchronizedFromEnvironment()" class="member-name-link">synchronizedFromEnvironment()</a> - Method in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/StoredSetting.html" title="class in com.sca4d.core.spring.setting">StoredSetting</a></dt>
 <dd>&nbsp;</dd>
@@ -3220,6 +3436,8 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/sca4d/core/spring/setting/SettingMapper.html#tryLockBootstrap()" class="member-name-link">tryLockBootstrap()</a> - Method in interface com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingMapper.html" title="interface in com.sca4d.core.spring.setting">SettingMapper</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/core/spring/setting/SettingSourceCacheFactory.html#ttl()" class="member-name-link">ttl()</a> - Method in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingSourceCacheFactory.html" title="class in com.sca4d.core.spring.setting">SettingSourceCacheFactory</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/core/spring/validation/PhoneNumber.Rule.html#types()" class="member-name-link">types()</a> - Element in annotation interface com.sca4d.core.spring.validation.<a href="com/sca4d/core/spring/validation/PhoneNumber.Rule.html" title="annotation interface in com.sca4d.core.spring.validation">PhoneNumber.Rule</a></dt>
 <dd>
 <div class="block">限制 libphonenumber 判断的号码用途。</div>
@@ -3238,6 +3456,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sca4d/core/spring/web/GlobalExceptionHandler.html#unsupportedMediaType(org.springframework.web.HttpMediaTypeNotSupportedException,jakarta.servlet.http.HttpServletRequest)" class="member-name-link">unsupportedMediaType(HttpMediaTypeNotSupportedException, HttpServletRequest)</a> - Method in class com.sca4d.core.spring.web.<a href="com/sca4d/core/spring/web/GlobalExceptionHandler.html" title="class in com.sca4d.core.spring.web">GlobalExceptionHandler</a></dt>
 <dd>
 <div class="block">处理服务端不支持的请求媒体类型。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/setting/SettingWatcher.html#unwatch(com.sca4d.core.api.name.code.TreeCode)" class="member-name-link">unwatch(TreeCode)</a> - Method in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingWatcher.html" title="class in com.sca4d.core.spring.setting">SettingWatcher</a></dt>
+<dd>
+<div class="block">取消指定设置的监听。</div>
 </dd>
 <dt><a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html#updateDictionary(java.lang.String,com.sca4d.core.api.persistence.Patch,com.sca4d.core.api.persistence.Patch,com.sca4d.core.api.persistence.Patch,com.sca4d.core.api.persistence.Patch,com.sca4d.core.api.persistence.Patch,long)" class="member-name-link">updateDictionary(String, Patch&lt;String&gt;, Patch&lt;LocalizedFields&gt;, Patch&lt;Integer&gt;, Patch&lt;Boolean&gt;, Patch&lt;Integer&gt;, long)</a> - Method in interface com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryMapper.html" title="interface in com.sca4d.core.spring.dictionary">DictionaryMapper</a></dt>
 <dd>&nbsp;</dd>
@@ -3313,6 +3535,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">Returns the enum constant of this class with the specified name.</div>
 </dd>
+<dt><a href="com/sca4d/core/spring/validation/SafeTextCharacter.html#valueOf(java.lang.String)" class="member-name-link">valueOf(String)</a> - Static method in enum class com.sca4d.core.spring.validation.<a href="com/sca4d/core/spring/validation/SafeTextCharacter.html" title="enum class in com.sca4d.core.spring.validation">SafeTextCharacter</a></dt>
+<dd>
+<div class="block">Returns the enum constant of this class with the specified name.</div>
+</dd>
 <dt><a href="com/sca4d/core/spring/web/HttpErrorCode.html#valueOf(java.lang.String)" class="member-name-link">valueOf(String)</a> - Static method in enum class com.sca4d.core.spring.web.<a href="com/sca4d/core/spring/web/HttpErrorCode.html" title="enum class in com.sca4d.core.spring.web">HttpErrorCode</a></dt>
 <dd>
 <div class="block">Returns the enum constant of this class with the specified name.</div>
@@ -3327,6 +3553,11 @@ the order they are declared.</div>
 <div class="block">用于转换成选择器参数类型的输入。</div>
 </dd>
 <dt><a href="com/sca4d/core/spring/validation/BizIdMode.html#values()" class="member-name-link">values()</a> - Static method in enum class com.sca4d.core.spring.validation.<a href="com/sca4d/core/spring/validation/BizIdMode.html" title="enum class in com.sca4d.core.spring.validation">BizIdMode</a></dt>
+<dd>
+<div class="block">Returns an array containing the constants of this enum class, in
+the order they are declared.</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/validation/SafeTextCharacter.html#values()" class="member-name-link">values()</a> - Static method in enum class com.sca4d.core.spring.validation.<a href="com/sca4d/core/spring/validation/SafeTextCharacter.html" title="enum class in com.sca4d.core.spring.validation">SafeTextCharacter</a></dt>
 <dd>
 <div class="block">Returns an array containing the constants of this enum class, in
 the order they are declared.</div>
@@ -3400,12 +3631,24 @@ the order they are declared.</div>
 </dl>
 <h2 class="title" id="I:W">W</h2>
 <dl class="index">
+<dt><a href="com/sca4d/core/spring/setting/SettingWatcher.html#watch(com.sca4d.core.api.setting.Setting,java.time.Duration,java.util.function.BiConsumer)" class="member-name-link">watch(Setting&lt;T&gt;, Duration, BiConsumer&lt;SettingValue&lt;T&gt;, SettingValue&lt;T&gt;&gt;)</a> - Method in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingWatcher.html" title="class in com.sca4d.core.spring.setting">SettingWatcher</a></dt>
+<dd>
+<div class="block">登记设置监听。回调参数依次是旧值和新值。</div>
+</dd>
 <dt><a href="com/sca4d/core/spring/config/WebRequestProperties.html" class="type-name-link" title="class in com.sca4d.core.spring.config">WebRequestProperties</a> - Class in <a href="com/sca4d/core/spring/config/package-summary.html">com.sca4d.core.spring.config</a></dt>
 <dd>
 <div class="block">配置整个 Servlet 应用的慢 HTTP 请求判定阈值。</div>
 </dd>
 <dt><a href="com/sca4d/core/spring/config/WebRequestProperties.html#%3Cinit%3E()" class="member-name-link">WebRequestProperties()</a> - Constructor for class com.sca4d.core.spring.config.<a href="com/sca4d/core/spring/config/WebRequestProperties.html" title="class in com.sca4d.core.spring.config">WebRequestProperties</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/core/spring/validation/SafeTextCharacter.html#WHITESPACE" class="member-name-link">WHITESPACE</a> - Enum constant in enum class com.sca4d.core.spring.validation.<a href="com/sca4d/core/spring/validation/SafeTextCharacter.html" title="enum class in com.sca4d.core.spring.validation">SafeTextCharacter</a></dt>
+<dd>
+<div class="block">空格、制表符、换行和回车。</div>
+</dd>
+<dt><a href="com/sca4d/core/spring/setting/SettingSourceCacheFactory.html#wrap(com.sca4d.core.api.setting.access.SettingReader)" class="member-name-link">wrap(SettingReader&lt;W&gt;)</a> - Method in class com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingSourceCacheFactory.html" title="class in com.sca4d.core.spring.setting">SettingSourceCacheFactory</a></dt>
+<dd>
+<div class="block">为指定来源包装缓存。</div>
+</dd>
 <dt><a href="com/sca4d/core/spring/web/clientstate/ClientStateHeaders.html#write(org.springframework.http.HttpHeaders)" class="member-name-link">write(HttpHeaders)</a> - Static method in class com.sca4d.core.spring.web.clientstate.<a href="com/sca4d/core/spring/web/clientstate/ClientStateHeaders.html" title="class in com.sca4d.core.spring.web.clientstate">ClientStateHeaders</a></dt>
 <dd>
 <div class="block">把当前请求登记的客户端状态变化写入响应头。</div>

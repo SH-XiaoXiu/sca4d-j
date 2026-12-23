@@ -97,7 +97,7 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="type-signature"><span class="modifiers">public enum </span><span class="element-name type-name-label">NodeRouterMode</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Enum.html" title="class or interface in java.lang" class="external-link">Enum</a>&lt;<a href="NodeRouterMode.html" title="enum class in com.sca4d.web.realtime.config">NodeRouterMode</a>&gt;</span></div>
-<div class="block">选择 Web Realtime 在单个 JVM 内投递，或通过 RabbitMQ 支持跨节点投递。</div>
+<div class="block">选择 Web Realtime 在单个 JVM 内投递，或通过 MQ 支持跨节点投递。</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -122,9 +122,9 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color">
 <div class="block">只投递当前 JVM 持有的连接，适用于单实例运行。</div>
 </div>
-<div class="col-first odd-row-color"><code><a href="#RABBIT" class="member-name-link">RABBIT</a></code></div>
+<div class="col-first odd-row-color"><code><a href="#MQ" class="member-name-link">MQ</a></code></div>
 <div class="col-last odd-row-color">
-<div class="block">当前 JVM 直接投递本机连接，并通过 RabbitMQ 临时队列投递其他节点的连接。</div>
+<div class="block">当前 JVM 直接投递本机连接，并通过 MQ 临时队列投递其他节点的连接。</div>
 </div>
 </div>
 </section>
@@ -179,10 +179,10 @@ the order they are declared.</div>
 </section>
 </li>
 <li>
-<section class="detail" id="RABBIT">
-<h3>RABBIT</h3>
-<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="NodeRouterMode.html" title="enum class in com.sca4d.web.realtime.config">NodeRouterMode</a></span>&nbsp;<span class="element-name">RABBIT</span></div>
-<div class="block">当前 JVM 直接投递本机连接，并通过 RabbitMQ 临时队列投递其他节点的连接。</div>
+<section class="detail" id="MQ">
+<h3>MQ</h3>
+<div class="member-signature"><span class="modifiers">public static final</span>&nbsp;<span class="return-type"><a href="NodeRouterMode.html" title="enum class in com.sca4d.web.realtime.config">NodeRouterMode</a></span>&nbsp;<span class="element-name">MQ</span></div>
+<div class="block">当前 JVM 直接投递本机连接，并通过 MQ 临时队列投递其他节点的连接。</div>
 </section>
 </li>
 </ul>

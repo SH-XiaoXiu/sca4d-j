@@ -96,7 +96,7 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="modifiers">public class </span><span class="element-name type-name-label">SafeTextValidator</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a>
 implements jakarta.validation.ConstraintValidator&lt;<a href="SafeText.html" title="annotation interface in com.sca4d.core.spring.validation">SafeText</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</span></div>
-<div class="block">执行 SafeText 声明的长度和控制字符检查。</div>
+<div class="block">按 Unicode 码点检查 SafeText 的长度和字符类别。</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -126,15 +126,11 @@ implements jakarta.validation.ConstraintValidator&lt;<a href="SafeText.html" tit
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#initialize(com.sca4d.core.spring.validation.SafeText)" class="member-name-link">initialize</a><wbr>(@NotNull <a href="SafeText.html" title="annotation interface in com.sca4d.core.spring.validation">SafeText</a>&nbsp;annotation)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">读取普通文本允许的最大字符数。</div>
-</div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#isValid(java.lang.String,jakarta.validation.ConstraintValidatorContext)" class="member-name-link">isValid</a><wbr>(@Nullable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;value,
  @Nullable jakarta.validation.ConstraintValidatorContext&nbsp;context)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">检查非空白文本的字符数和控制字符。</div>
-</div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -171,14 +167,9 @@ implements jakarta.validation.ConstraintValidator&lt;<a href="SafeText.html" tit
 <h3>initialize</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">initialize</span><wbr><span class="parameters">(@NotNull
  @NotNull <a href="SafeText.html" title="annotation interface in com.sca4d.core.spring.validation">SafeText</a>&nbsp;annotation)</span></div>
-<div class="block">读取普通文本允许的最大字符数。</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code>initialize</code>&nbsp;in interface&nbsp;<code>jakarta.validation.ConstraintValidator&lt;<a href="SafeText.html" title="annotation interface in com.sca4d.core.spring.validation">SafeText</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></dd>
-<dt>Parameters:</dt>
-<dd><code>annotation</code> - 普通文本约束</dd>
-<dt>Throws:</dt>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - 最大字符数为负数时抛出</dd>
 </dl>
 </section>
 </li>
@@ -189,15 +180,9 @@ implements jakarta.validation.ConstraintValidator&lt;<a href="SafeText.html" tit
  @Nullable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;value,
  @Nullable
  @Nullable jakarta.validation.ConstraintValidatorContext&nbsp;context)</span></div>
-<div class="block">检查非空白文本的字符数和控制字符。</div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code>isValid</code>&nbsp;in interface&nbsp;<code>jakarta.validation.ConstraintValidator&lt;<a href="SafeText.html" title="annotation interface in com.sca4d.core.spring.validation">SafeText</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></dd>
-<dt>Parameters:</dt>
-<dd><code>value</code> - 待校验普通文本</dd>
-<dd><code>context</code> - Bean Validation 上下文</dd>
-<dt>Returns:</dt>
-<dd>空白值或文本符合约束时返回 <code>true</code></dd>
 </dl>
 </section>
 </li>

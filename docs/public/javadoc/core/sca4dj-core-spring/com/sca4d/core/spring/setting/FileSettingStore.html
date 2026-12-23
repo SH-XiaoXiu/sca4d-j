@@ -116,6 +116,25 @@ implements com.sca4d.core.api.setting.access.SettingReader&lt;com.fasterxml.jack
 <div class="col-last even-row-color">
 <div class="block">所有实例必须共享目录及锁；App 明确提供 owner 到文件位置的映射。</div>
 </div>
+<div class="col-constructor-name odd-row-color"><code><a href="#%3Cinit%3E(java.nio.file.Path,java.util.function.BiFunction,com.sca4d.core.api.codec.Codec,com.sca4d.core.api.concurrent.DistributedLock,com.sca4d.core.api.security.SecretKeyring,com.sca4d.core.spring.setting.SettingSourceCacheFactory)" class="member-name-link">FileSettingStore</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;root,
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/BiFunction.html" title="class or interface in java.util.function" class="external-link">BiFunction</a>&lt;com.sca4d.core.api.name.code.TreeCode,<wbr>com.sca4d.core.api.setting.value.SettingOwner,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&gt;&nbsp;location,
+ @NotNull com.sca4d.core.api.codec.Codec&lt;com.fasterxml.jackson.databind.JsonNode,<wbr>byte[]&gt;&nbsp;format,
+ @NotNull com.sca4d.core.api.concurrent.DistributedLock&nbsp;lock,
+ @Nullable com.sca4d.core.api.security.SecretKeyring&nbsp;keyring,
+ @NotNull <a href="SettingSourceCacheFactory.html" title="class in com.sca4d.core.spring.setting">SettingSourceCacheFactory</a>&nbsp;cacheFactory)</code></div>
+<div class="col-last odd-row-color">
+<div class="block">使用 Spring 自动装配的统一来源缓存工厂。</div>
+</div>
+<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(java.nio.file.Path,java.util.function.BiFunction,com.sca4d.core.api.codec.Codec,com.sca4d.core.api.concurrent.DistributedLock,com.sca4d.core.api.security.SecretKeyring,java.time.Clock,java.time.Duration)" class="member-name-link">FileSettingStore</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;root,
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/BiFunction.html" title="class or interface in java.util.function" class="external-link">BiFunction</a>&lt;com.sca4d.core.api.name.code.TreeCode,<wbr>com.sca4d.core.api.setting.value.SettingOwner,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&gt;&nbsp;location,
+ @NotNull com.sca4d.core.api.codec.Codec&lt;com.fasterxml.jackson.databind.JsonNode,<wbr>byte[]&gt;&nbsp;format,
+ @NotNull com.sca4d.core.api.concurrent.DistributedLock&nbsp;lock,
+ @Nullable com.sca4d.core.api.security.SecretKeyring&nbsp;keyring,
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Clock.html" title="class or interface in java.time" class="external-link">Clock</a>&nbsp;clock,
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html" title="class or interface in java.time" class="external-link">Duration</a>&nbsp;ttl)</code></div>
+<div class="col-last even-row-color">
+<div class="block">创建带明确缓存时钟和 TTL 的文件设置存储。</div>
+</div>
 </div>
 </section>
 </li>
@@ -195,6 +214,44 @@ implements com.sca4d.core.api.setting.access.SettingReader&lt;com.fasterxml.jack
  @Nullable
  @Nullable com.sca4d.core.api.security.SecretKeyring&nbsp;keyring)</span></div>
 <div class="block">所有实例必须共享目录及锁；App 明确提供 owner 到文件位置的映射。</div>
+</section>
+</li>
+<li>
+<section class="detail" id="&lt;init&gt;(java.nio.file.Path,java.util.function.BiFunction,com.sca4d.core.api.codec.Codec,com.sca4d.core.api.concurrent.DistributedLock,com.sca4d.core.api.security.SecretKeyring,java.time.Clock,java.time.Duration)">
+<h3>FileSettingStore</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">FileSettingStore</span><wbr><span class="parameters">(@NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;root,
+ @NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/BiFunction.html" title="class or interface in java.util.function" class="external-link">BiFunction</a>&lt;com.sca4d.core.api.name.code.TreeCode,<wbr>com.sca4d.core.api.setting.value.SettingOwner,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&gt;&nbsp;location,
+ @NotNull
+ @NotNull com.sca4d.core.api.codec.Codec&lt;com.fasterxml.jackson.databind.JsonNode,<wbr>byte[]&gt;&nbsp;format,
+ @NotNull
+ @NotNull com.sca4d.core.api.concurrent.DistributedLock&nbsp;lock,
+ @Nullable
+ @Nullable com.sca4d.core.api.security.SecretKeyring&nbsp;keyring,
+ @NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Clock.html" title="class or interface in java.time" class="external-link">Clock</a>&nbsp;clock,
+ @NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html" title="class or interface in java.time" class="external-link">Duration</a>&nbsp;ttl)</span></div>
+<div class="block">创建带明确缓存时钟和 TTL 的文件设置存储。</div>
+</section>
+</li>
+<li>
+<section class="detail" id="&lt;init&gt;(java.nio.file.Path,java.util.function.BiFunction,com.sca4d.core.api.codec.Codec,com.sca4d.core.api.concurrent.DistributedLock,com.sca4d.core.api.security.SecretKeyring,com.sca4d.core.spring.setting.SettingSourceCacheFactory)">
+<h3>FileSettingStore</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">FileSettingStore</span><wbr><span class="parameters">(@NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;root,
+ @NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/BiFunction.html" title="class or interface in java.util.function" class="external-link">BiFunction</a>&lt;com.sca4d.core.api.name.code.TreeCode,<wbr>com.sca4d.core.api.setting.value.SettingOwner,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&gt;&nbsp;location,
+ @NotNull
+ @NotNull com.sca4d.core.api.codec.Codec&lt;com.fasterxml.jackson.databind.JsonNode,<wbr>byte[]&gt;&nbsp;format,
+ @NotNull
+ @NotNull com.sca4d.core.api.concurrent.DistributedLock&nbsp;lock,
+ @Nullable
+ @Nullable com.sca4d.core.api.security.SecretKeyring&nbsp;keyring,
+ @NotNull
+ @NotNull <a href="SettingSourceCacheFactory.html" title="class in com.sca4d.core.spring.setting">SettingSourceCacheFactory</a>&nbsp;cacheFactory)</span></div>
+<div class="block">使用 Spring 自动装配的统一来源缓存工厂。</div>
 </section>
 </li>
 </ul>

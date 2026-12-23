@@ -49,7 +49,7 @@ loadScripts(document, 'script');</script>
 <div class="header">
 <h1>Index</h1>
 </div>
-<a href="#I:A">A</a>&nbsp;<a href="#I:B">B</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:D">D</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:F">F</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:K">K</a>&nbsp;<a href="#I:L">L</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:Q">Q</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:T">T</a>&nbsp;<a href="#I:U">U</a>&nbsp;<a href="#I:V">V</a>&nbsp;<a href="#I:W">W</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a>
+<a href="#I:A">A</a>&nbsp;<a href="#I:B">B</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:D">D</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:F">F</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:K">K</a>&nbsp;<a href="#I:L">L</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:P">P</a>&nbsp;<a href="#I:Q">Q</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:T">T</a>&nbsp;<a href="#I:U">U</a>&nbsp;<a href="#I:V">V</a>&nbsp;<a href="#I:W">W</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a>
 <h2 class="title" id="I:A">A</h2>
 <dl class="index">
 <dt><a href="com/sca4d/storage/file/scene/FileSceneService.html#access(com.sca4d.core.api.call.Call,long)" class="member-name-link">access(Call, long)</a> - Method in class com.sca4d.storage.file.scene.<a href="com/sca4d/storage/file/scene/FileSceneService.html" title="class in com.sca4d.storage.file.scene">FileSceneService</a></dt>
@@ -120,6 +120,8 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">返回包含正式对象信息、实际内容信息和 READY 保留期限的新记录。</div>
 </dd>
+<dt><a href="com/sca4d/storage/file/lifecycle/DefaultFileService.html#completeMultipartUpload(com.sca4d.core.api.identity.Principal,com.sca4d.core.api.storage.MultipartUpload,java.util.List)" class="member-name-link">completeMultipartUpload(Principal, MultipartUpload, List&lt;MultipartPart&gt;)</a> - Method in class com.sca4d.storage.file.lifecycle.<a href="com/sca4d/storage/file/lifecycle/DefaultFileService.html" title="class in com.sca4d.storage.file.lifecycle">DefaultFileService</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/storage/file/lifecycle/DefaultFileService.html#completeUpload(long,com.sca4d.core.api.identity.Principal)" class="member-name-link">completeUpload(long, Principal)</a> - Method in class com.sca4d.storage.file.lifecycle.<a href="com/sca4d/storage/file/lifecycle/DefaultFileService.html" title="class in com.sca4d.storage.file.lifecycle">DefaultFileService</a></dt>
 <dd>
 <div class="block">在同一文件锁内核验临时对象并完成转正，但对象存储调用不占用数据库事务。</div>
@@ -135,6 +137,8 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sca4d/storage/file/scene/FileSceneRule.html#contentTypes()" class="member-name-link">contentTypes()</a> - Method in interface com.sca4d.storage.file.scene.<a href="com/sca4d/storage/file/scene/FileSceneRule.html" title="interface in com.sca4d.storage.file.scene">FileSceneRule</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/storage/file/lifecycle/DefaultFileService.html#createAccessUrls(java.util.Collection)" class="member-name-link">createAccessUrls(Collection&lt;Long&gt;)</a> - Method in class com.sca4d.storage.file.lifecycle.<a href="com/sca4d/storage/file/lifecycle/DefaultFileService.html" title="class in com.sca4d.storage.file.lifecycle">DefaultFileService</a></dt>
+<dd>&nbsp;</dd>
+<dt><a href="com/sca4d/storage/file/lifecycle/DefaultFileService.html#createMultipartUpload(com.sca4d.core.api.identity.Principal,com.sca4d.core.api.storage.FileUploadIntent)" class="member-name-link">createMultipartUpload(Principal, FileUploadIntent)</a> - Method in class com.sca4d.storage.file.lifecycle.<a href="com/sca4d/storage/file/lifecycle/DefaultFileService.html" title="class in com.sca4d.storage.file.lifecycle">DefaultFileService</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/storage/file/persistence/FileRepository.html#createPending(com.sca4d.storage.file.persistence.FileRecord)" class="member-name-link">createPending(FileRecord)</a> - Method in class com.sca4d.storage.file.persistence.<a href="com/sca4d/storage/file/persistence/FileRepository.html" title="class in com.sca4d.storage.file.persistence">FileRepository</a></dt>
 <dd>
@@ -221,7 +225,7 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">保存一个文件的上传 Principal、业务用途、存储位置、内容信息和当前状态。</div>
 </dd>
-<dt><a href="com/sca4d/storage/file/persistence/FileRecord.html#%3Cinit%3E(long,long,java.lang.String,com.sca4d.core.api.name.code.TreeCode,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,long,java.lang.String,java.lang.Long,com.sca4d.core.api.storage.FileStatus,java.time.Instant,java.time.Instant,boolean)" class="member-name-link">FileRecord(long, long, String, TreeCode, String, String, String, String, String, String, String, long, String, Long, FileStatus, Instant, Instant, boolean)</a> - Constructor for class com.sca4d.storage.file.persistence.<a href="com/sca4d/storage/file/persistence/FileRecord.html" title="class in com.sca4d.storage.file.persistence">FileRecord</a></dt>
+<dt><a href="com/sca4d/storage/file/persistence/FileRecord.html#%3Cinit%3E(long,long,java.lang.String,com.sca4d.core.api.name.code.TreeCode,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,java.lang.String,long,java.lang.String,java.lang.Long,com.sca4d.core.api.storage.FileStatus,java.time.Instant,java.time.Instant,boolean)" class="member-name-link">FileRecord(long, long, String, TreeCode, String, String, String, String, String, String, String, String, long, String, Long, FileStatus, Instant, Instant, boolean)</a> - Constructor for class com.sca4d.storage.file.persistence.<a href="com/sca4d/storage/file/persistence/FileRecord.html" title="class in com.sca4d.storage.file.persistence">FileRecord</a></dt>
 <dd>
 <div class="block">创建包含上传、存储和状态信息的文件记录。</div>
 </dd>
@@ -345,6 +349,8 @@ loadScripts(document, 'script');</script>
 </dl>
 <h2 class="title" id="I:L">L</h2>
 <dl class="index">
+<dt><a href="com/sca4d/storage/file/lifecycle/DefaultFileService.html#listMultipartParts(com.sca4d.core.api.identity.Principal,com.sca4d.core.api.storage.MultipartUpload)" class="member-name-link">listMultipartParts(Principal, MultipartUpload)</a> - Method in class com.sca4d.storage.file.lifecycle.<a href="com/sca4d/storage/file/lifecycle/DefaultFileService.html" title="class in com.sca4d.storage.file.lifecycle">DefaultFileService</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/storage/file/lifecycle/DefaultFileService.html#loadById(long)" class="member-name-link">loadById(long)</a> - Method in class com.sca4d.storage.file.lifecycle.<a href="com/sca4d/storage/file/lifecycle/DefaultFileService.html" title="class in com.sca4d.storage.file.lifecycle">DefaultFileService</a></dt>
 <dd>&nbsp;</dd>
 </dl>
@@ -370,6 +376,8 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">判断当前调用能否读取这个场景下的文件。拒绝时调用方统一按「文件不存在」处理，不暴露文件是否存在。</div>
 </dd>
+<dt><a href="com/sca4d/storage/file/persistence/FileRecord.html#multipartUploadId()" class="member-name-link">multipartUploadId()</a> - Method in class com.sca4d.storage.file.persistence.<a href="com/sca4d/storage/file/persistence/FileRecord.html" title="class in com.sca4d.storage.file.persistence">FileRecord</a></dt>
+<dd>&nbsp;</dd>
 </dl>
 <h2 class="title" id="I:O">O</h2>
 <dl class="index">
@@ -380,6 +388,11 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sca4d/storage/file/lifecycle/DefaultFileService.html#openForServer(long)" class="member-name-link">openForServer(long)</a> - Method in class com.sca4d.storage.file.lifecycle.<a href="com/sca4d/storage/file/lifecycle/DefaultFileService.html" title="class in com.sca4d.storage.file.lifecycle">DefaultFileService</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/storage/file/lifecycle/FileCleanupJob.html#outputType()" class="member-name-link">outputType()</a> - Method in class com.sca4d.storage.file.lifecycle.<a href="com/sca4d/storage/file/lifecycle/FileCleanupJob.html" title="class in com.sca4d.storage.file.lifecycle">FileCleanupJob</a></dt>
+<dd>&nbsp;</dd>
+</dl>
+<h2 class="title" id="I:P">P</h2>
+<dl class="index">
+<dt><a href="com/sca4d/storage/file/lifecycle/DefaultFileService.html#prepareMultipartPart(com.sca4d.core.api.identity.Principal,com.sca4d.core.api.storage.MultipartUpload,int,java.time.Instant)" class="member-name-link">prepareMultipartPart(Principal, MultipartUpload, int, Instant)</a> - Method in class com.sca4d.storage.file.lifecycle.<a href="com/sca4d/storage/file/lifecycle/DefaultFileService.html" title="class in com.sca4d.storage.file.lifecycle">DefaultFileService</a></dt>
 <dd>&nbsp;</dd>
 </dl>
 <h2 class="title" id="I:Q">Q</h2>
@@ -425,6 +438,10 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sca4d/storage/file/persistence/FileRepository.html#saveDeletionResult(long,java.lang.String,com.sca4d.core.api.storage.FileStatus,java.time.Instant)" class="member-name-link">saveDeletionResult(long, String, FileStatus, Instant)</a> - Method in class com.sca4d.storage.file.persistence.<a href="com/sca4d/storage/file/persistence/FileRepository.html" title="class in com.sca4d.storage.file.persistence">FileRepository</a></dt>
 <dd>
 <div class="block">按当前租约保存删除结果及重试时间；过期持有者不能覆盖新租约的结果。</div>
+</dd>
+<dt><a href="com/sca4d/storage/file/persistence/FileRepository.html#saveMultipartUploadId(long,java.lang.String)" class="member-name-link">saveMultipartUploadId(long, String)</a> - Method in class com.sca4d.storage.file.persistence.<a href="com/sca4d/storage/file/persistence/FileRepository.html" title="class in com.sca4d.storage.file.persistence">FileRepository</a></dt>
+<dd>
+<div class="block">持久化原生 Multipart UploadId，文件状态或上下文已变化时返回 false。</div>
 </dd>
 <dt><a href="com/sca4d/storage/file/persistence/FileRepository.html#saveState(com.sca4d.storage.file.persistence.FileRecord,com.sca4d.storage.file.persistence.FileRecord,java.time.Instant)" class="member-name-link">saveState(FileRecord, FileRecord, Instant)</a> - Method in class com.sca4d.storage.file.persistence.<a href="com/sca4d/storage/file/persistence/FileRepository.html" title="class in com.sca4d.storage.file.persistence">FileRepository</a></dt>
 <dd>
@@ -522,6 +539,10 @@ loadScripts(document, 'script');</script>
 <dd>
 <div class="block">仅由当前删除租约 owner 写回成功或失败状态。</div>
 </dd>
+<dt><a href="com/sca4d/storage/file/persistence/mapper/FileMapper.html#updateMultipartUploadId(long,java.lang.String)" class="member-name-link">updateMultipartUploadId(long, String)</a> - Method in interface com.sca4d.storage.file.persistence.mapper.<a href="com/sca4d/storage/file/persistence/mapper/FileMapper.html" title="interface in com.sca4d.storage.file.persistence.mapper">FileMapper</a></dt>
+<dd>
+<div class="block">保存尚未完成文件的原生 Multipart UploadId；重复写入不覆盖已有上下文。</div>
+</dd>
 <dt><a href="com/sca4d/storage/file/persistence/mapper/FileMapper.html#updateStatus(long,com.sca4d.core.api.storage.FileStatus,com.sca4d.core.api.persistence.Patch,com.sca4d.core.api.persistence.Patch,com.sca4d.core.api.persistence.Patch)" class="member-name-link">updateStatus(long, FileStatus, Patch&lt;FileStatus&gt;, Patch&lt;Instant&gt;, Patch&lt;Instant&gt;)</a> - Method in interface com.sca4d.storage.file.persistence.mapper.<a href="com/sca4d/storage/file/persistence/mapper/FileMapper.html" title="interface in com.sca4d.storage.file.persistence.mapper">FileMapper</a></dt>
 <dd>
 <div class="block">按期望状态写入目标状态及其到期或删除时间。</div>
@@ -583,7 +604,7 @@ loadScripts(document, 'script');</script>
 <div class="block">返回只替换文件状态的新记录；绑定或请求删除时清除 READY 保留期限。</div>
 </dd>
 </dl>
-<a href="#I:A">A</a>&nbsp;<a href="#I:B">B</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:D">D</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:F">F</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:K">K</a>&nbsp;<a href="#I:L">L</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:Q">Q</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:T">T</a>&nbsp;<a href="#I:U">U</a>&nbsp;<a href="#I:V">V</a>&nbsp;<a href="#I:W">W</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a></main>
+<a href="#I:A">A</a>&nbsp;<a href="#I:B">B</a>&nbsp;<a href="#I:C">C</a>&nbsp;<a href="#I:D">D</a>&nbsp;<a href="#I:E">E</a>&nbsp;<a href="#I:F">F</a>&nbsp;<a href="#I:G">G</a>&nbsp;<a href="#I:I">I</a>&nbsp;<a href="#I:K">K</a>&nbsp;<a href="#I:L">L</a>&nbsp;<a href="#I:M">M</a>&nbsp;<a href="#I:O">O</a>&nbsp;<a href="#I:P">P</a>&nbsp;<a href="#I:Q">Q</a>&nbsp;<a href="#I:R">R</a>&nbsp;<a href="#I:S">S</a>&nbsp;<a href="#I:T">T</a>&nbsp;<a href="#I:U">U</a>&nbsp;<a href="#I:V">V</a>&nbsp;<a href="#I:W">W</a>&nbsp;<br><a href="allclasses-index.html">All&nbsp;Classes&nbsp;and&nbsp;Interfaces</a><span class="vertical-separator">|</span><a href="allpackages-index.html">All&nbsp;Packages</a></main>
 </div>
 </div>
 </body>

@@ -83,6 +83,24 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color">
 <div class="block">实现浏览器 SSE 与 WebSocket/STOMP 的共享连接索引、节点路由和写出。</div>
 </div>
+<div class="col-first odd-row-color"><a href="../config/package-summary.html">com.sca4d.web.realtime.config</a></div>
+<div class="col-last odd-row-color">
+<div class="block">装配浏览器实时连接、节点传输、STOMP、SSE 和 Ticket 服务。</div>
+</div>
+<div class="col-first even-row-color"><a href="../exception/package-summary.html">com.sca4d.web.realtime.exception</a></div>
+<div class="col-last even-row-color">&nbsp;</div>
+<div class="col-first odd-row-color"><a href="../sse/package-summary.html">com.sca4d.web.realtime.sse</a></div>
+<div class="col-last odd-row-color">
+<div class="block">建立和关闭 SSE 连接，并向本地 SSE 客户端发送消息。</div>
+</div>
+<div class="col-first even-row-color"><a href="../stomp/package-summary.html">com.sca4d.web.realtime.stomp</a></div>
+<div class="col-last even-row-color">
+<div class="block">配置 STOMP，并校验连接、订阅、发送和 Broker Relay 状态。</div>
+</div>
+<div class="col-first odd-row-color"><a href="../ticket/package-summary.html">com.sca4d.web.realtime.ticket</a></div>
+<div class="col-last odd-row-color">
+<div class="block">签发一次性 Web Realtime Ticket，并在 WebSocket 握手时完成校验。</div>
+</div>
 </div>
 </div>
 </li>
@@ -116,6 +134,14 @@ loadScripts(document, 'script');</script>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="LocalNodeRouter.html" title="class in com.sca4d.web.realtime.connection">LocalNodeRouter</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">在单个 JVM 内把 Web Realtime 事件直接交给本机连接。</div>
+</div>
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="MessagingNodeRouter.html" title="class in com.sca4d.web.realtime.connection">MessagingNodeRouter</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="block">通过当前节点的临时 消息通道收发允许丢失的 Web Realtime 投递。</div>
+</div>
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="NodeMessageCodec.html" title="class in com.sca4d.web.realtime.connection">NodeMessageCodec</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="block">编解码 RabbitMQ 节点队列使用的连接列表和浏览器事件信封。</div>
 </div>
 <div class="col-first even-row-color class-summary class-summary-tab1"><a href="NodeRouter.html" title="interface in com.sca4d.web.realtime.connection">NodeRouter</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab1">

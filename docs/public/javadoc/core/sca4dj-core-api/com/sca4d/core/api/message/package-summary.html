@@ -81,36 +81,40 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">保存只适合当前进程同步处理的二进制内容。</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab1"><a href="ContentBody.html" title="interface in com.sca4d.core.api.message">ContentBody</a></div>
+<div class="col-first odd-row-color class-summary class-summary-tab1"><a href="Command.html" title="interface in com.sca4d.core.api.message">Command</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab1">
+<div class="block">请求一个逻辑处理者执行的动作，同一处理者的多个实例竞争消费。</div>
+</div>
+<div class="col-first even-row-color class-summary class-summary-tab1"><a href="ContentBody.html" title="interface in com.sca4d.core.api.message">ContentBody</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab1">
 <div class="block">限制 MessageContent 可以保存的正文来源。</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab3"><a href="ContentDisposition.html" title="enum class in com.sca4d.core.api.message">ContentDisposition</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab3">
+<div class="col-first odd-row-color class-summary class-summary-tab3"><a href="ContentDisposition.html" title="enum class in com.sca4d.core.api.message">ContentDisposition</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab3">
 <div class="block">描述消息内容由渠道内联展示还是作为附件处理。</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="ContentMessage.html" title="class in com.sca4d.core.api.message">ContentMessage</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="ContentMessage.html" title="class in com.sca4d.core.api.message">ContentMessage</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">保存一种由稳定编码标识、只携带 MessageContent 的普通消息。</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="Message.html" title="class in com.sca4d.core.api.message">Message</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
-<div class="block">表示可以交给 MessageBus 并由 RabbitMQ 分发的业务消息。</div>
+<div class="col-first odd-row-color class-summary class-summary-tab1"><a href="Message.html" title="interface in com.sca4d.core.api.message">Message</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab1">
+<div class="block">业务消息通过稳定编码和协议版本选择编解码器。</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="MessageContent.html" title="class in com.sca4d.core.api.message">MessageContent</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="MessageContent.html" title="class in com.sca4d.core.api.message">MessageContent</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">保存 Message 携带的媒体内容及使用方式。</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="MessageContentCodec.html" title="class in com.sca4d.core.api.message">MessageContentCodec</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="MessageContentCodec.html" title="class in com.sca4d.core.api.message">MessageContentCodec</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">把 MessageContent 编解码为稳定 JSON 结构。</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="ReferencedContent.html" title="class in com.sca4d.core.api.message">ReferencedContent</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="ReferencedContent.html" title="class in com.sca4d.core.api.message">ReferencedContent</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">保存需要由具体组件按 scheme 解析的外部内容引用。</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="TextContent.html" title="class in com.sca4d.core.api.message">TextContent</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="TextContent.html" title="class in com.sca4d.core.api.message">TextContent</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">保存已经准备好的文本内容。</div>
 </div>
 </div>

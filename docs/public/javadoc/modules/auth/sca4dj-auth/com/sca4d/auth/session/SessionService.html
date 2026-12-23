@@ -140,41 +140,35 @@ implements com.sca4d.core.api.authentication.SessionLifecycle</span></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">按接口要求查找明确 Token 对应的有效 Session，不在失败时尝试另一种 Token。</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#device(com.sca4d.core.api.authentication.SessionId)" class="member-name-link">device</a><wbr>(@NotNull com.sca4d.core.api.authentication.SessionId&nbsp;sessionId)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"></div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull com.sca4d.core.api.authentication.EstablishedSession</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#establish(com.sca4d.core.api.identity.Account,java.util.List)" class="member-name-link">establish</a><wbr>(@NotNull com.sca4d.core.api.identity.Account&nbsp;account,
- @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;com.sca4d.core.api.authentication.Authentication&gt;&nbsp;authentications)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">使用至少一条成功认证建立 Session 并签发 Token。</div>
-</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull com.sca4d.core.api.authentication.EstablishedSession</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#establish(com.sca4d.core.api.identity.Account,java.util.List,java.lang.String)" class="member-name-link">establish</a><wbr>(@NotNull com.sca4d.core.api.identity.Account&nbsp;account,
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;com.sca4d.core.api.authentication.Authentication&gt;&nbsp;authentications,
- @Nullable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;device)</code></div>
+ @Nullable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;loginDevice)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">使用至少一条成功认证建立 Session 并登记设备或客户端名称。</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull com.sca4d.core.api.authentication.SessionTokens</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#refreshTokens(java.lang.String)" class="member-name-link">refreshTokens</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;sessionToken)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#loginDevice(com.sca4d.core.api.authentication.SessionId)" class="member-name-link">loginDevice</a><wbr>(@NotNull com.sca4d.core.api.authentication.SessionId&nbsp;sessionId)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull com.sca4d.core.api.authentication.SessionTokens</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#refreshTokens(java.lang.String)" class="member-name-link">refreshTokens</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;sessionToken)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">在线恢复 Session 并签发当前模式的 access Token，不延长 Session 有效期。</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a><wbr>&lt;com.sca4d.core.api.authentication.Session&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#resolve(com.sca4d.core.api.authentication.SessionId)" class="member-name-link">resolve</a><wbr>(@NotNull com.sca4d.core.api.authentication.SessionId&nbsp;sessionId)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"></div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a><wbr>&lt;com.sca4d.core.api.authentication.Session&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#resolveToken(java.lang.String)" class="member-name-link">resolveToken</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;tokenValue)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#resolve(com.sca4d.core.api.authentication.SessionId)" class="member-name-link">resolve</a><wbr>(@NotNull com.sca4d.core.api.authentication.SessionId&nbsp;sessionId)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"></div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#terminate(com.sca4d.core.api.authentication.SessionId,com.sca4d.core.api.authentication.SessionTerminationReason)" class="member-name-link">terminate</a><wbr>(@NotNull com.sca4d.core.api.authentication.SessionId&nbsp;sessionId,
- @NotNull com.sca4d.core.api.authentication.SessionTerminationReason&nbsp;reason)</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a><wbr>&lt;com.sca4d.core.api.authentication.Session&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#resolveToken(java.lang.String)" class="member-name-link">resolveToken</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;tokenValue)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"></div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#terminate(com.sca4d.core.api.authentication.Session,com.sca4d.core.api.authentication.SessionTerminationReason)" class="member-name-link">terminate</a><wbr>(@NotNull com.sca4d.core.api.authentication.Session&nbsp;session,
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#terminate(com.sca4d.core.api.authentication.SessionId,com.sca4d.core.api.authentication.SessionTerminationReason)" class="member-name-link">terminate</a><wbr>(@NotNull com.sca4d.core.api.authentication.SessionId&nbsp;sessionId,
  @NotNull com.sca4d.core.api.authentication.SessionTerminationReason&nbsp;reason)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#terminate(com.sca4d.core.api.authentication.Session,com.sca4d.core.api.authentication.SessionTerminationReason)" class="member-name-link">terminate</a><wbr>(@NotNull com.sca4d.core.api.authentication.Session&nbsp;session,
+ @NotNull com.sca4d.core.api.authentication.SessionTerminationReason&nbsp;reason)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">终止指定 Session 的权威登录状态。</div>
 </div>
 </div>
@@ -239,32 +233,6 @@ implements com.sca4d.core.api.authentication.SessionLifecycle</span></div>
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="establish(com.sca4d.core.api.identity.Account,java.util.List)">
-<h3>establish</h3>
-<div class="member-signature"><span class="annotations">@CheckReturnValue
-@NotNull
-</span><span class="modifiers">public</span>&nbsp;<span class="return-type">@NotNull com.sca4d.core.api.authentication.EstablishedSession</span>&nbsp;<span class="element-name">establish</span><wbr><span class="parameters">(@NotNull
- @NotNull com.sca4d.core.api.identity.Account&nbsp;account,
- @NotNull
- @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;com.sca4d.core.api.authentication.Authentication&gt;&nbsp;authentications)</span></div>
-<div class="block">使用至少一条成功认证建立 Session 并签发 Token。</div>
-<dl class="notes">
-<dt>Specified by:</dt>
-<dd><code>establish</code>&nbsp;in interface&nbsp;<code>com.sca4d.core.api.authentication.SessionLifecycle</code></dd>
-<dt>Parameters:</dt>
-<dd><code>account</code> - 已认证账号</dd>
-<dd><code>authentications</code> - 登录步骤接受的认证记录</dd>
-<dt>Returns:</dt>
-<dd>新 Session 及当前 Token 模式需要返回的 Token</dd>
-<dt>Throws:</dt>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - 认证列表为空或包含其他账号的记录时抛出</dd>
-<dd><code>com.sca4d.core.api.authentication.exception.SessionIdentityUnavailableException</code> - 身份、Principal 或 Resource 装载期间 Account 失效代次发生变化，
-                                             <code>sessions.establish</code> 拒绝建立 Session 时抛出；此时不签发 Token，
-                                             Sa-Token 登录状态已由 <code>SaTokenSessionManager</code> 清理</dd>
-</dl>
-</section>
-</li>
-<li>
 <section class="detail" id="establish(com.sca4d.core.api.identity.Account,java.util.List,java.lang.String)">
 <h3>establish</h3>
 <div class="member-signature"><span class="annotations">@CheckReturnValue
@@ -274,7 +242,7 @@ implements com.sca4d.core.api.authentication.SessionLifecycle</span></div>
  @NotNull
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;com.sca4d.core.api.authentication.Authentication&gt;&nbsp;authentications,
  @Nullable
- @Nullable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;device)</span></div>
+ @Nullable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;loginDevice)</span></div>
 <div class="block">使用至少一条成功认证建立 Session 并登记设备或客户端名称。</div>
 <dl class="notes">
 <dt>Specified by:</dt>
@@ -282,7 +250,7 @@ implements com.sca4d.core.api.authentication.SessionLifecycle</span></div>
 <dt>Parameters:</dt>
 <dd><code>account</code> - 已认证账号</dd>
 <dd><code>authentications</code> - 登录步骤接受的认证记录</dd>
-<dd><code>device</code> - 登录所用的设备或客户端名称，写入 Sa-Token 登录设备；为空时不登记</dd>
+<dd><code>loginDevice</code> - 登录所用的设备或客户端名称，写入 Sa-Token 登录设备；为空时不登记</dd>
 <dt>Returns:</dt>
 <dd>新 Session 及当前 Token 模式需要返回的 Token</dd>
 <dt>Throws:</dt>
@@ -339,15 +307,15 @@ implements com.sca4d.core.api.authentication.SessionLifecycle</span></div>
 </section>
 </li>
 <li>
-<section class="detail" id="device(com.sca4d.core.api.authentication.SessionId)">
-<h3>device</h3>
+<section class="detail" id="loginDevice(com.sca4d.core.api.authentication.SessionId)">
+<h3>loginDevice</h3>
 <div class="member-signature"><span class="annotations">@CheckReturnValue
 @NotNull
-</span><span class="modifiers">public</span>&nbsp;<span class="return-type">@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</span>&nbsp;<span class="element-name">device</span><wbr><span class="parameters">(@NotNull
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type">@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</span>&nbsp;<span class="element-name">loginDevice</span><wbr><span class="parameters">(@NotNull
  @NotNull com.sca4d.core.api.authentication.SessionId&nbsp;sessionId)</span></div>
 <dl class="notes">
 <dt>Specified by:</dt>
-<dd><code>device</code>&nbsp;in interface&nbsp;<code>com.sca4d.core.api.authentication.SessionLifecycle</code></dd>
+<dd><code>loginDevice</code>&nbsp;in interface&nbsp;<code>com.sca4d.core.api.authentication.SessionLifecycle</code></dd>
 </dl>
 </section>
 </li>

@@ -68,6 +68,7 @@ loadScripts(document, 'script');</script>
 <li><a href="com/sca4d/core/spring/persistence/batch/package-tree.html">com.sca4d.core.spring.persistence.batch</a>, </li>
 <li><a href="com/sca4d/core/spring/persistence/mybatis/package-tree.html">com.sca4d.core.spring.persistence.mybatis</a>, </li>
 <li><a href="com/sca4d/core/spring/redis/package-tree.html">com.sca4d.core.spring.redis</a>, </li>
+<li><a href="com/sca4d/core/spring/resource/package-tree.html">com.sca4d.core.spring.resource</a>, </li>
 <li><a href="com/sca4d/core/spring/retry/package-tree.html">com.sca4d.core.spring.retry</a>, </li>
 <li><a href="com/sca4d/core/spring/security/package-tree.html">com.sca4d.core.spring.security</a>, </li>
 <li><a href="com/sca4d/core/spring/setting/package-tree.html">com.sca4d.core.spring.setting</a>, </li>
@@ -111,6 +112,7 @@ loadScripts(document, 'script');</script>
 <li class="circle">com.sca4d.core.spring.validation.<a href="com/sca4d/core/spring/validation/BizIdValidator.html" class="type-name-link" title="class in com.sca4d.core.spring.validation">BizIdValidator</a> (implements jakarta.validation.ConstraintValidator&lt;A,<wbr>T&gt;)</li>
 <li class="circle">com.sca4d.core.spring.bootstrap.<a href="com/sca4d/core/spring/bootstrap/BootstrapAutoConfiguration.html" class="type-name-link" title="class in com.sca4d.core.spring.bootstrap">BootstrapAutoConfiguration</a></li>
 <li class="circle">com.sca4d.core.spring.bootstrap.<a href="com/sca4d/core/spring/bootstrap/BootstrapProperties.html" class="type-name-link" title="class in com.sca4d.core.spring.bootstrap">BootstrapProperties</a></li>
+<li class="circle">com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/CachedSettingReader.html" class="type-name-link" title="class in com.sca4d.core.spring.setting">CachedSettingReader</a>&lt;W&gt; (implements com.sca4d.core.api.setting.access.SettingReader&lt;W&gt;)</li>
 <li class="circle">com.sca4d.core.spring.call.<a href="com/sca4d/core/spring/call/CallHolder.html" class="type-name-link" title="class in com.sca4d.core.spring.call">CallHolder</a></li>
 <li class="circle">com.sca4d.core.spring.call.<a href="com/sca4d/core/spring/call/CallPreCommitTransactionInstaller.html" class="type-name-link" title="class in com.sca4d.core.spring.call">CallPreCommitTransactionInstaller</a> (implements org.springframework.beans.factory.config.BeanPostProcessor)</li>
 <li class="circle">com.sca4d.core.spring.call.<a href="com/sca4d/core/spring/call/CallPreCommitTransactionListener.html" class="type-name-link" title="class in com.sca4d.core.spring.call">CallPreCommitTransactionListener</a> (implements org.springframework.transaction.TransactionExecutionListener)</li>
@@ -259,6 +261,7 @@ loadScripts(document, 'script');</script>
 <li class="circle">com.sca4d.core.spring.i18n.<a href="com/sca4d/core/spring/i18n/RequestLocaleResolver.html" class="type-name-link" title="class in com.sca4d.core.spring.i18n">RequestLocaleResolver</a> (implements org.springframework.web.servlet.LocaleResolver)</li>
 <li class="circle">com.sca4d.core.spring.web.<a href="com/sca4d/core/spring/web/RequestVersionConditions.html" class="type-name-link" title="class in com.sca4d.core.spring.web">RequestVersionConditions</a> (implements com.sca4d.core.api.concurrent.VersionConditions)</li>
 <li class="circle">com.sca4d.core.spring.web.<a href="com/sca4d/core/spring/web/RequiredOperationDeclarationVerifier.html" class="type-name-link" title="class in com.sca4d.core.spring.web">RequiredOperationDeclarationVerifier</a> (implements org.springframework.beans.factory.SmartInitializingSingleton)</li>
+<li class="circle">com.sca4d.core.spring.resource.<a href="com/sca4d/core/spring/resource/ResourceRelationsAutoConfiguration.html" class="type-name-link" title="class in com.sca4d.core.spring.resource">ResourceRelationsAutoConfiguration</a></li>
 <li class="circle">com.sca4d.core.spring.web.<a href="com/sca4d/core/spring/web/ResponseETagContractValidator.html" class="type-name-link" title="class in com.sca4d.core.spring.web">ResponseETagContractValidator</a> (implements org.springframework.beans.factory.SmartInitializingSingleton)</li>
 <li class="circle">com.sca4d.core.spring.retry.<a href="com/sca4d/core/spring/retry/RetryRuleCodec.html" class="type-name-link" title="class in com.sca4d.core.spring.retry">RetryRuleCodec</a> (implements com.sca4d.core.api.codec.VersionedCodec&lt;V,<wbr>W&gt;)</li>
 <li class="circle">com.sca4d.core.spring.validation.<a href="com/sca4d/core/spring/validation/SafeTextValidator.html" class="type-name-link" title="class in com.sca4d.core.spring.validation">SafeTextValidator</a> (implements jakarta.validation.ConstraintValidator&lt;A,<wbr>T&gt;)</li>
@@ -268,12 +271,22 @@ loadScripts(document, 'script');</script>
 <li class="circle">com.sca4d.core.spring.bootstrap.<a href="com/sca4d/core/spring/bootstrap/Seed.html" class="type-name-link" title="class in com.sca4d.core.spring.bootstrap">Seed</a>&lt;T&gt; (implements com.sca4d.core.api.bootstrap.BootstrapStep)</li>
 <li class="circle">com.sca4d.core.spring.bootstrap.<a href="com/sca4d/core/spring/bootstrap/SeedResource.html" class="type-name-link" title="class in com.sca4d.core.spring.bootstrap">SeedResource</a></li>
 <li class="circle">com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingBootstrap.html" class="type-name-link" title="class in com.sca4d.core.spring.setting">SettingBootstrap</a> (implements com.sca4d.core.api.bootstrap.BootstrapStep)</li>
+<li class="circle">com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingCacheInvalidationMessage.html" class="type-name-link" title="class in com.sca4d.core.spring.setting">SettingCacheInvalidationMessage</a></li>
+<li class="circle">com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingCacheInvalidationPublisher.html" class="type-name-link" title="class in com.sca4d.core.spring.setting">SettingCacheInvalidationPublisher</a>
+<ul>
+<li class="circle">com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/RedisSettingCacheInvalidation.html" class="type-name-link" title="class in com.sca4d.core.spring.setting">RedisSettingCacheInvalidation</a> (implements org.springframework.data.redis.connection.MessageListener)</li>
+</ul>
+</li>
+<li class="circle">com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingCacheProperties.html" class="type-name-link" title="class in com.sca4d.core.spring.setting">SettingCacheProperties</a></li>
+<li class="circle">com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingCacheRegistry.html" class="type-name-link" title="class in com.sca4d.core.spring.setting">SettingCacheRegistry</a></li>
 <li class="circle">com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingCatalog.html" class="type-name-link" title="class in com.sca4d.core.spring.setting">SettingCatalog</a></li>
 <li class="circle">com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingRepository.html" class="type-name-link" title="class in com.sca4d.core.spring.setting">SettingRepository</a></li>
 <li class="circle">com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingsAutoConfiguration.html" class="type-name-link" title="class in com.sca4d.core.spring.setting">SettingsAutoConfiguration</a></li>
 <li class="circle">com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingSecretCodecCatalog.html" class="type-name-link" title="class in com.sca4d.core.spring.setting">SettingSecretCodecCatalog</a></li>
 <li class="circle">com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingSecretCodecV1.html" class="type-name-link" title="class in com.sca4d.core.spring.setting">SettingSecretCodecV1</a> (implements com.sca4d.core.api.codec.SecretCodec&lt;V&gt;)</li>
 <li class="circle">com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingSecretCodecV2.html" class="type-name-link" title="class in com.sca4d.core.spring.setting">SettingSecretCodecV2</a> (implements com.sca4d.core.api.codec.SecretCodec&lt;V&gt;)</li>
+<li class="circle">com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingSourceCacheFactory.html" class="type-name-link" title="class in com.sca4d.core.spring.setting">SettingSourceCacheFactory</a></li>
+<li class="circle">com.sca4d.core.spring.setting.<a href="com/sca4d/core/spring/setting/SettingWatcher.html" class="type-name-link" title="class in com.sca4d.core.spring.setting">SettingWatcher</a> (implements java.lang.<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/AutoCloseable.html" title="class or interface in java.lang" class="external-link">AutoCloseable</a>)</li>
 <li class="circle">com.sca4d.core.spring.id.<a href="com/sca4d/core/spring/id/SnowflakeIdGenerator.html" class="type-name-link" title="class in com.sca4d.core.spring.id">SnowflakeIdGenerator</a> (implements com.sca4d.core.api.id.IdGenerator)</li>
 <li class="circle">com.sca4d.core.spring.call.<a href="com/sca4d/core/spring/call/SpelCallValueResolver.html" class="type-name-link" title="class in com.sca4d.core.spring.call">SpelCallValueResolver</a> (implements com.sca4d.core.api.call.SPICallValueResolver)</li>
 <li class="circle">com.sca4d.core.spring.call.<a href="com/sca4d/core/spring/call/SpringCallValueResolverLookup.html" class="type-name-link" title="class in com.sca4d.core.spring.call">SpringCallValueResolverLookup</a> (implements com.sca4d.core.api.call.CallValueResolverLookup)</li>
@@ -389,6 +402,7 @@ loadScripts(document, 'script');</script>
 <li class="circle">com.sca4d.core.spring.validation.<a href="com/sca4d/core/spring/validation/BizIdMode.html" class="type-name-link" title="enum class in com.sca4d.core.spring.validation">BizIdMode</a></li>
 <li class="circle">com.sca4d.core.spring.dictionary.<a href="com/sca4d/core/spring/dictionary/DictionaryOptionDeletion.html" class="type-name-link" title="enum class in com.sca4d.core.spring.dictionary">DictionaryOptionDeletion</a></li>
 <li class="circle">com.sca4d.core.spring.web.<a href="com/sca4d/core/spring/web/HttpErrorCode.html" class="type-name-link" title="enum class in com.sca4d.core.spring.web">HttpErrorCode</a> (implements com.sca4d.core.api.error.ErrorCode)</li>
+<li class="circle">com.sca4d.core.spring.validation.<a href="com/sca4d/core/spring/validation/SafeTextCharacter.html" class="type-name-link" title="enum class in com.sca4d.core.spring.validation">SafeTextCharacter</a></li>
 </ul>
 </li>
 </ul>

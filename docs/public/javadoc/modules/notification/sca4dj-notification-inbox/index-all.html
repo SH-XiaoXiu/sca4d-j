@@ -268,6 +268,16 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/sca4d/notification/inbox/mapper/InboxMessageMapper.html#markRead(long,long,java.time.Instant,com.sca4d.core.api.concurrent.Version)" class="member-name-link">markRead(long, long, Instant, Version)</a> - Method in interface com.sca4d.notification.inbox.mapper.<a href="com/sca4d/notification/inbox/mapper/InboxMessageMapper.html" title="interface in com.sca4d.notification.inbox.mapper">InboxMessageMapper</a></dt>
 <dd>&nbsp;</dd>
+<dt><a href="com/sca4d/notification/inbox/InboxService.html#markRead(long,java.util.Collection)" class="member-name-link">markRead(long, Collection&lt;Long&gt;)</a> - Method in class com.sca4d.notification.inbox.<a href="com/sca4d/notification/inbox/InboxService.html" title="class in com.sca4d.notification.inbox">InboxService</a></dt>
+<dd>
+<div class="block">把指定 Account 的多条站内信标记已读，并只在实际发生变化时推送一次。</div>
+</dd>
+<dt><a href="com/sca4d/notification/inbox/InboxRepository.html#markRead(long,java.util.Collection,java.time.Instant)" class="member-name-link">markRead(long, Collection&lt;Long&gt;, Instant)</a> - Method in class com.sca4d.notification.inbox.<a href="com/sca4d/notification/inbox/InboxRepository.html" title="class in com.sca4d.notification.inbox">InboxRepository</a></dt>
+<dd>
+<div class="block">按账号和消息标识批量标记未读站内信，返回实际变化数量。</div>
+</dd>
+<dt><a href="com/sca4d/notification/inbox/mapper/InboxMessageMapper.html#markReadBatch(long,java.util.Collection,java.time.Instant)" class="member-name-link">markReadBatch(long, Collection&lt;Long&gt;, Instant)</a> - Method in interface com.sca4d.notification.inbox.mapper.<a href="com/sca4d/notification/inbox/mapper/InboxMessageMapper.html" title="interface in com.sca4d.notification.inbox.mapper">InboxMessageMapper</a></dt>
+<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/notification/inbox/InboxMessage.html#messageId()" class="member-name-link">messageId()</a> - Method in class com.sca4d.notification.inbox.<a href="com/sca4d/notification/inbox/InboxMessage.html" title="class in com.sca4d.notification.inbox">InboxMessage</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/notification/inbox/InboxReceipt.html#messageId()" class="member-name-link">messageId()</a> - Method in class com.sca4d.notification.inbox.<a href="com/sca4d/notification/inbox/InboxReceipt.html" title="class in com.sca4d.notification.inbox">InboxReceipt</a></dt>

@@ -139,34 +139,40 @@ loadScripts(document, 'script');</script>
 <div class="block">仅由当前删除租约 owner 写回成功或失败状态。</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>int</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#updateStatus(long,com.sca4d.core.api.storage.FileStatus,com.sca4d.core.api.persistence.Patch,com.sca4d.core.api.persistence.Patch,com.sca4d.core.api.persistence.Patch)" class="member-name-link">updateStatus</a><wbr>(long&nbsp;id,
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#updateMultipartUploadId(long,java.lang.String)" class="member-name-link">updateMultipartUploadId</a><wbr>(long&nbsp;id,
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;uploadId)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">保存尚未完成文件的原生 Multipart UploadId；重复写入不覆盖已有上下文。</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>int</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#updateStatus(long,com.sca4d.core.api.storage.FileStatus,com.sca4d.core.api.persistence.Patch,com.sca4d.core.api.persistence.Patch,com.sca4d.core.api.persistence.Patch)" class="member-name-link">updateStatus</a><wbr>(long&nbsp;id,
  @NotNull com.sca4d.core.api.storage.FileStatus&nbsp;expectedStatus,
  @NotNull com.sca4d.core.api.persistence.Patch&lt;com.sca4d.core.api.storage.FileStatus&gt;&nbsp;targetStatus,
  @NotNull com.sca4d.core.api.persistence.Patch&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&gt;&nbsp;readyExpiresAt,
  @NotNull com.sca4d.core.api.persistence.Patch&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&gt;&nbsp;nextDeleteAt)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">按期望状态写入目标状态及其到期或删除时间。</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>int</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#updateStatusWhereExpired(com.sca4d.core.api.storage.FileStatus,java.time.Instant)" class="member-name-link">updateStatusWhereExpired</a><wbr>(@NotNull com.sca4d.core.api.storage.FileStatus&nbsp;targetStatus,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#updateStatusWhereExpired(com.sca4d.core.api.storage.FileStatus,java.time.Instant)" class="member-name-link">updateStatusWhereExpired</a><wbr>(@NotNull com.sca4d.core.api.storage.FileStatus&nbsp;targetStatus,
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;now)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">把 PENDING 上传或 READY 保留期限到期的文件改为给定状态。</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>int</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#updateUploadedObject(long,com.sca4d.core.api.storage.FileStatus,com.sca4d.core.api.storage.FileStatus,java.lang.String,long,java.lang.String,java.time.Instant)" class="member-name-link">updateUploadedObject</a><wbr>(long&nbsp;id,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>int</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#updateUploadedObject(long,com.sca4d.core.api.storage.FileStatus,com.sca4d.core.api.storage.FileStatus,java.lang.String,long,java.lang.String,java.time.Instant)" class="member-name-link">updateUploadedObject</a><wbr>(long&nbsp;id,
  @NotNull com.sca4d.core.api.storage.FileStatus&nbsp;expectedStatus,
  @NotNull com.sca4d.core.api.storage.FileStatus&nbsp;targetStatus,
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;contentType,
  long&nbsp;sizeBytes,
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;objectKey,
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;readyExpiresAt)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">按期望状态写入实际内容、正式对象键、保留期限和目标状态。</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>int</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#updateUploadObjectCleaned(long)" class="member-name-link">updateUploadObjectCleaned</a><wbr>(long&nbsp;id)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>int</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#updateUploadObjectCleaned(long)" class="member-name-link">updateUploadObjectCleaned</a><wbr>(long&nbsp;id)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">把指定行的临时对象清理标记改为已清理。</div>
 </div>
 </div>
@@ -195,6 +201,16 @@ loadScripts(document, 'script');</script>
 <dt>Returns:</dt>
 <dd>影响行数</dd>
 </dl>
+</section>
+</li>
+<li>
+<section class="detail" id="updateMultipartUploadId(long,java.lang.String)">
+<h3>updateMultipartUploadId</h3>
+<div class="member-signature"><span class="return-type">int</span>&nbsp;<span class="element-name">updateMultipartUploadId</span><wbr><span class="parameters">(@Param("id")
+ long&nbsp;id,
+ @Param("uploadId") @NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;uploadId)</span></div>
+<div class="block">保存尚未完成文件的原生 Multipart UploadId；重复写入不覆盖已有上下文。</div>
 </section>
 </li>
 <li>

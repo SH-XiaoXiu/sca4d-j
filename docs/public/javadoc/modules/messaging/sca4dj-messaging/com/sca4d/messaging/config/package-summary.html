@@ -38,7 +38,7 @@ loadScripts(document, 'script');</script>
 <p>Package:</p>
 <ul>
 <li><a href="#package-description">Description</a></li>
-<li>Related Packages</li>
+<li><a href="#related-package-summary">Related Packages</a></li>
 <li><a href="#class-summary">Classes and Interfaces</a></li>
 </ul>
 </li>
@@ -49,7 +49,7 @@ loadScripts(document, 'script');</script>
 <ul class="sub-nav-list">
 <li>Package:&nbsp;</li>
 <li><a href="#package-description">Description</a>&nbsp;|&nbsp;</li>
-<li>Related Packages&nbsp;|&nbsp;</li>
+<li><a href="#related-package-summary">Related Packages</a>&nbsp;|&nbsp;</li>
 <li><a href="#class-summary">Classes and Interfaces</a></li>
 </ul>
 </div>
@@ -69,10 +69,29 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="package-signature">package <span class="element-name">com.sca4d.messaging.config</span></div>
 <section class="package-description" id="package-description">
-<div class="block">装配 RabbitMQ 业务消息、Consumer 容器和 Outbox 派发。</div>
+<div class="block">装配 Broker 业务消息、Consumer 容器和 Outbox 派发。</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
+<li>
+<div id="related-package-summary">
+<div class="caption"><span>Related Packages</span></div>
+<div class="summary-table two-column-summary">
+<div class="table-header col-first">Package</div>
+<div class="table-header col-last">Description</div>
+<div class="col-first even-row-color"><a href="../package-summary.html">com.sca4d.messaging</a></div>
+<div class="col-last even-row-color">
+<div class="block">实现 Broker 业务消息发布、Consumer 直达 DLQ 和 Outbox 可靠发布。</div>
+</div>
+<div class="col-first odd-row-color"><a href="../exception/package-summary.html">com.sca4d.messaging.exception</a></div>
+<div class="col-last odd-row-color">&nbsp;</div>
+<div class="col-first even-row-color"><a href="../outbox/package-summary.html">com.sca4d.messaging.outbox</a></div>
+<div class="col-last even-row-color">
+<div class="block">保存并派发需要在事务提交后可靠发送的业务消息。</div>
+</div>
+</div>
+</div>
+</li>
 <li>
 <div id="class-summary">
 <div class="caption"><span>Classes</span></div>
@@ -81,11 +100,11 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="MessagingAutoConfiguration.html" title="class in com.sca4d.messaging.config">MessagingAutoConfiguration</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
-<div class="block">自动装配业务消息 RabbitMQ 拓扑、Consumer 容器、发布器和 Outbox 派发。</div>
+<div class="block">自动装配业务消息 Broker 拓扑、Consumer 容器、发布器和 Outbox 派发。</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="MessagingProperties.html" title="class in com.sca4d.messaging.config">MessagingProperties</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
-<div class="block">配置 RabbitMQ 发布确认以及 Outbox 派发、租约、退避和清理。</div>
+<div class="block">配置 Broker 发布确认以及 Outbox 派发、租约、退避和清理。</div>
 </div>
 </div>
 </div>

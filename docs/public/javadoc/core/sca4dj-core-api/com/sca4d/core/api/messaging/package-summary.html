@@ -69,7 +69,7 @@ loadScripts(document, 'script');</script>
 <hr>
 <div class="package-signature">package <span class="element-name">com.sca4d.core.api.messaging</span></div>
 <section class="package-description" id="package-description">
-<div class="block">定义业务事件的可靠发布、RabbitMQ 投递和消费接口。</div>
+<div class="block">定义业务事件的可靠发布、Broker 投递和消费接口。</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -80,9 +80,17 @@ loadScripts(document, 'script');</script>
 <div class="summary-table two-column-summary" aria-labelledby="class-summary-tab0">
 <div class="table-header col-first">Class</div>
 <div class="table-header col-last">Description</div>
+<div class="col-first even-row-color class-summary class-summary-tab1"><a href="CommandHandler.html" title="interface in com.sca4d.core.api.messaging">CommandHandler</a>&lt;C extends <a href="../message/Command.html" title="interface in com.sca4d.core.api.message">Command</a>&gt;</div>
+<div class="col-last even-row-color class-summary class-summary-tab1">
+<div class="block">对一种命令负责的逻辑处理者，同一处理者的实例竞争消费。</div>
+</div>
+<div class="col-first odd-row-color class-summary class-summary-tab3"><a href="DeliveryMode.html" title="enum class in com.sca4d.core.api.messaging">DeliveryMode</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab3">
+<div class="block">指定同一消息的独立处理者数量。</div>
+</div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="DispatchPolicy.html" title="class in com.sca4d.core.api.messaging">DispatchPolicy</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
-<div class="block">声明 Message 立即、事务提交后或通过 Outbox 发布到 RabbitMQ。</div>
+<div class="block">声明 Message 立即、事务提交后或通过 Outbox 发布到 Broker。</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab3"><a href="DispatchPolicy.Mode.html" title="enum class in com.sca4d.core.api.messaging">DispatchPolicy.Mode</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab3">&nbsp;</div>
@@ -94,41 +102,45 @@ loadScripts(document, 'script');</script>
 <div class="col-last odd-row-color class-summary class-summary-tab3">&nbsp;</div>
 <div class="col-first even-row-color class-summary class-summary-tab1"><a href="EventHandler.html" title="interface in com.sca4d.core.api.messaging">EventHandler</a>&lt;T&gt;</div>
 <div class="col-last even-row-color class-summary class-summary-tab1">
-<div class="block">声明一个业务 Event 的稳定 RabbitMQ Handler。</div>
+<div class="block">声明一个业务 Event 的稳定 Broker Handler。</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="HandlingDecision.html" title="class in com.sca4d.core.api.messaging">HandlingDecision</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
-<div class="block">指示 RabbitMQ 对当前 Handler 收到的消息执行确认、再次处理或拒绝。</div>
+<div class="block">指示 Broker 对当前 Handler 收到的消息执行确认、再次处理或拒绝。</div>
 </div>
 <div class="col-first even-row-color class-summary class-summary-tab3"><a href="HandlingDecision.Status.html" title="enum class in com.sca4d.core.api.messaging">HandlingDecision.Status</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab3">&nbsp;</div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="IncomingMessage.html" title="class in com.sca4d.core.api.messaging">IncomingMessage</a>&lt;M extends <a href="../message/Message.html" title="class in com.sca4d.core.api.message">Message</a>&gt;</div>
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="IncomingMessage.html" title="class in com.sca4d.core.api.messaging">IncomingMessage</a>&lt;M extends <a href="../message/Message.html" title="interface in com.sca4d.core.api.message">Message</a>&gt;</div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
-<div class="block">保存 MessageHandler 收到的业务 Message 和 RabbitMQ 投递元数据。</div>
+<div class="block">保存 MessageHandler 收到的业务 Message 和 Broker 投递元数据。</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="JacksonMessageCodec.html" title="class in com.sca4d.core.api.messaging">JacksonMessageCodec</a>&lt;M extends <a href="../message/Message.html" title="class in com.sca4d.core.api.message">Message</a>&gt;</div>
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="JacksonMessageCodec.html" title="class in com.sca4d.core.api.messaging">JacksonMessageCodec</a>&lt;M extends <a href="../message/Message.html" title="interface in com.sca4d.core.api.message">Message</a>&gt;</div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">使用项目统一 ObjectMapper 编解码一个具有固定 TreeCode 和版本的 Message 类型。</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab1"><a href="MessageBus.html" title="interface in com.sca4d.core.api.messaging">MessageBus</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab1">
-<div class="block">把业务 Message 按指定策略交给固定 RabbitMQ 消息总线。</div>
+<div class="block">把业务 Message 按指定策略交给应用选择的消息总线。</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab1"><a href="MessageCodec.html" title="interface in com.sca4d.core.api.messaging">MessageCodec</a>&lt;M extends <a href="../message/Message.html" title="class in com.sca4d.core.api.message">Message</a>&gt;</div>
+<div class="col-first even-row-color class-summary class-summary-tab1"><a href="MessageCodec.html" title="interface in com.sca4d.core.api.messaging">MessageCodec</a>&lt;M extends <a href="../message/Message.html" title="interface in com.sca4d.core.api.message">Message</a>&gt;</div>
 <div class="col-last even-row-color class-summary class-summary-tab1">
-<div class="block">把一种 Message 与 RabbitMQ/Outbox 保存的二进制 payload 互相转换。</div>
+<div class="block">把一种 Message 与 Broker/Outbox 保存的二进制 payload 互相转换。</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab1"><a href="MessageConsumer.html" title="interface in com.sca4d.core.api.messaging">MessageConsumer</a>&lt;T&gt;</div>
+<div class="col-first odd-row-color class-summary class-summary-tab1"><a href="MessageHandler.html" title="interface in com.sca4d.core.api.messaging">MessageHandler</a>&lt;M extends <a href="../message/Message.html" title="interface in com.sca4d.core.api.message">Message</a>&gt;</div>
 <div class="col-last odd-row-color class-summary class-summary-tab1">
-<div class="block">声明一个稳定的业务事件 Consumer 契约。</div>
+<div class="block">声明一种 Message 的稳定 Broker 消费入口和技术失败处理策略。</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="MessageDelivery.html" title="class in com.sca4d.core.api.messaging">MessageDelivery</a>&lt;T&gt;</div>
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="MessageType.html" title="class in com.sca4d.core.api.messaging">MessageType</a>&lt;M extends <a href="../message/Message.html" title="interface in com.sca4d.core.api.message">Message</a>&gt;</div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
-<div class="block">保存 RabbitMQ 投递给 `MessageConsumer` 的事件和发布元数据。</div>
+<div class="block">声明按编码和版本识别的消息类型及其投递约束。</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab1"><a href="MessageHandler.html" title="interface in com.sca4d.core.api.messaging">MessageHandler</a>&lt;M extends <a href="../message/Message.html" title="class in com.sca4d.core.api.message">Message</a>&gt;</div>
+<div class="col-first odd-row-color class-summary class-summary-tab1"><a href="NodeTransport.html" title="interface in com.sca4d.core.api.messaging">NodeTransport</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab1">
-<div class="block">声明一种 Message 的稳定 RabbitMQ 消费入口和技术失败处理策略。</div>
+<div class="block">对应用实例发送允许丢失且有时限的数据，节点退出后释放订阅。</div>
+</div>
+<div class="col-first even-row-color class-summary class-summary-tab1"><a href="NodeTransport.Listener.html" title="interface in com.sca4d.core.api.messaging">NodeTransport.Listener</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab1">
+<div class="block">只在目标节点接收尚未过期的消息。</div>
 </div>
 </div>
 </div>

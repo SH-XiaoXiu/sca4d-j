@@ -119,41 +119,47 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">使用 Job 定义标识创建默认固定工作键。</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static @NotNull <a href="JobWorkKey.html" title="class in com.sca4d.core.api.job">JobWorkKey</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#of(com.sca4d.core.api.name.code.Code,long)" class="member-name-link">of</a><wbr>(@NotNull <a href="../name/code/Code.html" title="class in com.sca4d.core.api.name.code">Code</a>&nbsp;namespace,
- long&nbsp;value)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">以稳定命名空间和动态数字标识创建工作键。</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="../concurrent/LockKey.html" title="class in com.sca4d.core.api.concurrent">LockKey</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#lockKey(com.sca4d.core.api.name.code.TreeCode,com.sca4d.core.api.job.JobKey)" class="member-name-link">lockKey</a><wbr>(@NotNull <a href="../name/code/TreeCode.html" title="class in com.sca4d.core.api.name.code">TreeCode</a>&nbsp;systemIdentity,
+ @NotNull <a href="JobKey.html" title="class in com.sca4d.core.api.job">JobKey</a>&nbsp;jobKey)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">创建同一系统身份、Job 和工作键共用的分布式锁键。</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static @NotNull <a href="JobWorkKey.html" title="class in com.sca4d.core.api.job">JobWorkKey</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#of(com.sca4d.core.api.name.code.Code,java.lang.String)" class="member-name-link">of</a><wbr>(@NotNull <a href="../name/code/Code.html" title="class in com.sca4d.core.api.name.code">Code</a>&nbsp;namespace,
- @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;value)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#of(com.sca4d.core.api.name.code.Code,long)" class="member-name-link">of</a><wbr>(@NotNull <a href="../name/code/Code.html" title="class in com.sca4d.core.api.name.code">Code</a>&nbsp;namespace,
+ long&nbsp;value)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
-<div class="block">使用命名空间和对象标识创建工作键。</div>
+<div class="block">以稳定命名空间和动态数字标识创建工作键。</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static @NotNull <a href="JobWorkKey.html" title="class in com.sca4d.core.api.job">JobWorkKey</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#of(java.lang.String)" class="member-name-link">of</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;value)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#of(com.sca4d.core.api.name.code.Code,java.lang.String)" class="member-name-link">of</a><wbr>(@NotNull <a href="../name/code/Code.html" title="class in com.sca4d.core.api.name.code">Code</a>&nbsp;namespace,
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;value)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
+<div class="block">使用命名空间和对象标识创建工作键。</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code>static @NotNull <a href="JobWorkKey.html" title="class in com.sca4d.core.api.job">JobWorkKey</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4"><code><a href="#of(java.lang.String)" class="member-name-link">of</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;value)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab1 method-summary-table-tab4">
 <div class="block">把自由文本作为动态值保存，不把内容误解析为稳定编码。</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="JobWorkKey.html" title="class in com.sca4d.core.api.job">JobWorkKey</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#part(long)" class="member-name-link">part</a><wbr>(long&nbsp;value)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="JobWorkKey.html" title="class in com.sca4d.core.api.job">JobWorkKey</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#part(long)" class="member-name-link">part</a><wbr>(long&nbsp;value)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">追加动态数字；固定编码中的数字节点使用转义，避免与动态数字混淆。</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="JobWorkKey.html" title="class in com.sca4d.core.api.job">JobWorkKey</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#part(java.lang.String)" class="member-name-link">part</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;value)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="JobWorkKey.html" title="class in com.sca4d.core.api.job">JobWorkKey</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#part(java.lang.String)" class="member-name-link">part</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;value)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">追加原始动态文本，UTF-8 字节转大写十六进制，空文本保留为独立值。</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#value()" class="member-name-link">value</a>()</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#value()" class="member-name-link">value</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">返回已编码且不含 App 前缀的数据库工作键。</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected @NotNull <a href="JobWorkKey.html" title="class in com.sca4d.core.api.job">JobWorkKey</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#withSegments(java.util.List)" class="member-name-link">withSegments</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;segments)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>protected @NotNull <a href="JobWorkKey.html" title="class in com.sca4d.core.api.job">JobWorkKey</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#withSegments(java.util.List)" class="member-name-link">withSegments</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;segments)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">返回保持当前领域类型的新键；专属子类覆盖此方法。</div>
 </div>
 </div>
@@ -223,6 +229,18 @@ loadScripts(document, 'script');</script>
 </span><span class="modifiers">public static</span>&nbsp;<span class="return-type">@NotNull <a href="JobWorkKey.html" title="class in com.sca4d.core.api.job">JobWorkKey</a></span>&nbsp;<span class="element-name">fixed</span><wbr><span class="parameters">(@NotNull
  @NotNull <a href="JobKey.html" title="class in com.sca4d.core.api.job">JobKey</a>&nbsp;jobKey)</span></div>
 <div class="block">使用 Job 定义标识创建默认固定工作键。</div>
+</section>
+</li>
+<li>
+<section class="detail" id="lockKey(com.sca4d.core.api.name.code.TreeCode,com.sca4d.core.api.job.JobKey)">
+<h3>lockKey</h3>
+<div class="member-signature"><span class="annotations">@Contract(pure=true)
+@NotNull
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type">@NotNull <a href="../concurrent/LockKey.html" title="class in com.sca4d.core.api.concurrent">LockKey</a></span>&nbsp;<span class="element-name">lockKey</span><wbr><span class="parameters">(@NotNull
+ @NotNull <a href="../name/code/TreeCode.html" title="class in com.sca4d.core.api.name.code">TreeCode</a>&nbsp;systemIdentity,
+ @NotNull
+ @NotNull <a href="JobKey.html" title="class in com.sca4d.core.api.job">JobKey</a>&nbsp;jobKey)</span></div>
+<div class="block">创建同一系统身份、Job 和工作键共用的分布式锁键。</div>
 </section>
 </li>
 <li>

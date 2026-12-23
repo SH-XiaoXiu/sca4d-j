@@ -51,29 +51,27 @@ loadScripts(document, 'script');</script>
 </div>
 <span class="package-hierarchy-label">Package Hierarchies:</span>
 <ul class="horizontal contents-list">
+<li><a href="com/sca4d/messaging/package-tree.html">com.sca4d.messaging</a>, </li>
 <li><a href="com/sca4d/messaging/config/package-tree.html">com.sca4d.messaging.config</a>, </li>
 <li><a href="com/sca4d/messaging/exception/package-tree.html">com.sca4d.messaging.exception</a>, </li>
 <li><a href="com/sca4d/messaging/outbox/package-tree.html">com.sca4d.messaging.outbox</a>, </li>
-<li><a href="com/sca4d/messaging/outbox/mapper/package-tree.html">com.sca4d.messaging.outbox.mapper</a>, </li>
-<li><a href="com/sca4d/messaging/rabbit/package-tree.html">com.sca4d.messaging.rabbit</a></li>
+<li><a href="com/sca4d/messaging/outbox/mapper/package-tree.html">com.sca4d.messaging.outbox.mapper</a></li>
 </ul>
 <section class="hierarchy">
 <h2 title="Class Hierarchy">Class Hierarchy</h2>
 <ul>
 <li class="circle">java.lang.<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" class="type-name-link external-link" title="class or interface in java.lang">Object</a>
 <ul>
-<li class="circle">com.sca4d.messaging.outbox.<a href="com/sca4d/messaging/outbox/MessageOutboxDispatcher.html" class="type-name-link" title="class in com.sca4d.messaging.outbox">MessageOutboxDispatcher</a></li>
+<li class="circle">com.sca4d.messaging.<a href="com/sca4d/messaging/DefaultMessageBus.html" class="type-name-link" title="class in com.sca4d.messaging">DefaultMessageBus</a> (implements com.sca4d.core.api.messaging.MessageBus)</li>
+<li class="circle">com.sca4d.messaging.<a href="com/sca4d/messaging/HandlerBinding.html" class="type-name-link" title="class in com.sca4d.messaging">HandlerBinding</a></li>
+<li class="circle">com.sca4d.messaging.<a href="com/sca4d/messaging/MessageEnvelopeCodec.html" class="type-name-link" title="class in com.sca4d.messaging">MessageEnvelopeCodec</a></li>
+<li class="circle">com.sca4d.messaging.outbox.<a href="com/sca4d/messaging/outbox/MessageOutboxDispatcher.html" class="type-name-link" title="class in com.sca4d.messaging.outbox">MessageOutboxDispatcher</a> (implements org.springframework.context.SmartLifecycle)</li>
 <li class="circle">com.sca4d.messaging.outbox.<a href="com/sca4d/messaging/outbox/MessageOutboxRepository.html" class="type-name-link" title="class in com.sca4d.messaging.outbox">MessageOutboxRepository</a></li>
+<li class="circle">com.sca4d.messaging.<a href="com/sca4d/messaging/MessageReceiver.html" class="type-name-link" title="class in com.sca4d.messaging">MessageReceiver</a></li>
 <li class="circle">com.sca4d.messaging.config.<a href="com/sca4d/messaging/config/MessagingAutoConfiguration.html" class="type-name-link" title="class in com.sca4d.messaging.config">MessagingAutoConfiguration</a></li>
 <li class="circle">com.sca4d.messaging.config.<a href="com/sca4d/messaging/config/MessagingProperties.html" class="type-name-link" title="class in com.sca4d.messaging.config">MessagingProperties</a></li>
 <li class="circle">com.sca4d.messaging.outbox.mapper.<a href="com/sca4d/messaging/outbox/mapper/OutboxCandidate.html" class="type-name-link" title="class in com.sca4d.messaging.outbox.mapper">OutboxCandidate</a></li>
 <li class="circle">com.sca4d.messaging.outbox.<a href="com/sca4d/messaging/outbox/OutboxCleanupTask.html" class="type-name-link" title="class in com.sca4d.messaging.outbox">OutboxCleanupTask</a></li>
-<li class="circle">com.sca4d.messaging.outbox.<a href="com/sca4d/messaging/outbox/OutboxDispatchTask.html" class="type-name-link" title="class in com.sca4d.messaging.outbox">OutboxDispatchTask</a></li>
-<li class="circle">com.sca4d.messaging.rabbit.<a href="com/sca4d/messaging/rabbit/RabbitHandlerContainers.html" class="type-name-link" title="class in com.sca4d.messaging.rabbit">RabbitHandlerContainers</a> (implements org.springframework.context.SmartLifecycle)</li>
-<li class="circle">com.sca4d.messaging.rabbit.<a href="com/sca4d/messaging/rabbit/RabbitMessageBus.html" class="type-name-link" title="class in com.sca4d.messaging.rabbit">RabbitMessageBus</a> (implements com.sca4d.core.api.messaging.MessageBus)</li>
-<li class="circle">com.sca4d.messaging.rabbit.<a href="com/sca4d/messaging/rabbit/RabbitMessageEnvelopeCodec.html" class="type-name-link" title="class in com.sca4d.messaging.rabbit">RabbitMessageEnvelopeCodec</a></li>
-<li class="circle">com.sca4d.messaging.rabbit.<a href="com/sca4d/messaging/rabbit/RabbitMessageTopology.html" class="type-name-link" title="class in com.sca4d.messaging.rabbit">RabbitMessageTopology</a></li>
-<li class="circle">com.sca4d.messaging.rabbit.<a href="com/sca4d/messaging/rabbit/RabbitPublisher.html" class="type-name-link" title="class in com.sca4d.messaging.rabbit">RabbitPublisher</a></li>
 <li class="circle">java.lang.<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Throwable.html" class="type-name-link external-link" title="class or interface in java.lang">Throwable</a> (implements java.io.<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/Serializable.html" title="class or interface in java.io" class="external-link">Serializable</a>)
 <ul>
 <li class="circle">java.lang.<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Exception.html" class="type-name-link external-link" title="class or interface in java.lang">Exception</a>
@@ -94,6 +92,7 @@ loadScripts(document, 'script');</script>
 <section class="hierarchy">
 <h2 title="Interface Hierarchy">Interface Hierarchy</h2>
 <ul>
+<li class="circle">com.sca4d.messaging.<a href="com/sca4d/messaging/MessagePublisher.html" class="type-name-link" title="interface in com.sca4d.messaging">MessagePublisher</a></li>
 <li class="circle">com.sca4d.messaging.outbox.mapper.<a href="com/sca4d/messaging/outbox/mapper/OutboxMapper.html" class="type-name-link" title="interface in com.sca4d.messaging.outbox.mapper">OutboxMapper</a></li>
 </ul>
 </section>

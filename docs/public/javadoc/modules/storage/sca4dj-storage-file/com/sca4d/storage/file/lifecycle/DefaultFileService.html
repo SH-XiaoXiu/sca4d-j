@@ -144,13 +144,22 @@ implements com.sca4d.core.api.storage.FileService</span></div>
  @NotNull com.sca4d.core.api.storage.FileUse&nbsp;use)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull com.sca4d.core.api.storage.StoredFile</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#completeUpload(long,com.sca4d.core.api.identity.Principal)" class="member-name-link">completeUpload</a><wbr>(long&nbsp;fileId,
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#completeMultipartUpload(com.sca4d.core.api.identity.Principal,com.sca4d.core.api.storage.MultipartUpload,java.util.List)" class="member-name-link">completeMultipartUpload</a><wbr>(@NotNull com.sca4d.core.api.identity.Principal&nbsp;uploader,
+ @NotNull com.sca4d.core.api.storage.MultipartUpload&nbsp;upload,
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;com.sca4d.core.api.storage.MultipartPart&gt;&nbsp;parts)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull com.sca4d.core.api.storage.StoredFile</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#completeUpload(long,com.sca4d.core.api.identity.Principal)" class="member-name-link">completeUpload</a><wbr>(long&nbsp;fileId,
  @NotNull com.sca4d.core.api.identity.Principal&nbsp;uploader)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">在同一文件锁内核验临时对象并完成转正，但对象存储调用不占用数据库事务。</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull @Unmodifiable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;@NotNull com.sca4d.core.api.storage.FileAccessUrl&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#createAccessUrls(java.util.Collection)" class="member-name-link">createAccessUrls</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&gt;&nbsp;fileIds)</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull @Unmodifiable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;@NotNull com.sca4d.core.api.storage.FileAccessUrl&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#createAccessUrls(java.util.Collection)" class="member-name-link">createAccessUrls</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&gt;&nbsp;fileIds)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull com.sca4d.core.api.storage.MultipartUpload</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#createMultipartUpload(com.sca4d.core.api.identity.Principal,com.sca4d.core.api.storage.FileUploadIntent)" class="member-name-link">createMultipartUpload</a><wbr>(@NotNull com.sca4d.core.api.identity.Principal&nbsp;uploader,
+ @NotNull com.sca4d.core.api.storage.FileUploadIntent&nbsp;intent)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull com.sca4d.core.api.storage.FileUpload</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#createUpload(com.sca4d.core.api.identity.Principal,com.sca4d.core.api.storage.FileUploadIntent)" class="member-name-link">createUpload</a><wbr>(@NotNull com.sca4d.core.api.identity.Principal&nbsp;uploader,
@@ -160,14 +169,24 @@ implements com.sca4d.core.api.storage.FileService</span></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#discard(long,com.sca4d.core.api.storage.FileUse)" class="member-name-link">discard</a><wbr>(long&nbsp;fileId,
  @NotNull com.sca4d.core.api.storage.FileUse&nbsp;use)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull com.sca4d.core.api.storage.StoredFile</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#loadById(long)" class="member-name-link">loadById</a><wbr>(long&nbsp;fileId)</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;com.sca4d.core.api.storage.MultipartPart&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#listMultipartParts(com.sca4d.core.api.identity.Principal,com.sca4d.core.api.storage.MultipartUpload)" class="member-name-link">listMultipartParts</a><wbr>(@NotNull com.sca4d.core.api.identity.Principal&nbsp;uploader,
+ @NotNull com.sca4d.core.api.storage.MultipartUpload&nbsp;upload)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull com.sca4d.core.api.storage.FileContent</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#openAccess(java.lang.String)" class="member-name-link">openAccess</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;token)</code></div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull com.sca4d.core.api.storage.StoredFile</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#loadById(long)" class="member-name-link">loadById</a><wbr>(long&nbsp;fileId)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull com.sca4d.core.api.storage.FileContent</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#openForServer(long)" class="member-name-link">openForServer</a><wbr>(long&nbsp;fileId)</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#openAccess(java.lang.String)" class="member-name-link">openAccess</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;token)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull com.sca4d.core.api.storage.FileContent</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#openForServer(long)" class="member-name-link">openForServer</a><wbr>(long&nbsp;fileId)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull com.sca4d.core.api.storage.StorageUpload</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#prepareMultipartPart(com.sca4d.core.api.identity.Principal,com.sca4d.core.api.storage.MultipartUpload,int,java.time.Instant)" class="member-name-link">prepareMultipartPart</a><wbr>(@NotNull com.sca4d.core.api.identity.Principal&nbsp;uploader,
+ @NotNull com.sca4d.core.api.storage.MultipartUpload&nbsp;upload,
+ int&nbsp;partNumber,
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;expiresAt)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#receiveUpload(java.lang.String,java.lang.String,long,java.io.InputStream)" class="member-name-link">receiveUpload</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;token,
@@ -247,6 +266,70 @@ implements com.sca4d.core.api.storage.FileService</span></div>
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code>createUpload</code>&nbsp;in interface&nbsp;<code>com.sca4d.core.api.storage.FileService</code></dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="createMultipartUpload(com.sca4d.core.api.identity.Principal,com.sca4d.core.api.storage.FileUploadIntent)">
+<h3>createMultipartUpload</h3>
+<div class="member-signature"><span class="annotations">@CheckReturnValue
+@NotNull
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type">@NotNull com.sca4d.core.api.storage.MultipartUpload</span>&nbsp;<span class="element-name">createMultipartUpload</span><wbr><span class="parameters">(@NotNull
+ @NotNull com.sca4d.core.api.identity.Principal&nbsp;uploader,
+ @NotNull
+ @NotNull com.sca4d.core.api.storage.FileUploadIntent&nbsp;intent)</span></div>
+<dl class="notes">
+<dt>Specified by:</dt>
+<dd><code>createMultipartUpload</code>&nbsp;in interface&nbsp;<code>com.sca4d.core.api.storage.FileService</code></dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="prepareMultipartPart(com.sca4d.core.api.identity.Principal,com.sca4d.core.api.storage.MultipartUpload,int,java.time.Instant)">
+<h3>prepareMultipartPart</h3>
+<div class="member-signature"><span class="annotations">@CheckReturnValue
+@NotNull
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type">@NotNull com.sca4d.core.api.storage.StorageUpload</span>&nbsp;<span class="element-name">prepareMultipartPart</span><wbr><span class="parameters">(@NotNull
+ @NotNull com.sca4d.core.api.identity.Principal&nbsp;uploader,
+ @NotNull
+ @NotNull com.sca4d.core.api.storage.MultipartUpload&nbsp;upload,
+ int&nbsp;partNumber,
+ @NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;expiresAt)</span></div>
+<dl class="notes">
+<dt>Specified by:</dt>
+<dd><code>prepareMultipartPart</code>&nbsp;in interface&nbsp;<code>com.sca4d.core.api.storage.FileService</code></dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="listMultipartParts(com.sca4d.core.api.identity.Principal,com.sca4d.core.api.storage.MultipartUpload)">
+<h3>listMultipartParts</h3>
+<div class="member-signature"><span class="annotations">@CheckReturnValue
+@NotNull
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type">@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;com.sca4d.core.api.storage.MultipartPart&gt;</span>&nbsp;<span class="element-name">listMultipartParts</span><wbr><span class="parameters">(@NotNull
+ @NotNull com.sca4d.core.api.identity.Principal&nbsp;uploader,
+ @NotNull
+ @NotNull com.sca4d.core.api.storage.MultipartUpload&nbsp;upload)</span></div>
+<dl class="notes">
+<dt>Specified by:</dt>
+<dd><code>listMultipartParts</code>&nbsp;in interface&nbsp;<code>com.sca4d.core.api.storage.FileService</code></dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="completeMultipartUpload(com.sca4d.core.api.identity.Principal,com.sca4d.core.api.storage.MultipartUpload,java.util.List)">
+<h3>completeMultipartUpload</h3>
+<div class="member-signature"><span class="annotations">@NotNull
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type">@NotNull com.sca4d.core.api.storage.StoredFile</span>&nbsp;<span class="element-name">completeMultipartUpload</span><wbr><span class="parameters">(@NotNull
+ @NotNull com.sca4d.core.api.identity.Principal&nbsp;uploader,
+ @NotNull
+ @NotNull com.sca4d.core.api.storage.MultipartUpload&nbsp;upload,
+ @NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;com.sca4d.core.api.storage.MultipartPart&gt;&nbsp;parts)</span></div>
+<dl class="notes">
+<dt>Specified by:</dt>
+<dd><code>completeMultipartUpload</code>&nbsp;in interface&nbsp;<code>com.sca4d.core.api.storage.FileService</code></dd>
 </dl>
 </section>
 </li>

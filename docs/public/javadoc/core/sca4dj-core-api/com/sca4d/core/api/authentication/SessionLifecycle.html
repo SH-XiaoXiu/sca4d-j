@@ -87,7 +87,7 @@ loadScripts(document, 'script');</script>
 <section class="class-description" id="class-description">
 <hr>
 <div class="type-signature"><span class="modifiers">public interface </span><span class="element-name type-name-label">SessionLifecycle</span></div>
-<div class="block">建立、读取和终止单个权威 Session。</div>
+<div class="block">建立、读取和终止单个权威登录会话。</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -96,45 +96,39 @@ loadScripts(document, 'script');</script>
 <section class="method-summary" id="method-summary">
 <h2>Method Summary</h2>
 <div id="method-summary-table">
-<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="method-summary-table-tab0" role="tab" aria-selected="true" aria-controls="method-summary-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table', 3)" class="active-table-tab">All Methods</button><button id="method-summary-table-tab2" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab2', 3)" class="table-tab">Instance Methods</button><button id="method-summary-table-tab3" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab3', 3)" class="table-tab">Abstract Methods</button><button id="method-summary-table-tab5" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab5', 3)" class="table-tab">Default Methods</button></div>
+<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="method-summary-table-tab0" role="tab" aria-selected="true" aria-controls="method-summary-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table', 3)" class="active-table-tab">All Methods</button><button id="method-summary-table-tab2" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab2', 3)" class="table-tab">Instance Methods</button><button id="method-summary-table-tab3" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab3', 3)" class="table-tab">Abstract Methods</button></div>
 <div id="method-summary-table.tabpanel" role="tabpanel">
 <div class="summary-table three-column-summary" aria-labelledby="method-summary-table-tab0">
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#device(com.sca4d.core.api.authentication.SessionId)" class="member-name-link">device</a><wbr>(@NotNull <a href="SessionId.html" title="class in com.sca4d.core.api.authentication">SessionId</a>&nbsp;sessionId)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
-<div class="block">读取 Session 建立时登记的设备或客户端名称。</div>
-</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>@NotNull <a href="EstablishedSession.html" title="class in com.sca4d.core.api.authentication">EstablishedSession</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#establish(com.sca4d.core.api.identity.Account,java.util.List)" class="member-name-link">establish</a><wbr>(@NotNull <a href="../identity/Account.html" title="class in com.sca4d.core.api.identity">Account</a>&nbsp;account,
- @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="Authentication.html" title="class in com.sca4d.core.api.authentication">Authentication</a>&gt;&nbsp;authentications)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
-<div class="block">使用已经完成的认证事实建立通用 Session。</div>
-</div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default @NotNull <a href="EstablishedSession.html" title="class in com.sca4d.core.api.authentication">EstablishedSession</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#establish(com.sca4d.core.api.identity.Account,java.util.List,java.lang.String)" class="member-name-link">establish</a><wbr>(@NotNull <a href="../identity/Account.html" title="class in com.sca4d.core.api.identity">Account</a>&nbsp;account,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>@NotNull <a href="EstablishedSession.html" title="class in com.sca4d.core.api.authentication">EstablishedSession</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#establish(com.sca4d.core.api.identity.Account,java.util.List,java.lang.String)" class="member-name-link">establish</a><wbr>(@NotNull <a href="../identity/Account.html" title="class in com.sca4d.core.api.identity">Account</a>&nbsp;account,
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="Authentication.html" title="class in com.sca4d.core.api.authentication">Authentication</a>&gt;&nbsp;authentications,
- @Nullable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;device)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
-<div class="block">使用已经完成的认证事实建立通用 Session，并可登记登录所用的设备或客户端名称。</div>
+ @Nullable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;loginDevice)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">使用已经完成的认证事实建立一次登录会话。</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a><wbr>&lt;<a href="Session.html" title="class in com.sca4d.core.api.authentication">Session</a>&gt;</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#resolve(com.sca4d.core.api.authentication.SessionId)" class="member-name-link">resolve</a><wbr>(@NotNull <a href="SessionId.html" title="class in com.sca4d.core.api.authentication">SessionId</a>&nbsp;sessionId)</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#loginDevice(com.sca4d.core.api.authentication.SessionId)" class="member-name-link">loginDevice</a><wbr>(@NotNull <a href="SessionId.html" title="class in com.sca4d.core.api.authentication">SessionId</a>&nbsp;sessionId)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
-<div class="block">按 Session 标识重新读取仍在线且已经完成失效刷新检查的 Session。</div>
+<div class="block">读取建立会话时登记的登录端标识。</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a><wbr>&lt;<a href="Session.html" title="class in com.sca4d.core.api.authentication">Session</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#resolveToken(java.lang.String)" class="member-name-link">resolveToken</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;tokenValue)</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#resolve(com.sca4d.core.api.authentication.SessionId)" class="member-name-link">resolve</a><wbr>(@NotNull <a href="SessionId.html" title="class in com.sca4d.core.api.authentication">SessionId</a>&nbsp;sessionId)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
-<div class="block">按不透明 Token 读取当前仍在线的 Session。</div>
+<div class="block">按会话标识读取仍然有效的登录会话。</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>void</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#terminate(com.sca4d.core.api.authentication.SessionId,com.sca4d.core.api.authentication.SessionTerminationReason)" class="member-name-link">terminate</a><wbr>(@NotNull <a href="SessionId.html" title="class in com.sca4d.core.api.authentication">SessionId</a>&nbsp;sessionId,
- @NotNull <a href="SessionTerminationReason.html" title="class in com.sca4d.core.api.authentication">SessionTerminationReason</a>&nbsp;reason)</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a><wbr>&lt;<a href="Session.html" title="class in com.sca4d.core.api.authentication">Session</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#resolveToken(java.lang.String)" class="member-name-link">resolveToken</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;tokenValue)</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
-<div class="block">终止指定 Session。</div>
+<div class="block">按不透明访问令牌读取仍然有效的登录会话。</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#terminate(com.sca4d.core.api.authentication.SessionId,com.sca4d.core.api.authentication.SessionTerminationReason)" class="member-name-link">terminate</a><wbr>(@NotNull <a href="SessionId.html" title="class in com.sca4d.core.api.authentication">SessionId</a>&nbsp;sessionId,
+ @NotNull <a href="SessionTerminationReason.html" title="class in com.sca4d.core.api.authentication">SessionTerminationReason</a>&nbsp;reason)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="block">终止指定的登录会话，重复调用保持幂等。</div>
 </div>
 </div>
 </div>
@@ -151,65 +145,24 @@ loadScripts(document, 'script');</script>
 <h2>Method Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="establish(com.sca4d.core.api.identity.Account,java.util.List)">
+<section class="detail" id="establish(com.sca4d.core.api.identity.Account,java.util.List,java.lang.String)">
 <h3>establish</h3>
 <div class="member-signature"><span class="annotations">@CheckReturnValue
 @NotNull
 </span><span class="return-type">@NotNull <a href="EstablishedSession.html" title="class in com.sca4d.core.api.authentication">EstablishedSession</a></span>&nbsp;<span class="element-name">establish</span><wbr><span class="parameters">(@NotNull
  @NotNull <a href="../identity/Account.html" title="class in com.sca4d.core.api.identity">Account</a>&nbsp;account,
  @NotNull
- @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="Authentication.html" title="class in com.sca4d.core.api.authentication">Authentication</a>&gt;&nbsp;authentications)</span></div>
-<div class="block">使用已经完成的认证事实建立通用 Session。</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>account</code> - 已认证 Account；必须仍可用于建立身份</dd>
-<dd><code>authentications</code> - 本次登录接受的认证事实，至少一条且必须属于该 Account</dd>
-<dt>Returns:</dt>
-<dd>新建 Session 和交付给调用方的一次性 Token 结果</dd>
-<dt>Throws:</dt>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - 参数为空、认证列表为空或认证记录不属于 Account</dd>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/RuntimeException.html" title="class or interface in java.lang" class="external-link">RuntimeException</a></code> - 身份装载、Session 保存或 Token 签发失败；失败时不得留下可用 Token 或半成品 Session</dd>
-</dl>
-</section>
-</li>
-<li>
-<section class="detail" id="establish(com.sca4d.core.api.identity.Account,java.util.List,java.lang.String)">
-<h3>establish</h3>
-<div class="member-signature"><span class="annotations">@CheckReturnValue
-@NotNull
-</span><span class="modifiers">default</span>&nbsp;<span class="return-type">@NotNull <a href="EstablishedSession.html" title="class in com.sca4d.core.api.authentication">EstablishedSession</a></span>&nbsp;<span class="element-name">establish</span><wbr><span class="parameters">(@NotNull
- @NotNull <a href="../identity/Account.html" title="class in com.sca4d.core.api.identity">Account</a>&nbsp;account,
- @NotNull
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="Authentication.html" title="class in com.sca4d.core.api.authentication">Authentication</a>&gt;&nbsp;authentications,
  @Nullable
- @Nullable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;device)</span></div>
-<div class="block">使用已经完成的认证事实建立通用 Session，并可登记登录所用的设备或客户端名称。
-
- <p>默认实现调用原有两参数方法并忽略设备名称，保持已有 SessionLifecycle 实现的兼容性。
- 支持设备记录的实现应覆盖此方法。</div>
+ @Nullable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;loginDevice)</span></div>
+<div class="block">使用已经完成的认证事实建立一次登录会话。</div>
 <dl class="notes">
 <dt>Parameters:</dt>
-<dd><code>account</code> - 已认证 Account；必须仍可用于建立身份</dd>
-<dd><code>authentications</code> - 本次登录接受的认证事实，至少一条且必须属于该 Account</dd>
-<dd><code>device</code> - 登录所用的设备或客户端名称；为空或空白时不登记</dd>
+<dd><code>account</code> - 已认证账号</dd>
+<dd><code>authentications</code> - 本次登录接受的认证事实</dd>
+<dd><code>loginDevice</code> - 登录端标识，例如浏览器、桌面客户端或移动端名称</dd>
 <dt>Returns:</dt>
-<dd>新建 Session 和交付给调用方的一次性 Token 结果</dd>
-</dl>
-</section>
-</li>
-<li>
-<section class="detail" id="device(com.sca4d.core.api.authentication.SessionId)">
-<h3>device</h3>
-<div class="member-signature"><span class="annotations">@CheckReturnValue
-@NotNull
-</span><span class="modifiers">default</span>&nbsp;<span class="return-type">@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</span>&nbsp;<span class="element-name">device</span><wbr><span class="parameters">(@NotNull
- @NotNull <a href="SessionId.html" title="class in com.sca4d.core.api.authentication">SessionId</a>&nbsp;sessionId)</span></div>
-<div class="block">读取 Session 建立时登记的设备或客户端名称。</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>sessionId</code> - Session 标识</dd>
-<dt>Returns:</dt>
-<dd>已登记的名称；Session 不在线、没有登记，或实现不记录设备时为空</dd>
+<dd>服务端保存的会话，以及只交付给本次调用方的访问令牌</dd>
 </dl>
 </section>
 </li>
@@ -220,15 +173,7 @@ loadScripts(document, 'script');</script>
 @NotNull
 </span><span class="return-type">@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;<a href="Session.html" title="class in com.sca4d.core.api.authentication">Session</a>&gt;</span>&nbsp;<span class="element-name">resolve</span><wbr><span class="parameters">(@NotNull
  @NotNull <a href="SessionId.html" title="class in com.sca4d.core.api.authentication">SessionId</a>&nbsp;sessionId)</span></div>
-<div class="block">按 Session 标识重新读取仍在线且已经完成失效刷新检查的 Session。</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>sessionId</code> - Session 标识</dd>
-<dt>Returns:</dt>
-<dd>Session 已终止、过期、失效刷新失败或底层状态不存在时为空</dd>
-<dt>Throws:</dt>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/RuntimeException.html" title="class or interface in java.lang" class="external-link">RuntimeException</a></code> - Session 存储不可用等基础设施失败；此类失败不能转换成空结果</dd>
-</dl>
+<div class="block">按会话标识读取仍然有效的登录会话。</div>
 </section>
 </li>
 <li>
@@ -238,13 +183,17 @@ loadScripts(document, 'script');</script>
 @NotNull
 </span><span class="return-type">@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;<a href="Session.html" title="class in com.sca4d.core.api.authentication">Session</a>&gt;</span>&nbsp;<span class="element-name">resolveToken</span><wbr><span class="parameters">(@NotNull
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;tokenValue)</span></div>
-<div class="block">按不透明 Token 读取当前仍在线的 Session。</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>tokenValue</code> - 已去除 Bearer 前缀的非空 Token；空白 Token 视为无效输入</dd>
-<dt>Returns:</dt>
-<dd>Token 无效、Session 已终止、过期或身份刷新失败时为空</dd>
-</dl>
+<div class="block">按不透明访问令牌读取仍然有效的登录会话。</div>
+</section>
+</li>
+<li>
+<section class="detail" id="loginDevice(com.sca4d.core.api.authentication.SessionId)">
+<h3>loginDevice</h3>
+<div class="member-signature"><span class="annotations">@CheckReturnValue
+@NotNull
+</span><span class="return-type">@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Optional.html" title="class or interface in java.util" class="external-link">Optional</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</span>&nbsp;<span class="element-name">loginDevice</span><wbr><span class="parameters">(@NotNull
+ @NotNull <a href="SessionId.html" title="class in com.sca4d.core.api.authentication">SessionId</a>&nbsp;sessionId)</span></div>
+<div class="block">读取建立会话时登记的登录端标识。</div>
 </section>
 </li>
 <li>
@@ -254,14 +203,7 @@ loadScripts(document, 'script');</script>
  @NotNull <a href="SessionId.html" title="class in com.sca4d.core.api.authentication">SessionId</a>&nbsp;sessionId,
  @NotNull
  @NotNull <a href="SessionTerminationReason.html" title="class in com.sca4d.core.api.authentication">SessionTerminationReason</a>&nbsp;reason)</span></div>
-<div class="block">终止指定 Session。</div>
-<dl class="notes">
-<dt>Parameters:</dt>
-<dd><code>sessionId</code> - Session 标识</dd>
-<dd><code>reason</code> - 终止原因；相同 Session 重复终止必须保持幂等</dd>
-<dt>Throws:</dt>
-<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/RuntimeException.html" title="class or interface in java.lang" class="external-link">RuntimeException</a></code> - 持久化状态无法更新时抛出；调用方不得把失败伪装成已终止</dd>
-</dl>
+<div class="block">终止指定的登录会话，重复调用保持幂等。</div>
 </section>
 </li>
 </ul>

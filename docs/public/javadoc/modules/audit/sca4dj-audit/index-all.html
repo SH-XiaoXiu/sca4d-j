@@ -134,11 +134,11 @@ loadScripts(document, 'script');</script>
 </dd>
 <dt><a href="com/sca4d/audit/recording/AuditMessageCodec.html" class="type-name-link" title="class in com.sca4d.audit.recording">AuditMessageCodec</a> - Class in <a href="com/sca4d/audit/recording/package-summary.html">com.sca4d.audit.recording</a></dt>
 <dd>
-<div class="block">读取和写入审计消息 v1 载荷；新消息由 <a href="com/sca4d/audit/recording/AuditMessageV2Codec.html" title="class in com.sca4d.audit.recording"><code>AuditMessageV2Codec</code></a> 写入。</div>
+<div class="block">将已脱敏的审计字段编解码为稳定消息 JSON；不在消息中保留业务对象或执行实例。</div>
 </dd>
 <dt><a href="com/sca4d/audit/recording/AuditMessageCodec.html#%3Cinit%3E(com.fasterxml.jackson.databind.ObjectMapper)" class="member-name-link">AuditMessageCodec(ObjectMapper)</a> - Constructor for class com.sca4d.audit.recording.<a href="com/sca4d/audit/recording/AuditMessageCodec.html" title="class in com.sca4d.audit.recording">AuditMessageCodec</a></dt>
 <dd>
-<div class="block">使用 Messaging 同一 JSON 基础契约，保留审计消息 v1 的字段。</div>
+<div class="block">使用 Messaging 同一 JSON 基础契约，显式写入协议字段。</div>
 </dd>
 <dt><a href="com/sca4d/audit/recording/AuditMessageHandler.html" class="type-name-link" title="class in com.sca4d.audit.recording">AuditMessageHandler</a> - Class in <a href="com/sca4d/audit/recording/package-summary.html">com.sca4d.audit.recording</a></dt>
 <dd>
@@ -147,14 +147,6 @@ loadScripts(document, 'script');</script>
 <dt><a href="com/sca4d/audit/recording/AuditMessageHandler.html#%3Cinit%3E(com.sca4d.audit.recording.AuditRepository,com.sca4d.core.api.messaging.MessageCodec)" class="member-name-link">AuditMessageHandler(AuditRepository, MessageCodec&lt;AuditMessage&gt;)</a> - Constructor for class com.sca4d.audit.recording.<a href="com/sca4d/audit/recording/AuditMessageHandler.html" title="class in com.sca4d.audit.recording">AuditMessageHandler</a></dt>
 <dd>
 <div class="block">使用 Audit 模块的持久化入口和消息编码器消费可靠审计。</div>
-</dd>
-<dt><a href="com/sca4d/audit/recording/AuditMessageV2Codec.html" class="type-name-link" title="class in com.sca4d.audit.recording">AuditMessageV2Codec</a> - Class in <a href="com/sca4d/audit/recording/package-summary.html">com.sca4d.audit.recording</a></dt>
-<dd>
-<div class="block">将已脱敏的审计字段编解码为稳定消息 JSON；不在消息中保留业务对象或执行实例。</div>
-</dd>
-<dt><a href="com/sca4d/audit/recording/AuditMessageV2Codec.html#%3Cinit%3E(com.fasterxml.jackson.databind.ObjectMapper)" class="member-name-link">AuditMessageV2Codec(ObjectMapper)</a> - Constructor for class com.sca4d.audit.recording.<a href="com/sca4d/audit/recording/AuditMessageV2Codec.html" title="class in com.sca4d.audit.recording">AuditMessageV2Codec</a></dt>
-<dd>
-<div class="block">使用 Messaging 同一 JSON 基础契约，显式写入协议字段。</div>
 </dd>
 <dt><a href="com/sca4d/audit/query/AuditEntry.html#auditParentId()" class="member-name-link">auditParentId()</a> - Method in class com.sca4d.audit.query.<a href="com/sca4d/audit/query/AuditEntry.html" title="class in com.sca4d.audit.query">AuditEntry</a></dt>
 <dd>&nbsp;</dd>
@@ -235,8 +227,6 @@ loadScripts(document, 'script');</script>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/audit/recording/AuditMessageHandler.html#code()" class="member-name-link">code()</a> - Method in class com.sca4d.audit.recording.<a href="com/sca4d/audit/recording/AuditMessageHandler.html" title="class in com.sca4d.audit.recording">AuditMessageHandler</a></dt>
 <dd>&nbsp;</dd>
-<dt><a href="com/sca4d/audit/recording/AuditMessageV2Codec.html#code()" class="member-name-link">code()</a> - Method in class com.sca4d.audit.recording.<a href="com/sca4d/audit/recording/AuditMessageV2Codec.html" title="class in com.sca4d.audit.recording">AuditMessageV2Codec</a></dt>
-<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/audit/recording/AuditMessage.html#CODE" class="member-name-link">CODE</a> - Static variable in class com.sca4d.audit.recording.<a href="com/sca4d/audit/recording/AuditMessage.html" title="class in com.sca4d.audit.recording">AuditMessage</a></dt>
 <dd>
 <div class="block">审计可靠交接使用的消息编码。</div>
@@ -279,8 +269,6 @@ loadScripts(document, 'script');</script>
 <div class="block">创建同步数据库审计记录器。</div>
 </dd>
 <dt><a href="com/sca4d/audit/recording/AuditMessageCodec.html#decode(byte%5B%5D)" class="member-name-link">decode(byte[])</a> - Method in class com.sca4d.audit.recording.<a href="com/sca4d/audit/recording/AuditMessageCodec.html" title="class in com.sca4d.audit.recording">AuditMessageCodec</a></dt>
-<dd>&nbsp;</dd>
-<dt><a href="com/sca4d/audit/recording/AuditMessageV2Codec.html#decode(byte%5B%5D)" class="member-name-link">decode(byte[])</a> - Method in class com.sca4d.audit.recording.<a href="com/sca4d/audit/recording/AuditMessageV2Codec.html" title="class in com.sca4d.audit.recording">AuditMessageV2Codec</a></dt>
 <dd>
 <div class="block">解析 V2 JSON 字节为 AuditMessage。根节点必须是 JSON 对象；可选字段必须成组出现或成组为空，
  relatedResources 存在时必须是每项都含 type 和 id 的数组。JSON 语法错误和字段不合法时抛出异常，不返回部分解析结果。</div>
@@ -295,8 +283,6 @@ loadScripts(document, 'script');</script>
 <h2 class="title" id="I:E">E</h2>
 <dl class="index">
 <dt><a href="com/sca4d/audit/recording/AuditMessageCodec.html#encode(com.sca4d.audit.recording.AuditMessage)" class="member-name-link">encode(AuditMessage)</a> - Method in class com.sca4d.audit.recording.<a href="com/sca4d/audit/recording/AuditMessageCodec.html" title="class in com.sca4d.audit.recording">AuditMessageCodec</a></dt>
-<dd>&nbsp;</dd>
-<dt><a href="com/sca4d/audit/recording/AuditMessageV2Codec.html#encode(com.sca4d.audit.recording.AuditMessage)" class="member-name-link">encode(AuditMessage)</a> - Method in class com.sca4d.audit.recording.<a href="com/sca4d/audit/recording/AuditMessageV2Codec.html" title="class in com.sca4d.audit.recording">AuditMessageV2Codec</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/audit/payload/AuditPayloadJson.html#encode(com.sca4d.core.api.audit.AuditPayload)" class="member-name-link">encode(AuditPayload)</a> - Method in class com.sca4d.audit.payload.<a href="com/sca4d/audit/payload/AuditPayloadJson.html" title="class in com.sca4d.audit.payload">AuditPayloadJson</a></dt>
 <dd>
@@ -581,15 +567,11 @@ loadScripts(document, 'script');</script>
 <dl class="index">
 <dt><a href="com/sca4d/audit/recording/AuditMessageCodec.html#valueType()" class="member-name-link">valueType()</a> - Method in class com.sca4d.audit.recording.<a href="com/sca4d/audit/recording/AuditMessageCodec.html" title="class in com.sca4d.audit.recording">AuditMessageCodec</a></dt>
 <dd>&nbsp;</dd>
-<dt><a href="com/sca4d/audit/recording/AuditMessageV2Codec.html#valueType()" class="member-name-link">valueType()</a> - Method in class com.sca4d.audit.recording.<a href="com/sca4d/audit/recording/AuditMessageV2Codec.html" title="class in com.sca4d.audit.recording">AuditMessageV2Codec</a></dt>
-<dd>&nbsp;</dd>
 <dt><a href="com/sca4d/audit/payload/AuditPayloadData.html#version()" class="member-name-link">version()</a> - Method in class com.sca4d.audit.payload.<a href="com/sca4d/audit/payload/AuditPayloadData.html" title="class in com.sca4d.audit.payload">AuditPayloadData</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/audit/payload/EncodedAuditPayload.html#version()" class="member-name-link">version()</a> - Method in class com.sca4d.audit.payload.<a href="com/sca4d/audit/payload/EncodedAuditPayload.html" title="class in com.sca4d.audit.payload">EncodedAuditPayload</a></dt>
 <dd>&nbsp;</dd>
 <dt><a href="com/sca4d/audit/recording/AuditMessageCodec.html#version()" class="member-name-link">version()</a> - Method in class com.sca4d.audit.recording.<a href="com/sca4d/audit/recording/AuditMessageCodec.html" title="class in com.sca4d.audit.recording">AuditMessageCodec</a></dt>
-<dd>&nbsp;</dd>
-<dt><a href="com/sca4d/audit/recording/AuditMessageV2Codec.html#version()" class="member-name-link">version()</a> - Method in class com.sca4d.audit.recording.<a href="com/sca4d/audit/recording/AuditMessageV2Codec.html" title="class in com.sca4d.audit.recording">AuditMessageV2Codec</a></dt>
 <dd>&nbsp;</dd>
 </dl>
 <h2 class="title" id="I:W">W</h2>

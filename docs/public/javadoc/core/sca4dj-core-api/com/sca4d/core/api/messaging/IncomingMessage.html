@@ -82,16 +82,16 @@ loadScripts(document, 'script');</script>
 <!-- ======== START OF CLASS DATA ======== -->
 <div class="header">
 <div class="sub-title"><span class="package-label-in-type">Package</span>&nbsp;<a href="package-summary.html">com.sca4d.core.api.messaging</a></div>
-<h1 title="Class IncomingMessage" class="title">Class IncomingMessage&lt;M extends <a href="../message/Message.html" title="class in com.sca4d.core.api.message">Message</a>&gt;</h1>
+<h1 title="Class IncomingMessage" class="title">Class IncomingMessage&lt;M extends <a href="../message/Message.html" title="interface in com.sca4d.core.api.message">Message</a>&gt;</h1>
 </div>
 <div class="inheritance" title="Inheritance Tree"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">java.lang.Object</a>
 <div class="inheritance">com.sca4d.core.api.messaging.IncomingMessage&lt;M&gt;</div>
 </div>
 <section class="class-description" id="class-description">
 <hr>
-<div class="type-signature"><span class="modifiers">public class </span><span class="element-name type-name-label">IncomingMessage&lt;M extends <a href="../message/Message.html" title="class in com.sca4d.core.api.message">Message</a>&gt;</span>
+<div class="type-signature"><span class="modifiers">public class </span><span class="element-name type-name-label">IncomingMessage&lt;M extends <a href="../message/Message.html" title="interface in com.sca4d.core.api.message">Message</a>&gt;</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">保存 MessageHandler 收到的业务 Message 和 RabbitMQ 投递元数据。</div>
+<div class="block">保存 MessageHandler 收到的业务 Message 和 Broker 投递元数据。</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -110,7 +110,7 @@ loadScripts(document, 'script');</script>
  boolean&nbsp;redelivered,
  long&nbsp;attempt)</code></div>
 <div class="col-last even-row-color">
-<div class="block">创建一条包含 RabbitMQ 投递元数据的业务消息。</div>
+<div class="block">创建一条包含 Broker 投递元数据的业务消息。</div>
 </div>
 </div>
 </section>
@@ -174,7 +174,7 @@ loadScripts(document, 'script');</script>
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;publishedAt,
  boolean&nbsp;redelivered,
  long&nbsp;attempt)</span></div>
-<div class="block">创建一条包含 RabbitMQ 投递元数据的业务消息。</div>
+<div class="block">创建一条包含 Broker 投递元数据的业务消息。</div>
 </section>
 </li>
 </ul>
@@ -235,7 +235,7 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">redelivered</span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>RabbitMQ 是否标记为重新投递</dd>
+<dd>Broker 是否标记为重新投递</dd>
 </dl>
 </section>
 </li>

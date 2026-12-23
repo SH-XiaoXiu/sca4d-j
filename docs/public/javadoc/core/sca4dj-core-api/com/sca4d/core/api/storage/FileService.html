@@ -96,7 +96,7 @@ loadScripts(document, 'script');</script>
 <section class="method-summary" id="method-summary">
 <h2>Method Summary</h2>
 <div id="method-summary-table">
-<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="method-summary-table-tab0" role="tab" aria-selected="true" aria-controls="method-summary-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table', 3)" class="active-table-tab">All Methods</button><button id="method-summary-table-tab2" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab2', 3)" class="table-tab">Instance Methods</button><button id="method-summary-table-tab3" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab3', 3)" class="table-tab">Abstract Methods</button></div>
+<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="method-summary-table-tab0" role="tab" aria-selected="true" aria-controls="method-summary-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table', 3)" class="active-table-tab">All Methods</button><button id="method-summary-table-tab2" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab2', 3)" class="table-tab">Instance Methods</button><button id="method-summary-table-tab3" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab3', 3)" class="table-tab">Abstract Methods</button><button id="method-summary-table-tab5" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab5', 3)" class="table-tab">Default Methods</button></div>
 <div id="method-summary-table.tabpanel" role="tabpanel">
 <div class="summary-table three-column-summary" aria-labelledby="method-summary-table-tab0">
 <div class="table-header col-first">Modifier and Type</div>
@@ -108,16 +108,29 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">把未到期的 <a href="FileStatus.html#READY"><code>FileStatus.READY</code></a> 文件绑定到申请时声明的业务对象。</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>@NotNull <a href="StoredFile.html" title="class in com.sca4d.core.api.storage">StoredFile</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#completeUpload(long,com.sca4d.core.api.identity.Principal)" class="member-name-link">completeUpload</a><wbr>(long&nbsp;fileId,
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default @NotNull <a href="StoredFile.html" title="class in com.sca4d.core.api.storage">StoredFile</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#completeMultipartUpload(com.sca4d.core.api.identity.Principal,com.sca4d.core.api.storage.MultipartUpload,java.util.List)" class="member-name-link">completeMultipartUpload</a><wbr>(@NotNull <a href="../identity/Principal.html" title="interface in com.sca4d.core.api.identity">Principal</a>&nbsp;uploader,
+ @NotNull <a href="MultipartUpload.html" title="class in com.sca4d.core.api.storage">MultipartUpload</a>&nbsp;upload,
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;@NotNull <a href="MultipartPart.html" title="class in com.sca4d.core.api.storage">MultipartPart</a>&gt;&nbsp;parts)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">使用客户端返回的 ETag 完成分片合并并确认文件。</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>@NotNull <a href="StoredFile.html" title="class in com.sca4d.core.api.storage">StoredFile</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#completeUpload(long,com.sca4d.core.api.identity.Principal)" class="member-name-link">completeUpload</a><wbr>(long&nbsp;fileId,
  @NotNull <a href="../identity/Principal.html" title="interface in com.sca4d.core.api.identity">Principal</a>&nbsp;uploader)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">校验临时对象并把它转为可绑定文件。</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>@NotNull @Unmodifiable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;@NotNull <a href="FileAccessUrl.html" title="class in com.sca4d.core.api.storage">FileAccessUrl</a>&gt;</code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#createAccessUrls(java.util.Collection)" class="member-name-link">createAccessUrls</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&gt;&nbsp;fileIds)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>@NotNull @Unmodifiable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;@NotNull <a href="FileAccessUrl.html" title="class in com.sca4d.core.api.storage">FileAccessUrl</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#createAccessUrls(java.util.Collection)" class="member-name-link">createAccessUrls</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collection.html" title="class or interface in java.util" class="external-link">Collection</a>&lt;@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Long.html" title="class or interface in java.lang" class="external-link">Long</a>&gt;&nbsp;fileIds)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">为已经由 App 授权的文件批量生成短期读取地址。</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default @NotNull <a href="MultipartUpload.html" title="class in com.sca4d.core.api.storage">MultipartUpload</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#createMultipartUpload(com.sca4d.core.api.identity.Principal,com.sca4d.core.api.storage.FileUploadIntent)" class="member-name-link">createMultipartUpload</a><wbr>(@NotNull <a href="../identity/Principal.html" title="interface in com.sca4d.core.api.identity">Principal</a>&nbsp;uploader,
+ @NotNull <a href="FileUploadIntent.html" title="class in com.sca4d.core.api.storage">FileUploadIntent</a>&nbsp;intent)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">创建对象存储原生分片上传上下文。</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>@NotNull <a href="FileUpload.html" title="class in com.sca4d.core.api.storage">FileUpload</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#createUpload(com.sca4d.core.api.identity.Principal,com.sca4d.core.api.storage.FileUploadIntent)" class="member-name-link">createUpload</a><wbr>(@NotNull <a href="../identity/Principal.html" title="interface in com.sca4d.core.api.identity">Principal</a>&nbsp;uploader,
@@ -131,20 +144,34 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">丢弃尚未绑定业务对象的上传文件，并登记异步删除。</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>@NotNull <a href="StoredFile.html" title="class in com.sca4d.core.api.storage">StoredFile</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#loadById(long)" class="member-name-link">loadById</a><wbr>(long&nbsp;fileId)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;@NotNull <a href="MultipartPart.html" title="class in com.sca4d.core.api.storage">MultipartPart</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#listMultipartParts(com.sca4d.core.api.identity.Principal,com.sca4d.core.api.storage.MultipartUpload)" class="member-name-link">listMultipartParts</a><wbr>(@NotNull <a href="../identity/Principal.html" title="interface in com.sca4d.core.api.identity">Principal</a>&nbsp;uploader,
+ @NotNull <a href="MultipartUpload.html" title="class in com.sca4d.core.api.storage">MultipartUpload</a>&nbsp;upload)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">查询对象存储已接收的分片。</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>@NotNull <a href="StoredFile.html" title="class in com.sca4d.core.api.storage">StoredFile</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#loadById(long)" class="member-name-link">loadById</a><wbr>(long&nbsp;fileId)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">读取文件状态、用途和内容信息，供 App 检查业务用途和访问权限。</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>@NotNull <a href="FileContent.html" title="class in com.sca4d.core.api.storage">FileContent</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#openAccess(java.lang.String)" class="member-name-link">openAccess</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;token)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>@NotNull <a href="FileContent.html" title="class in com.sca4d.core.api.storage">FileContent</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#openAccess(java.lang.String)" class="member-name-link">openAccess</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;token)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">打开本地目录实现签发的匿名 GET。</div>
 </div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>@NotNull <a href="FileContent.html" title="class in com.sca4d.core.api.storage">FileContent</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#openForServer(long)" class="member-name-link">openForServer</a><wbr>(long&nbsp;fileId)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>@NotNull <a href="FileContent.html" title="class in com.sca4d.core.api.storage">FileContent</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#openForServer(long)" class="member-name-link">openForServer</a><wbr>(long&nbsp;fileId)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">由服务端业务读取已经上传完成的文件内容。</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default @NotNull <a href="StorageUpload.html" title="class in com.sca4d.core.api.storage">StorageUpload</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#prepareMultipartPart(com.sca4d.core.api.identity.Principal,com.sca4d.core.api.storage.MultipartUpload,int,java.time.Instant)" class="member-name-link">prepareMultipartPart</a><wbr>(@NotNull <a href="../identity/Principal.html" title="interface in com.sca4d.core.api.identity">Principal</a>&nbsp;uploader,
+ @NotNull <a href="MultipartUpload.html" title="class in com.sca4d.core.api.storage">MultipartUpload</a>&nbsp;upload,
+ int&nbsp;partNumber,
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;expiresAt)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">为已经申请的分片上传生成一个分片直传地址。</div>
 </div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>void</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#receiveUpload(java.lang.String,java.lang.String,long,java.io.InputStream)" class="member-name-link">receiveUpload</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;token,
@@ -201,6 +228,58 @@ loadScripts(document, 'script');</script>
 <dt>Returns:</dt>
 <dd>客户端必须原样执行的上传请求</dd>
 </dl>
+</section>
+</li>
+<li>
+<section class="detail" id="createMultipartUpload(com.sca4d.core.api.identity.Principal,com.sca4d.core.api.storage.FileUploadIntent)">
+<h3>createMultipartUpload</h3>
+<div class="member-signature"><span class="annotations">@NotNull
+@CheckReturnValue
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type">@NotNull <a href="MultipartUpload.html" title="class in com.sca4d.core.api.storage">MultipartUpload</a></span>&nbsp;<span class="element-name">createMultipartUpload</span><wbr><span class="parameters">(@NotNull
+ @NotNull <a href="../identity/Principal.html" title="interface in com.sca4d.core.api.identity">Principal</a>&nbsp;uploader,
+ @NotNull
+ @NotNull <a href="FileUploadIntent.html" title="class in com.sca4d.core.api.storage">FileUploadIntent</a>&nbsp;intent)</span></div>
+<div class="block">创建对象存储原生分片上传上下文。</div>
+</section>
+</li>
+<li>
+<section class="detail" id="prepareMultipartPart(com.sca4d.core.api.identity.Principal,com.sca4d.core.api.storage.MultipartUpload,int,java.time.Instant)">
+<h3>prepareMultipartPart</h3>
+<div class="member-signature"><span class="annotations">@NotNull
+@CheckReturnValue
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type">@NotNull <a href="StorageUpload.html" title="class in com.sca4d.core.api.storage">StorageUpload</a></span>&nbsp;<span class="element-name">prepareMultipartPart</span><wbr><span class="parameters">(@NotNull
+ @NotNull <a href="../identity/Principal.html" title="interface in com.sca4d.core.api.identity">Principal</a>&nbsp;uploader,
+ @NotNull
+ @NotNull <a href="MultipartUpload.html" title="class in com.sca4d.core.api.storage">MultipartUpload</a>&nbsp;upload,
+ int&nbsp;partNumber,
+ @NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;expiresAt)</span></div>
+<div class="block">为已经申请的分片上传生成一个分片直传地址。</div>
+</section>
+</li>
+<li>
+<section class="detail" id="listMultipartParts(com.sca4d.core.api.identity.Principal,com.sca4d.core.api.storage.MultipartUpload)">
+<h3>listMultipartParts</h3>
+<div class="member-signature"><span class="annotations">@NotNull
+@CheckReturnValue
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type">@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;@NotNull <a href="MultipartPart.html" title="class in com.sca4d.core.api.storage">MultipartPart</a>&gt;</span>&nbsp;<span class="element-name">listMultipartParts</span><wbr><span class="parameters">(@NotNull
+ @NotNull <a href="../identity/Principal.html" title="interface in com.sca4d.core.api.identity">Principal</a>&nbsp;uploader,
+ @NotNull
+ @NotNull <a href="MultipartUpload.html" title="class in com.sca4d.core.api.storage">MultipartUpload</a>&nbsp;upload)</span></div>
+<div class="block">查询对象存储已接收的分片。</div>
+</section>
+</li>
+<li>
+<section class="detail" id="completeMultipartUpload(com.sca4d.core.api.identity.Principal,com.sca4d.core.api.storage.MultipartUpload,java.util.List)">
+<h3>completeMultipartUpload</h3>
+<div class="member-signature"><span class="annotations">@NotNull
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type">@NotNull <a href="StoredFile.html" title="class in com.sca4d.core.api.storage">StoredFile</a></span>&nbsp;<span class="element-name">completeMultipartUpload</span><wbr><span class="parameters">(@NotNull
+ @NotNull <a href="../identity/Principal.html" title="interface in com.sca4d.core.api.identity">Principal</a>&nbsp;uploader,
+ @NotNull
+ @NotNull <a href="MultipartUpload.html" title="class in com.sca4d.core.api.storage">MultipartUpload</a>&nbsp;upload,
+ @NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;@NotNull <a href="MultipartPart.html" title="class in com.sca4d.core.api.storage">MultipartPart</a>&gt;&nbsp;parts)</span></div>
+<div class="block">使用客户端返回的 ETag 完成分片合并并确认文件。</div>
 </section>
 </li>
 <li>

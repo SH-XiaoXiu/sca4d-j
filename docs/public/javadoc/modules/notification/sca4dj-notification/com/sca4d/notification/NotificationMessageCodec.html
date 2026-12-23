@@ -133,6 +133,14 @@ implements com.sca4d.core.api.messaging.MessageCodec&lt;<a href="NotificationMes
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>byte @NotNull []</code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#encode(com.sca4d.notification.NotificationMessage)" class="member-name-link">encode</a><wbr>(@NotNull <a href="NotificationMessage.html" title="class in com.sca4d.notification">NotificationMessage</a>&nbsp;value)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull com.sca4d.core.api.messaging.MessageType<wbr>&lt;<a href="NotificationMessage.html" title="class in com.sca4d.notification">NotificationMessage</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#messageType()" class="member-name-link">messageType</a>()</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">每个通知渠道独立订阅，按通知指定的渠道决定是否投递。</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#validateOutbox(com.sca4d.notification.NotificationMessage)" class="member-name-link">validateOutbox</a><wbr>(@NotNull <a href="NotificationMessage.html" title="class in com.sca4d.notification">NotificationMessage</a>&nbsp;message)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Class.html" title="class or interface in java.lang" class="external-link">Class</a><wbr>&lt;<a href="NotificationMessage.html" title="class in com.sca4d.notification">NotificationMessage</a>&gt;</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#valueType()" class="member-name-link">valueType</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
@@ -226,6 +234,29 @@ implements com.sca4d.core.api.messaging.MessageCodec&lt;<a href="NotificationMes
 <dl class="notes">
 <dt>Specified by:</dt>
 <dd><code>decode</code>&nbsp;in interface&nbsp;<code>com.sca4d.core.api.codec.Codec&lt;<a href="NotificationMessage.html" title="class in com.sca4d.notification">NotificationMessage</a>,<wbr>byte[]&gt;</code></dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="messageType()">
+<h3>messageType</h3>
+<div class="member-signature"><span class="annotations">@NotNull
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type">@NotNull com.sca4d.core.api.messaging.MessageType&lt;<a href="NotificationMessage.html" title="class in com.sca4d.notification">NotificationMessage</a>&gt;</span>&nbsp;<span class="element-name">messageType</span>()</div>
+<div class="block">每个通知渠道独立订阅，按通知指定的渠道决定是否投递。</div>
+<dl class="notes">
+<dt>Specified by:</dt>
+<dd><code>messageType</code>&nbsp;in interface&nbsp;<code>com.sca4d.core.api.messaging.MessageCodec&lt;<a href="NotificationMessage.html" title="class in com.sca4d.notification">NotificationMessage</a>&gt;</code></dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="validateOutbox(com.sca4d.notification.NotificationMessage)">
+<h3>validateOutbox</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">validateOutbox</span><wbr><span class="parameters">(@NotNull
+ @NotNull <a href="NotificationMessage.html" title="class in com.sca4d.notification">NotificationMessage</a>&nbsp;message)</span></div>
+<dl class="notes">
+<dt>Specified by:</dt>
+<dd><code>validateOutbox</code>&nbsp;in interface&nbsp;<code>com.sca4d.core.api.messaging.MessageCodec&lt;<a href="NotificationMessage.html" title="class in com.sca4d.notification">NotificationMessage</a>&gt;</code></dd>
 </dl>
 </section>
 </li>

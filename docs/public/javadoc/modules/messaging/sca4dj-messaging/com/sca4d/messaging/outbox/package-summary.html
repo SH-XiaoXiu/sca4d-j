@@ -79,10 +79,20 @@ loadScripts(document, 'script');</script>
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Package</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color"><a href="mapper/package-summary.html">com.sca4d.messaging.outbox.mapper</a></div>
+<div class="col-first even-row-color"><a href="../package-summary.html">com.sca4d.messaging</a></div>
 <div class="col-last even-row-color">
+<div class="block">实现 Broker 业务消息发布、Consumer 直达 DLQ 和 Outbox 可靠发布。</div>
+</div>
+<div class="col-first odd-row-color"><a href="mapper/package-summary.html">com.sca4d.messaging.outbox.mapper</a></div>
+<div class="col-last odd-row-color">
 <div class="block">执行 Outbox 写入、领取、状态更新和清理 SQL。</div>
 </div>
+<div class="col-first even-row-color"><a href="../config/package-summary.html">com.sca4d.messaging.config</a></div>
+<div class="col-last even-row-color">
+<div class="block">装配 Broker 业务消息、Consumer 容器和 Outbox 派发。</div>
+</div>
+<div class="col-first odd-row-color"><a href="../exception/package-summary.html">com.sca4d.messaging.exception</a></div>
+<div class="col-last odd-row-color">&nbsp;</div>
 </div>
 </div>
 </li>
@@ -105,12 +115,8 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">由集群定时器直接触发一次超过保留期的 SENT Outbox 记录分批删除。</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="OutboxDispatchTask.html" title="class in com.sca4d.messaging.outbox">OutboxDispatchTask</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">
-<div class="block">由集群定时器直接触发一次到期 Outbox 消息领取和发布。</div>
-</div>
-<div class="col-first even-row-color class-summary class-summary-tab3"><a href="OutboxStatus.html" title="enum class in com.sca4d.messaging.outbox">OutboxStatus</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab3">
+<div class="col-first odd-row-color class-summary class-summary-tab3"><a href="OutboxStatus.html" title="enum class in com.sca4d.messaging.outbox">OutboxStatus</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab3">
 <div class="block">表示 Outbox 记录等待、发送中、失败待重试或已经发送。</div>
 </div>
 </div>

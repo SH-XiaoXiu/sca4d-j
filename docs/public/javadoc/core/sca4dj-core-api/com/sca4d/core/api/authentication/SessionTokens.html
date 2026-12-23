@@ -103,12 +103,12 @@ loadScripts(document, 'script');</script>
 <div class="summary-table two-column-summary">
 <div class="table-header col-first">Constructor</div>
 <div class="table-header col-last">Description</div>
-<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.sca4d.core.api.authentication.AuthTokenMode,java.lang.String,java.lang.String,java.time.Instant,java.lang.String,java.lang.String,java.time.Instant)" class="member-name-link">SessionTokens</a><wbr>(@NotNull <a href="AuthTokenMode.html" title="enum class in com.sca4d.core.api.authentication">AuthTokenMode</a>&nbsp;tokenMode,
+<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(com.sca4d.core.api.authentication.AuthTokenMode,java.lang.String,java.lang.String,java.time.Instant,java.lang.String,com.sca4d.core.api.authentication.SessionId,java.time.Instant)" class="member-name-link">SessionTokens</a><wbr>(@NotNull <a href="AuthTokenMode.html" title="enum class in com.sca4d.core.api.authentication">AuthTokenMode</a>&nbsp;tokenMode,
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;tokenType,
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;accessToken,
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;accessTokenExpiresAt,
  @Nullable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;sessionToken,
- @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;sessionId,
+ @NotNull <a href="SessionId.html" title="class in com.sca4d.core.api.authentication">SessionId</a>&nbsp;sessionId,
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;sessionExpiresAt)</code></div>
 <div class="col-last even-row-color">
 <div class="block">创建一次 Token 交付结果。</div>
@@ -136,7 +136,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#sessionExpiresAt()" class="member-name-link">sessionExpiresAt</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="SessionId.html" title="class in com.sca4d.core.api.authentication">SessionId</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#sessionId()" class="member-name-link">sessionId</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">&nbsp;</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@Nullable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
@@ -166,7 +166,7 @@ loadScripts(document, 'script');</script>
 <h2>Constructor Details</h2>
 <ul class="member-list">
 <li>
-<section class="detail" id="&lt;init&gt;(com.sca4d.core.api.authentication.AuthTokenMode,java.lang.String,java.lang.String,java.time.Instant,java.lang.String,java.lang.String,java.time.Instant)">
+<section class="detail" id="&lt;init&gt;(com.sca4d.core.api.authentication.AuthTokenMode,java.lang.String,java.lang.String,java.time.Instant,java.lang.String,com.sca4d.core.api.authentication.SessionId,java.time.Instant)">
 <h3>SessionTokens</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">SessionTokens</span><wbr><span class="parameters">(@NotNull
  @NotNull <a href="AuthTokenMode.html" title="enum class in com.sca4d.core.api.authentication">AuthTokenMode</a>&nbsp;tokenMode,
@@ -179,7 +179,7 @@ loadScripts(document, 'script');</script>
  @Nullable
  @Nullable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;sessionToken,
  @NotNull
- @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;sessionId,
+ @NotNull <a href="SessionId.html" title="class in com.sca4d.core.api.authentication">SessionId</a>&nbsp;sessionId,
  @NotNull
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;sessionExpiresAt)</span></div>
 <div class="block">创建一次 Token 交付结果。</div>
@@ -262,7 +262,7 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="sessionId()">
 <h3>sessionId</h3>
 <div class="member-signature"><span class="annotations">@NotNull
-</span><span class="modifiers">public</span>&nbsp;<span class="return-type">@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">sessionId</span>()</div>
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type">@NotNull <a href="SessionId.html" title="class in com.sca4d.core.api.authentication">SessionId</a></span>&nbsp;<span class="element-name">sessionId</span>()</div>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>backing Session 标识</dd>

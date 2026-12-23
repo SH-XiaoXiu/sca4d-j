@@ -174,10 +174,16 @@ loadScripts(document, 'script');</script>
 <div class="block">按当前租约保存删除结果及重试时间；过期持有者不能覆盖新租约的结果。</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#saveState(com.sca4d.storage.file.persistence.FileRecord,com.sca4d.storage.file.persistence.FileRecord,java.time.Instant)" class="member-name-link">saveState</a><wbr>(@NotNull <a href="FileRecord.html" title="class in com.sca4d.storage.file.persistence">FileRecord</a>&nbsp;current,
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#saveMultipartUploadId(long,java.lang.String)" class="member-name-link">saveMultipartUploadId</a><wbr>(long&nbsp;id,
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;uploadId)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">持久化原生 Multipart UploadId，文件状态或上下文已变化时返回 false。</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>boolean</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#saveState(com.sca4d.storage.file.persistence.FileRecord,com.sca4d.storage.file.persistence.FileRecord,java.time.Instant)" class="member-name-link">saveState</a><wbr>(@NotNull <a href="FileRecord.html" title="class in com.sca4d.storage.file.persistence">FileRecord</a>&nbsp;current,
  @NotNull <a href="FileRecord.html" title="class in com.sca4d.storage.file.persistence">FileRecord</a>&nbsp;changed,
  @Nullable <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Instant.html" title="class or interface in java.time" class="external-link">Instant</a>&nbsp;nextDeleteAt)</code></div>
-<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">按原状态保存业务层生成的文件状态和清理时间；并发已推进时返回 false。</div>
 </div>
 </div>
@@ -222,6 +228,15 @@ loadScripts(document, 'script');</script>
 </span><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">createPending</span><wbr><span class="parameters">(@NotNull
  @NotNull <a href="FileRecord.html" title="class in com.sca4d.storage.file.persistence">FileRecord</a>&nbsp;record)</span></div>
 <div class="block">保存一条等待上传的文件记录。</div>
+</section>
+</li>
+<li>
+<section class="detail" id="saveMultipartUploadId(long,java.lang.String)">
+<h3>saveMultipartUploadId</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">boolean</span>&nbsp;<span class="element-name">saveMultipartUploadId</span><wbr><span class="parameters">(long&nbsp;id,
+ @NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;uploadId)</span></div>
+<div class="block">持久化原生 Multipart UploadId，文件状态或上下文已变化时返回 false。</div>
 </section>
 </li>
 <li>

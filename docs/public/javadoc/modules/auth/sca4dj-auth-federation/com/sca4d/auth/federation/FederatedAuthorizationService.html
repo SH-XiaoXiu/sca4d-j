@@ -133,6 +133,17 @@ loadScripts(document, 'script');</script>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
 <div class="block">处理 Provider callback，消费授权状态并保存不包含 Token 的完成资料。</div>
 </div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="FederatedCallbackMode.html" title="enum class in com.sca4d.auth.federation">FederatedCallbackMode</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#callbackMode(java.lang.String)" class="member-name-link">callbackMode</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;providerCode)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">返回当前 Provider 的 callback 模式，供 HTTP 层选择读取查询参数或表单字段。</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#revoke(java.lang.String,java.lang.String)" class="member-name-link">revoke</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;providerCode,
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;accessToken)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
+<div class="block">请求 Driver 撤销外部访问令牌。</div>
+</div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#start(java.lang.String,com.sca4d.auth.federation.FederatedAuthorizationPurpose,java.lang.String,java.net.URI)" class="member-name-link">start</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;providerCode,
  @NotNull <a href="FederatedAuthorizationPurpose.html" title="enum class in com.sca4d.auth.federation">FederatedAuthorizationPurpose</a>&nbsp;purpose,
@@ -231,6 +242,43 @@ loadScripts(document, 'script');</script>
 <dd><code>com.sca4d.core.api.error.exception.BusinessException</code> - 授权状态不存在或已消费时抛出 AUTHORIZATION_UNAVAILABLE；Provider 返回错误、缺少授权码或 redirectUri 不一致时抛出 AUTHORIZATION_REJECTED；
                            Token 交换或资料读取失败时抛出 UPSTREAM_FAILED；资料缺少 subject 或校验失败时抛出 PROFILE_INVALID；
                            Provider 配置的 Driver 没有登记时抛出 CONFIGURATION_INVALID，Driver 拒绝资料时抛出 Driver 指定的错误码</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="callbackMode(java.lang.String)">
+<h3>callbackMode</h3>
+<div class="member-signature"><span class="annotations">@NotNull
+</span><span class="modifiers">public</span>&nbsp;<span class="return-type">@NotNull <a href="FederatedCallbackMode.html" title="enum class in com.sca4d.auth.federation">FederatedCallbackMode</a></span>&nbsp;<span class="element-name">callbackMode</span><wbr><span class="parameters">(@NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;providerCode)</span></div>
+<div class="block">返回当前 Provider 的 callback 模式，供 HTTP 层选择读取查询参数或表单字段。</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>providerCode</code> - 已启用 Provider 编码</dd>
+<dt>Returns:</dt>
+<dd>Provider 要求的 callback 模式</dd>
+<dt>Throws:</dt>
+<dd><code>com.sca4d.core.api.error.exception.BusinessException</code> - Provider 不存在、停用或协议配置无效时抛出</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="revoke(java.lang.String,java.lang.String)">
+<h3>revoke</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">revoke</span><wbr><span class="parameters">(@NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;providerCode,
+ @NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;accessToken)</span></div>
+<div class="block">请求 Driver 撤销外部访问令牌。
+
+ <p>令牌只在当前调用中使用，不写入授权状态。重复调用不会在本地创建新的授权状态，是否幂等由上游撤销接口决定。</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>providerCode</code> - 已启用 Provider 编码</dd>
+<dd><code>accessToken</code> - 需要撤销的短期访问令牌</dd>
+<dt>Throws:</dt>
+<dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalArgumentException.html" title="class or interface in java.lang" class="external-link">IllegalArgumentException</a></code> - 令牌为空时抛出</dd>
+<dd><code>com.sca4d.core.api.error.exception.BusinessException</code> - Provider 不支持撤销、Provider 不可用或上游拒绝时抛出</dd>
 </dl>
 </section>
 </li>

@@ -113,6 +113,19 @@ implements com.sca4d.core.api.setting.access.SettingReader&lt;<a href="https://d
 <div class="col-last even-row-color">
 <div class="block">保存 ENV 来源和设置到变量名的明确映射。</div>
 </div>
+<div class="col-constructor-name odd-row-color"><code><a href="#%3Cinit%3E(org.springframework.core.env.Environment,java.util.function.Function,com.sca4d.core.spring.setting.SettingSourceCacheFactory)" class="member-name-link">EnvSettingReader</a><wbr>(@NotNull org.springframework.core.env.Environment&nbsp;environment,
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;com.sca4d.core.api.name.code.TreeCode,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;variable,
+ @NotNull <a href="SettingSourceCacheFactory.html" title="class in com.sca4d.core.spring.setting">SettingSourceCacheFactory</a>&nbsp;cacheFactory)</code></div>
+<div class="col-last odd-row-color">
+<div class="block">使用 Spring 自动装配的统一来源缓存工厂。</div>
+</div>
+<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(org.springframework.core.env.Environment,java.util.function.Function,java.time.Clock,java.time.Duration)" class="member-name-link">EnvSettingReader</a><wbr>(@NotNull org.springframework.core.env.Environment&nbsp;environment,
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;com.sca4d.core.api.name.code.TreeCode,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;variable,
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Clock.html" title="class or interface in java.time" class="external-link">Clock</a>&nbsp;clock,
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html" title="class or interface in java.time" class="external-link">Duration</a>&nbsp;ttl)</code></div>
+<div class="col-last even-row-color">
+<div class="block">创建带明确缓存时钟和 TTL 的 ENV 来源。</div>
+</div>
 </div>
 </section>
 </li>
@@ -161,6 +174,32 @@ implements com.sca4d.core.api.setting.access.SettingReader&lt;<a href="https://d
  @NotNull
  @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;com.sca4d.core.api.name.code.TreeCode,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;variable)</span></div>
 <div class="block">保存 ENV 来源和设置到变量名的明确映射。</div>
+</section>
+</li>
+<li>
+<section class="detail" id="&lt;init&gt;(org.springframework.core.env.Environment,java.util.function.Function,java.time.Clock,java.time.Duration)">
+<h3>EnvSettingReader</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">EnvSettingReader</span><wbr><span class="parameters">(@NotNull
+ @NotNull org.springframework.core.env.Environment&nbsp;environment,
+ @NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;com.sca4d.core.api.name.code.TreeCode,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;variable,
+ @NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Clock.html" title="class or interface in java.time" class="external-link">Clock</a>&nbsp;clock,
+ @NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html" title="class or interface in java.time" class="external-link">Duration</a>&nbsp;ttl)</span></div>
+<div class="block">创建带明确缓存时钟和 TTL 的 ENV 来源。</div>
+</section>
+</li>
+<li>
+<section class="detail" id="&lt;init&gt;(org.springframework.core.env.Environment,java.util.function.Function,com.sca4d.core.spring.setting.SettingSourceCacheFactory)">
+<h3>EnvSettingReader</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">EnvSettingReader</span><wbr><span class="parameters">(@NotNull
+ @NotNull org.springframework.core.env.Environment&nbsp;environment,
+ @NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Function.html" title="class or interface in java.util.function" class="external-link">Function</a>&lt;com.sca4d.core.api.name.code.TreeCode,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;variable,
+ @NotNull
+ @NotNull <a href="SettingSourceCacheFactory.html" title="class in com.sca4d.core.spring.setting">SettingSourceCacheFactory</a>&nbsp;cacheFactory)</span></div>
+<div class="block">使用 Spring 自动装配的统一来源缓存工厂。</div>
 </section>
 </li>
 </ul>

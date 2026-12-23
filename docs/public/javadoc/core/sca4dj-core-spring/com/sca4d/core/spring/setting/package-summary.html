@@ -80,37 +80,61 @@ loadScripts(document, 'script');</script>
 <div class="summary-table two-column-summary" aria-labelledby="class-summary-tab0">
 <div class="table-header col-first">Class</div>
 <div class="table-header col-last">Description</div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="DatabaseSettingStore.html" title="class in com.sca4d.core.spring.setting">DatabaseSettingStore</a></div>
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="CachedSettingReader.html" title="class in com.sca4d.core.spring.setting">CachedSettingReader</a>&lt;W&gt;</div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="block">为单个设置来源增加按设置键和 owner 分组的短期读取缓存。</div>
+</div>
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="DatabaseSettingStore.html" title="class in com.sca4d.core.spring.setting">DatabaseSettingStore</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">按 owner 和规范编码读写 sys_setting，保留来源版本及敏感值用途绑定。</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="EnvironmentPrefixProperties.html" title="class in com.sca4d.core.spring.setting">EnvironmentPrefixProperties</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="EnvironmentPrefixProperties.html" title="class in com.sca4d.core.spring.setting">EnvironmentPrefixProperties</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">配置系统设置初始化使用的环境变量前缀；未配置时由应用名称推导。</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="EnvironmentVariableResolver.html" title="class in com.sca4d.core.spring.setting">EnvironmentVariableResolver</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="EnvironmentVariableResolver.html" title="class in com.sca4d.core.spring.setting">EnvironmentVariableResolver</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">把不带前缀的 ENV 后缀（如 `DB_URL`）解析为当前应用的实际环境变量名（前缀加后缀）。</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="EnvSettingReader.html" title="class in com.sca4d.core.spring.setting">EnvSettingReader</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="EnvSettingReader.html" title="class in com.sca4d.core.spring.setting">EnvSettingReader</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">从显式 ENV 名称读取 System 所属文本，不隐式覆盖其他 owner 或写入数据库。</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="FileSettingReader.html" title="class in com.sca4d.core.spring.setting">FileSettingReader</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="FileSettingReader.html" title="class in com.sca4d.core.spring.setting">FileSettingReader</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">按明确所属读取手工维护的文件字节；字节内容由设置声明的 Codec 解释。</div>
 </div>
-<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="FileSettingStore.html" title="class in com.sca4d.core.spring.setting">FileSettingStore</a></div>
-<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="FileSettingStore.html" title="class in com.sca4d.core.spring.setting">FileSettingStore</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">把所属、版本及内容作为同一个文档原子保存；文件格式由传入 Codec 决定。</div>
 </div>
-<div class="col-first even-row-color class-summary class-summary-tab2"><a href="JarSettingReader.html" title="class in com.sca4d.core.spring.setting">JarSettingReader</a></div>
-<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="JarSettingReader.html" title="class in com.sca4d.core.spring.setting">JarSettingReader</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">只从指定 JAR 读取配置资源，避免多个插件的同名资源在全局 classpath 中混淆。</div>
+</div>
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="RedisSettingCacheInvalidation.html" title="class in com.sca4d.core.spring.setting">RedisSettingCacheInvalidation</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="block">使用 Redis Pub/Sub 在应用实例之间传播设置来源缓存失效。</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="SettingBootstrap.html" title="class in com.sca4d.core.spring.setting">SettingBootstrap</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">
 <div class="block">由指定初始化节点按每个设置的 INIT 或 SYNC 标记更新数据库，是 <code>BootstrapPhase.SEED</code> 阶段的启动步骤。</div>
+</div>
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="SettingCacheInvalidationMessage.html" title="class in com.sca4d.core.spring.setting">SettingCacheInvalidationMessage</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="block">Redis Pub/Sub 传输的设置来源缓存失效消息。</div>
+</div>
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="SettingCacheInvalidationPublisher.html" title="class in com.sca4d.core.spring.setting">SettingCacheInvalidationPublisher</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="block">在设置成功提交后通知其他实例清理来源缓存。</div>
+</div>
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="SettingCacheProperties.html" title="class in com.sca4d.core.spring.setting">SettingCacheProperties</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="block">配置设置来源读取缓存的有效期。</div>
+</div>
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="SettingCacheRegistry.html" title="class in com.sca4d.core.spring.setting">SettingCacheRegistry</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="block">登记各设置来源的缓存，并按来源处理跨实例失效消息。</div>
 </div>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="SettingCatalog.html" title="class in com.sca4d.core.spring.setting">SettingCatalog</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
@@ -139,6 +163,14 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color class-summary class-summary-tab2"><a href="SettingSecretCodecV2.html" title="class in com.sca4d.core.spring.setting">SettingSecretCodecV2</a></div>
 <div class="col-last even-row-color class-summary class-summary-tab2">
 <div class="block">加密和解密 V2 版敏感设置密文，加密用途绑定 owner、Setting key 和长度分隔的上下文。</div>
+</div>
+<div class="col-first odd-row-color class-summary class-summary-tab2"><a href="SettingSourceCacheFactory.html" title="class in com.sca4d.core.spring.setting">SettingSourceCacheFactory</a></div>
+<div class="col-last odd-row-color class-summary class-summary-tab2">
+<div class="block">统一创建设置来源缓存，保证数据库、ENV、文件和 JAR 来源使用相同的 Clock 与 TTL。</div>
+</div>
+<div class="col-first even-row-color class-summary class-summary-tab2"><a href="SettingWatcher.html" title="class in com.sca4d.core.spring.setting">SettingWatcher</a></div>
+<div class="col-last even-row-color class-summary class-summary-tab2">
+<div class="block">轮询设置最终值并在值变化后回调。首次登记会立即交付当前值。</div>
 </div>
 <div class="col-first odd-row-color class-summary class-summary-tab2"><a href="StoredSetting.html" title="class in com.sca4d.core.spring.setting">StoredSetting</a></div>
 <div class="col-last odd-row-color class-summary class-summary-tab2">

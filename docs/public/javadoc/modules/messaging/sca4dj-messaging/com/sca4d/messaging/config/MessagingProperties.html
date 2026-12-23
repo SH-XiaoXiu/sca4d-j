@@ -92,7 +92,7 @@ loadScripts(document, 'script');</script>
 <div class="type-signature"><span class="annotations">@ConfigurationProperties("sca4dj.messaging")
 </span><span class="modifiers">public class </span><span class="element-name type-name-label">MessagingProperties</span>
 <span class="extends-implements">extends <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html" title="class or interface in java.lang" class="external-link">Object</a></span></div>
-<div class="block">配置 RabbitMQ 发布确认以及 Outbox 派发、租约、退避和清理。</div>
+<div class="block">配置 Broker 发布确认以及 Outbox 派发、租约、退避和清理。</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -133,7 +133,7 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html" title="class or interface in java.time" class="external-link">Duration</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getConfirmTimeout()" class="member-name-link">getConfirmTimeout</a>()</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4">
-<div class="block">等待 RabbitMQ publisher confirm 的最长时间。</div>
+<div class="block">等待 Broker publisher confirm 的最长时间。</div>
 </div>
 <div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code>int</code></div>
 <div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab4"><code><a href="#getDispatchBatchSize()" class="member-name-link">getDispatchBatchSize</a>()</code></div>
@@ -245,10 +245,10 @@ loadScripts(document, 'script');</script>
 <section class="detail" id="getConfirmTimeout()">
 <h3>getConfirmTimeout</h3>
 <div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="return-type"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html" title="class or interface in java.time" class="external-link">Duration</a></span>&nbsp;<span class="element-name">getConfirmTimeout</span>()</div>
-<div class="block">等待 RabbitMQ publisher confirm 的最长时间。</div>
+<div class="block">等待 Broker publisher confirm 的最长时间。</div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>等待 RabbitMQ publisher confirm 的最长时间</dd>
+<dd>等待 Broker publisher confirm 的最长时间</dd>
 </dl>
 </section>
 </li>

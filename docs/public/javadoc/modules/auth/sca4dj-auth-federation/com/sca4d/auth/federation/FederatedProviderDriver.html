@@ -107,6 +107,16 @@ loadScripts(document, 'script');</script>
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a><wbr>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#authorizationScopes(com.sca4d.auth.federation.FederatedProviderConfiguration)" class="member-name-link">authorizationScopes</a><wbr>(@NotNull <a href="FederatedProviderConfiguration.html" title="class in com.sca4d.auth.federation">FederatedProviderConfiguration</a>&nbsp;configuration)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">返回授权请求使用的 scope，Driver 可以为固定协议提供默认值。</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default @NotNull <a href="FederatedCallbackMode.html" title="enum class in com.sca4d.auth.federation">FederatedCallbackMode</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#callbackMode(com.sca4d.auth.federation.FederatedProviderConfiguration)" class="member-name-link">callbackMode</a><wbr>(@NotNull <a href="FederatedProviderConfiguration.html" title="class in com.sca4d.auth.federation">FederatedProviderConfiguration</a>&nbsp;configuration)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">返回 Driver 约定的 callback 传递模式。</div>
+</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#clientSecret(com.sca4d.auth.federation.FederatedProviderConfiguration)" class="member-name-link">clientSecret</a><wbr>(@NotNull <a href="FederatedProviderConfiguration.html" title="class in com.sca4d.auth.federation">FederatedProviderConfiguration</a>&nbsp;configuration)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
@@ -118,11 +128,47 @@ loadScripts(document, 'script');</script>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">返回登记和 Provider 配置使用的 Driver 编码，例如 <code>GOOGLE</code>。</div>
 </div>
-<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>@NotNull <a href="FederatedProfile.html" title="class in com.sca4d.auth.federation">FederatedProfile</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#profile(com.sca4d.auth.federation.FederatedClaims,com.sca4d.auth.federation.FederatedProviderConfiguration)" class="member-name-link">profile</a><wbr>(@NotNull <a href="FederatedClaims.html" title="class in com.sca4d.auth.federation">FederatedClaims</a>&nbsp;claims,
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#customizeAuthorizationParameters(com.sca4d.auth.federation.FederatedProviderConfiguration,java.util.Map)" class="member-name-link">customizeAuthorizationParameters</a><wbr>(@NotNull <a href="FederatedProviderConfiguration.html" title="class in com.sca4d.auth.federation">FederatedProviderConfiguration</a>&nbsp;configuration,
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;parameters)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">修改授权请求参数，调用时已经放入标准参数和用户配置的附加参数。</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default void</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#customizeTokenRequest(com.sca4d.auth.federation.FederatedProviderConfiguration,org.springframework.util.MultiValueMap)" class="member-name-link">customizeTokenRequest</a><wbr>(@NotNull <a href="FederatedProviderConfiguration.html" title="class in com.sca4d.auth.federation">FederatedProviderConfiguration</a>&nbsp;configuration,
+ @NotNull org.springframework.util.MultiValueMap&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;form)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">修改 Token 交换表单，调用时已经放入标准授权码、redirect_uri、client_id 和 PKCE 参数。</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default @Nullable <a href="FederatedProviderPreset.html" title="class in com.sca4d.auth.federation">FederatedProviderPreset</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#preset()" class="member-name-link">preset</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">返回 Provider 初始协议配置。</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>@NotNull <a href="FederatedProfile.html" title="class in com.sca4d.auth.federation">FederatedProfile</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#profile(com.sca4d.auth.federation.FederatedClaims,com.sca4d.auth.federation.FederatedProviderConfiguration)" class="member-name-link">profile</a><wbr>(@NotNull <a href="FederatedClaims.html" title="class in com.sca4d.auth.federation">FederatedClaims</a>&nbsp;claims,
  @NotNull <a href="FederatedProviderConfiguration.html" title="class in com.sca4d.auth.federation">FederatedProviderConfiguration</a>&nbsp;configuration)</code></div>
-<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">校验并转换 claims。</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#revoke(com.sca4d.auth.federation.FederatedProviderConfiguration,java.lang.String,org.springframework.web.client.RestClient)" class="member-name-link">revoke</a><wbr>(@NotNull <a href="FederatedProviderConfiguration.html" title="class in com.sca4d.auth.federation">FederatedProviderConfiguration</a>&nbsp;configuration,
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;accessToken,
+ @NotNull org.springframework.web.client.RestClient&nbsp;restClient)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">撤销外部访问令牌。</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#userInfoEndpoint(com.sca4d.auth.federation.FederatedProviderConfiguration,com.fasterxml.jackson.databind.JsonNode,java.lang.String)" class="member-name-link">userInfoEndpoint</a><wbr>(@NotNull <a href="FederatedProviderConfiguration.html" title="class in com.sca4d.auth.federation">FederatedProviderConfiguration</a>&nbsp;configuration,
+ @NotNull com.fasterxml.jackson.databind.JsonNode&nbsp;token,
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;endpoint)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">修改 UserInfo 地址，适用于需要把访问令牌或用户标识放在查询参数中的 Provider。</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default void</code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#validate(com.sca4d.auth.federation.FederatedProviderConfiguration)" class="member-name-link">validate</a><wbr>(@NotNull <a href="FederatedProviderConfiguration.html" title="class in com.sca4d.auth.federation">FederatedProviderConfiguration</a>&nbsp;configuration)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">校验 Driver 专属的协议约束。</div>
 </div>
 </div>
 </div>
@@ -147,6 +193,144 @@ loadScripts(document, 'script');</script>
 <dl class="notes">
 <dt>Returns:</dt>
 <dd>不含通配节点、冒号文本不超过 64 个字符的编码</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="preset()">
+<h3>preset</h3>
+<div class="member-signature"><span class="annotations">@Nullable
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type">@Nullable <a href="FederatedProviderPreset.html" title="class in com.sca4d.auth.federation">FederatedProviderPreset</a></span>&nbsp;<span class="element-name">preset</span>()</div>
+<div class="block">返回 Provider 初始协议配置。
+
+ <p>预设只包含协议端点、认证方式、scope 和字段映射。应用仍必须提供 clientId、Secret、Provider 展示信息和启停状态。
+ 返回 null 表示 Driver 没有可复用的固定预设。</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>可选的协议初始配置</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="validate(com.sca4d.auth.federation.FederatedProviderConfiguration)">
+<h3>validate</h3>
+<div class="member-signature"><span class="modifiers">default</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">validate</span><wbr><span class="parameters">(@NotNull
+ @NotNull <a href="FederatedProviderConfiguration.html" title="class in com.sca4d.auth.federation">FederatedProviderConfiguration</a>&nbsp;configuration)</span></div>
+<div class="block">校验 Driver 专属的协议约束。</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>configuration</code> - 待校验的 Provider 协议配置</dd>
+<dt>Throws:</dt>
+<dd><code>com.sca4d.core.api.error.exception.BusinessException</code> - 配置不适合当前 Driver 时抛出 CONFIGURATION_INVALID</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="authorizationScopes(com.sca4d.auth.federation.FederatedProviderConfiguration)">
+<h3>authorizationScopes</h3>
+<div class="member-signature"><span class="annotations">@NotNull
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type">@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html" title="class or interface in java.util" class="external-link">List</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;</span>&nbsp;<span class="element-name">authorizationScopes</span><wbr><span class="parameters">(@NotNull
+ @NotNull <a href="FederatedProviderConfiguration.html" title="class in com.sca4d.auth.federation">FederatedProviderConfiguration</a>&nbsp;configuration)</span></div>
+<div class="block">返回授权请求使用的 scope，Driver 可以为固定协议提供默认值。</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>configuration</code> - 当前 Provider 协议配置</dd>
+<dt>Returns:</dt>
+<dd>不含空文本的 scope 列表</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="customizeAuthorizationParameters(com.sca4d.auth.federation.FederatedProviderConfiguration,java.util.Map)">
+<h3>customizeAuthorizationParameters</h3>
+<div class="member-signature"><span class="modifiers">default</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">customizeAuthorizationParameters</span><wbr><span class="parameters">(@NotNull
+ @NotNull <a href="FederatedProviderConfiguration.html" title="class in com.sca4d.auth.federation">FederatedProviderConfiguration</a>&nbsp;configuration,
+ @NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html" title="class or interface in java.util" class="external-link">Map</a>&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;parameters)</span></div>
+<div class="block">修改授权请求参数，调用时已经放入标准参数和用户配置的附加参数。
+
+ <p>修改会直接作用于当前授权地址。Driver 可以替换非标准参数名，也可以删除当前 Provider 不接受的 PKCE 参数。
+ 不应重新写入 state、redirect_uri 或 nonce 的安全值。</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>configuration</code> - 当前 Provider 协议配置</dd>
+<dd><code>parameters</code> - 待发送的查询参数</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="customizeTokenRequest(com.sca4d.auth.federation.FederatedProviderConfiguration,org.springframework.util.MultiValueMap)">
+<h3>customizeTokenRequest</h3>
+<div class="member-signature"><span class="modifiers">default</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">customizeTokenRequest</span><wbr><span class="parameters">(@NotNull
+ @NotNull <a href="FederatedProviderConfiguration.html" title="class in com.sca4d.auth.federation">FederatedProviderConfiguration</a>&nbsp;configuration,
+ @NotNull
+ @NotNull org.springframework.util.MultiValueMap&lt;<a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>,<wbr><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&gt;&nbsp;form)</span></div>
+<div class="block">修改 Token 交换表单，调用时已经放入标准授权码、redirect_uri、client_id 和 PKCE 参数。
+
+ <p>修改会直接作用于当前请求。Driver 可以替换 client_id、client_secret 参数名，或删除 Provider 不接受的字段。</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>configuration</code> - 当前 Provider 协议配置</dd>
+<dd><code>form</code> - 待发送的表单参数</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="userInfoEndpoint(com.sca4d.auth.federation.FederatedProviderConfiguration,com.fasterxml.jackson.databind.JsonNode,java.lang.String)">
+<h3>userInfoEndpoint</h3>
+<div class="member-signature"><span class="annotations">@NotNull
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type">@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a></span>&nbsp;<span class="element-name">userInfoEndpoint</span><wbr><span class="parameters">(@NotNull
+ @NotNull <a href="FederatedProviderConfiguration.html" title="class in com.sca4d.auth.federation">FederatedProviderConfiguration</a>&nbsp;configuration,
+ @NotNull
+ @NotNull com.fasterxml.jackson.databind.JsonNode&nbsp;token,
+ @NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;endpoint)</span></div>
+<div class="block">修改 UserInfo 地址，适用于需要把访问令牌或用户标识放在查询参数中的 Provider。</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>configuration</code> - 当前 Provider 协议配置</dd>
+<dd><code>token</code> - Token 端点返回的 JSON，不包含长期凭据</dd>
+<dd><code>endpoint</code> - 配置中的 UserInfo 地址</dd>
+<dt>Returns:</dt>
+<dd>实际读取资料的地址</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="callbackMode(com.sca4d.auth.federation.FederatedProviderConfiguration)">
+<h3>callbackMode</h3>
+<div class="member-signature"><span class="annotations">@NotNull
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type">@NotNull <a href="FederatedCallbackMode.html" title="enum class in com.sca4d.auth.federation">FederatedCallbackMode</a></span>&nbsp;<span class="element-name">callbackMode</span><wbr><span class="parameters">(@NotNull
+ @NotNull <a href="FederatedProviderConfiguration.html" title="class in com.sca4d.auth.federation">FederatedProviderConfiguration</a>&nbsp;configuration)</span></div>
+<div class="block">返回 Driver 约定的 callback 传递模式。</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>configuration</code> - 当前 Provider 协议配置</dd>
+<dt>Returns:</dt>
+<dd>HTTP 层应读取的 callback 参数模式</dd>
+</dl>
+</section>
+</li>
+<li>
+<section class="detail" id="revoke(com.sca4d.auth.federation.FederatedProviderConfiguration,java.lang.String,org.springframework.web.client.RestClient)">
+<h3>revoke</h3>
+<div class="member-signature"><span class="modifiers">default</span>&nbsp;<span class="return-type">void</span>&nbsp;<span class="element-name">revoke</span><wbr><span class="parameters">(@NotNull
+ @NotNull <a href="FederatedProviderConfiguration.html" title="class in com.sca4d.auth.federation">FederatedProviderConfiguration</a>&nbsp;configuration,
+ @NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;accessToken,
+ @NotNull
+ @NotNull org.springframework.web.client.RestClient&nbsp;restClient)</span></div>
+<div class="block">撤销外部访问令牌。
+
+ <p>方法只使用当前调用传入的令牌，不保存令牌。Provider 不支持撤销或凭据无效时抛出配置或上游异常。
+ 是否幂等由 Provider 的撤销接口决定，重复调用不得在本地重复创建状态。</div>
+<dl class="notes">
+<dt>Parameters:</dt>
+<dd><code>configuration</code> - 当前 Provider 协议配置</dd>
+<dd><code>accessToken</code> - 需要撤销的短期访问令牌</dd>
+<dd><code>restClient</code> - 由联邦认证核心提供的 HTTP 客户端</dd>
+<dt>Throws:</dt>
+<dd><code>com.sca4d.core.api.error.exception.BusinessException</code> - Provider 不支持撤销时抛出 CONFIGURATION_INVALID</dd>
 </dl>
 </section>
 </li>

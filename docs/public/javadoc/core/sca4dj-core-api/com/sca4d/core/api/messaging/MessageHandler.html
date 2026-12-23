@@ -82,12 +82,16 @@ loadScripts(document, 'script');</script>
 <!-- ======== START OF CLASS DATA ======== -->
 <div class="header">
 <div class="sub-title"><span class="package-label-in-type">Package</span>&nbsp;<a href="package-summary.html">com.sca4d.core.api.messaging</a></div>
-<h1 title="Interface MessageHandler" class="title">Interface MessageHandler&lt;M extends <a href="../message/Message.html" title="class in com.sca4d.core.api.message">Message</a>&gt;</h1>
+<h1 title="Interface MessageHandler" class="title">Interface MessageHandler&lt;M extends <a href="../message/Message.html" title="interface in com.sca4d.core.api.message">Message</a>&gt;</h1>
 </div>
 <section class="class-description" id="class-description">
+<dl class="notes">
+<dt>All Known Subinterfaces:</dt>
+<dd><code><a href="CommandHandler.html" title="interface in com.sca4d.core.api.messaging">CommandHandler</a>&lt;C&gt;</code></dd>
+</dl>
 <hr>
-<div class="type-signature"><span class="modifiers">public interface </span><span class="element-name type-name-label">MessageHandler&lt;M extends <a href="../message/Message.html" title="class in com.sca4d.core.api.message">Message</a>&gt;</span></div>
-<div class="block">声明一种 Message 的稳定 RabbitMQ 消费入口和技术失败处理策略。</div>
+<div class="type-signature"><span class="modifiers">public interface </span><span class="element-name type-name-label">MessageHandler&lt;M extends <a href="../message/Message.html" title="interface in com.sca4d.core.api.message">Message</a>&gt;</span></div>
+<div class="block">声明一种 Message 的稳定 Broker 消费入口和技术失败处理策略。</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -111,9 +115,12 @@ loadScripts(document, 'script');</script>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>@NotNull <a href="HandlingDecision.html" title="class in com.sca4d.core.api.messaging">HandlingDecision</a></code></div>
 <div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#handle(com.sca4d.core.api.messaging.IncomingMessage)" class="member-name-link">handle</a><wbr>(@NotNull <a href="IncomingMessage.html" title="class in com.sca4d.core.api.messaging">IncomingMessage</a>&lt;<a href="MessageHandler.html" title="type parameter in MessageHandler">M</a>&gt;&nbsp;message)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">&nbsp;</div>
-<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default @NotNull <a href="../retry/RetryRule.html" title="class in com.sca4d.core.api.retry">RetryRule</a></code></div>
-<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#retryRule()" class="member-name-link">retryRule</a>()</code></div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default @NotNull <a href="MessageType.html" title="class in com.sca4d.core.api.messaging">MessageType</a><wbr>&lt;<a href="MessageHandler.html" title="type parameter in MessageHandler">M</a>&gt;</code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#messageType()" class="member-name-link">messageType</a>()</code></div>
 <div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">&nbsp;</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default @NotNull <a href="../retry/RetryRule.html" title="class in com.sca4d.core.api.retry">RetryRule</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#retryRule()" class="member-name-link">retryRule</a>()</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">&nbsp;</div>
 </div>
 </div>
 </div>
@@ -151,6 +158,17 @@ loadScripts(document, 'script');</script>
 </section>
 </li>
 <li>
+<section class="detail" id="messageType()">
+<h3>messageType</h3>
+<div class="member-signature"><span class="annotations">@NotNull
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type">@NotNull <a href="MessageType.html" title="class in com.sca4d.core.api.messaging">MessageType</a>&lt;<a href="MessageHandler.html" title="type parameter in MessageHandler">M</a>&gt;</span>&nbsp;<span class="element-name">messageType</span>()</div>
+<dl class="notes">
+<dt>Returns:</dt>
+<dd>处理者接受的消息类型及其投递模式</dd>
+</dl>
+</section>
+</li>
+<li>
 <section class="detail" id="retryRule()">
 <h3>retryRule</h3>
 <div class="member-signature"><span class="annotations">@NotNull
@@ -170,7 +188,7 @@ loadScripts(document, 'script');</script>
                           throws <span class="exceptions"><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Exception.html" title="class or interface in java.lang" class="external-link">Exception</a></span></div>
 <dl class="notes">
 <dt>Returns:</dt>
-<dd>RabbitMQ 对当前消息应执行的处理决定</dd>
+<dd>Broker 对当前消息应执行的处理决定</dd>
 <dt>Throws:</dt>
 <dd><code><a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Exception.html" title="class or interface in java.lang" class="external-link">Exception</a></code></dd>
 </dl>

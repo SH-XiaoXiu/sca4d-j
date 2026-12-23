@@ -114,6 +114,21 @@ implements com.sca4d.core.api.setting.access.SettingReader&lt;byte[]&gt;</span><
 <div class="col-last even-row-color">
 <div class="block">固定不可变构件、资源路径和所属；读取其他 owner 时失败。</div>
 </div>
+<div class="col-constructor-name odd-row-color"><code><a href="#%3Cinit%3E(java.nio.file.Path,java.lang.String,com.sca4d.core.api.setting.value.SettingOwner,com.sca4d.core.spring.setting.SettingSourceCacheFactory)" class="member-name-link">JarSettingReader</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;artifact,
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;resource,
+ @NotNull com.sca4d.core.api.setting.value.SettingOwner&nbsp;owner,
+ @NotNull <a href="SettingSourceCacheFactory.html" title="class in com.sca4d.core.spring.setting">SettingSourceCacheFactory</a>&nbsp;cacheFactory)</code></div>
+<div class="col-last odd-row-color">
+<div class="block">使用 Spring 自动装配的统一来源缓存工厂。</div>
+</div>
+<div class="col-constructor-name even-row-color"><code><a href="#%3Cinit%3E(java.nio.file.Path,java.lang.String,com.sca4d.core.api.setting.value.SettingOwner,java.time.Clock,java.time.Duration)" class="member-name-link">JarSettingReader</a><wbr>(@NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;artifact,
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;resource,
+ @NotNull com.sca4d.core.api.setting.value.SettingOwner&nbsp;owner,
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Clock.html" title="class or interface in java.time" class="external-link">Clock</a>&nbsp;clock,
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html" title="class or interface in java.time" class="external-link">Duration</a>&nbsp;ttl)</code></div>
+<div class="col-last even-row-color">
+<div class="block">创建带明确缓存时钟和 TTL 的 JAR 来源。</div>
+</div>
 </div>
 </section>
 </li>
@@ -165,6 +180,36 @@ implements com.sca4d.core.api.setting.access.SettingReader&lt;byte[]&gt;</span><
  @NotNull
  @NotNull com.sca4d.core.api.setting.value.SettingOwner&nbsp;owner)</span></div>
 <div class="block">固定不可变构件、资源路径和所属；读取其他 owner 时失败。</div>
+</section>
+</li>
+<li>
+<section class="detail" id="&lt;init&gt;(java.nio.file.Path,java.lang.String,com.sca4d.core.api.setting.value.SettingOwner,java.time.Clock,java.time.Duration)">
+<h3>JarSettingReader</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">JarSettingReader</span><wbr><span class="parameters">(@NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;artifact,
+ @NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;resource,
+ @NotNull
+ @NotNull com.sca4d.core.api.setting.value.SettingOwner&nbsp;owner,
+ @NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Clock.html" title="class or interface in java.time" class="external-link">Clock</a>&nbsp;clock,
+ @NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/Duration.html" title="class or interface in java.time" class="external-link">Duration</a>&nbsp;ttl)</span></div>
+<div class="block">创建带明确缓存时钟和 TTL 的 JAR 来源。</div>
+</section>
+</li>
+<li>
+<section class="detail" id="&lt;init&gt;(java.nio.file.Path,java.lang.String,com.sca4d.core.api.setting.value.SettingOwner,com.sca4d.core.spring.setting.SettingSourceCacheFactory)">
+<h3>JarSettingReader</h3>
+<div class="member-signature"><span class="modifiers">public</span>&nbsp;<span class="element-name">JarSettingReader</span><wbr><span class="parameters">(@NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Path.html" title="class or interface in java.nio.file" class="external-link">Path</a>&nbsp;artifact,
+ @NotNull
+ @NotNull <a href="https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html" title="class or interface in java.lang" class="external-link">String</a>&nbsp;resource,
+ @NotNull
+ @NotNull com.sca4d.core.api.setting.value.SettingOwner&nbsp;owner,
+ @NotNull
+ @NotNull <a href="SettingSourceCacheFactory.html" title="class in com.sca4d.core.spring.setting">SettingSourceCacheFactory</a>&nbsp;cacheFactory)</span></div>
+<div class="block">使用 Spring 自动装配的统一来源缓存工厂。</div>
 </section>
 </li>
 </ul>

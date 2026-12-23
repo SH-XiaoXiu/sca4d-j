@@ -87,7 +87,7 @@ loadScripts(document, 'script');</script>
 <section class="class-description" id="class-description">
 <hr>
 <div class="type-signature"><span class="modifiers">public interface </span><span class="element-name type-name-label">MessageBus</span></div>
-<div class="block">把业务 Message 按指定策略交给固定 RabbitMQ 消息总线。</div>
+<div class="block">把业务 Message 按指定策略交给应用选择的消息总线。</div>
 </section>
 <section class="summary">
 <ul class="summary-list">
@@ -96,17 +96,29 @@ loadScripts(document, 'script');</script>
 <section class="method-summary" id="method-summary">
 <h2>Method Summary</h2>
 <div id="method-summary-table">
-<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="method-summary-table-tab0" role="tab" aria-selected="true" aria-controls="method-summary-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table', 3)" class="active-table-tab">All Methods</button><button id="method-summary-table-tab2" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab2', 3)" class="table-tab">Instance Methods</button><button id="method-summary-table-tab3" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab3', 3)" class="table-tab">Abstract Methods</button></div>
+<div class="table-tabs" role="tablist" aria-orientation="horizontal"><button id="method-summary-table-tab0" role="tab" aria-selected="true" aria-controls="method-summary-table.tabpanel" tabindex="0" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table', 3)" class="active-table-tab">All Methods</button><button id="method-summary-table-tab2" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab2', 3)" class="table-tab">Instance Methods</button><button id="method-summary-table-tab3" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab3', 3)" class="table-tab">Abstract Methods</button><button id="method-summary-table-tab5" role="tab" aria-selected="false" aria-controls="method-summary-table.tabpanel" tabindex="-1" onkeydown="switchTab(event)" onclick="show('method-summary-table', 'method-summary-table-tab5', 3)" class="table-tab">Default Methods</button></div>
 <div id="method-summary-table.tabpanel" role="tabpanel">
 <div class="summary-table three-column-summary" aria-labelledby="method-summary-table-tab0">
 <div class="table-header col-first">Modifier and Type</div>
 <div class="table-header col-second">Method</div>
 <div class="table-header col-last">Description</div>
 <div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code>@NotNull <a href="DispatchReceipt.html" title="class in com.sca4d.core.api.messaging">DispatchReceipt</a></code></div>
-<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#dispatch(com.sca4d.core.api.message.Message,com.sca4d.core.api.messaging.DispatchPolicy)" class="member-name-link">dispatch</a><wbr>(@NotNull <a href="../message/Message.html" title="class in com.sca4d.core.api.message">Message</a>&nbsp;message,
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3"><code><a href="#dispatch(com.sca4d.core.api.message.Message,com.sca4d.core.api.messaging.DispatchPolicy)" class="member-name-link">dispatch</a><wbr>(@NotNull <a href="../message/Message.html" title="interface in com.sca4d.core.api.message">Message</a>&nbsp;message,
  @NotNull <a href="DispatchPolicy.html" title="class in com.sca4d.core.api.messaging">DispatchPolicy</a>&nbsp;policy)</code></div>
 <div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab3">
 <div class="block">分发消息。</div>
+</div>
+<div class="col-first odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default @NotNull <a href="DispatchReceipt.html" title="class in com.sca4d.core.api.messaging">DispatchReceipt</a></code></div>
+<div class="col-second odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#publish(com.sca4d.core.api.event.Event,com.sca4d.core.api.messaging.DispatchPolicy)" class="member-name-link">publish</a><wbr>(@NotNull <a href="../event/Event.html" title="class in com.sca4d.core.api.event">Event</a>&lt;?&gt;&nbsp;event,
+ @NotNull <a href="DispatchPolicy.html" title="class in com.sca4d.core.api.messaging">DispatchPolicy</a>&nbsp;policy)</code></div>
+<div class="col-last odd-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">按指定策略向独立订阅者发布业务事实，允许没有订阅者。</div>
+</div>
+<div class="col-first even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code>default @NotNull <a href="DispatchReceipt.html" title="class in com.sca4d.core.api.messaging">DispatchReceipt</a></code></div>
+<div class="col-second even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5"><code><a href="#send(com.sca4d.core.api.message.Command,com.sca4d.core.api.messaging.DispatchPolicy)" class="member-name-link">send</a><wbr>(@NotNull <a href="../message/Command.html" title="interface in com.sca4d.core.api.message">Command</a>&nbsp;command,
+ @NotNull <a href="DispatchPolicy.html" title="class in com.sca4d.core.api.messaging">DispatchPolicy</a>&nbsp;policy)</code></div>
+<div class="col-last even-row-color method-summary-table method-summary-table-tab2 method-summary-table-tab5">
+<div class="block">按指定策略向唯一的逻辑处理者发送命令。</div>
 </div>
 </div>
 </div>
@@ -128,7 +140,7 @@ loadScripts(document, 'script');</script>
 <div class="member-signature"><span class="annotations">@CheckReturnValue
 @NotNull
 </span><span class="return-type">@NotNull <a href="DispatchReceipt.html" title="class in com.sca4d.core.api.messaging">DispatchReceipt</a></span>&nbsp;<span class="element-name">dispatch</span><wbr><span class="parameters">(@NotNull
- @NotNull <a href="../message/Message.html" title="class in com.sca4d.core.api.message">Message</a>&nbsp;message,
+ @NotNull <a href="../message/Message.html" title="interface in com.sca4d.core.api.message">Message</a>&nbsp;message,
  @NotNull
  @NotNull <a href="DispatchPolicy.html" title="class in com.sca4d.core.api.messaging">DispatchPolicy</a>&nbsp;policy)</span></div>
 <div class="block">分发消息。</div>
@@ -136,6 +148,30 @@ loadScripts(document, 'script');</script>
 <dt>Returns:</dt>
 <dd>当前调用已经完成的 Broker、事务回调或 Outbox 登记结果</dd>
 </dl>
+</section>
+</li>
+<li>
+<section class="detail" id="send(com.sca4d.core.api.message.Command,com.sca4d.core.api.messaging.DispatchPolicy)">
+<h3>send</h3>
+<div class="member-signature"><span class="annotations">@CheckReturnValue
+@NotNull
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type">@NotNull <a href="DispatchReceipt.html" title="class in com.sca4d.core.api.messaging">DispatchReceipt</a></span>&nbsp;<span class="element-name">send</span><wbr><span class="parameters">(@NotNull
+ @NotNull <a href="../message/Command.html" title="interface in com.sca4d.core.api.message">Command</a>&nbsp;command,
+ @NotNull
+ @NotNull <a href="DispatchPolicy.html" title="class in com.sca4d.core.api.messaging">DispatchPolicy</a>&nbsp;policy)</span></div>
+<div class="block">按指定策略向唯一的逻辑处理者发送命令。</div>
+</section>
+</li>
+<li>
+<section class="detail" id="publish(com.sca4d.core.api.event.Event,com.sca4d.core.api.messaging.DispatchPolicy)">
+<h3>publish</h3>
+<div class="member-signature"><span class="annotations">@CheckReturnValue
+@NotNull
+</span><span class="modifiers">default</span>&nbsp;<span class="return-type">@NotNull <a href="DispatchReceipt.html" title="class in com.sca4d.core.api.messaging">DispatchReceipt</a></span>&nbsp;<span class="element-name">publish</span><wbr><span class="parameters">(@NotNull
+ @NotNull <a href="../event/Event.html" title="class in com.sca4d.core.api.event">Event</a>&lt;?&gt;&nbsp;event,
+ @NotNull
+ @NotNull <a href="DispatchPolicy.html" title="class in com.sca4d.core.api.messaging">DispatchPolicy</a>&nbsp;policy)</span></div>
+<div class="block">按指定策略向独立订阅者发布业务事实，允许没有订阅者。</div>
 </section>
 </li>
 </ul>

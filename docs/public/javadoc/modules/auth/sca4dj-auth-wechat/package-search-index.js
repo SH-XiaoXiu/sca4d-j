@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html"},{"l":"com.sca4d.auth.wechat"},{"l":"com.sca4d.auth.wechat.config"}];updateSearchResults();

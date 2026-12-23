@@ -1,0 +1,1 @@
+typeSearchIndex = [{"l":"All Classes and Interfaces","u":"allclasses-index.html"},{"p":"com.sca4d.auth.wechat.config","l":"WeChatAutoConfiguration"},{"p":"com.sca4d.auth.wechat","l":"WeChatProviderDriver"}];updateSearchResults();
