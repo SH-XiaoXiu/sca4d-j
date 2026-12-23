@@ -3,10 +3,10 @@ package com.sca4d.iot.connection;
 import com.sca4d.core.api.annotation.SystemExecution;
 import com.sca4d.core.api.connection.ConnectionId;
 import com.sca4d.core.api.connection.ConnectionRegistry;
+import com.sca4d.core.api.messaging.CommandHandler;
 import com.sca4d.core.api.messaging.HandlingDecision;
 import com.sca4d.core.api.messaging.IncomingMessage;
 import com.sca4d.core.api.messaging.MessageCodec;
-import com.sca4d.core.api.messaging.MessageHandler;
 import com.sca4d.core.api.name.code.TreeCode;
 import com.sca4d.core.api.retry.Backoff;
 import com.sca4d.core.api.retry.RetryRule;
@@ -24,7 +24,7 @@ import java.time.Duration;
 import java.util.Objects;
 
 /** 消费可靠断连消息，并在协议实现暂时不可用时登记延迟重试。 */
-public class DeviceDisconnectHandler implements MessageHandler<DeviceDisconnectMessage> {
+public class DeviceDisconnectHandler implements CommandHandler<DeviceDisconnectMessage> {
 
     private static final Logger LOG = LoggerFactory.getLogger(DeviceDisconnectHandler.class);
 

@@ -3,10 +3,10 @@ package com.sca4d.iot.message;
 import com.sca4d.core.api.annotation.SystemExecution;
 import com.sca4d.core.api.concurrent.DistributedLock;
 import com.sca4d.core.api.concurrent.LockKey;
+import com.sca4d.core.api.messaging.CommandHandler;
 import com.sca4d.core.api.messaging.HandlingDecision;
 import com.sca4d.core.api.messaging.IncomingMessage;
 import com.sca4d.core.api.messaging.MessageCodec;
-import com.sca4d.core.api.messaging.MessageHandler;
 import com.sca4d.core.api.name.code.TreeCode;
 import com.sca4d.iot.api.IotCapabilities;
 import com.sca4d.iot.api.change.DeviceChangeArea;
@@ -27,7 +27,7 @@ import java.time.Instant;
 import java.util.Objects;
 
 /** 消费延迟 ACK 超时检查，并按下行消息的 retry policy 登记下一次发送。 */
-public class DeviceAcknowledgementCheckHandler implements MessageHandler<DeviceAcknowledgementCheck> {
+public class DeviceAcknowledgementCheckHandler implements CommandHandler<DeviceAcknowledgementCheck> {
 
     private static final Logger LOG = LoggerFactory.getLogger(DeviceAcknowledgementCheckHandler.class);
 

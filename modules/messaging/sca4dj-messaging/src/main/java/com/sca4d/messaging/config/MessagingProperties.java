@@ -4,7 +4,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 import java.time.Duration;
 
-/** 配置 RabbitMQ 发布确认以及 Outbox 派发、租约、退避和清理。 */
+/** 配置 Broker 发布确认以及 Outbox 派发、租约、退避和清理。 */
 @ConfigurationProperties("sca4dj.messaging")
 public class MessagingProperties {
 
@@ -30,9 +30,9 @@ public class MessagingProperties {
     }
 
     /**
-     * 等待 RabbitMQ publisher confirm 的最长时间。
+     * 等待 Broker publisher confirm 的最长时间。
      *
-     * @return 等待 RabbitMQ publisher confirm 的最长时间
+     * @return 等待 Broker publisher confirm 的最长时间
      */
     public Duration getConfirmTimeout() {
         return confirmTimeout;

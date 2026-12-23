@@ -2,12 +2,12 @@ package com.sca4d.iot.api.message;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.sca4d.core.api.message.Message;
+import com.sca4d.core.api.message.Command;
 import com.sca4d.core.api.name.code.TreeCode;
 import org.jetbrains.annotations.NotNull;
 
 /** 请求发送一个标准 Device 下行消息的指定尝试。 */
-public class DeviceDispatchMessage extends Message {
+public class DeviceDispatchMessage implements Command {
 
     /** 下行发送消息的协议版本，与 `protocolVersion()` 返回值一致。 */
     public static final int PROTOCOL_VERSION = 1;

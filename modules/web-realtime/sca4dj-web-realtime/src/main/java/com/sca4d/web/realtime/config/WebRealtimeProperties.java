@@ -367,7 +367,7 @@ public class WebRealtimeProperties {
     /** 配置单实例或 RabbitMQ 节点投递方式。 */
     public static class Node {
 
-        private NodeRouterMode transport = NodeRouterMode.LOCAL;
+        private NodeRouterMode transport = NodeRouterMode.MQ;
 
         /** @return 节点使用的本地或 RabbitMQ 投递模式 */
         public NodeRouterMode getTransport() {

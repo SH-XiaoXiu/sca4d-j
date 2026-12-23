@@ -10,15 +10,22 @@ import com.sca4d.core.api.retry.RetryRule;
 import com.sca4d.messaging.outbox.mapper.OutboxMapper;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /** 保存 Outbox 消息，并用租约和版本条件领取及完成派发。 */
 @ApiStatus.Internal
 public class MessageOutboxRepository {
+
+    private static final Logger LOG = LoggerFactory.getLogger(MessageOutboxRepository.class);
 
     private final @NotNull OutboxMapper mapper;
 
@@ -30,7 +37,7 @@ public class MessageOutboxRepository {
     /**
      * 在调用方事务内保存一条已经序列化的待发布消息。
      *
-     * @param routeRequired 没有匹配 RabbitMQ 路由时是否按发布失败处理；允许没有订阅者的 Event 传 {@code false}
+     * @param routeRequired 没有匹配 Broker 路由时是否按发布失败处理；允许没有订阅者的 Event 传 {@code false}
      *
      * @throws AffectedRowsMismatchException 新增没有影响一行时抛出
      */
@@ -99,7 +106,7 @@ public class MessageOutboxRepository {
     /**
      * 按状态、时间和版本条件领取可发布或租约已过期的记录，并把成功领取的记录改为 SENDING。
      *
-     * <p>调用方必须在一个数据库事务中完成此方法，事务提交后再执行 RabbitMQ 发布。
+     * <p>调用方必须在一个数据库事务中完成此方法，事务提交后再执行 Broker 发布。
      */
     @NotNull
     List<@NotNull OutboxClaim> claim(
@@ -139,6 +146,25 @@ public class MessageOutboxRepository {
                 Patch.<Instant>choose().setIf(message.availableAt() != null, message::availableAt).otherwiseIgnore(),
                 Patch.<Instant>choose().setIf(message.sentAt() != null, message::sentAt).otherwiseIgnore(),
                 Patch.<String>choose().setIf(message.lastError() != null, message::lastError).otherwiseIgnore());
+    }
+
+    /** 将同一批的独立确认结果写回，旧租约无法覆盖新一轮领取。 */
+    void saveBatch(List<OutboxClaim> results) {
+        List<Map<String, Object>> rows = new ArrayList<>();
+        for (OutboxClaim result : results) {
+            var row = new HashMap<String, Object>();
+            row.put("id", result.outboxId().value());
+            row.put("version", result.version());
+            row.put("status", result.status().name());
+            row.put("available", result.availableAt());
+            row.put("sent", result.sentAt());
+            row.put("error", result.lastError());
+            rows.add(row);
+        }
+        int saved = mapper.updateBatch(results.getFirst().leaseId(), rows);
+        if (saved < rows.size()) {
+            LOG.warn("过期租约的派发结果已跳过 | submitted={} saved={}", rows.size(), saved);
+        }
     }
 
     /** 分批删除保留期已经结束的 SENT 记录。 */

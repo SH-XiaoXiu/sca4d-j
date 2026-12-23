@@ -8,7 +8,7 @@ import org.jetbrains.annotations.NotNull;
 import java.time.Instant;
 import java.util.Objects;
 
-/** 保存 MessageHandler 收到的业务 Message 和 RabbitMQ 投递元数据。 */
+/** 保存 MessageHandler 收到的业务 Message 和 Broker 投递元数据。 */
 @SuppressWarnings("ClassCanBeRecord")
 public class IncomingMessage<M extends Message> {
 
@@ -24,7 +24,7 @@ public class IncomingMessage<M extends Message> {
 
     private final long attempt;
 
-    /** 创建一条包含 RabbitMQ 投递元数据的业务消息。 */
+    /** 创建一条包含 Broker 投递元数据的业务消息。 */
     public IncomingMessage(
             @NotNull Id messageId,
             @NotNull M message,
@@ -63,7 +63,7 @@ public class IncomingMessage<M extends Message> {
         return publishedAt;
     }
 
-    /** @return RabbitMQ 是否标记为重新投递 */
+    /** @return Broker 是否标记为重新投递 */
     public boolean redelivered() {
         return redelivered;
     }

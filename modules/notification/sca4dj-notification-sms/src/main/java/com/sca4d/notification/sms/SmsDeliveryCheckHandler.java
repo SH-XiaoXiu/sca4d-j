@@ -1,17 +1,17 @@
 package com.sca4d.notification.sms;
 
 import com.sca4d.core.api.delivery.DeliveryOutcome;
+import com.sca4d.core.api.messaging.CommandHandler;
 import com.sca4d.core.api.messaging.HandlingDecision;
 import com.sca4d.core.api.messaging.IncomingMessage;
 import com.sca4d.core.api.messaging.MessageCodec;
-import com.sca4d.core.api.messaging.MessageHandler;
 import com.sca4d.core.api.name.code.TreeCode;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 
 /** 消费延迟 SMS 查询消息，并把最终送达状态交给 SMS 渠道实现。 */
-public class SmsDeliveryCheckHandler implements MessageHandler<SmsDeliveryCheck> {
+public class SmsDeliveryCheckHandler implements CommandHandler<SmsDeliveryCheck> {
     private final @NotNull SmsDeliveryCheckCodec codec;
 
     private final @NotNull SmsNotificationDelivery delivery;

@@ -2,7 +2,7 @@ package com.sca4d.iot.api.message;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.sca4d.core.api.message.Message;
+import com.sca4d.core.api.message.Command;
 import com.sca4d.core.api.name.code.TreeCode;
 import com.sca4d.core.api.utils.TextUtils;
 import org.jetbrains.annotations.NotNull;
@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /** 保存显式回执或 reported 推导结果共用的业务确认事实。 */
-public class DeviceAcknowledgement extends Message {
+public class DeviceAcknowledgement implements Command {
 
     /** 业务确认消息的协议版本，与 `protocolVersion()` 返回值一致。 */
     public static final int PROTOCOL_VERSION = 1;

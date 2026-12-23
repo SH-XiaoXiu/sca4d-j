@@ -86,7 +86,7 @@ public class OutboxCandidate {
         return messageId;
     }
 
-    /** @return RabbitMQ routing key 使用的消息编码 */
+    /** @return Broker routing key 使用的消息编码 */
     public @NotNull TreeCode messageCode() {
         return messageCode;
     }

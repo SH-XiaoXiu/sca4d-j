@@ -7,9 +7,12 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.sca4d.core.api.message.BinaryContent;
 import com.sca4d.core.api.message.MessageContent;
 import com.sca4d.core.api.message.MessageContentCodec;
+import com.sca4d.core.api.messaging.DeliveryMode;
 import com.sca4d.core.api.messaging.MessageCodec;
+import com.sca4d.core.api.messaging.MessageType;
 import com.sca4d.core.api.name.code.TreeCode;
 import com.sca4d.core.api.notification.Notification;
 import com.sca4d.core.api.notification.NotificationRecipient;
@@ -131,6 +134,22 @@ public class NotificationMessageCodec implements MessageCodec<NotificationMessag
                 throw illegalArgumentException;
             }
             throw new IllegalArgumentException("NotificationMessage 无法解码", exception);
+        }
+    }
+
+    /** 每个通知渠道独立订阅，按通知指定的渠道决定是否投递。 */
+    @Override
+    public @NotNull MessageType<NotificationMessage> messageType() {
+        return new MessageType<>(code(), version(), valueType(), DeliveryMode.BROADCAST);
+    }
+
+    @Override
+    public void validateOutbox(@NotNull NotificationMessage message) {
+        if (message.notification()
+                .contents()
+                .stream()
+                .anyMatch(content -> content.body() instanceof BinaryContent)) {
+            throw new IllegalArgumentException("Outbox 通知请使用 ReferencedContent 引用二进制内容");
         }
     }
 }

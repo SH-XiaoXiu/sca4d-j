@@ -37,7 +37,7 @@
             WHERE (status IN ('PENDING', 'FAILED') AND available_at &lt;= #{now})
                OR (status = 'SENDING' AND lease_until &lt;= #{now})
             ORDER BY claim_at, outbox_id
-            LIMIT #{limit}
+            LIMIT #{limit} FOR UPDATE SKIP LOCKED
         ), leased AS (
             UPDATE messaging_outbox AS message
             SET status = 'SENDING', attempt_count = message.attempt_count + 1,
@@ -70,6 +70,21 @@
         </set>
         WHERE outbox_id = #{outboxId} AND status = 'SENDING'
           AND lease_id = #{leaseId} AND version = #{expectedVersion}
+    </update>
+
+    <update id="updateBatch">
+        UPDATE messaging_outbox AS message
+        SET status = result.status, available_at = COALESCE(result.available_at, message.available_at),
+            sent_at = result.sent_at, last_error = result.last_error,
+            lease_id = NULL, lease_until = NULL, version = message.version + 1
+        FROM (VALUES
+            <foreach collection="rows" item="row" separator=",">
+                (CAST(#{row.id} AS bigint), CAST(#{row.version} AS bigint), CAST(#{row.status} AS varchar),
+                 CAST(#{row.available} AS timestamptz), CAST(#{row.sent} AS timestamptz), CAST(#{row.error} AS text))
+            </foreach>
+        ) AS result(id, version, status, available_at, sent_at, last_error)
+        WHERE message.outbox_id = result.id AND message.status = 'SENDING'
+          AND message.lease_id = #{lease} AND message.version = result.version
     </update>
 
     <delete id="deleteSentBefore">

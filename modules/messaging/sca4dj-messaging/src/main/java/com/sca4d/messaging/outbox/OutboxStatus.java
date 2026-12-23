@@ -1,6 +1,7 @@
 package com.sca4d.messaging.outbox;
 
 import com.sca4d.core.api.enums.BaseEnum;
+import org.jetbrains.annotations.NotNull;
 
 /** 表示 Outbox 记录等待、发送中、失败待重试或已经发送。 */
 public enum OutboxStatus implements BaseEnum {
@@ -10,18 +11,18 @@ public enum OutboxStatus implements BaseEnum {
     SENDING,
     /** 上次发布失败，等待下一次重试。 */
     FAILED,
-    /** RabbitMQ 已确认消息发布。 */
+    /** Broker 已确认消息发布。 */
     SENT;
 
     /** @return 数据库保存的状态值 */
     @Override
-    public String value() {
+    public @NotNull String value() {
         return name();
     }
 
     /** @return 状态含义 */
     @Override
-    public String description() {
+    public @NotNull String description() {
         return switch (this) {
             case PENDING -> "等待发布";
             case SENDING -> "正在发布";

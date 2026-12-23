@@ -5,24 +5,75 @@ import com.sca4d.core.api.retry.Backoff;
 import com.sca4d.core.api.retry.RetryContext;
 import com.sca4d.core.api.retry.RetryPolicy;
 import com.sca4d.core.api.retry.RetryRule;
+import com.sca4d.messaging.MessagePublisher;
 import com.sca4d.messaging.config.MessagingProperties;
-import com.sca4d.messaging.rabbit.RabbitPublisher;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.SmartLifecycle;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.locks.LockSupport;
 
 /** 多实例领取 Outbox 记录，在事务外发布，并用独立事务写回确认或失败结果。 */
 @ApiStatus.Internal
-public class MessageOutboxDispatcher {
+public class MessageOutboxDispatcher implements SmartLifecycle {
+
+    private volatile boolean running;
+
+    private Thread worker;
+
+    /** 每个实例通过数据库租约独立领取，积压时连续派发。 */
+    @Override
+    public synchronized void start() {
+        if (running) {
+            return;
+        }
+        if (properties.getLeaseDuration().compareTo(properties.getConfirmTimeout()) <= 0) {
+            throw new IllegalArgumentException("Outbox 租约必须长于发布确认超时");
+        }
+        running = true;
+        worker = Thread.ofVirtual().name("messaging-outbox").start(() -> {
+            while (running) {
+                try {
+                    if (dispatch() > 0) {
+                        continue;
+                    }
+                } catch (RuntimeException failure) {
+                    LOG.warn("Outbox 派发失败，等待下次领取 | interval={}", properties.getDispatchInterval(), failure);
+                }
+                LockSupport.parkNanos(properties.getDispatchInterval().toNanos());
+            }
+        });
+    }
+
+    /** 停止领取并给正在确认的批次保留写回时间。 */
+    @Override
+    public synchronized void stop() {
+        running = false;
+        if (worker != null) {
+            LockSupport.unpark(worker);
+            try {
+                worker.join(properties.getConfirmTimeout().plusSeconds(2));
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+            }
+        }
+    }
+
+    @Override
+    public boolean isRunning() {
+        return running;
+    }
 
     private static final Logger LOG = LoggerFactory.getLogger(MessageOutboxDispatcher.class);
 
@@ -30,7 +81,7 @@ public class MessageOutboxDispatcher {
 
     private final @NotNull MessageOutboxRepository repository;
 
-    private final @NotNull RabbitPublisher sender;
+    private final @NotNull MessagePublisher sender;
 
     private final @NotNull MessagingProperties properties;
 
@@ -42,19 +93,19 @@ public class MessageOutboxDispatcher {
      * 创建按消息级租约和退避时间派发 Outbox 消息、并分批删除过期 SENT 记录的操作对象。
      *
      * @param repository Outbox 持久化入口
-     * @param sender 在数据库事务外等待 RabbitMQ 发布结果的发送器
+     * @param sender 在数据库事务外等待 Broker 发布结果的发送器
      * @param transactions 领取和结果写回使用的独立事务模板
      * @param properties 派发批量、租约、退避、保留期和清理批量配置
      * @param clock 领取、租约、退避和保留期判断使用的时钟
      */
     public MessageOutboxDispatcher(
             @NotNull MessageOutboxRepository repository,
-            @NotNull RabbitPublisher sender,
+            @NotNull MessagePublisher sender,
             @NotNull TransactionTemplate transactions,
             @NotNull MessagingProperties properties,
             @NotNull Clock clock) {
         this.repository = Objects.requireNonNull(repository, "Outbox Repository 不能为空");
-        this.sender = Objects.requireNonNull(sender, "RabbitMQ 发送器不能为空");
+        this.sender = Objects.requireNonNull(sender, "Broker 发送器不能为空");
         this.transactions = Objects.requireNonNull(transactions, "事务模板不能为空");
         this.properties = Objects.requireNonNull(properties, "Messaging 配置不能为空");
         this.clock = Objects.requireNonNull(clock, "Outbox 时钟不能为空");
@@ -65,45 +116,53 @@ public class MessageOutboxDispatcher {
      * 单条失败只影响该记录，不中断本批次其余消息。会修改 Outbox 记录的租约、尝试次数、可用时间和状态，不抛出发布异常。
      * 结果写回失败时只记录 ERROR 并保留租约，等待租约到期后重新领取。
      */
-    public void dispatch() {
-        // 在短事务中领取到期消息并登记租约，RabbitMQ 等待不占用数据库事务。
+    public int dispatch() {
+        // 在短事务中领取到期消息并登记租约，Broker 等待不占用数据库事务。
         Instant now = clock.instant();
         String leaseId = UUID.randomUUID().toString();
         List<OutboxClaim> messages = Objects.requireNonNull(
                 transactions.execute(
                         status -> repository.claim(
                                 now,
-                                properties.getDispatchBatchSize(),
+                                Math.min(properties.getDispatchBatchSize(), 256),
                                 leaseId,
                                 now.plus(properties.getLeaseDuration()))));
-        int sentCount = 0;
-        int failedCount = 0;
+
+        // 同一批先提交发布，再逐条核对确认，避免一次网络往返阻塞后续发送。
+        List<CompletableFuture<Void>> confirmations = new ArrayList<>();
         for (OutboxClaim message : messages) {
             try {
-                // 在事务外等待 mandatory return 和 publisher confirm，再用独立事务写回 SENT。
-                TreeCode handlerCode = message.targetHandlerCode();
-                if (handlerCode == null) {
-                    sender.send(
-                            message.messageId(),
-                            message.messageCode(),
-                            message.envelope(),
-                            message.routeRequired());
-                } else {
-                    sender.sendHandler(
-                            message.outboxId(),
-                            message.messageId(),
-                            handlerCode,
-                            message.envelope(),
-                            Objects.requireNonNull(message.handlerAttempt()),
-                            Objects.requireNonNull(message.handlerRetryRule()));
-                }
-                Instant sentAt = clock.instant();
-                transactions.executeWithoutResult(status -> repository.saveProgress(message.sent(sentAt)));
+                TreeCode handler = message.targetHandlerCode();
+                var confirmation = handler == null
+                        ? sender.publish(
+                                message.messageId(),
+                                message.messageCode(),
+                                message.envelope(),
+                                message.routeRequired())
+                        : sender.publishRetry(
+                                message.outboxId(),
+                                message.messageId(),
+                                handler,
+                                message.envelope(),
+                                Objects.requireNonNull(message.handlerAttempt()),
+                                Objects.requireNonNull(message.handlerRetryRule()));
+                confirmations.add(confirmation.toCompletableFuture());
+            } catch (RuntimeException failure) {
+                confirmations.add(CompletableFuture.failedFuture(failure));
+            }
+        }
+
+        List<OutboxClaim> results = new ArrayList<>();
+        int sentCount = 0;
+        int failedCount = 0;
+        for (int index = 0; index < messages.size(); index++) {
+            OutboxClaim message = messages.get(index);
+            try {
+                confirmations.get(index).join();
+                results.add(message.sent(clock.instant()));
                 sentCount++;
             } catch (RuntimeException exception) {
                 failedCount++;
-
-                // 发布或 SENT 写回失败时按尝试次数计算下一次退避时间，并把失败摘要写入记录，供后续派发和排查使用。
                 Instant failedAt = clock.instant();
                 Instant availableAt = failedAt.plus(
                         RetryPolicy.always(
@@ -120,19 +179,7 @@ public class MessageOutboxDispatcher {
                                 .orElseThrow());
                 String error = errorSummary(exception);
 
-                // 失败结果在独立事务中写回；写回失败时保留当前租约，租约到期后由任一实例重新领取该消息。
-                try {
-                    transactions.executeWithoutResult(
-                            status -> repository.saveProgress(message.failed(availableAt, error)));
-                } catch (RuntimeException updateException) {
-                    exception.addSuppressed(updateException);
-                    LOG.error(
-                            "Outbox 发布失败且结果无法写回，租约到期后将重新领取 | messageId={} messageCode={}",
-                            message.messageId(),
-                            message.messageCode(),
-                            exception);
-                    continue;
-                }
+                results.add(message.failed(availableAt, error));
                 LOG.warn(
                         "Outbox 消息发布失败，将继续退避重试 | messageId={} messageCode={} attemptCount={} availableAt={} error={}",
                         message.messageId(),
@@ -143,12 +190,15 @@ public class MessageOutboxDispatcher {
             }
         }
         if (!messages.isEmpty()) {
+            // 写回失败时整个事务回滚，租约到期后允许重新领取。
+            transactions.executeWithoutResult(status -> repository.saveBatch(results));
             LOG.debug(
                     "Outbox 派发批次完成 | claimedCount={} sentCount={} failedCount={}",
                     messages.size(),
                     sentCount,
                     failedCount);
         }
+        return failedCount == 0 ? sentCount : 0;
     }
 
     /**

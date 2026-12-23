@@ -31,7 +31,24 @@ services:
       start_period: 45s
       retries: 3
 
+  pulsar:
+    image: apachepulsar/pulsar:4.0.11
+    command: ["bin/pulsar", "standalone", "--advertised-address", "localhost"]
+    environment:
+      PULSAR_MEM: "-Xms256m -Xmx512m -XX:MaxDirectMemorySize=512m"
+    ports:
+      - "127.0.0.1:6650:6650"
+      - "127.0.0.1:18085:8080"
+    volumes:
+      - pulsar-data:/pulsar/data
+    healthcheck:
+      test: ["CMD", "bin/pulsar-admin", "brokers", "healthcheck"]
+      interval: 30s
+      timeout: 15s
+      start_period: 60s
+
   rabbitmq:
+    profiles: ["rabbitmq"]
     image: rabbitmq:4-management-alpine
     environment:
       RABBITMQ_DEFAULT_USER: ${SCA4DJ_RABBITMQ_USERNAME:-sca4dj}
@@ -67,3 +84,6 @@ services:
     ports:
       - "${SCA4DJ_MAILPIT_SMTP_BIND:-127.0.0.1:1025}:1025"
       - "${SCA4DJ_MAILPIT_UI_BIND:-127.0.0.1:8025}:8025"
+
+volumes:
+  pulsar-data:

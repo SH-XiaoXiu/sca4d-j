@@ -4,6 +4,7 @@ import com.sca4d.core.api.authentication.SessionLifecycle;
 import com.sca4d.core.api.call.CallInvoker;
 import com.sca4d.core.api.concurrent.RateLimiter;
 import com.sca4d.core.api.messaging.MessageBus;
+import com.sca4d.core.api.messaging.NodeTransport;
 import com.sca4d.core.api.name.Key;
 import com.sca4d.core.api.name.code.TreeCode;
 import com.sca4d.core.spring.json.Sca4djJson;
@@ -16,14 +17,15 @@ import com.sca4d.web.realtime.WebRealtimeSubscriptions;
 import com.sca4d.web.realtime.connection.DefaultWebRealtimePublisher;
 import com.sca4d.web.realtime.connection.LocalConnectionRegistry;
 import com.sca4d.web.realtime.connection.LocalNodeRouter;
+import com.sca4d.web.realtime.connection.MessagingNodeRouter;
+import com.sca4d.web.realtime.connection.NodeMessageCodec;
 import com.sca4d.web.realtime.connection.NodeRouter;
 import com.sca4d.web.realtime.connection.RedisConnectionRegistry;
 import com.sca4d.web.realtime.connection.WebRealtimeMessageCodec;
 import com.sca4d.web.realtime.connection.WebRealtimeMessageHandler;
-import com.sca4d.web.realtime.rabbit.NodeMessageCodec;
-import com.sca4d.web.realtime.rabbit.RabbitNodeRouter;
 import com.sca4d.web.realtime.sse.SseConnections;
 import com.sca4d.web.realtime.sse.WebRealtimeSseConnector;
+import com.sca4d.web.realtime.stomp.StompBrokerMode;
 import com.sca4d.web.realtime.stomp.StompChannelDispatcher;
 import com.sca4d.web.realtime.stomp.StompConfiguration;
 import com.sca4d.web.realtime.stomp.StompConnections;
@@ -35,12 +37,8 @@ import com.sca4d.web.realtime.stomp.WebSocketSessions;
 import com.sca4d.web.realtime.ticket.RedisTicketService;
 import com.sca4d.web.realtime.ticket.TicketHandshakeInterceptor;
 import org.jetbrains.annotations.NotNull;
-import org.springframework.amqp.core.Declarables;
-import org.springframework.amqp.rabbit.connection.ConnectionFactory;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
-import org.springframework.boot.autoconfigure.amqp.RabbitAutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -53,7 +51,7 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import java.time.Clock;
 
 /** 自动装配共享连接索引、可选节点传输、SSE、WebSocket/STOMP 和一次性票据。 */
-@AutoConfiguration(after = RabbitAutoConfiguration.class)
+@AutoConfiguration
 @EnableConfigurationProperties(WebRealtimeProperties.class)
 @EnableScheduling
 @Import(StompConfiguration.class)
@@ -92,40 +90,25 @@ public class WebRealtimeAutoConfiguration {
 
     /** @return RabbitMQ 节点消息编解码器 */
     @Bean
-    @ConditionalOnProperty(prefix = "sca4dj.web-realtime.node", name = "transport", havingValue = "RABBIT")
+    @ConditionalOnProperty(prefix = "sca4dj.web-realtime.node", name = "transport", havingValue = "MQ", matchIfMissing = true)
     NodeMessageCodec nodeMessageCodec(@Sca4djJson @NotNull Sca4djMapper objectMapper) {
         return new NodeMessageCodec(objectMapper);
     }
 
-    /** @return 当前节点的独占自动删除队列和消息转发器 */
+    /** 注册允许丢失的跨节点消息接收器。 */
     @Bean
-    @ConditionalOnProperty(prefix = "sca4dj.web-realtime.node", name = "transport", havingValue = "RABBIT")
-    RabbitNodeRouter rabbitNodeRouter(
-            @NotNull WebRealtimeInfrastructureNames names,
-            @NotNull RabbitTemplate rabbitTemplate,
-            @NotNull ConnectionFactory connectionFactory,
-            @NotNull NodeMessageCodec codec,
-            @NotNull LocalConnectionRegistry localConnections,
-            @NotNull WebRealtimeProperties properties) {
-        return new RabbitNodeRouter(
-                names,
-                rabbitTemplate,
-                connectionFactory,
-                codec,
-                localConnections,
-                properties);
-    }
-
-    /** @return 当前节点临时 exchange、queue 和 binding 声明 */
-    @Bean
-    @ConditionalOnProperty(prefix = "sca4dj.web-realtime.node", name = "transport", havingValue = "RABBIT")
-    Declarables webRealtimeDeclarables(@NotNull RabbitNodeRouter node) {
-        return node.declarables();
+    @ConditionalOnProperty(prefix = "sca4dj.web-realtime.node", name = "transport", havingValue = "MQ", matchIfMissing = true)
+    MessagingNodeRouter messagingNodeRouter(
+            NodeTransport transport,
+            NodeMessageCodec codec,
+            LocalConnectionRegistry connections,
+            WebRealtimeProperties properties) {
+        return new MessagingNodeRouter(transport, codec, connections, properties);
     }
 
     /** @return 不依赖 RabbitMQ 的当前 JVM 节点传输 */
     @Bean
-    @ConditionalOnProperty(prefix = "sca4dj.web-realtime.node", name = "transport", havingValue = "LOCAL", matchIfMissing = true)
+    @ConditionalOnProperty(prefix = "sca4dj.web-realtime.node", name = "transport", havingValue = "LOCAL")
     LocalNodeRouter localNodeRouter(@NotNull LocalConnectionRegistry connections) {
         return new LocalNodeRouter(connections);
     }
@@ -263,7 +246,12 @@ public class WebRealtimeAutoConfiguration {
     /** @return `BROKER_RELAY` 模式启动时的 RabbitMQ STOMP plugin 可连接性检查 */
     @Bean
     StompRelayPortCheck stompRelayPortCheck(
+            ObjectProvider<NodeTransport> transport,
             @NotNull WebRealtimeProperties properties) {
+        if (properties.getStomp().getMode() == StompBrokerMode.BROKER_RELAY
+                && (transport.getIfAvailable() == null || !transport.getObject().supportsStompRelay())) {
+            throw new IllegalStateException("BROKER_RELAY 需要 RabbitMQ，请改用 NODE_ROUTED");
+        }
         return new StompRelayPortCheck(properties);
     }
 }

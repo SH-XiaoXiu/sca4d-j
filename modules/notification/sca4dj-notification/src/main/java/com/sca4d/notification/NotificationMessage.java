@@ -8,7 +8,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Objects;
 
 /** 请求已安装的通知渠道处理一项已经冻结接收人、变量、内容和渠道要求的通知。 */
-public class NotificationMessage extends Message {
+public class NotificationMessage implements Message {
 
     public static final int PROTOCOL_VERSION = 1;
 
@@ -18,8 +18,7 @@ public class NotificationMessage extends Message {
 
     /** @param notification 已冻结接收人、变量、内容和渠道要求的通知 */
     public NotificationMessage(@NotNull Notification notification) {
-        super(Objects.requireNonNull(notification, "通知不能为空").contents());
-        this.notification = notification;
+        this.notification = Objects.requireNonNull(notification, "通知不能为空");
     }
 
     @Override

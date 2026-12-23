@@ -44,17 +44,18 @@ import com.sca4d.core.spring.redis.RedisBatches;
 import com.sca4d.core.spring.redis.RedisHashTag;
 import com.sca4d.core.spring.redis.RedisPipelineProperties;
 import com.sca4d.core.spring.redis.RedisRateLimiter;
+import com.sca4d.messaging.rabbit.RabbitNodeTransport;
 import com.sca4d.web.realtime.WebRealtimeSubscriptionPolicy;
 import com.sca4d.web.realtime.WebRealtimeSubscriptions;
 import com.sca4d.web.realtime.connection.BrowserWrite;
 import com.sca4d.web.realtime.connection.DefaultWebRealtimePublisher;
 import com.sca4d.web.realtime.connection.LocalConnection;
 import com.sca4d.web.realtime.connection.LocalConnectionRegistry;
+import com.sca4d.web.realtime.connection.MessagingNodeRouter;
+import com.sca4d.web.realtime.connection.NodeMessageCodec;
 import com.sca4d.web.realtime.connection.RedisConnectionRegistry;
 import com.sca4d.web.realtime.connection.WebRealtimeMessageCodec;
 import com.sca4d.web.realtime.connection.WebRealtimeMessageHandler;
-import com.sca4d.web.realtime.rabbit.NodeMessageCodec;
-import com.sca4d.web.realtime.rabbit.RabbitNodeRouter;
 import com.sca4d.web.realtime.sse.SseConnections;
 import com.sca4d.web.realtime.stomp.StompConnections;
 import com.sca4d.web.realtime.stomp.StompInboundInterceptor;
@@ -77,10 +78,6 @@ import org.junit.jupiter.api.Test;
 import org.redisson.Redisson;
 import org.redisson.api.RedissonClient;
 import org.redisson.config.Config;
-import org.springframework.amqp.core.Binding;
-import org.springframework.amqp.core.Declarable;
-import org.springframework.amqp.core.Exchange;
-import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.rabbit.connection.CachingConnectionFactory;
 import org.springframework.amqp.rabbit.core.RabbitAdmin;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -167,9 +164,9 @@ class WebRealtimeInfrastructureIntegrationTest {
 
     private LocalConnectionRegistry secondLocal;
 
-    private RabbitNodeRouter firstNode;
+    private MessagingNodeRouter firstNode;
 
-    private RabbitNodeRouter secondNode;
+    private MessagingNodeRouter secondNode;
 
     @BeforeAll
     static void connectInfrastructure() {
@@ -228,22 +225,17 @@ class WebRealtimeInfrastructureIntegrationTest {
         firstLocal = new LocalConnectionRegistry(firstRegistry, clock);
         secondLocal = new LocalConnectionRegistry(secondRegistry, clock);
         NodeMessageCodec codec = new NodeMessageCodec(OBJECT_MAPPER);
-        firstNode = new RabbitNodeRouter(
-                names,
-                rabbit,
-                rabbitConnectionFactory,
+        firstNode = new MessagingNodeRouter(
+                new RabbitNodeTransport(rabbitConnectionFactory),
                 codec,
                 firstLocal,
                 PROPERTIES);
-        secondNode = new RabbitNodeRouter(
-                names,
-                rabbit,
-                rabbitConnectionFactory,
+        secondNode = new MessagingNodeRouter(
+                new RabbitNodeTransport(rabbitConnectionFactory),
                 codec,
                 secondLocal,
                 PROPERTIES);
-        declare(firstNode);
-        declare(secondNode);
+
         firstNode.start();
         secondNode.start();
     }
@@ -739,21 +731,6 @@ class WebRealtimeInfrastructureIntegrationTest {
      */
     private static ServletServerHttpResponse response() {
         return new ServletServerHttpResponse(new MockHttpServletResponse());
-    }
-
-    /**
-     * 使用 RabbitAdmin 声明指定节点的临时 exchange、queue 和 binding。
-     */
-    private static void declare(RabbitNodeRouter node) {
-        for (Declarable declarable : node.declarables().getDeclarables()) {
-            if (declarable instanceof Exchange exchange) {
-                rabbitAdmin.declareExchange(exchange);
-            } else if (declarable instanceof Queue queue) {
-                rabbitAdmin.declareQueue(queue);
-            } else if (declarable instanceof Binding binding) {
-                rabbitAdmin.declareBinding(binding);
-            }
-        }
     }
 
     /**

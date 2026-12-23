@@ -99,7 +99,7 @@ class OutboxClaim {
         return messageId;
     }
 
-    /** @return RabbitMQ routing key 使用的消息编码 */
+    /** @return Broker routing key 使用的消息编码 */
     @NotNull
     TreeCode messageCode() {
         return messageCode;
@@ -126,7 +126,7 @@ class OutboxClaim {
         return version;
     }
 
-    /** 在 RabbitMQ 确认后记录本次租约的成功结果。 */
+    /** 在 Broker 确认后记录本次租约的成功结果。 */
     OutboxClaim sent(@NotNull Instant at) {
         OutboxClaim result = new OutboxClaim(
                 outboxId,
@@ -177,7 +177,7 @@ class OutboxClaim {
         return availableAt;
     }
 
-    /** @return RabbitMQ 确认时间；未确认时为空 */
+    /** @return Broker 确认时间；未确认时为空 */
     @Nullable
     Instant sentAt() {
         return sentAt;

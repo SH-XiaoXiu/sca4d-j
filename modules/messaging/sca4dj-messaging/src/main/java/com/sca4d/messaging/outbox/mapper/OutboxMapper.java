@@ -9,6 +9,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 
 /** 执行 messaging_outbox 最小行写入、条件领取、状态更新和清理 SQL。 */
 public interface OutboxMapper {
@@ -69,6 +70,9 @@ public interface OutboxMapper {
             @Param("availableAt") @NotNull Patch<Instant> availableAt,
             @Param("sentAt") @NotNull Patch<Instant> sentAt,
             @Param("lastError") @NotNull Patch<String> lastError);
+
+    /** 同一租约内按记录标识和版本写回结果，失效的租约自动跳过。 */
+    int updateBatch(@Param("lease") String lease, @Param("rows") List<Map<String, Object>> rows);
 
     /** @return 分批删除指定时间前 SENT 行的数量 */
     int deleteSentBefore(

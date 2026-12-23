@@ -69,45 +69,13 @@ public class IotWorkerAutoConfiguration {
 
     /** @return 不依赖 ACK Consumer 实例的消息编码器 */
     @Bean
+    @ConditionalOnCapability(IotCapabilities.TRANSPORT)
     @ConditionalOnMissingBean(name = "deviceAcknowledgementCodec")
     MessageCodec<DeviceAcknowledgement> deviceAcknowledgementCodec(@Sca4djJson Sca4djMapper json) {
         return new JacksonMessageCodec<>(
                 DeviceAcknowledgement.CODE,
                 DeviceAcknowledgement.PROTOCOL_VERSION,
                 DeviceAcknowledgement.class,
-                json);
-    }
-
-    /** @return 不依赖下行 Consumer 实例的消息编码器 */
-    @Bean
-    @ConditionalOnMissingBean(name = "deviceDispatchCodec")
-    MessageCodec<DeviceDispatchMessage> deviceDispatchCodec(@Sca4djJson Sca4djMapper json) {
-        return new JacksonMessageCodec<>(
-                DeviceDispatchMessage.CODE,
-                DeviceDispatchMessage.PROTOCOL_VERSION,
-                DeviceDispatchMessage.class,
-                json);
-    }
-
-    /** @return 不依赖 ACK 超时 Consumer 实例的消息编码器 */
-    @Bean
-    @ConditionalOnMissingBean(name = "deviceAcknowledgementCheckCodec")
-    MessageCodec<DeviceAcknowledgementCheck> deviceAcknowledgementCheckCodec(@Sca4djJson Sca4djMapper json) {
-        return new JacksonMessageCodec<>(
-                DeviceAcknowledgementCheck.CODE,
-                DeviceAcknowledgementCheck.PROTOCOL_VERSION,
-                DeviceAcknowledgementCheck.class,
-                json);
-    }
-
-    /** @return 不依赖断连 Consumer 实例的消息编码器 */
-    @Bean
-    @ConditionalOnMissingBean(name = "deviceDisconnectCodec")
-    MessageCodec<DeviceDisconnectMessage> deviceDisconnectCodec(@Sca4djJson Sca4djMapper json) {
-        return new JacksonMessageCodec<>(
-                DeviceDisconnectMessage.CODE,
-                DeviceDisconnectMessage.PROTOCOL_VERSION,
-                DeviceDisconnectMessage.class,
                 json);
     }
 
@@ -287,5 +255,44 @@ public class IotWorkerAutoConfiguration {
                 1,
                 TreeCode.ofColon(IotCapabilities.WORKER),
                 task::execute);
+    }
+
+    /** @return 不依赖下行 Consumer 实例的消息编码器 */
+    @Bean
+    @ConditionalOnBean(DeviceTransportRouter.class)
+    @ConditionalOnCapability(IotCapabilities.TRANSPORT)
+    @ConditionalOnMissingBean(name = "deviceDispatchCodec")
+    MessageCodec<DeviceDispatchMessage> deviceDispatchCodec(@Sca4djJson Sca4djMapper json) {
+        return new JacksonMessageCodec<>(
+                DeviceDispatchMessage.CODE,
+                DeviceDispatchMessage.PROTOCOL_VERSION,
+                DeviceDispatchMessage.class,
+                json);
+    }
+
+    /** @return 不依赖 ACK 超时 Consumer 实例的消息编码器 */
+    @Bean
+    @ConditionalOnBean(DeviceTransportRouter.class)
+    @ConditionalOnCapability(IotCapabilities.TRANSPORT)
+    @ConditionalOnMissingBean(name = "deviceAcknowledgementCheckCodec")
+    MessageCodec<DeviceAcknowledgementCheck> deviceAcknowledgementCheckCodec(@Sca4djJson Sca4djMapper json) {
+        return new JacksonMessageCodec<>(
+                DeviceAcknowledgementCheck.CODE,
+                DeviceAcknowledgementCheck.PROTOCOL_VERSION,
+                DeviceAcknowledgementCheck.class,
+                json);
+    }
+
+    /** @return 不依赖断连 Consumer 实例的消息编码器 */
+    @Bean
+    @ConditionalOnBean(DeviceConnectionTerminatorRouter.class)
+    @ConditionalOnCapability(IotCapabilities.TRANSPORT)
+    @ConditionalOnMissingBean(name = "deviceDisconnectCodec")
+    MessageCodec<DeviceDisconnectMessage> deviceDisconnectCodec(@Sca4djJson Sca4djMapper json) {
+        return new JacksonMessageCodec<>(
+                DeviceDisconnectMessage.CODE,
+                DeviceDisconnectMessage.PROTOCOL_VERSION,
+                DeviceDisconnectMessage.class,
+                json);
     }
 }

@@ -2,12 +2,12 @@ package com.sca4d.iot.api.message;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.sca4d.core.api.message.Message;
+import com.sca4d.core.api.message.Command;
 import com.sca4d.core.api.name.code.TreeCode;
 import org.jetbrains.annotations.NotNull;
 
 /** 请求检查一个标准 Device 下行消息的指定发送尝试是否等待 ACK 超时。 */
-public class DeviceAcknowledgementCheck extends Message {
+public class DeviceAcknowledgementCheck implements Command {
 
     /** ACK 超时检查消息的协议版本，与 `protocolVersion()` 返回值一致。 */
     public static final int PROTOCOL_VERSION = 1;

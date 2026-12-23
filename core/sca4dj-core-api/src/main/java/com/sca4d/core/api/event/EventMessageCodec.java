@@ -5,7 +5,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.sca4d.core.api.exception.CoreApiException;
+import com.sca4d.core.api.messaging.DeliveryMode;
 import com.sca4d.core.api.messaging.MessageCodec;
+import com.sca4d.core.api.messaging.MessageType;
 import com.sca4d.core.api.name.code.TreeCode;
 import org.jetbrains.annotations.NotNull;
 
@@ -83,5 +85,10 @@ public class EventMessageCodec<T> implements MessageCodec<Event<T>> {
             }
             throw new IllegalArgumentException("Event 无法解码", exception);
         }
+    }
+
+    @Override
+    public @NotNull MessageType<Event<T>> messageType() {
+        return new MessageType<>(code(), version(), valueType(), DeliveryMode.BROADCAST);
     }
 }

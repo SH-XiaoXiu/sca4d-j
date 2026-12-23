@@ -11,7 +11,7 @@ import org.jetbrains.annotations.Nullable;
 import java.time.Instant;
 import java.util.Objects;
 
-/** 声明 Message 立即、事务提交后或通过 Outbox 发布到 RabbitMQ。 */
+/** 声明 Message 立即、事务提交后或通过 Outbox 发布到 Broker。 */
 public class DispatchPolicy {
 
     public enum Mode {

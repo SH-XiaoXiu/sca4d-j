@@ -2,7 +2,7 @@ package com.sca4d.iot.api.connection;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.sca4d.core.api.message.Message;
+import com.sca4d.core.api.message.Command;
 import com.sca4d.core.api.name.code.TreeCode;
 import com.sca4d.core.api.utils.TextUtils;
 import org.jetbrains.annotations.NotNull;
@@ -10,7 +10,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Objects;
 
 /** 请求一种设备接入实现终止一个明确连接代次。 */
-public class DeviceDisconnectMessage extends Message {
+public class DeviceDisconnectMessage implements Command {
 
     /** 断连消息的协议版本，与 `protocolVersion()` 返回值一致。 */
     public static final int PROTOCOL_VERSION = 1;

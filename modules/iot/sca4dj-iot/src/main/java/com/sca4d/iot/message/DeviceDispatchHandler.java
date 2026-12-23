@@ -3,10 +3,10 @@ package com.sca4d.iot.message;
 import com.sca4d.core.api.annotation.SystemExecution;
 import com.sca4d.core.api.concurrent.DistributedLock;
 import com.sca4d.core.api.concurrent.LockKey;
+import com.sca4d.core.api.messaging.CommandHandler;
 import com.sca4d.core.api.messaging.HandlingDecision;
 import com.sca4d.core.api.messaging.IncomingMessage;
 import com.sca4d.core.api.messaging.MessageCodec;
-import com.sca4d.core.api.messaging.MessageHandler;
 import com.sca4d.core.api.name.code.TreeCode;
 import com.sca4d.iot.api.IotCapabilities;
 import com.sca4d.iot.api.change.DeviceChangeArea;
@@ -30,7 +30,7 @@ import java.time.Instant;
 import java.util.Objects;
 
 /** 消费可靠下行发送消息，并把协议发布结果写回业务状态。 */
-public class DeviceDispatchHandler implements MessageHandler<DeviceDispatchMessage> {
+public class DeviceDispatchHandler implements CommandHandler<DeviceDispatchMessage> {
 
     private static final Logger LOG = LoggerFactory.getLogger(DeviceDispatchHandler.class);
 

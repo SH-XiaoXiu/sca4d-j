@@ -1,9 +1,9 @@
 package com.sca4d.audit.recording;
 
+import com.sca4d.core.api.messaging.CommandHandler;
 import com.sca4d.core.api.messaging.HandlingDecision;
 import com.sca4d.core.api.messaging.IncomingMessage;
 import com.sca4d.core.api.messaging.MessageCodec;
-import com.sca4d.core.api.messaging.MessageHandler;
 import com.sca4d.core.api.name.code.TreeCode;
 import com.sca4d.core.api.retry.Backoff;
 import com.sca4d.core.api.retry.RetryRule;
@@ -16,7 +16,7 @@ import java.time.Duration;
 import java.util.Objects;
 
 /** 独立事务追加审计，成功提交后确认消息；技术失败由 Messaging 重试并最终进入 DLQ。 */
-public class AuditMessageHandler implements MessageHandler<AuditMessage> {
+public class AuditMessageHandler implements CommandHandler<AuditMessage> {
     private static final Logger LOG = LoggerFactory.getLogger(AuditMessageHandler.class);
 
     private final AuditRepository repository;
