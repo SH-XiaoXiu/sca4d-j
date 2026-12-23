@@ -4,7 +4,7 @@
 
 ## 事务交接
 
-业务 Service 在事务中完成写入后，调用 `MessageBus.dispatch(event, DispatchPolicy.outbox())`。业务数据与消息信封一起提交或回滚。
+业务 Service 在事务中完成写入后，调用 `MessageBus.publish(event, DispatchPolicy.outbox())`。业务数据与消息信封一起提交或回滚。
 
 Outbox 保存的是待发布动作。返回的消息标识不代表消费者已经执行成功。
 
@@ -14,7 +14,7 @@ Outbox 保存的是待发布动作。返回的消息标识不代表消费者已�
 
 ## 重复与失败
 
-RabbitMQ 已接收消息，但发送方尚未记录成功时，同一业务消息可能再次发送。`EventHandler` 和 `MessageHandler` 必须使用原消息 ID 或稳定业务唯一键保护副作用。
+Broker 已接收消息，但发送方尚未记录成功时，同一业务消息可能再次发送。`EventHandler` 和 `MessageHandler` 必须使用原消息 ID 或稳定业务唯一键保护副作用。
 
 Handler 通过 `RetryRule` 声明次数和退避，并通过 `HandlingDecision` 确认、重试或拒绝。
 
@@ -34,7 +34,14 @@ MQTT 接入、设备会话、命令 ACK 和在线状态由 IoT 模块负责。Io
 
 ```java
 // 事件类型：编码、协议版本和 payload 类型在声明处固定。
-public record MemberJoined(long workspaceId, long memberId) {
+public final class MemberJoined {
+    public final long workspaceId;
+    public final long memberId;
+
+    public MemberJoined(long workspaceId, long memberId) {
+        this.workspaceId = workspaceId;
+        this.memberId = memberId;
+    }
 
     public static final EventType<MemberJoined> TYPE = new EventType<>(
             "WORKSPACE/MEMBER/JOINED", 1, MemberJoined.class);
@@ -68,7 +75,7 @@ class WorkspaceMembershipService {
 }
 ```
 
-事务回滚时，`memberships.insert` 与 Outbox 记录一起回滚，消息不会被发布。事务提交后，派发器再把消息发布到 RabbitMQ。
+事务回滚时，`memberships.insert` 与 Outbox 记录一起回滚，消息不会被发布。事务提交后，派发器再把消息发布到 Broker。
 
 ## 相关页面
 

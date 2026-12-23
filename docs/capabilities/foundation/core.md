@@ -95,7 +95,7 @@ Core Spring 自动配置可以从 `sca4dj.secret-keyring` 创建 AES-256-GCM Key
 - [EventType](/javadoc/core/sca4dj-core-api/com/sca4d/core/api/event/EventType.html) 声明稳定的事件编码、协议版本和 payload 类型。
 - [DispatchReceipt](/javadoc/core/sca4dj-core-api/com/sca4d/core/api/messaging/DispatchReceipt.html) 返回一次消息发布的 `Id` 标识和分发状态。
 - [MessageBus](/javadoc/core/sca4dj-core-api/com/sca4d/core/api/messaging/MessageBus.html) 按 [DispatchPolicy](/javadoc/core/sca4dj-core-api/com/sca4d/core/api/messaging/DispatchPolicy.html) 的 `Mode` 提供立即发布、提交后发布和 Outbox 可靠发布。
-- [MessageConsumer](/javadoc/core/sca4dj-core-api/com/sca4d/core/api/messaging/MessageConsumer.html) 声明 Consumer 的接口约定。
+- [MessageHandler](/javadoc/core/sca4dj-core-api/com/sca4d/core/api/messaging/MessageHandler.html) 声明 Consumer 的接口约定。
 
 Core 不包含 RabbitMQ、Outbox 或 Consumer 容器实现。Messaging 模块实现这些接口。Outbox 只保证发布。RabbitMQ 保存持久消息。消费失败直接进入各 Consumer 的 DLQ。完整关系见[业务消息与可靠发布](/capabilities/messaging-notification/domain-events)。
 

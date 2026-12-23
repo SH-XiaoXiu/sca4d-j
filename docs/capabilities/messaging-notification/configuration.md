@@ -20,7 +20,7 @@
 
 `confirmTimeout`、`leaseDuration`、`initialBackoff`、`maximumBackoff` 和 `sentRetention` 按毫秒使用。它们不能短于 1 毫秒，也不能超过 Java `long` 的毫秒表示范围。
 
-`dispatchInterval` 和 `cleanupInterval` 定义无记录 `JobSchedule` 的固定间隔。每次触发时直接扫描 Outbox，不创建 Job Run。
+`dispatchInterval` 控制派发器空闲或失败后的扫描间隔，`cleanupInterval` 控制清理任务的固定间隔。租约必须长于发布确认超时。
 
 退避只用于 Outbox 发布失败，不用于消费者重试。派发没有最大尝试次数，也没有 `DEAD` 状态。
 

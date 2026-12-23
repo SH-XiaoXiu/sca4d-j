@@ -11,7 +11,7 @@ STOMP 的两个消息通道使用 StompChannelDispatcher，同时作为首个通
 | 包 | 职责 |
 |---|---|
 | `com.sca4d.web.realtime.connection` | 登记本地与 Redis 连接、解析目标，并选择本地或跨节点投递 |
-| `com.sca4d.web.realtime.rabbit` | 通过 RabbitMQ 临时节点队列传递跨实例消息 |
+| `com.sca4d.web.realtime.rabbit` | 通过所选 MQ 的临时节点通道传递跨实例消息 |
 | `com.sca4d.web.realtime.sse` | 建立、写入和关闭 SSE 连接 |
 | `com.sca4d.web.realtime.stomp` | 配置 Spring STOMP，检查帧、限流、订阅授权和 Broker Relay |
 | `com.sca4d.web.realtime.ticket` | 签发一次性 Ticket，并在 WebSocket 握手时校验 |
@@ -38,7 +38,7 @@ flowchart TB
     NodeB --> ClientsB
 ```
 
-`LOCAL` 模式只装配本地投递实现，适用于单个应用实例。`RABBIT` 模式装配 RabbitMQ 节点传输实现。本节点连接仍直接投递，只有其他节点的连接进入 RabbitMQ。节点队列独占、自动删除、消息非持久，并带短 TTL。Web Realtime 不使用业务消息 exchange、Consumer durable queue、Outbox 或 DLQ。节点不可用时通知可以丢失，浏览器通过重连和 HTTP 读取恢复权威状态。
+`LOCAL` 模式只装配本地投递实现，适用于单个应用实例。`MQ` 模式装配 RabbitMQ 节点传输实现。本节点连接仍直接投递，只有其他节点的连接进入 RabbitMQ。节点队列独占、自动删除、消息非持久，并带短 TTL。Web Realtime 不使用业务消息 exchange、Consumer durable queue、Outbox 或 DLQ。节点不可用时通知可以丢失，浏览器通过重连和 HTTP 读取恢复权威状态。
 
 ## Spring 与 Web Realtime 各自负责什么
 
@@ -77,7 +77,7 @@ sequenceDiagram
 
 握手只证明 Subject 和 Account 已通过认证，并提供当前 Account 可选择的 Principal 集合。`SEND`、`SUBSCRIBE` 必须恰好提供一个正整数 `principal-id`。提供的值不属于握手 Session 时，当前帧在进入 App 或登记订阅前失败。`CONNECT`、`DISCONNECT` 和 `UNSUBSCRIBE` 不选择业务 Principal。
 
-`NODE_ROUTED` 使用每个应用实例内的 Spring simple broker。`RABBIT` 节点传输模式下，跨实例通知先由 Redis 找到连接所在节点，再通过 RabbitMQ 节点传输定向投递。simple broker 只处理已经到达本机的 STOMP 连接。`BROKER_RELAY` 把 `/queue` 和 `/topic` broker destination 交给 RabbitMQ STOMP plugin。Web Realtime 的节点传输模式及允许丢失的规则不变。
+`NODE_ROUTED` 使用每个应用实例内的 Spring simple broker。`MQ` 节点传输模式下，跨实例通知先由 Redis 找到连接所在节点，再通过 RabbitMQ 节点传输定向投递。simple broker 只处理已经到达本机的 STOMP 连接。`BROKER_RELAY` 把 `/queue` 和 `/topic` broker destination 交给 RabbitMQ STOMP plugin。Web Realtime 的节点传输模式及允许丢失的规则不变。
 
 `/events/ws`、`/app`、`/user`、`/queue`、`/topic`、`/user/queue/events` 和 `principal-id` 都由 WebRealtimeProtocol 集中声明。STOMP 标准定义命令和帧格式，不规定这些 destination 或业务 header。`/app` 与 `/user` 是 Spring 配置约定，`/queue` 与 `/topic` 是本模块选择的 broker 前缀，`/events/ws` 和 `principal-id` 是 Sca4d-J 固定协议。
 

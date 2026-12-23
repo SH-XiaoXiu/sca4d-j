@@ -1,6 +1,6 @@
 # Outbox 派发与清理
 
-本页说明 `messaging_outbox` 表中的 Outbox 记录如何被领取、发布到 RabbitMQ、在失败后退避重试，以及已发送记录如何被清理。适合排查消息迟迟未发布、重复发布或 Outbox 表增长的开发者和运维人员阅读。
+本页说明 `messaging_outbox` 表中的 Outbox 记录如何被领取、发布到 Broker、在失败后退避重试，以及已发送记录如何被清理。适合排查消息迟迟未发布、重复发布或 Outbox 表增长的开发者和运维人员阅读。
 
 Outbox 的发布行为和消费行为见 [Messaging 模块](/capabilities/messaging-notification/messaging)。配置键的完整列表见 [Messaging 配置](/capabilities/messaging-notification/configuration)。
 
@@ -8,14 +8,14 @@ Outbox 的发布行为和消费行为见 [Messaging 模块](/capabilities/messag
 
 Outbox 保存已经序列化、等待发布的业务消息信封。
 
-业务代码在活跃数据库事务中调用 `MessageBus.dispatch(message, DispatchPolicy.outbox())` 时，`RabbitMessageBus` 通过 `MessageOutboxRepository.add` 在同一事务内新增一条 `PENDING` 记录。事务提交后，派发任务再把该记录发布到 RabbitMQ。业务事务回滚时，记录随之回滚，消息不会被发布。
+业务代码在活跃数据库事务中调用 `MessageBus.dispatch(message, DispatchPolicy.outbox())` 时，`DefaultMessageBus` 通过 `MessageOutboxRepository.add` 在同一事务内新增一条 `PENDING` 记录。事务提交后，派发任务再把该记录发布到 Broker。业务事务回滚时，记录随之回滚，消息不会被发布。
 
 例如，一个事务内登记了消息 `100`：
 
 1. 事务内新增 `outbox_id` 与 `message_id` 均为 `100`、`status` 为 `PENDING` 的记录。
 2. 事务提交。
 3. 下一次派发扫描领取该记录，`status` 变为 `SENDING`。
-4. RabbitMQ 确认发布后，`status` 变为 `SENT`，并写入 `sent_at`。
+4. Broker 确认发布后，`status` 变为 `SENT`，并写入 `sent_at`。
 
 定向消费重试也使用同一张表。这类记录带有 `target_handler_code`、`handler_attempt` 和 `handler_retry_rule`，由 `MessageOutboxRepository.scheduleHandlerRetry` 登记。派发时，使用 `RabbitPublisher.sendHandler` 直接发送到目标 Handler 的主队列。
 
@@ -26,7 +26,6 @@ Outbox 保存已经序列化、等待发布的业务消息信封。
 | `MessageOutboxRepository` | 在调用方事务内新增记录，登记定向重试记录，执行领取和结果写回的条件更新，删除过期 `SENT` 记录 | 发布消息，计算退避时间 |
 | `MessageOutboxDispatcher` | 执行一次派发批次（领取、发布、写回），计算失败后的 `availableAt`，执行一次清理批次 | 决定业务消费次数，这由 Handler 的 `retryRule()` 决定 |
 | `OutboxClaim` | 保存一次领取到的记录快照、租约标识和版本，用于条件写回 | 访问数据库 |
-| `OutboxDispatchTask` | 作为派发 Job 的入口，调用 `MessageOutboxDispatcher.dispatch` | 派发逻辑 |
 | `OutboxCleanupTask` | 作为清理 Job 的入口，调用 `MessageOutboxDispatcher.cleanup` | 清理条件判断 |
 | `OutboxStatus` | 定义 `PENDING`、`SENDING`、`FAILED`、`SENT` 四种状态 | 状态转换的 SQL 条件 |
 | `MessagingProperties` | 绑定 `sca4dj.messaging` 下的派发、租约、退避和清理配置 | 运行时状态 |
@@ -41,16 +40,16 @@ Outbox 保存已经序列化、等待发布的业务消息信封。
 |---|---|---|
 | `PENDING` | 等待发布，等待 `available_at` 到达 | 新增记录时写入 `available_at`，`attempt_count` 为 `0` |
 | `SENDING` | 已被一个派发批次领取，正在发布 | `lease_id`、`lease_until` 写入，`attempt_count` 加 1 |
-| `FAILED` | 上次发布或写回失败，等待下一次重试 | `available_at` 写入退避后的时间，`last_error` 写入失败摘要 |
-| `SENT` | RabbitMQ 已确认发布 | `sent_at` 写入确认时间，`lease_id` 与 `lease_until` 清空 |
+| `FAILED` | 上次发布失败，等待下一次重试 | `available_at` 写入退避后的时间，`last_error` 写入失败摘要 |
+| `SENT` | Broker 已确认发布 | `sent_at` 写入确认时间，`lease_id` 与 `lease_until` 清空 |
 
 ```mermaid
 flowchart TB
     Add[MessageOutboxRepository.add] --> PENDING
     PENDING -->|available_at 已到且被领取| SENDING
     FAILED -->|available_at 已到且被领取| SENDING
-    SENDING -->|RabbitMQ 确认后写回| SENT
-    SENDING -->|发布或写回失败| FAILED
+    SENDING -->|Broker 确认后写回| SENT
+    SENDING -->|发布失败| FAILED
     SENDING -->|lease_until 已过且被领取| SENDING
     SENT -->|sent_at 早于保留期| Deleted[MessageOutboxRepository.deleteSentBefore 删除]
 ```
@@ -63,7 +62,7 @@ flowchart TB
 
 ```mermaid
 flowchart TD
-    Job[OutboxDispatchTask.execute] --> Dispatch[MessageOutboxDispatcher.dispatch]
+    Job[应用实例派发循环] --> Dispatch[MessageOutboxDispatcher.dispatch]
     Dispatch --> Claim["短事务：MessageOutboxRepository.claim 领取最多 dispatchBatchSize 条"]
     Claim --> Publish["事务外：RabbitPublisher.send 或 sendHandler 等待 publisher confirm"]
     Publish -->|确认成功| Sent["短事务：写回 SENT"]
@@ -91,7 +90,7 @@ flowchart TD
 
 在 `dispatch` 的 `SENT` 写回中，该异常被归入发布失败分支，并尝试写回 `FAILED`。若该写回同样不匹配，`dispatch` 只记录 `ERROR` 日志，并保留当前租约。租约到期后，由任一实例重新领取。
 
-`SKIP_IF_RUNNING` 是派发 Job 的重叠策略。同一 Job 的触发在上一次执行未结束时被跳过。Job 使用无记录的 `JobSchedule`，每次触发不创建 Job Run。
+每个实例按批次连续派发。没有到期记录或发布失败时，派发器等待 `dispatchInterval` 后重新领取。
 
 ## 发布、失败与退避
 
@@ -129,16 +128,11 @@ flowchart TD
 
 `PENDING`、`SENDING` 和 `FAILED` 记录不会被清理。`SENT` 记录的保留期同时限定消费侧登记重试的去重窗口，见 [Messaging 模块](/capabilities/messaging-notification/messaging)。
 
-## Job 注册
+## 派发与清理
 
-`MessagingAutoConfiguration` 注册两个无记录 `JobSchedule`：
+每个应用实例启动一个 `MessageOutboxDispatcher`。领取 SQL 使用 `FOR UPDATE SKIP LOCKED` 跳过其他事务锁定的记录。每批最多领取 `min(dispatchBatchSize, 256)` 条。派发器先提交异步发布，再用带租约与版本条件的批量 SQL 写回每条结果。写回事务失败后，记录等待租约到期再领取。
 
-| ScheduleKey | 间隔属性 | 触发任务 |
-|---|---|---|
-| `MESSAGING/OUTBOX/DISPATCH` | `dispatchInterval` | `OutboxDispatchTask` |
-| `MESSAGING/OUTBOX/CLEANUP` | `cleanupInterval` | `OutboxCleanupTask` |
-
-两个计划都使用 `MisfirePolicy.FIRE_ONCE_NOW` 与 `OverlapPolicy.SKIP_IF_RUNNING`。派发使用独立的 `RabbitTemplate`，不修改应用共享的模板。
+`MESSAGING/OUTBOX/CLEANUP` 使用无记录的 `JobSchedule`，按 `cleanupInterval` 清理超过保留期的已发送记录。
 
 ## 配置
 
@@ -146,8 +140,8 @@ flowchart TD
 
 | 属性 | 默认值 | 作用 |
 |---|---|---|
-| `confirmTimeout` | `PT10S` | 等待 RabbitMQ publisher confirm 的最长时间 |
-| `dispatchInterval` | `PT1S` | 相邻两次派发扫描之间的间隔 |
+| `confirmTimeout` | `PT10S` | 等待 Broker 确认的最长时间 |
+| `dispatchInterval` | `PT1S` | 空闲或失败后的扫描间隔 |
 | `dispatchBatchSize` | `100` | 每个派发批次最多领取的记录数 |
 | `leaseDuration` | `PT1M` | `SENDING` 记录的租约时长，租约到期后可被其他实例领取 |
 | `initialBackoff` | `PT1S` | 第一次发布失败后的退避时长 |

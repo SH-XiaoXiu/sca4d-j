@@ -15,14 +15,14 @@ flowchart TB
     Gateway --> ServerB[Server 实例 B]
     ServerA & ServerB --> PostgreSQL[(PostgreSQL)]
     ServerA & ServerB --> Redis[(Redis)]
-    ServerA & ServerB --> RabbitMQ[(RabbitMQ)]
+    ServerA & ServerB --> MQ[(Pulsar 或 RabbitMQ)]
 ```
 
 图中的两个 Server 运行同一应用，使用相同的应用名称并连接同一组基础设施。代码依赖始终从 App 指向 Module，再指向 Core，具体目录见[项目结构](/home/project-structure)。
 
 ## 运行组成
 
-PostgreSQL 保存账号、角色关系、设备、文件记录、任务、配置和 App 业务数据。Redis 保存多个实例共同使用的 Session、认证 attempt、锁、限流计数和连接索引。RabbitMQ 传递业务消息和多节点投递消息。本地环境还可启动 MinIO、Mailpit、EMQX 和 TimescaleDB，分别用于对象存储、查看测试邮件、设备接入和 IoT 历史数据。
+PostgreSQL 保存账号、角色关系、设备、文件记录、任务、配置和 App 业务数据。Redis 保存多个实例共同使用的 Session、认证 attempt、锁、限流计数和连接索引。MQ 传递业务消息和多节点投递消息。本地环境还可启动 MinIO、Mailpit、EMQX 和 TimescaleDB，分别用于对象存储、查看测试邮件、设备接入和 IoT 历史数据。
 
 Gateway 保存已注册 Server 实例的路由信息，转发 `/api/**`，并作为 SSE、WebSocket 和外部回调的入口。Server 直连端口用于单实例检查；浏览器和外部系统使用 Gateway 地址。
 
@@ -30,11 +30,11 @@ Gateway 保存已注册 Server 实例的路由信息，转发 `/api/**`，并作
 
 | 配置或组件 | 多实例要求 |
 |---|---|
-| App 隔离名称 | 同一业务集群使用相同 `SCA4DJ_APPLICATION_NAME`，名称转换为大写字母、数字和下划线的格式后，用于隔离 Redis、RabbitMQ、Job 和 Quartz 资源 |
+| App 隔离名称 | 同一业务集群使用相同 `SCA4DJ_APPLICATION_NAME`，名称转换为大写字母、数字和下划线的格式后，用于隔离 Redis、MQ、Job 和 Quartz 资源 |
 | 实例标识 | 同时运行的 Server 使用不同 `SCA4DJ_INSTANCE_ID`；未配置时进程启动生成 UUID |
 | 系统身份 | 同一业务系统共享相同编码与 Principal ID；启动时必须通过数据库确认 |
 | 能力选择 | 用 `SCA4DJ_INSTANCE_CAPABILITIES` 选择入口和工作线程；Gateway 按路径要求筛选实例 |
-| Web Realtime | `node transport` 使用 `RABBIT`，将事件投递到连接所在实例 |
+| Web Realtime | `node transport` 使用 `MQ`，将事件投递到连接所在实例 |
 | 文件存储 | 使用 MinIO 或共享目录，保证每个实例都能访问已上传文件 |
 | Gateway | 注册表保存在当前进程内，多个 Gateway 副本不会同步 Server 租约 |
 
@@ -50,7 +50,7 @@ Gateway 对普通 API 使用最长匹配路径的能力要求，只选择已启�
 
 ## 外部入口
 
-Controller 负责 HTTP 输入，Gateway 负责流量入口，Mapper 负责 SQL 访问，消息处理器负责 RabbitMQ 消息，协议适配器负责设备或外部系统的协议。这些位置负责把外部数据转成应用能理解的调用，业务状态变化由 Service 完成。
+Controller 负责 HTTP 输入，Gateway 负责流量入口，Mapper 负责 SQL 访问，消息处理器负责 MQ 消息，协议适配器负责设备或外部系统的协议。这些位置负责把外部数据转成应用能理解的调用，业务状态变化由 Service 完成。
 
 ## 版本配置与接口约定
 

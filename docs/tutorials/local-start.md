@@ -66,7 +66,7 @@ Passkey、Web Realtime 和 MinIO CORS 引用前端地址。Storage 文件传输�
 
 ### 3. 启动依赖服务
 
-完整环境包含 PostgreSQL、Redis、RabbitMQ、MinIO、Mailpit、EMQX 和 TimescaleDB。`.env/iot.env.example` 与 `.env/iot-database.env.example` 默认启用后两项，因此需要同时加载两个 Compose 文件。
+完整环境包含 PostgreSQL、Redis、Pulsar、MinIO、Mailpit、EMQX 和 TimescaleDB。`.env/iot.env.example` 与 `.env/iot-database.env.example` 默认启用后两项，因此需要同时加载两个 Compose 文件。
 
 Docker Compose 不会自动读取 `.env/` 下的分片文件。启动命令必须显式传入参与变量替换的文件：
 
@@ -102,7 +102,7 @@ docker compose \
   ps
 ```
 
-输出必须包含 `postgresql`、`redis`、`rabbitmq`、`minio`、`mailpit`、`iot-emqx` 与 `iot-timescaledb`。这一步只确认容器状态，不代表 Server 已经启动。
+输出必须包含 `postgresql`、`redis`、`pulsar`、`minio`、`mailpit`、`iot-emqx` 与 `iot-timescaledb`。这一步只确认容器状态，不代表 Server 已经启动。
 
 Compose 的 `redis` 服务在一个开发容器中启动三个主节点。首次启动自动分配 16384 个槽，三个节点都报告槽位正常后，容器才显示 `healthy`。单独启动并等待就绪可运行 `docker compose up -d --wait redis`。在宿主机启动 Server 前，确认回环地址的 6379、6380、6381 端口都可用。
 
@@ -243,7 +243,7 @@ curl --fail-with-body --silent --show-error \
 
 清理会删除目录中的全部数据库数据。仅修改环境文件，不会修改已经存在的数据库角色的密码。
 
-Docker 数据使用宿主机目录挂载。删除容器或执行 `down --volumes` 都不会清空这些目录。完全重新体验时，还需由操作者清理可丢弃的 Redis、RabbitMQ、MinIO 和 EMQX 状态，避免遗留会话、消息和文件。
+Pulsar 使用命名卷，执行 `down --volumes` 会删除该卷内的消息。其他 Docker 数据使用宿主机目录挂载。删除容器或执行 `down --volumes` 都不会清空这些目录。完全重新体验时，还需由操作者清理可丢弃的 Redis、Pulsar、MinIO 和 EMQX 状态，避免遗留会话、消息和文件。
 
 独立的 TimescaleDB 使用自己的迁移，必须从空数据库开始。
 

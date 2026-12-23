@@ -12,7 +12,7 @@ flowchart TB
     Publisher[WebRealtimePublisher]
     Index[(Redis 目标与节点索引)]
     Local[当前节点连接]
-    NodeQueue[(RabbitMQ 节点临时队列)]
+    NodeQueue[(MQ 节点临时通道)]
     Remote[其他 App 节点]
     SSE[SSE]
     WS[WebSocket / STOMP]
@@ -26,9 +26,9 @@ flowchart TB
     Remote --> WS
 ```
 
-Redis 保存 Account、Subject、Principal、Resource、Topic、Session、Connection 与节点之间的共享索引。应用节点只保存本机连接和有界写出队列。发布时先解析目标连接，本节点连接直接投递。`LOCAL` 模式只支持单个应用实例。`RABBIT` 模式把其他节点的连接分批发送到独占、自动删除且带短 TTL 的 RabbitMQ 队列。
+Redis 保存 Account、Subject、Principal、Resource、Topic、Session、Connection 与节点之间的共享索引。应用节点只保存本机连接和有界写出队列。发布时先解析目标连接，本节点连接直接投递。`LOCAL` 模式只支持单个应用实例。`MQ` 模式把其他节点的连接分批发送到Pulsar 非持久化主题或 RabbitMQ 独占临时队列。
 
-这些 RabbitMQ 队列不持久化消息，Web Realtime 也不使用 Outbox。浏览器通知允许丢失，与 RabbitMQ 持久业务消息的投递保证无关。节点传输模式由配置键 `sca4dj.web-realtime.node.transport` 决定，取值类型为 `NodeRouterMode`，可选 `LOCAL` 或 `RABBIT`。
+节点通道不持久化消息，Web Realtime 也不使用 Outbox。浏览器通知允许丢失，与 RabbitMQ 持久业务消息的投递保证无关。节点传输模式由配置键 `sca4dj.web-realtime.node.transport` 决定，取值类型为 `NodeRouterMode`，可选 `LOCAL` 或 `MQ`。
 
 ## 自动目标与动态订阅
 

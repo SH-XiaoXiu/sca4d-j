@@ -2,7 +2,11 @@
 
 Messaging 实现 `MessageBus` 的三种发布方式：立即发布、事务提交后发布和 Outbox 发布。Outbox 的状态与派发细节见 [Outbox 派发与清理](/capabilities/messaging-notification/outbox)。配置键见 [Messaging 配置](/capabilities/messaging-notification/configuration)。
 
-Messaging 为 `EventHandler` 与 `MessageHandler` 声明 RabbitMQ 主队列和独立死信队列（DLQ）。消费重试与 `RetryRule` 共用同一模型，并通过定向 Outbox 记录下一次处理时间。
+示例应用默认选择 Pulsar。构建时指定 `-Pmq=rabbitmq` 可改用 RabbitMQ。每个产物只包含一种传输实现。同一应用的所有实例必须选择同一个集群与命名空间。
+
+`MessageBus.send(command, policy)` 和 `MessageBus.publish(event, policy)` 都调用 `dispatch(message, policy)`。自定义消息实现 `Message`，通过 `MessageCodec.messageType()` 声明投递模式。默认 `SINGLE` 要求一个逻辑处理者，`BROADCAST` 允许零个或多个独立订阅。命令使用前者，事件使用后者。
+
+Messaging 为每个处理者声明独立消费目标和死信队列（DLQ）。消费重试与 `RetryRule` 共用同一模型，并通过定向 Outbox 记录下一次处理时间。
 
 ## 发布和消费
 
@@ -14,24 +18,24 @@ Messaging 为 `EventHandler` 与 `MessageHandler` 声明 RabbitMQ 主队列和�
 
 `DispatchReceipt` 只证明交接或发布，不表示消费者已经完成业务。
 
-每个 Handler 的 `TreeCode` 在应用内唯一。主队列、业务 exchange 和 DLQ 使用应用隔离名称。同一 Handler 的多个实例竞争消费，不同 Handler 各自获得消息。业务消息通过持久 direct exchange 按消息编码路由。Event 允许没有订阅者，没有队列绑定时视为发布成功；命令型 Message 和定向重试必须有匹配路由，否则发布失败。
+每个 Handler 的 `TreeCode` 在应用内唯一。同一 Handler 的多个实例竞争消费，不同 Handler 各自获得消息。RabbitMQ 使用持久 direct exchange 和 Quorum 队列。Pulsar 使用持久主题，每个处理者建立 Shared 订阅，已有订阅从原来的位置继续消费。定向重试使用独立的处理者主题。Pulsar 发布确认表示 Broker 已接收，订阅存在性由装配和运行时连接检查保障。
 
 ```mermaid
 flowchart TB
     Bus[MessageBus] --> Publish[普通 Outbox 或立即发布]
-    Publish --> Broker[RabbitMQ 业务 exchange]
+    Publish --> Broker[消息主题或交换机]
     Broker --> A[Handler A 主队列]
     Broker --> B[Handler B 主队列]
     A --> Handler[Handler A]
     Handler -->|允许重试| Retry[定向 Outbox]
-    Retry -->|到期经默认 exchange| A
+    Retry -->|到期定向投递| A
     Handler -->|拒绝或耗尽| DLQ[Handler A DLQ]
 ```
 
 Handler 的处理决定有三种结果：
 
 - `HandlingDecision.acknowledge()` 结束消费。
-- `HandlingDecision.reject(...)` 以 `requeue=false` 把消息送入该 Handler 的独立 DLQ。
+- `HandlingDecision.reject(...)` 把消息送入该 Handler 的独立 DLQ。
 - `HandlingDecision.retry(...)` 或 Handler 抛出异常时，由 `retryRule()` 决定继续重试或停止。
 
 默认规则为 `RetryRule.once()`。固定、指数、序列退避和无限重试的含义见[重试规则与执行](/capabilities/foundation/retry)。
@@ -42,7 +46,7 @@ Handler 的处理决定有三种结果：
 
 允许继续时，Messaging 在独立短事务中写入原信封、目标 Handler、下一次消费序号、规则快照和最早发布时间。
 
-事务成功后，Messaging 才确认（ACK）原消息。到期派发使用 RabbitMQ 默认 exchange，直接路由到目标 Handler 主队列。它不重新广播，也不需要 TTL 重试队列。
+事务成功后，Messaging 才确认（ACK）原消息。到期后只交给目标 Handler。它不重新广播，也不需要 TTL 重试队列。
 
 首次成功登记重试链时冻结规则。之后部署修改 Handler 定义，不改变该链的次数和间隔。旧消息缺少快照时，使用当前声明的规则，但沿用已有尝试序号。损坏的次数不能重置为首次执行。
 
@@ -69,7 +73,7 @@ Outbox 状态为 `PENDING`、`SENDING`、`FAILED`、`SENT`。发布失败后，�
 
 Broker 已接收但 `SENT` 写回失败时，同一消息可能重复发布。主队列消费者必须使用原消息标识或稳定业务键去重。`SENT` 记录按配置的保留期清理。Outbox 不构成无限期 Inbox，也不保存完整业务消费历史。
 
-Outbox 派发和清理使用无记录 `JobSchedule`，扫描时不创建 Job Run。Messaging 使用独立 `RabbitTemplate`，不修改应用共享模板。连接、租约和清理配置见 [Messaging 配置](/capabilities/messaging-notification/configuration)。
+每个实例独立领取 Outbox，积压时连续派发，空闲或失败后等待扫描间隔。清理使用无记录 `JobSchedule`。RabbitMQ 实现使用独立 `RabbitTemplate`，不修改应用共享模板。连接、租约和清理配置见 [Messaging 配置](/capabilities/messaging-notification/configuration)。
 
 ## 死信与升级
 
@@ -138,3 +142,13 @@ Messaging 在一个数据库事务内执行每次 `handleEvent` 或 `MessageHand
 - [Messaging 配置](/capabilities/messaging-notification/configuration)
 - [消息开发规则](/capabilities/messaging-notification/development)
 - [重试规则与执行](/capabilities/foundation/retry)
+
+## 通知渠道
+
+`NotificationMessage` 使用 `BROADCAST`。一次入队产生一个消息 ID。站内信、邮件和短信处理者分别检查通知的渠道列表，跳过未选中的渠道。每个处理者独立登记重试和死信，邮件重试只会再次交给邮件处理者。
+
+## 部署与验证
+
+运行 `./gradlew :apps:sca4d-server:bootJar` 默认打包 Pulsar。用 `docker compose up -d` 启动本地服务。默认连接 `pulsar://localhost:6650`，命名空间为 `public/default`。自建集群用 `SCA4DJ_PULSAR_SERVICE_URL`、`SCA4DJ_PULSAR_NAMESPACE` 和 `SCA4DJ_PULSAR_TOKEN` 覆盖连接设置。应用启动前创建命名空间并授权创建主题、发布和订阅。
+
+使用 RabbitMQ 时运行 `./gradlew -Pmq=rabbitmq :apps:sca4d-server:bootJar` 和 `docker compose --profile rabbitmq up -d postgresql redis rabbitmq minio mailpit`。选用 `BROKER_RELAY` 时启用 RabbitMQ STOMP 插件。

@@ -6,7 +6,7 @@
 
 ## 概念
 
-数据库写入与进程内动作需要保持一致时，动作只能在提交成功后执行。例如，`RabbitMessageBus` 的 `AFTER_COMMIT` 分发模式先编码消息，再通过 `TransactionCallbacks.afterCommit` 把发送登记到事务中。事务提交后才调用 `publisher.send`。事务回滚时，消息不会发出。
+数据库写入与进程内动作需要保持一致时，动作只能在提交成功后执行。例如，`DefaultMessageBus` 的 `AFTER_COMMIT` 分发模式先编码消息，再通过 `TransactionCallbacks.afterCommit` 把发送登记到事务中。事务提交后才调用 `publisher.send`。事务回滚时，消息不会发出。
 
 `TransactionCallbacks` 只负责登记和执行动作。它不开启、提交或回滚事务，也不持久化动作，更不重试失败的动作。动作在提交线程上执行。
 
@@ -54,17 +54,17 @@ flowchart TD
 
 ## 与 Outbox 的关系
 
-业务消息的分发由 `RabbitMessageBus.dispatch` 按 `DispatchPolicy.Mode` 选择处理方式。三种模式的差异如下。
+业务消息的分发由 `DefaultMessageBus.dispatch` 按 `DispatchPolicy.Mode` 选择处理方式。三种模式的差异如下。
 
 ```mermaid
 flowchart TD
-    Dispatch[RabbitMessageBus.dispatch]
+    Dispatch[DefaultMessageBus.dispatch]
     Immediate[IMMEDIATE<br/>立即发送]
     AfterCommit[AFTER_COMMIT]
     Outbox[OUTBOX]
     Callbacks[TransactionCallbacks.afterCommit]
     Row[outbox.add<br/>在当前事务中写入]
-    Timer[OutboxDispatchTask<br/>集群定时领取并发布]
+    Timer[MessageOutboxDispatcher<br/>多实例竞争领取并发布]
     Dispatch --> Immediate
     Dispatch --> AfterCommit --> Callbacks
     Dispatch --> Outbox --> Row --> Timer
@@ -72,7 +72,7 @@ flowchart TD
 
 - `IMMEDIATE` 立即发送，不经过事务回调。
 - `AFTER_COMMIT` 通过 `TransactionCallbacks.afterCommit` 在提交后发送。发送失败时记录 `WARN` 日志，本次不重试。源码中的日志文字为「事务已提交但允许丢失的业务消息发布失败，本次不重试」。
-- `OUTBOX` 在当前事务中写入 Outbox 记录。之后，集群定时器触发 `OutboxDispatchTask`，领取并发布到期的记录。该模式不使用 `TransactionCallbacks`。
+- `OUTBOX` 在当前事务中写入 Outbox 记录。之后，各实例的 `MessageOutboxDispatcher` 领取并发布到期记录。该模式不使用 `TransactionCallbacks`。
 - `AFTER_COMMIT` 与 `OUTBOX` 都要求当前线程存在活跃事务。不存在时，抛出 `IllegalStateException`，消息为「...要求当前线程存在活跃事务」。
 
 需要在数据库提交后可靠发布的消息，使用 `OUTBOX`。`AFTER_COMMIT` 的失败不重试，只适用于源码中允许丢失的后续发送。

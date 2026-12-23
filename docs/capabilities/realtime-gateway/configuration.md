@@ -30,7 +30,7 @@ WebRealtimeProperties 绑定配置前缀 `sca4dj.web-realtime`。Spring Boot 使
 | `stomp.connectionQueueMaxBytes` | `1048576` |
 | `stomp.heartbeat` | `PT10S` |
 
-`node.transport`（配置键 `sca4dj.web-realtime.node.transport`）接受 `LOCAL` 或 `RABBIT`。`LOCAL` 只投递当前 JVM 的连接，不能用于多个应用实例。`RABBIT` 直接投递本机连接，并通过 RabbitMQ 临时节点队列投递其他实例的连接。
+`node.transport`（配置键 `sca4dj.web-realtime.node.transport`）接受 `LOCAL` 或 `MQ`。`LOCAL` 只投递当前 JVM 的连接，不能用于多个应用实例。`MQ` 直接投递本机连接，并通过所选 MQ 的临时节点通道投递其他实例的连接。
 
 `allowMissingOrigin` 为 `true` 时，不带 `Origin` 头的 WebSocket 握手可以继续检查票据。浏览器总会发送 `Origin`，页面脚本也不能去掉它，所以浏览器仍按 `allowedOrigins` 检查；这项设置只让移动 APP 等原生客户端不必伪造来源。原生客户端仍然需要一次性票据。
 
@@ -52,13 +52,13 @@ STOMP 入站、出站分别维护工作线程和容量预算。同一方向内�
 
 以下示例对应一个工作区文档协作应用。应用在两个 Server 实例之间共享 Web Realtime 通知，并通过 Gateway 对外提供入口。
 
-跨实例投递使用 `RABBIT`：
+跨实例投递使用 `MQ`：
 
 ```yaml
 sca4dj:
   web-realtime:
     node:
-      transport: RABBIT
+      transport: MQ
     allowed-origins:
       - https://workspace.example.com
     heartbeat-interval: PT25S
@@ -71,7 +71,7 @@ sca4dj:
 
 `allowed-origins` 写浏览器实际访问应用时使用的 Origin。生产环境必须写实际地址，不使用开发默认值。
 
-需要 RabbitMQ STOMP plugin 负责 `/queue` 和 `/topic` 时，启用 `BROKER_RELAY`。凭据从部署环境读取：
+构建时选择 RabbitMQ 且需要 RabbitMQ STOMP plugin 负责 `/queue` 和 `/topic` 时，启用 `BROKER_RELAY`。凭据从部署环境读取：
 
 ```yaml
 sca4dj:

@@ -26,6 +26,6 @@ Sca4d-J（Scaffold for Java）是一套可运行、可删减的 Java 项目模�
 
 ## 技术选择
 
-Sca4d-J 使用 Java 21、Spring Boot 3.5、PostgreSQL 17、Redis 7、RabbitMQ 4、Gradle 和 Vue 3。PostgreSQL、Redis 和 RabbitMQ 是应用的固定基础设施。Vben 是默认管理端示例，可以整体替换；业务规则和最终权限判断留在后端。
+Sca4d-J 使用 Java 21、Spring Boot 3.5、PostgreSQL 17、Redis 7、Pulsar 或 RabbitMQ 4、Gradle 和 Vue 3。PostgreSQL、Redis 和 MQ（默认 Pulsar，可选 RabbitMQ）是应用的固定基础设施。Vben 是默认管理端示例，可以整体替换；业务规则和最终权限判断留在后端。
 
 单机与集群的部署条件见[架构与运行](/home/architecture)，环境变量和默认值见[运行配置](/reference/runtime/sca4d-server)。

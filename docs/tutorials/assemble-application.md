@@ -76,7 +76,7 @@ dependencies {
 | `modules/iot/sca4dj-iot-timescale` | 独立 TimescaleDB 的 Telemetry 与事件历史 | `implementation` |
 | `modules/web-realtime/sca4dj-web-realtime` | SSE、WebSocket 票据、STOMP 和节点路由 | `implementation` |
 | `modules/im/sca4dj-im` | 会话、消息、成员已读位图和提交后实时推送 | `implementation` |
-| `modules/messaging/sca4dj-messaging` | RabbitMQ 与 PostgreSQL Outbox | `runtimeOnly` |
+| `modules/messaging/sca4dj-messaging` | Pulsar 或 RabbitMQ 与 PostgreSQL Outbox | `runtimeOnly` |
 | `modules/job/sca4dj-job` | 持久化 Job run 与 worker | `runtimeOnly` |
 | `modules/scheduling/sca4dj-scheduling-quartz` | 代码计划与 Quartz 集群调度 | `runtimeOnly` |
 | `modules/storage/sca4dj-storage-file` | 文件记录、短期传输授权和清理任务 | `runtimeOnly` |
@@ -98,7 +98,7 @@ dependencies {
 
 给应用设置稳定的 `spring.application.name`。
 同一应用的多个实例使用相同名称，不同应用使用不同名称。
-Job、Quartz、Redis 和 RabbitMQ 的运行命名依赖它。
+Job、Quartz、Redis 和 MQ 的运行命名依赖它。
 
 ```yaml
 spring:
@@ -128,13 +128,13 @@ sca4djApp {
 
 ### 步骤 4：配置外部服务并启动
 
-配好 PostgreSQL、Redis、RabbitMQ 和保留功能需要的外部服务后，运行 App 的 `bootRun`。
+配好 PostgreSQL、Redis、MQ 和保留功能需要的外部服务后，运行 App 的 `bootRun`。
 按[第一次运行](/tutorials/local-start)检查启动、Gateway 注册和登录，再检查保留功能的主要接口。
 
 外部服务的依赖关系：
 
 - Redis 是在线 Session、失效代次、认证临时状态、分布式锁、Web Realtime 索引与票据、IoT HMAC 防重放所必需的运行依赖。
-- RabbitMQ 是 Messaging 的必需依赖。Web Realtime 多实例节点路由或 STOMP relay 也可以使用它。
+- Messaging 默认使用 Pulsar。构建参数 `-Pmq=rabbitmq` 选择 RabbitMQ，支持 STOMP relay。
 - 文件 backend 由 `sca4dj.storage.minio.enabled` 和 `sca4dj.storage.local.enabled` 选择，两者在模块中默认启用（`matchIfMissing = true`）。默认 backend 标识必须与已注册实现一致。切换到本地 backend 后可以不运行 MinIO，此时应关闭 MinIO backend。
 - EMQX 和 TimescaleDB 只在对应 IoT 开关启用时需要，EMQX 回调由 `sca4dj.iot.emqx.enabled` 控制。
 
@@ -216,7 +216,7 @@ class DocumentController {
 | 数据库已有表，却再次运行 `initFlyway` 生成 V1 | 不能用于更新已经运行的数据库，应新增迁移 |
 | 删除依赖后表仍存在 | 表不会自动删除 |
 | 切换到本地文件 backend 后默认 backend 标识仍指向 MinIO | 默认 backend 标识与已注册实现不一致，文件功能不可用 |
-| 同一应用多个实例使用不同的 `spring.application.name` | Job、Quartz、Redis 和 RabbitMQ 的运行命名被分开，实例之间不互相协作 |
+| 同一应用多个实例使用不同的 `spring.application.name` | Job、Quartz、Redis 和 MQ 的运行命名被分开，实例之间不互相协作 |
 
 - 依赖方向是 `apps -> modules -> core`。模块不能知道应用的资料表和业务概念。
 - App 不能直接使用模块 Mapper、Repository、内部包或表来绕过公开 API。
@@ -243,7 +243,7 @@ Sca4d Server 是组合这些模块的参考应用。
 - 系统管理：系统字典聚合 Java 代码项、动态字典和允许扩展的数据库项。系统 Setting 只管理 Spring 容器已经注册的 Setting，不能创建任意键。准确字段与并发限制见[系统管理](/reference/http/sca4d-server)。
 - Email 管理：使用 `system:email:read` 和 `system:email:manage` 管理 SMTP 配置与 Email 模板。SMTP 密码只在创建或明确替换时进入请求，响应只返回 `passwordConfigured`。
 - IoT：Product 创建后默认停用，只有停用 Product 可以修改技术定义或发布完整物模型。Device 创建要求 `Idempotency-Key`，十分钟窗口内相同 key 与相同输入重放同一个结果，不同输入返回冲突。EMQX 回调只在 `sca4dj.iot.emqx.enabled=true` 时存在，使用独立 Webhook Secret。`sca4dj-iot-timescale` 只保存 `iot_telemetry_sample` 和 `iot_event`。
-- Messaging：业务事务写入 Outbox，提交后向 RabbitMQ 发布。Outbox 派发和清理由无记录 `JobSchedule` 触发，不创建 Job Run。
+- Messaging：业务事务写入 Outbox，每个实例在事务提交后竞争领取记录并向 MQ 发布。
 - Job 与 Quartz：Job 模块在 `PERSISTED` 模式下把运行、节点、尝试次数、租约和结果保存在 PostgreSQL。Worker 失联后，其他实例可以重新领取过期节点，因此业务动作必须能够处理重复执行。Quartz 对账成功后 Scheduler 才开始领取 trigger。
 - 浏览器通知：Web Realtime 向当前在线浏览器发送允许丢失的通知，不使用 Outbox，也不回放断线期间的消息。默认管理端在登录或恢复 Session 后连接 `/events` SSE，收到 `authentication.session.changed` 后重新读取 Session、permission、菜单和动态路由。默认管理端不连接 `/events/ws`。
 
