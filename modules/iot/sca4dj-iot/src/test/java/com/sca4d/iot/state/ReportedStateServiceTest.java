@@ -13,11 +13,13 @@ import static org.mockito.Mockito.when;
 
 import com.sca4d.core.api.error.exception.BusinessException;
 import com.sca4d.core.api.event.Event;
+import com.sca4d.core.api.event.EventMessageCodec;
 import com.sca4d.core.api.id.Id;
 import com.sca4d.core.api.id.IdGenerator;
 import com.sca4d.core.api.messaging.DispatchPolicy;
 import com.sca4d.core.api.messaging.DispatchReceipt;
 import com.sca4d.core.api.messaging.MessageBus;
+import com.sca4d.core.spring.json.Sca4djMapper;
 import com.sca4d.iot.IotErrorCode;
 import com.sca4d.iot.api.Device;
 import com.sca4d.iot.api.ProductBinding;
@@ -26,9 +28,11 @@ import com.sca4d.iot.api.change.DeviceChangeArea;
 import com.sca4d.iot.api.event.DeviceReportedChanged;
 import com.sca4d.iot.api.message.DeviceAcknowledgement;
 import com.sca4d.iot.api.message.IotMessageTypes;
+import com.sca4d.iot.api.model.ThingArrayValue;
 import com.sca4d.iot.api.model.ThingModel;
 import com.sca4d.iot.api.model.ThingModelPresentation;
 import com.sca4d.iot.api.model.ThingModelRepository;
+import com.sca4d.iot.api.model.ThingObjectValue;
 import com.sca4d.iot.api.model.ThingProperty;
 import com.sca4d.iot.api.model.ThingValueType;
 import com.sca4d.iot.api.state.ReportedMergeMode;
@@ -46,6 +50,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import java.io.IOException;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -155,8 +160,8 @@ class ReportedStateServiceTest {
     }
 
     @Test
-    @DisplayName("reported 变化事件只包含非遥测属性，并携带旧版本和旧值")
-    void publishesReportedChangedWithoutTelemetryProperties() {
+    @DisplayName("reported 变化事件编码非遥测属性的复合值、旧值和版本")
+    void publishesReportedChangedWithoutTelemetryProperties() throws IOException {
         Device device = device();
         DeviceRepository devices = mock(DeviceRepository.class);
         when(devices.isCurrentBinding(device.id(), device.bindingGeneration())).thenReturn(true);
@@ -173,7 +178,8 @@ class ReportedStateServiceTest {
         ThingModel model = mock(ThingModel.class);
         ThingProperty mode = mock(ThingProperty.class);
         when(mode.valueType()).thenReturn(valueType);
-        when(model.properties()).thenReturn(Map.of("power", state, "voltage", voltage, "mode", mode));
+        when(model.properties()).thenReturn(
+                Map.of("power", state, "voltage", voltage, "mode", mode, "ports", state, "settings", state));
         when(model.events()).thenReturn(Map.of());
         ThingModelPresentation presentation = mock(ThingModelPresentation.class);
         when(presentation.model()).thenReturn(model);
@@ -182,6 +188,11 @@ class ReportedStateServiceTest {
         ThingValueValidator validator = mock(ThingValueValidator.class);
         when(validator.validate(valueType, true)).thenReturn(true);
         when(validator.validate(valueType, 220)).thenReturn(220);
+
+        // PostgreSQL 写入结果会原样带回物模型校验产生的专用值。
+        var oldPorts = new ThingArrayValue(List.of(new ThingObjectValue(Map.of("label", "A"))));
+        var newPorts = new ThingArrayValue(List.of(new ThingObjectValue(Map.of("label", "B"))));
+        var settings = new ThingObjectValue(Map.of("channels", new ThingArrayValue(List.of(1))));
         ReportedStateStore reportedStates = mock(ReportedStateStore.class);
         when(reportedStates.update(anyLong(), anyLong(), any(), any(), any(), any(), any()))
                 .thenReturn(
@@ -193,8 +204,22 @@ class ReportedStateServiceTest {
                                         "power",
                                         new ReportedValueChange(false, true),
                                         "voltage",
-                                        new ReportedValueChange(219, 220)),
-                                Map.of("power", true, "voltage", 220, "mode", "auto")));
+                                        new ReportedValueChange(219, 220),
+                                        "ports",
+                                        new ReportedValueChange(oldPorts, newPorts),
+                                        "settings",
+                                        new ReportedValueChange(null, settings)),
+                                Map.of(
+                                        "power",
+                                        true,
+                                        "voltage",
+                                        220,
+                                        "mode",
+                                        "auto",
+                                        "ports",
+                                        newPorts,
+                                        "settings",
+                                        settings)));
         DownlinkRepository downlinks = mock(DownlinkRepository.class);
         when(downlinks.convergeDesired(anyLong(), anyLong(), any(), any())).thenReturn(List.of());
         MessageBus messages = mock(MessageBus.class);
@@ -225,19 +250,24 @@ class ReportedStateServiceTest {
         verify(messages, atLeastOnce()).dispatch(
                 changed.capture(),
                 argThat(policy -> policy.mode() == DispatchPolicy.Mode.OUTBOX));
-        DeviceReportedChanged payload = changed.getAllValues()
+        Event<DeviceReportedChanged> event = changed.getAllValues()
                 .stream()
-                .filter(event -> event.type() == IotMessageTypes.REPORTED_CHANGED)
+                .filter(candidate -> candidate.type() == IotMessageTypes.REPORTED_CHANGED)
                 .findFirst()
-                .orElseThrow()
-                .payload();
-        assertThat(payload.changes()).containsOnlyKeys("power");
-
-        // 完整值与 version 对应：保留未变化的非遥测属性，排除遥测属性 voltage。
-        assertThat(payload.values()).containsOnlyKeys("power", "mode").containsEntry("power", true);
-        assertThat(payload.changes().get("power").previous()).isEqualTo(false);
-        assertThat(payload.version()).isEqualTo(8);
-        assertThat(payload.previousVersion()).isEqualTo(7L);
+                .orElseThrow();
+        var mapper = new Sca4djMapper();
+        var codec = new EventMessageCodec<>(IotMessageTypes.REPORTED_CHANGED, mapper);
+        var payload = mapper.readTree(codec.encode(event)).required("payload");
+        assertThat(payload.required("changes")).isEqualTo(mapper.readTree("""
+                {"power":{"previous":false,"current":true},
+                 "ports":{"previous":[{"label":"A"}],"current":[{"label":"B"}]},
+                 "settings":{"previous":null,"current":{"channels":[1]}}}
+                """));
+        assertThat(payload.required("values")).isEqualTo(mapper.readTree("""
+                {"power":true,"mode":"auto","ports":[{"label":"B"}],"settings":{"channels":[1]}}
+                """));
+        assertThat(payload.required("version").longValue()).isEqualTo(8);
+        assertThat(payload.required("previousVersion").longValue()).isEqualTo(7L);
     }
 
     /** 创建只替换 reported 属性数量上限的测试服务。 */

@@ -8,6 +8,7 @@ import com.sca4d.iot.api.model.ThingObjectValue;
 import com.sca4d.iot.exception.IotException;
 import org.jetbrains.annotations.CheckReturnValue;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -47,7 +48,7 @@ public class ThingDataJsonCodec {
         new TreeMap<>(Objects.requireNonNull(values, "Thing data 不能为空"))
                 .forEach(
                         (key, value) -> normalized
-                                .put(key, normalize(Objects.requireNonNull(value, "Thing data 值不能为空"))));
+                                .put(key, jsonValue(Objects.requireNonNull(value, "Thing data 值不能为空"))));
         return encode(normalized);
     }
 
@@ -60,7 +61,7 @@ public class ThingDataJsonCodec {
      */
     @CheckReturnValue
     public @NotNull String encodeValue(@NotNull Object value) {
-        return encode(normalize(Objects.requireNonNull(value, "Thing value 不能为空")));
+        return encode(jsonValue(Objects.requireNonNull(value, "Thing value 不能为空")));
     }
 
     /**
@@ -96,16 +97,22 @@ public class ThingDataJsonCodec {
         }
     }
 
-    /** 递归转换专用值和 Instant。 */
-    private static Object normalize(Object value) {
+    /**
+     * 将已校验的物模型值转换为可直接写入 JSON 的值。专用对象和数组递归展开，时间转换为 ISO-8601 字符串。
+     *
+     * @param value 物模型值，为 null 时表示上报变化的一侧缺失
+     * @return 可写入 JSON 的值，缺失值保留为 null
+     */
+    @CheckReturnValue
+    public static @Nullable Object jsonValue(@Nullable Object value) {
         if (value instanceof ThingObjectValue object) {
             LinkedHashMap<String, Object> result = new LinkedHashMap<>();
-            new TreeMap<>(object.fields()).forEach((key, field) -> result.put(key, normalize(field)));
+            new TreeMap<>(object.fields()).forEach((key, field) -> result.put(key, jsonValue(field)));
             return result;
         }
         if (value instanceof ThingArrayValue array) {
             List<Object> result = new ArrayList<>();
-            array.elements().forEach(element -> result.add(normalize(element)));
+            array.elements().forEach(element -> result.add(jsonValue(element)));
             return List.copyOf(result);
         }
         if (value instanceof Instant instant) {

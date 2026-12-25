@@ -35,6 +35,7 @@ import com.sca4d.iot.device.DeviceRepository;
 import com.sca4d.iot.message.DesiredConvergence;
 import com.sca4d.iot.message.DownlinkRepository;
 import com.sca4d.iot.message.policy.ReportedEqualsDesiredAcknowledgementPolicy;
+import com.sca4d.iot.model.ThingDataJsonCodec;
 import com.sca4d.iot.model.ThingValueValidator;
 import com.sca4d.iot.product.ProductDefinitionCatalog;
 import org.jetbrains.annotations.NotNull;
@@ -310,6 +311,7 @@ public class ReportedStateService {
             ReportedStateUpdate input,
             ReportedStateWriteResult write,
             Instant receivedAt) {
+        // 事件使用 JSON 值，展开上报存储返回的物模型专用对象和数组。
         Map<String, ReportedValueChange> changes = write.changes()
                 .entrySet()
                 .stream()
@@ -320,7 +322,9 @@ public class ReportedStateService {
                 .collect(
                         Collectors.toMap(
                                 Map.Entry::getKey,
-                                Map.Entry::getValue,
+                                entry -> new ReportedValueChange(
+                                        ThingDataJsonCodec.jsonValue(entry.getValue().previous()),
+                                        ThingDataJsonCodec.jsonValue(entry.getValue().current())),
                                 (left, right) -> left,
                                 LinkedHashMap::new));
         if (changes.isEmpty()) {
@@ -338,7 +342,7 @@ public class ReportedStateService {
                 .collect(
                         Collectors.toMap(
                                 Map.Entry::getKey,
-                                Map.Entry::getValue,
+                                entry -> ThingDataJsonCodec.jsonValue(entry.getValue()),
                                 (left, right) -> left,
                                 LinkedHashMap::new));
         DeviceReportedChanged payload = new DeviceReportedChanged(
